@@ -201,7 +201,7 @@ export const LAW_ARTICLE_MAPPINGS: LawArticleMapping[] = [
     unverified: true,
   },
 
-  // eCH-0059 V3 - Standard (referenziert WCAG 2.1 AA)
+  // eCH-0059 V3 - Standard für öffentliche Stellen (mandatory)
   {
     srNumber: 'eCH-0059',
     articleNumber: 'V3',
@@ -223,6 +223,30 @@ export const LAW_ARTICLE_MAPPINGS: LawArticleMapping[] = [
     projectTypes: ['new', 'existing', 'redesign'],
     scopes: ['website', 'webapp', 'mobile', 'document'],
     note: 'eCH-0059 V3 (rechtlich massgebend für Bund per BehiG/BehiV). Profil ech0059-v3 = 50 Kriterien (inkl. 4.1.1).',
+  },
+
+  // eCH-0059 V3 - Für Private freiwillig (Best Practice)
+  {
+    srNumber: 'eCH-0059',
+    articleNumber: 'V3',
+    requirement: 'recommended',
+    wcagCriteria: [
+      '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
+      '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5',
+      '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
+      '2.1.1', '2.1.2', '2.1.4',
+      '2.2.1', '2.2.2',
+      '2.3.1', '2.3.2', '2.3.3',
+      '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
+      '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
+      '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
+      '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
+      '4.1.1', '4.1.2', '4.1.3'
+    ],
+    appliesTo: ['privat', 'oeffentliches-unternehmen'],
+    projectTypes: ['new', 'existing', 'redesign'],
+    scopes: ['website', 'webapp', 'mobile', 'document'],
+    note: 'eCH-0059 V3 als Best Practice für Private und öffentliche Unternehmen (freiwillig).',
   },
 
   // GESTRICHEN: IVG (831.20), KVG (832.10), BESA (831.10), HMiV (832.102.2)
@@ -366,52 +390,16 @@ export const DEADLINE_MAPPINGS: DeadlineMapping[] = [
 
 export const CANTONAL_LAW_MAPPINGS: CantonalLawMapping[] = [
   {
-    canton: 'BE',
-    srNumber: 'BE 151.1',
+    canton: 'BL',
+    srNumber: 'BL 151.1',
     title: {
-      de: 'Gesetz über die Gleichstellung behinderter Menschen (BhG BE)',
-      fr: 'Loi sur l\'égalité des personnes handicapées (LEgph BE)',
-      it: 'Legge sull\'uguaglianza delle persone con disabilità (LUgpd BE)'
+      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG BL)',
+      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph BL)',
+      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd BL)'
     },
-    abbreviation: { de: 'BhG BE', fr: 'LEgph BE', it: 'LUgpd BE' },
+    abbreviation: { de: 'BehiG BL', fr: 'LEgph BL', it: 'LUgpd BL' },
     keyArticles: ['8'],
-    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung BE oder LexFind.',
-  },
-  {
-    canton: 'VD',
-    srNumber: 'VD 151.1',
-    title: {
-      de: 'Loi sur l\'égalité pour les personnes handicapées (LEgph VD)',
-      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph VD)',
-      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd VD)'
-    },
-    abbreviation: { de: 'LEgph VD', fr: 'LEgph VD', it: 'LUgpd VD' },
-    keyArticles: ['6'],
-    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung VD oder LexFind.',
-  },
-  {
-    canton: 'GE',
-    srNumber: 'GE 151.1',
-    title: {
-      de: 'Loi sur l\'égalité pour les personnes handicapées (LEgph GE)',
-      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph GE)',
-      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd GE)'
-    },
-    abbreviation: { de: 'LEgph GE', fr: 'LEgph GE', it: 'LUgpd GE' },
-    keyArticles: ['6'],
-    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung GE oder LexFind.',
-  },
-  {
-    canton: 'TI',
-    srNumber: 'TI 151.1',
-    title: {
-      de: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd TI)',
-      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph TI)',
-      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd TI)'
-    },
-    abbreviation: { de: 'LUgpd TI', fr: 'LEgph TI', it: 'LUgpd TI' },
-    keyArticles: ['7'],
-    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung TI oder LexFind.',
+    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung BL oder LexFind. Quelle: EBGB April 2026.',
   },
   {
     canton: 'BS',
@@ -423,33 +411,85 @@ export const CANTONAL_LAW_MAPPINGS: CantonalLawMapping[] = [
     },
     abbreviation: { de: 'BehiG BS', fr: 'LHand BS', it: 'LDis BS' },
     keyArticles: ['8'],
-    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung BS oder LexFind.',
+    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung BS oder LexFind. Quelle: EBGB April 2026.',
   },
   {
-    canton: 'SG',
-    srNumber: 'SG 151.1',
+    canton: 'FR',
+    srNumber: 'FR 151.1',
     title: {
-      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG SG)',
-      fr: 'Loi sur l\'égalité des personnes handicapées (LHand SG)',
-      it: 'Legge sull\'uguaglianza per le persone con disabilità (LDis SG)'
+      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG FR)',
+      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph FR)',
+      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd FR)'
     },
-    abbreviation: { de: 'BehiG SG', fr: 'LHand SG', it: 'LDis SG' },
-    keyArticles: ['7'],
-    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung SG oder LexFind.',
-  },
-  {
-    canton: 'LU',
-    srNumber: 'LU 151.1',
-    title: {
-      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG LU)',
-      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph LU)',
-      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd LU)'
-    },
-    abbreviation: { de: 'BehiG LU', fr: 'LEgph LU', it: 'LUgpd LU' },
+    abbreviation: { de: 'BehiG FR', fr: 'LEgph FR', it: 'LUgpd FR' },
     keyArticles: ['8'],
-    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung LU oder LexFind.',
+    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung FR oder LexFind. Quelle: EBGB April 2026.',
+  },
+  {
+    canton: 'NE',
+    srNumber: 'NE 151.1',
+    title: {
+      de: 'Loi sur l\'égalité pour les personnes handicapées (LEgph NE)',
+      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph NE)',
+      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd NE)'
+    },
+    abbreviation: { de: 'LEgph NE', fr: 'LEgph NE', it: 'LUgpd NE' },
+    keyArticles: ['8'],
+    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung NE oder LexFind. Quelle: EBGB April 2026.',
+  },
+  {
+    canton: 'VS',
+    srNumber: 'VS 151.1',
+    title: {
+      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG VS)',
+      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph VS)',
+      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd VS)'
+    },
+    abbreviation: { de: 'BehiG VS', fr: 'LEgph VS', it: 'LUgpd VS' },
+    keyArticles: ['8'],
+    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung VS oder LexFind. Quelle: EBGB April 2026.',
   },
 ];
+
+// ============================================
+// Get Applicable Mappings
+// ============================================
+
+export function getApplicableMappings(
+  orgType: OrganizationType,
+  projectType?: ProjectType,
+  projectScope?: ProjectScope
+): LawArticleMapping[] {
+  return LAW_ARTICLE_MAPPINGS.filter(mapping => {
+    if (!mapping.appliesTo.includes(orgType)) return false;
+    if (projectType && !mapping.projectTypes.includes(projectType)) return false;
+    if (projectScope && !mapping.scopes.includes(projectScope)) return false;
+    return true;
+  });
+}
+
+export function getDeadlinesForOrg(
+  orgType: OrganizationType,
+  includeUpcoming: boolean = true
+): DeadlineMapping[] {
+  return DEADLINE_MAPPINGS.filter(mapping => {
+    if (!mapping.appliesTo.includes(orgType)) return false;
+    if (!includeUpcoming && mapping.status === 'upcoming') return false;
+    return true;
+  });
+}
+
+export function getLawCategory(srNumber: string): 'at-crp' | 'ict' | 'procurement' | 'social' | 'other' {
+  if (srNumber === '172.019' || srNumber === 'W013') return 'ict';
+  if (srNumber === '151.3' || srNumber === '151.31') return 'social';
+  if (srNumber === '172.019.1') return 'procurement';
+  if (srNumber === 'eCH-0059') return 'other';
+  return 'other';
+}
+
+export function getCantonalLaws(canton: string): CantonalLawMapping[] {
+  return CANTONAL_LAW_MAPPINGS.filter(mapping => mapping.canton === canton);
+}
 
 // ============================================
 // Organization Type to Law Mapping

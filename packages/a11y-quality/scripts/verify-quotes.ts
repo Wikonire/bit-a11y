@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 /**
  * verify-quotes.ts — Q-08
- * Prüft, ob alle Zitate in den quelle-Feldern wörtlich in den W3C Understanding-Quellen vorkommen.
+ * Prueft, ob alle Zitate in den quelle-Feldern wörtlich in den W3C Understanding-Quellen vorkommen.
  * Quellen: GitHub-Repo w3c/wcag (raw), wie fetching-wcag-source.
- * Nutzung: npx tsx scripts/verify-quotes.ts
- * Läuft separat (nightly), weil Netzwerkzugriff nötig ist.
+ * Nutzung: npx tsx scripts/verify-quotes.ts [--offline]
+ * Laueft separat (nightly), weil Netzwerkzugriff noetig ist.
  * Exit-Code: 0 = alle Zitate gefunden, 1 = mindestens ein Zitat nicht gefunden oder nicht abrufbar.
- * "ungeprüft" wird separat gezählt und NIEMALS als "bestanden" gewertet.
+ * "ungeprueft" wird separat gezahlt und NIEMALS als "bestanden" gewertet.
  */
 
-import { readFileSync, readdirSync } from 'fs';
-import { join } from 'path';
+import { readFileSync, readdirSync, existsSync } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 interface QuoteEntry {
   fixture: string;
@@ -20,7 +23,51 @@ interface QuoteEntry {
   isUngeprueft: boolean;
 }
 
-const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/w3c/wcag/main/docs/Understanding';
+// Criteria that are in WCAG 2.0 (version 20)
+const WCAG20_CRITERIA = new Set([
+  '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
+  '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5',
+  '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5',
+  '2.1.1', '2.1.2', '2.1.3',
+  '2.2.1', '2.2.2',
+  '2.3.1', '2.3.2',
+  '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7', '2.4.8', '2.4.9',
+  '2.5.1', '2.5.2', '2.5.3', '2.5.4',
+  '3.1.1', '3.1.2', '3.1.3', '3.1.4', '3.1.5', '3.1.6',
+  '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5',
+  '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6',
+  '4.1.1', '4.1.2', '4.1.3'
+]);
+
+// Criteria added in WCAG 2.1 (version 21)
+const WCAG21_CRITERIA = new Set([
+  '1.3.6', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
+  '2.1.4', '2.2.6',
+  '2.3.3', '2.4.10',
+  '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6',
+  '3.2.6',
+  '3.3.7', '3.3.8'
+]);
+
+// Criteria added in WCAG 2.2 (version 22)
+const WCAG22_CRITERIA = new Set([
+  '2.4.11', '2.5.7', '2.5.8',
+  '3.2.6', '3.3.7', '3.3.8'
+]);
+
+function getCriterionVersion(criterion: string): 20 | 21 | 22 {
+  if (WCAG22_CRITERIA.has(criterion)) return 22;
+  if (WCAG21_CRITERIA.has(criterion)) return 21;
+  return 20;
+}
+
+// Pinned commit from w3c/wcag (2025-06-15) for reproducible verification
+const W3C_WCAG_COMMIT = '49be47d99dcc71401d04aa93a4c469802d925958';
+
+function githubRawUrlFromCriterion(criterion: string, filename: string): string {
+  const version = getCriterionVersion(criterion);
+  return `https://raw.githubusercontent.com/w3c/wcag/${W3C_WCAG_COMMIT}/understanding/${version}/${filename}`;
+}
 
 function extractQuotesFromFixture(filePath: string): QuoteEntry[] {
   const content = JSON.parse(readFileSync(filePath, 'utf-8'));
@@ -35,7 +82,7 @@ function extractQuotesFromFixture(filePath: string): QuoteEntry[] {
 
     const url = parts[0].trim();
     const quote = parts.slice(1).join(' — ').trim();
-    const isUngeprueft = quote === 'ungeprüft';
+    const isUngeprueft = quote === 'ungeprueft';
 
     entries.push({ fixture: filePath, criterion: need.criterion, url, quote, isUngeprueft });
   }
@@ -43,15 +90,13 @@ function extractQuotesFromFixture(filePath: string): QuoteEntry[] {
   return entries;
 }
 
-function githubRawUrlFromW3C(url: string): string {
-  // https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html
-  // → https://raw.githubusercontent.com/w3c/wcag/main/docs/Understanding/focus-order.html
-  return url.replace('https://www.w3.org/WAI/WCAG22/Understanding/', GITHUB_RAW_BASE + '/');
-}
-
 async function fetchPage(url: string): Promise<string | null> {
   try {
-    const response = await fetch(url, {
+    const proxy = process.env.http_proxy || process.env.HTTP_PROXY;
+    const { fetch: undiciFetch, ProxyAgent } = await import('undici');
+    const dispatcher = proxy ? new ProxyAgent(proxy) : undefined;
+    const response = await undiciFetch(url, {
+      dispatcher,
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; bit-a11y-quote-verifier/1.0)',
         'Accept': 'text/html,application/xhtml+xml',
@@ -92,13 +137,14 @@ function normalizeForSearch(text: string): string {
     .trim();
 }
 
-async function verifyQuote(entry: QuoteEntry): Promise<{ status: 'bestanden' | 'nicht gefunden' | 'nicht abrufbar' | 'ungeprüft'; details: string }> {
+async function verifyQuoteOnline(entry: QuoteEntry): Promise<{ status: 'bestanden' | 'nicht gefunden' | 'nicht abrufbar' | 'ungeprueft'; details: string; source: string }> {
   if (entry.isUngeprueft) {
-    return { status: 'ungeprüft', details: 'Markiert als ungeprüft' };
+    return { status: 'ungeprueft', details: 'Markiert als ungeprueft', source: '-' };
   }
 
-  // Erst GitHub-Raw-URL versuchen, dann Original-URL als Fallback
-  const githubUrl = githubRawUrlFromW3C(entry.url);
+  const filename = entry.url.split('/').pop() || '';
+  const githubUrl = githubRawUrlFromCriterion(entry.criterion, filename);
+
   let html = await fetchPage(githubUrl);
   let source = 'github';
 
@@ -108,7 +154,7 @@ async function verifyQuote(entry: QuoteEntry): Promise<{ status: 'bestanden' | '
   }
 
   if (!html) {
-    return { status: 'nicht abrufbar', details: `Weder GitHub (${githubUrl}) noch W3C (${entry.url}) abrufbar` };
+    return { status: 'nicht abrufbar', details: `Weder GitHub (${githubUrl}) noch W3C (${entry.url}) abrufbar`, source };
   }
 
   const text = htmlToText(html);
@@ -116,23 +162,55 @@ async function verifyQuote(entry: QuoteEntry): Promise<{ status: 'bestanden' | '
   const normalizedText = normalizeForSearch(text);
 
   if (normalizedText.includes(normalizedQuote)) {
-    return { status: 'bestanden', details: `Zitat wörtlich gefunden (Quelle: ${source})` };
+    return { status: 'bestanden', details: `Zitat wörtlich gefunden (Quelle: ${source})`, source };
   }
 
-  // Fallback: Teilstring-Suche (erste 120 Zeichen)
   const quoteStart = normalizedQuote.substring(0, Math.min(120, normalizedQuote.length));
   if (normalizedText.includes(quoteStart)) {
-    return { status: 'bestanden', details: `Zitat-Anfang gefunden (Teilübereinstimmung, Quelle: ${source})` };
+    return { status: 'bestanden', details: `Zitat-Anfang gefunden (Teiluebereinstimmung, Quelle: ${source})`, source };
   }
 
-  return { status: 'nicht gefunden', details: `Zitat nicht im Seitentext enthalten (Quelle: ${source} geprüft)` };
+  return { status: 'nicht gefunden', details: `Zitat nicht im Seitentext enthalten (Quelle: ${source} geprueft)`, source };
+}
+
+async function verifyQuoteOffline(entry: QuoteEntry, fixturesDir: string): Promise<{ status: 'bestanden' | 'nicht gefunden' | 'nicht abrufbar' | 'ungeprueft'; details: string; source: string }> {
+  if (entry.isUngeprueft) {
+    return { status: 'ungeprueft', details: 'Markiert als ungeprueft', source: '-' };
+  }
+
+  const filename = entry.url.split('/').pop() || '';
+  const localPath = join(fixturesDir, filename);
+
+  if (!existsSync(localPath)) {
+    return { status: 'nicht abrufbar', details: `Lokale Fixture nicht gefunden: ${localPath}`, source: 'offline' };
+  }
+
+  const html = readFileSync(localPath, 'utf-8');
+  const text = htmlToText(html);
+  const normalizedQuote = normalizeForSearch(entry.quote);
+  const normalizedText = normalizeForSearch(text);
+
+  if (normalizedText.includes(normalizedQuote)) {
+    return { status: 'bestanden', details: `Zitat wörtlich gefunden (Quelle: offline Fixture)`, source: 'offline' };
+  }
+
+  const quoteStart = normalizedQuote.substring(0, Math.min(120, normalizedQuote.length));
+  if (normalizedText.includes(quoteStart)) {
+    return { status: 'bestanden', details: `Zitat-Anfang gefunden (Teiluebereinstimmung, Quelle: offline Fixture)`, source: 'offline' };
+  }
+
+  return { status: 'nicht gefunden', details: `Zitat nicht im lokalen Fixture-Text enthalten`, source: 'offline' };
 }
 
 async function main() {
-  const fixturesDir = join(import.meta.dirname, '../skills/shared/test/fixtures/derive-test-needs');
+  const args = process.argv.slice(2);
+  const offline = args.includes('--offline');
+
+  const fixturesDir = join(__dirname, '../skills/shared/test/fixtures/derive-test-needs');
+  const understandingFixturesDir = join(__dirname, '../scripts/test/fixtures/understanding');
   const files = readdirSync(fixturesDir).filter(f => f.endsWith('.expected.json'));
 
-  console.log(`\n=== Q-08 Quote-Verifikation: ${files.length} Fixtures ===\n`);
+  console.log(`\n=== Q-08 Quote-Verifikation: ${files.length} Fixtures ${offline ? '(OFFLINE)' : '(ONLINE)'} ===\n`);
 
   const allEntries: QuoteEntry[] = [];
   for (const file of files) {
@@ -146,8 +224,11 @@ async function main() {
   let hasFailure = false;
 
   for (const entry of allEntries) {
-    const result = await verifyQuote(entry);
-    const symbol = result.status === 'bestanden' ? '✓' : result.status === 'nicht gefunden' ? '✗' : result.status === 'nicht abrufbar' ? '⚠' : '○';
+    const result = offline
+      ? await verifyQuoteOffline(entry, understandingFixturesDir)
+      : await verifyQuoteOnline(entry);
+
+    const symbol = result.status === 'bestanden' ? '+' : result.status === 'nicht gefunden' ? '-' : result.status === 'nicht abrufbar' ? '!' : 'o';
 
     console.log(`${symbol} ${entry.fixture.split('/').pop()} | ${entry.criterion} | ${result.status}`);
     console.log(`   URL: ${entry.url}`);
@@ -167,14 +248,14 @@ async function main() {
   console.log(`bestanden:      ${counts.bestanden}`);
   console.log(`nicht gefunden: ${counts['nicht gefunden']}`);
   console.log(`nicht abrufbar: ${counts['nicht abrufbar']}`);
-  console.log(`ungeprüft:      ${counts.ungeprueft} (separat gezählt, nicht als bestanden)`);
+  console.log(`ungeprueft:      ${counts.ungeprueft} (separat gezahlt, nicht als bestanden)`);
   console.log(`total:          ${allEntries.length}`);
 
   if (hasFailure) {
     console.log('\n→ Exit 1: mindestens ein Zitat nicht gefunden oder nicht abrufbar');
     process.exitCode = 1;
   } else {
-    console.log('\n→ Exit 0: alle prüfbaren Zitate gefunden');
+    console.log('\n→ Exit 0: alle pruefbaren Zitate gefunden');
     process.exitCode = 0;
   }
 }

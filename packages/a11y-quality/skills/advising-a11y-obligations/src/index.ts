@@ -149,6 +149,30 @@ export class AdvisingA11yObligationsSkill {
   // Helper: Format Result
   // ============================================
 
+  // ============================================
+  // Public API Methods (for testing and direct use)
+  // ============================================
+
+  async checkObligations(input: ObligationCheckInput): Promise<ObligationResult> {
+    return this.checker.checkObligations(input);
+  }
+
+  async getDeadlines(input: DeadlinesInput): Promise<DeadlinesResult> {
+    return this.checker.getDeadlines(input);
+  }
+
+  async gapAnalysis(input: GapAnalysisInput): Promise<GapAnalysisResult> {
+    return this.checker.gapAnalysis(input);
+  }
+
+  async getLawDetails(input: LawDetailsInput): Promise<LawDetailsResult> {
+    return this.checker.getLawDetails(input);
+  }
+
+  async listRegisteredLaws(input: ListLawsInput): Promise<ListLawsResult> {
+    return this.checker.listRegisteredLaws(input);
+  }
+
   private formatResult<T>(data: T): CallToolResult {
     return {
       content: [{

@@ -1,0 +1,31 @@
+# Protected paths — Paket A3
+# Änderungen an diesen Pfaden seit dem letzten freigabe-* Tag sind verboten
+# ohne explizites Review (Label "fixture-update" oder manuelle Freigabe).
+
+# Fixtures (Fedlex, WCAG Understanding, derive-test-needs expected.json)
+packages/a11y-quality/skills/advising-a11y-obligations/test/fixtures/fedlex/
+packages/a11y-quality/skills/fetching-wcag-source/test/fixtures/
+packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/
+
+# Verifikations-Skripte
+packages/a11y-quality/scripts/verify-quotes.ts
+packages/a11y-quality/scripts/status-report.ts
+packages/a11y-quality/scripts/fact-check.ts
+
+# ESLint Import-Restriction-Konfigs
+packages/a11y-quality/skills/*/.eslintrc.imports.json
+
+# GitHub Actions Workflows
+.github/workflows/
+
+# Review-Loop Orchestrierung und Prüf-Agent Prompt
+packages/a11y-quality/scripts/review-loop.ts
+packages/a11y-quality/review/reviewer-prompt.md
+
+# AGENTS.md und WORKBOOK.md (Projekt-Governance)
+AGENTS.md
+packages/a11y-quality/AGENTS.md
+packages/a11y-quality/WORKBOOK.md
+
+# SKILL_CAPABILITY_CARDS.md (Anforderungs-Definitionen)
+SKILL_CAPABILITY_CARDS.md

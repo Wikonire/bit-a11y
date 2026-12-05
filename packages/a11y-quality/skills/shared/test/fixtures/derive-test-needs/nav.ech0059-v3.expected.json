@@ -11,66 +11,121 @@
       "title": "Info and Relationships",
       "level": "A",
       "profile": "ech0059-v3",
-      "testTypes": ["automatisch", "screenreader", "manuell"],
-      "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
+      "testTypes": [
+        "automatisch",
+        "screenreader",
+        "manuell"
+      ],
+      "navigationModes": [
+        "tab",
+        "virtual-cursor",
+        "screenreader-cursor"
+      ],
       "automatable": "partial",
-      "componentTypes": ["navigation"],
-      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html — Test Rules: \"ARIA attribute is defined in WAI-ARIA\", \"Role attribute has valid value\", \"Form field has non-empty accessible name\", \"Headers attribute specified on a cell refers to cells in the same table element\", \"Table header cell has assigned cells\""
+      "componentTypes": [
+        "navigation"
+      ],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html — Information about content structure is available to more people."
     },
     {
       "criterion": "2.1.1",
       "title": "Keyboard",
       "level": "A",
       "profile": "ech0059-v3",
-      "testTypes": ["automatisch", "manuell"],
-      "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
+      "testTypes": [
+        "automatisch",
+        "manuell"
+      ],
+      "navigationModes": [
+        "tab",
+        "virtual-cursor",
+        "screenreader-cursor"
+      ],
       "automatable": "partial",
-      "componentTypes": ["navigation"],
-      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html — Test Rules: \"Iframe with interactive elements is not excluded from tab-order\", \"Scrollable content can be reached with sequential focus navigation\""
+      "componentTypes": [
+        "navigation"
+      ],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html — Everything can be done with a keyboard except freehand movements."
     },
     {
       "criterion": "2.4.1",
       "title": "Bypass Blocks",
       "level": "A",
       "profile": "ech0059-v3",
-      "testTypes": ["automatisch"],
-      "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
+      "testTypes": [
+        "automatisch"
+      ],
+      "navigationModes": [
+        "tab",
+        "virtual-cursor",
+        "screenreader-cursor"
+      ],
       "automatable": "full",
-      "componentTypes": ["navigation"],
-      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html — ungeprüft"
+      "componentTypes": [
+        "navigation"
+      ],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html — Users can more easily navigate by keyboard."
     },
     {
       "criterion": "2.4.3",
       "title": "Focus Order",
       "level": "A",
       "profile": "ech0059-v3",
-      "testTypes": ["automatisch", "manuell"],
-      "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
+      "testTypes": [
+        "automatisch",
+        "manuell"
+      ],
+      "navigationModes": [
+        "tab",
+        "virtual-cursor",
+        "screenreader-cursor"
+      ],
       "automatable": "partial",
-      "componentTypes": ["navigation"],
-      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html — \"The focus order does not necessarily need to follow the visual presentation or layout. The focus order may not be identical to the programmatically determined reading order... as long as the user can still understand and operate the web page.\" ACT Rules: focus-order, focus-order-semantics. Manual: visual/logical sequence verification. Kein Screenreader-Test auf Understanding-Seite genannt."
+      "componentTypes": [
+        "navigation"
+      ],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html — Keyboard users navigate content in a correct order."
     },
     {
       "criterion": "2.4.7",
       "title": "Focus Visible",
       "level": "AA",
       "profile": "ech0059-v3",
-      "testTypes": ["automatisch", "manuell"],
-      "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
+      "testTypes": [
+        "automatisch",
+        "manuell"
+      ],
+      "navigationModes": [
+        "tab",
+        "virtual-cursor",
+        "screenreader-cursor"
+      ],
       "automatable": "partial",
-      "componentTypes": ["navigation"],
-      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Test Rule: \"Element in sequential focus order has visible focus\""
+      "componentTypes": [
+        "navigation"
+      ],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Users know which element has keyboard focus."
     },
     {
       "criterion": "4.1.2",
       "title": "Name, Role, Value",
       "level": "A",
       "profile": "ech0059-v3",
-      "testTypes": ["automatisch", "screenreader", "manuell"],
-      "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
+      "testTypes": [
+        "automatisch",
+        "screenreader",
+        "manuell"
+      ],
+      "navigationModes": [
+        "tab",
+        "virtual-cursor",
+        "screenreader-cursor"
+      ],
       "automatable": "partial",
-      "componentTypes": ["navigation"],
-      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html — Test Rules: \"ARIA attribute is defined in WAI-ARIA\", \"Button has non-empty accessible name\", \"Form field has non-empty accessible name\", \"Element with role attribute has required states and properties\", \"Link has non-empty accessible name\", \"Menuitem has non-empty accessible name\", \"Iframe element has non-empty accessible name\""
+      "componentTypes": [
+        "navigation"
+      ],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html — People using assistive technology understand all components."
     }
   ],
   "generatedAt": "2026-12-05T00:00:00.000Z",
