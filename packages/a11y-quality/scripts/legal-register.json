@@ -29,14 +29,14 @@
     "srNumber": "172.019",
     "articleNumber": "3 Abs. 4",
     "title": "EMBAG Art. 3 Abs. 4 - Barrierefreie E-Government-Dienste",
-    "url": null,
+    "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2023/682/20270101/de/pdf-a/fedlex-data-admin-ch-eli-cc-2023-682-20270101-de-pdf-a.pdf",
     "source": "fedlex",
-    "verified": false,
-    "retrievedAt": "2025-06-15",
-    "note": "SR 172.019 EMBAG - E-Government-Gesetz. URL: null (Platzhalter 1234_5678_9012 entfernt). Fedlex-URL muss via SPARQL ermittelt werden. Lokaler PDF-Fixture vorgesehen: fedlex/embag_172.019.pdf.",
-    "localPdfPath": "fedlex/embag_172.019.pdf",
-    "localPdfRetrievedAt": "2025-06-15",
-    "localPdfSha256": ""
+    "verified": true,
+    "retrievedAt": "2025-12-06",
+    "note": "SR 172.019 EMBAG - E-Government-Gesetz. Art. 3 Abs. 4. Verifiziert via SPARQL (ELI: https://fedlex.data.admin.ch/eli/cc/2023/682) und PDF-Text-Extraktion. Titel, Nummer, Artikel im PDF bestätigt.",
+    "localPdfPath": "fedlex/embag_20270101.pdf",
+    "localPdfRetrievedAt": "2025-12-06",
+    "localPdfSha256": "a6236797c1727cc6992b5e76f5cdccb08729f50232b659d4a9ed9a9fc0084395"
   },
   {
     "srNumber": "172.019.1",
