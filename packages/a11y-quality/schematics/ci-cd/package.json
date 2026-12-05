@@ -1,0 +1,30 @@
+{
+  "name": "@bit-a11y/ci-cd-schematic",
+  "version": "0.1.0",
+  "description": "CI/CD Schematic for Three-Tier Accessibility Testing (Tier 3b mandatory)",
+  "schematics": "./collection.json",
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "ci-cd",
+    "schematic",
+    "three-tier",
+    "wcag"
+  ],
+  "author": "bit-a11y Team",
+  "license": "MIT",
+  "dependencies": {
+    "@angular-devkit/core": "^17.0.0",
+    "@angular-devkit/schematics": "^17.0.0",
+    "@schematics/angular": "^17.0.0",
+    "typescript": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "ts-node": "^10.9.0"
+  },
+  "scripts": {
+    "validate:templates": "./scripts/validate-templates.sh",
+    "build": "tsc --noEmit"
+  }
+}

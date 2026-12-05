@@ -1,0 +1,19 @@
+{
+  "scripts": {
+    "a11y:tier1": "tsx packages/a11y-quality/scripts/run-checks.ts --config .a11yrc.json --suite tier1 --output earl-tier1.json --tags wcag2aa,wcag21aa --browsers <%= playwrightBrowsers.join(',') %> --fail-on <%= tier1FailOn.join(',') %>",
+    "a11y:tier1:report": "tsx packages/a11y-quality/scripts/record-earl.ts report --input earl-tier1.json --output-dir reports/tier1 --format html,json",
+    "a11y:tier1:factcheck": "tsx packages/a11y-quality/scripts/fact-check.ts --earl earl-tier1.json --fail-on <%= tier1FailOn.join(',') %>",
+    "a11y:tier2:nvda": "tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts run --sr nvda --browser chrome --config .a11yrc.json --suite tier2 --output earl-tier2-nvda.json",
+    "a11y:tier2:voiceover": "tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts run --sr voiceover --browser safari --config .a11yrc.json --suite tier2 --output earl-tier2-voiceover.json",
+    "a11y:tier2:orca": "tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts run --sr orca --browser firefox --config .a11yrc.json --suite tier2 --output earl-tier2-orca.json",
+    "a11y:tier2:compare": "tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts compare --current earl-tier2-${SR}.json --baseline packages/a11y-quality/skills/checking-screen-reader-support/baselines/${SR}.yaml --output baseline-report-${SR}.json",
+    "a11y:tier3a": "./scripts/ci/tier3a-checklist.sh --feature \"${FEATURE_NAME}\" --sprint \"${SPRINT_NUMBER}\" --config .a11yrc.json --journeys \"<%= tier3aJourneys.join(',') %>\" --output earl-tier3a.json",
+    "a11y:tier3b": "./scripts/ci/tier3b-contract.sh --feature \"${FEATURE_NAME}\" --release \"${RELEASE_VERSION}\" --config .a11yrc.json --pool \"<%= expertPool %>\" --min-experts <%= minExperts %> --compensation \"<%= compensationModel %>\"",
+    "a11y:triage": "tsx scripts/a11y-triage.ts",
+    "a11y:validate-output": "accessible-cli-output validate --file",
+    "a11y:story:extend": "tsx -e \"import { AccessibleStoryWriter } from './packages/a11y-quality/skills/accessible-story-writer/src/index.js'; const w = new AccessibleStoryWriter(); const r = await w.extend({ story: await import('fs/promises').then(f => f.readFile(process.argv[2], 'utf-8')), personas: ['screen_reader_user', 'keyboard_only_user', 'low_vision_user', 'cognitive_disability_user', 'motor_impairment_user', 'deaf_hoh_user'] }); console.log(JSON.stringify(r, null, 2))\"",
+    "a11y:story:review": "tsx -e \"import { AccessibleStoryWriter } from './packages/a11y-quality/skills/accessible-story-writer/src/index.js'; const w = new AccessibleStoryWriter(); const r = await w.review({ story: await import('fs/promises').then(f => f.readFile(process.argv[2], 'utf-8')), personas: ['screen_reader_user', 'keyboard_only_user', 'low_vision_user', 'cognitive_disability_user', 'motor_impairment_user', 'deaf_hoh_user'] }); console.log(JSON.stringify(r, null, 2))\"",
+    "a11y:story:fix": "tsx -e \"import { AccessibleStoryWriter } from './packages/a11y-quality/skills/accessible-story-writer/src/index.js'; const w = new AccessibleStoryWriter(); const r = await w.fix({ story: await import('fs/promises').then(f => f.readFile(process.argv[2], 'utf-8')), personas: ['screen_reader_user', 'keyboard_only_user', 'low_vision_user', 'cognitive_disability_user', 'motor_impairment_user', 'deaf_hoh_user'] }); console.log(JSON.stringify(r, null, 2))\"",
+    "a11y:story:validate": "tsx -e \"import { AccessibleStoryWriter } from './packages/a11y-quality/skills/accessible-story-writer/src/index.js'; const w = new AccessibleStoryWriter(); const r = await w.validate({ story: await import('fs/promises').then(f => f.readFile(process.argv[2], 'utf-8')), existingACs: [] }, [], { tier1: true, tier2: true, tier3a: true, tier3b: true }); console.log(JSON.stringify(r, null, 2))\""
+  }
+}

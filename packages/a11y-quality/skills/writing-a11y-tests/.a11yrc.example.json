@@ -1,0 +1,56 @@
+{
+  "output": {
+    "baseDir": "tests/a11y",
+    "testsDir": "tests",
+    "snapshotsDir": "snapshots",
+    "journeysDir": "journeys",
+    "vsrDir": "vsr",
+    "earlDir": "earl-reports"
+  },
+  "vsr": {
+    "enabled": true,
+    "separateFile": true,
+    "inlineSteps": true,
+    "screenreader": "vsr",
+    "generateJourneyVSR": true,
+    "generateSeparateVSRFile": true,
+    "includePhraseAssertions": true
+  },
+  "snapshot": {
+    "enabled": true,
+    "requireApproval": true,
+    "directory": "snapshots/aria"
+  },
+  "axe": {
+    "tags": ["wcag2aa", "wcag21aa", "wcag22aa"]
+  },
+  "project": {
+    "componentLibrary": "custom"
+  },
+  "viewports": [
+    { "name": "desktop", "width": 1280, "height": 720 },
+    { "name": "tablet", "width": 768, "height": 1024 },
+    { "name": "mobile", "width": 375, "height": 667 }
+  ],
+  "wcag": {
+    "version": "2.2",
+    "level": "AA"
+  },
+  "ci": {
+    "failOnViolations": false,
+    "failOnNewViolations": true
+  },
+  "generator": {
+    "includeFocusOrderTest": true,
+    "includeReflowTest": true,
+    "includeFocusVisibleTest": true,
+    "includeAriaSnapshotTest": true,
+    "testTimeout": 30000
+  },
+  "selectorValidation": {
+    "enabled": true,
+    "failOnInvalid": false,
+    "runtimeCheck": true,
+    "customHeuristics": []
+  }
+}

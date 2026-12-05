@@ -1,0 +1,72 @@
+{
+  "version": "1.0",
+  "component": {
+    "name": "navigation.component",
+    "role": "navigation",
+    "filePath": "src/app/navigation.component.ts"
+  },
+  "testNeeds": [
+    {
+      "criterion": "1.3.1",
+      "title": "Info and Relationships",
+      "level": "A",
+      "profile": "ech0059-v3",
+      "testTypes": ["automatisch", "screenreader", "manuell"],
+      "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
+      "automatable": "partial",
+      "componentTypes": ["navigation"]
+    },
+    {
+      "criterion": "2.1.1",
+      "title": "Keyboard",
+      "level": "A",
+      "profile": "ech0059-v3",
+      "testTypes": ["automatisch", "manuell"],
+      "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
+      "automatable": "partial",
+      "componentTypes": ["navigation"]
+    },
+    {
+      "criterion": "2.4.1",
+      "title": "Bypass Blocks",
+      "level": "A",
+      "profile": "ech0059-v3",
+      "testTypes": ["automatisch"],
+      "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
+      "automatable": "full",
+      "componentTypes": ["navigation"]
+    },
+    {
+      "criterion": "2.4.3",
+      "title": "Focus Order",
+      "level": "A",
+      "profile": "ech0059-v3",
+      "testTypes": ["automatisch", "screenreader"],
+      "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
+      "automatable": "partial",
+      "componentTypes": ["navigation"]
+    },
+    {
+      "criterion": "2.4.7",
+      "title": "Focus Visible",
+      "level": "AA",
+      "profile": "ech0059-v3",
+      "testTypes": ["automatisch", "manuell"],
+      "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
+      "automatable": "partial",
+      "componentTypes": ["navigation"]
+    },
+    {
+      "criterion": "4.1.2",
+      "title": "Name, Role, Value",
+      "level": "A",
+      "profile": "ech0059-v3",
+      "testTypes": ["automatisch", "screenreader", "manuell"],
+      "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
+      "automatable": "partial",
+      "componentTypes": ["navigation"]
+    }
+  ],
+  "generatedAt": "2026-12-05T00:00:00.000Z",
+  "profile": "ech0059-v3"
+}

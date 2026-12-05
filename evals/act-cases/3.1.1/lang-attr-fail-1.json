@@ -1,0 +1,8 @@
+{
+  "ruleId": "5b7ae0",
+  "testCaseId": "fail-1",
+  "html": "<html lang=\"fr\" xml:lang=\"en\"></html>",
+  "expected": "failed",
+  "description": "html element has different primary language subtags for lang and xml:lang attributes",
+  "wcagCriterion": "3.1.1"
+}

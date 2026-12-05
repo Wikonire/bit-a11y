@@ -1,0 +1,8 @@
+{
+  "ruleId": "c4a8a4",
+  "testCaseId": "fail-1",
+  "html": "<html lang=\"en\"><head><title>Apple harvesting season</title></head><body><p>Clementines will be ready to harvest from late October through February.</p></body></html>",
+  "expected": "failed",
+  "description": "Title element does not describe the content of the document",
+  "wcagCriterion": "2.4.2"
+}

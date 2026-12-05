@@ -1,0 +1,147 @@
+{
+  "generatedAt": "2026-12-05T15:59:22.438Z",
+  "wcagBaseline": [
+    "1.1.1",
+    "1.3.1",
+    "1.4.3",
+    "2.1.1",
+    "2.4.1",
+    "2.4.3",
+    "2.4.7",
+    "3.3.1",
+    "3.3.2",
+    "4.1.2"
+  ],
+  "totalAssertions": 6,
+  "summary": {
+    "total": 6,
+    "automatic": 6,
+    "manual": 0,
+    "screenreader": 0,
+    "untested": 4,
+    "byCriterion": {
+      "1.1.1": {
+        "automatic": 1,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "1.3.1": {
+        "automatic": 0,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "1.4.3": {
+        "automatic": 1,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "2.1.1": {
+        "automatic": 1,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "2.4.1": {
+        "automatic": 0,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "2.4.3": {
+        "automatic": 0,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "2.4.7": {
+        "automatic": 1,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "3.3.1": {
+        "automatic": 1,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "3.3.2": {
+        "automatic": 0,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "4.1.2": {
+        "automatic": 1,
+        "manual": 0,
+        "screenreader": 0
+      }
+    }
+  },
+  "matrix": [
+    {
+      "criterion": "1.1.1",
+      "coverageType": "automatic",
+      "automatic": 1,
+      "manual": 0,
+      "screenreader": 0
+    },
+    {
+      "criterion": "1.3.1",
+      "coverageType": "untested",
+      "automatic": 0,
+      "manual": 0,
+      "screenreader": 0
+    },
+    {
+      "criterion": "1.4.3",
+      "coverageType": "automatic",
+      "automatic": 1,
+      "manual": 0,
+      "screenreader": 0
+    },
+    {
+      "criterion": "2.1.1",
+      "coverageType": "automatic",
+      "automatic": 1,
+      "manual": 0,
+      "screenreader": 0
+    },
+    {
+      "criterion": "2.4.1",
+      "coverageType": "untested",
+      "automatic": 0,
+      "manual": 0,
+      "screenreader": 0
+    },
+    {
+      "criterion": "2.4.3",
+      "coverageType": "untested",
+      "automatic": 0,
+      "manual": 0,
+      "screenreader": 0
+    },
+    {
+      "criterion": "2.4.7",
+      "coverageType": "automatic",
+      "automatic": 1,
+      "manual": 0,
+      "screenreader": 0
+    },
+    {
+      "criterion": "3.3.1",
+      "coverageType": "automatic",
+      "automatic": 1,
+      "manual": 0,
+      "screenreader": 0
+    },
+    {
+      "criterion": "3.3.2",
+      "coverageType": "untested",
+      "automatic": 0,
+      "manual": 0,
+      "screenreader": 0
+    },
+    {
+      "criterion": "4.1.2",
+      "coverageType": "automatic",
+      "automatic": 1,
+      "manual": 0,
+      "screenreader": 0
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "a11y-quality-accessibility-statement",
+  "title": "Accessibility Statement Schematic",
+  "type": "object",
+  "description": "Generates ACCESSIBILITY.md for GitHub accessibility statements (https://github.com/orgs/community/discussions/45554)",
+  "properties": {
+    "organizationName": {
+      "type": "string",
+      "description": "Name of the organization or project",
+      "default": "BIT/FOITT"
+    },
+    "projectName": {
+      "type": "string",
+      "description": "Name of the project or application",
+      "default": "a11y-quality"
+    },
+    "contactEmail": {
+      "type": "string",
+      "description": "Email for accessibility feedback",
+      "default": "accessibility@bit.admin.ch"
+    },
+    "contactUrl": {
+      "type": "string",
+      "description": "URL for accessibility feedback form",
+      "default": "https://www.bit.admin.ch/accessibility-feedback"
+    },
+    "wcagVersion": {
+      "type": "string",
+      "enum": ["2.1", "2.2"],
+      "description": "WCAG version targeted",
+      "default": "2.2"
+    },
+    "wcagLevel": {
+      "type": "string",
+      "enum": ["A", "AA", "AAA"],
+      "description": "WCAG conformance level",
+      "default": "AA"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["full", "partial", "non-conformant"],
+      "description": "Conformance status",
+      "default": "partial"
+    },
+    "lastAuditDate": {
+      "type": "string",
+      "description": "Date of last accessibility audit (YYYY-MM-DD)",
+      "default": "2026-01-15"
+    },
+    "auditor": {
+      "type": "string",
+      "description": "Who performed the audit",
+      "default": "Internal audit with paid disabled experts"
+    },
+    "knownIssues": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Known accessibility barriers",
+      "default": [
+        "Some complex data visualizations lack full keyboard navigation",
+        "Live region announcements may be inconsistent in dynamic content",
+        "Third-party embedded content may not meet WCAG criteria"
+      ]
+    },
+    "remediationTimeline": {
+      "type": "string",
+      "description": "Timeline for fixing known issues",
+      "default": "Ongoing - fixes prioritized by user impact"
+    },
+    "testingMethodology": {
+      "type": "string",
+      "description": "How accessibility is tested",
+      "default": "Three-tier: Automated (axe-core/VSR every commit), Screen readers (NVDA/VoiceOver/Orca nightly), Manual (paid disabled experts pre-release)"
+    },
+    "technologies": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Technologies used",
+      "default": ["HTML5", "CSS3", "JavaScript/TypeScript", "WAI-ARIA 1.2"]
+    },
+    "supportedEnvironments": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Supported browser/screen reader combinations",
+      "default": [
+        "NVDA 2024+ with Firefox/Chrome on Windows 10/11",
+        "VoiceOver with Safari on macOS 14+/iOS 17+",
+        "Orca with Firefox on Ubuntu 22.04+/24.04+"
+      ]
+    },
+    "forceOverwrite": {
+      "type": "boolean",
+      "description": "Overwrite existing files if they exist",
+      "default": false
+    },
+    "skipExisting": {
+      "type": "boolean",
+      "description": "Skip generation of files that already exist",
+      "default": false
+    }
+  },
+  "required": []
+}

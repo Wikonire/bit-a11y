@@ -1,0 +1,8 @@
+{
+  "ruleId": "46ca7f",
+  "testCaseId": "fail-1",
+  "html": "<nav role=\"presentation\" aria-label=\"global\"><a href=\"https://act-rules.github.io/\" aria-label=\"ACT rules\">ACT rules</a></nav>",
+  "expected": "failed",
+  "description": "nav element marked as decorative through role but has non-empty aria-label causing it to be included in accessibility tree",
+  "wcagCriterion": "1.1.1"
+}

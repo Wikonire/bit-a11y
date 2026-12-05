@@ -1,0 +1,35 @@
+{
+  "id": "govuk-contact-form",
+  "name": "GOV.UK Contact Form",
+  "description": "Contact form page with known accessibility errors injected",
+  "htmlFile": "govuk-contact-form.html",
+  "injectedErrors": [
+    {
+      "id": "missing-alt-informative-image",
+      "wcagCriterion": "1.1.1",
+      "axeRuleId": "image-alt",
+      "selector": "img[src*='govuk-logo']",
+      "description": "Informative image (GOV.UK logo) missing alt text",
+      "severity": "critical",
+      "category": "missing-alt"
+    },
+    {
+      "id": "missing-label-email-input",
+      "wcagCriterion": "1.3.1",
+      "axeRuleId": "label",
+      "selector": "input#email",
+      "description": "Email input has no label, only placeholder attribute",
+      "severity": "critical",
+      "category": "missing-label"
+    },
+    {
+      "id": "low-contrast-button-text",
+      "wcagCriterion": "1.4.3",
+      "axeRuleId": "color-contrast",
+      "selector": "button.govuk-button",
+      "description": "Button text color #666 on background #005ea5 has insufficient contrast ratio",
+      "severity": "serious",
+      "category": "contrast"
+    }
+  ]
+}

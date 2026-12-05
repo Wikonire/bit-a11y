@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint (import restrictions)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Lint all skills
+        run: |
+          for skill in packages/a11y-quality/skills/*/; do
+            if [ -f "$skill/package.json" ] && [ -f "$skill/.eslintrc.json" ]; then
+              echo "Linting $skill"
+              (cd "$skill" && npx eslint src --max-warnings=0) || exit 1
+            fi
+          done
+      - name: Lint shared package
+        run: |
+          cd packages/a11y-quality/skills/shared && npx eslint src --max-warnings=0
+
+  build:
+    name: Build all packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build --workspaces --if-present
+
+  test:
+    name: Run tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Test shared package (deriveTestNeeds Eval)
+        run: |
+          cd packages/a11y-quality/skills/shared && npx vitest run
+      - name: Test all skills
+        run: |
+          for skill in packages/a11y-quality/skills/*/; do
+            if [ -f "$skill/package.json" ] && [ -f "$skill/vitest.config.ts" ]; then
+              echo "Testing $skill"
+              (cd "$skill" && npx vitest run) || exit 1
+            fi
+          done
+
+  import-restrictions:
+    name: Check import restrictions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Verify B1/B5 independence (writing-a11y-tests)
+        run: |
+          cd packages/a11y-quality/skills/writing-a11y-tests && npx eslint src --rule 'no-restricted-imports: error'
+      - name: Verify shared does not import main package
+        run: |
+          cd packages/a11y-quality/skills/shared && npx eslint src --rule 'no-restricted-imports: error'

@@ -1,0 +1,8 @@
+{
+  "ruleId": "link-purpose",
+  "testCaseId": "fail-1",
+  "html": "<html><body><p>Click <a href=\"/page\">here</a> for more info</p></body></html>",
+  "expected": "failed",
+  "description": "Link text 'here' does not describe the purpose of the link",
+  "wcagCriterion": "2.4.4"
+}

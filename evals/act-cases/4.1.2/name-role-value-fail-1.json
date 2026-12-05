@@ -1,0 +1,8 @@
+{
+  "ruleId": "4b1c6c",
+  "testCaseId": "fail-1",
+  "html": "<html lang=\"en\"><iframe title=\"List of Contributors\" src=\"/test-assets/iframe-unique-name-4b1c6c/page-one.html\"> </iframe><iframe title=\"List of Contributors\" src=\"/test-assets/iframe-unique-name-4b1c6c/page-two.html\"> </iframe></html>",
+  "expected": "failed",
+  "description": "Two iframe elements with same accessible name but don't embed equivalent resources",
+  "wcagCriterion": "4.1.2"
+}

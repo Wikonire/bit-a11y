@@ -1,0 +1,269 @@
+/**
+ * @bit-a11y/accessible-cli-output
+ * CLI entry point for accessible CLI output skill
+ */
+
+import { Command } from 'commander';
+import { createAccessibleCLIOutputSkill } from '../index.js';
+import type { Finding, ProgressInfo, SummaryInfo } from '../types.js';
+
+const program = new Command();
+
+program
+  .name('accessible-cli-output')
+  .description('Format and validate screenreader-accessible CLI output')
+  .version('0.1.0');
+
+program
+  .command('validate')
+  .description('Validate CLI output against accessibility rules')
+  .option('--file <path>', 'File to validate (default: stdin)')
+  .option('--sr-mode', 'Force screenreader mode', false)
+  .action(async (options) => {
+    const skill = createAccessibleCLIOutputSkill();
+
+    let text = '';
+    if (options.file) {
+      const { readFile } = await import('fs/promises');
+      text = await readFile(options.file, 'utf-8');
+    } else {
+      // Read from stdin
+      const chunks: Buffer[] = [];
+      for await (const chunk of process.stdin) {
+        chunks.push(chunk);
+      }
+      text = Buffer.concat(chunks).toString('utf-8');
+    }
+
+    const result = await skill.validateOutputTool({ text, config: { screenReaderMode: options.srMode } });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      const data = JSON.parse(content.text);
+      console.log(skill.formatValidationResult(data));
+    }
+  });
+
+program
+  .command('format-finding')
+  .description('Format a single finding as accessible line')
+  .requiredOption('--rule <name>', 'Rule name (e.g., color-contrast)')
+  .requiredOption('--wcag <criterion>', 'WCAG criterion (e.g., 1.4.3)')
+  .requiredOption('--level <level>', 'Conformance level', 'AA')
+  .requiredOption('--element <selector>', 'Element selector (e.g., #submit)')
+  .requiredOption('--url <url>', 'Page URL')
+  .requiredOption('--severity <level>', 'Severity', 'critical')
+  .option('--message <msg>', 'Additional message')
+  .option('--next-step <step>', 'Next step for remediation')
+  .action(async (options) => {
+    const skill = createAccessibleCLIOutputSkill();
+
+    const finding: Finding = {
+      rule: options.rule,
+      wcag: options.wcag,
+      level: options.level as any,
+      element: options.element,
+      url: options.url,
+      severity: options.severity as any,
+      message: options.message,
+      nextStep: options.nextStep,
+    };
+
+    const result = await skill.formatFindingTool({ finding });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      const data = JSON.parse(content.text);
+      for (const line of data.lines) {
+        console.log(line);
+      }
+    }
+  });
+
+program
+  .command('format-progress')
+  .description('Format progress line')
+  .requiredOption('--current <n>', 'Current step', '1')
+  .requiredOption('--total <n>', 'Total steps', '10')
+  .requiredOption('--url <url>', 'Current URL')
+  .option('--label <label>', 'Optional label')
+  .action(async (options) => {
+    const skill = createAccessibleCLIOutputSkill();
+
+    const progress: ProgressInfo = {
+      current: parseInt(options.current, 10),
+      total: parseInt(options.total, 10),
+      url: options.url,
+      label: options.label,
+    };
+
+    const result = await skill.formatProgressTool({ progress });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      const data = JSON.parse(content.text);
+      for (const line of data.lines) {
+        console.log(line);
+      }
+    }
+  });
+
+program
+  .command('format-summary')
+  .description('Format summary line')
+  .requiredOption('--total <n>', 'Total findings', '0')
+  .requiredOption('--critical <n>', 'Critical count', '0')
+  .requiredOption('--high <n>', 'High count', '0')
+  .requiredOption('--medium <n>', 'Medium count', '0')
+  .requiredOption('--low <n>', 'Low count', '0')
+  .option('--info <n>', 'Info count', '0')
+  .option('--report <path>', 'Report file path')
+  .action(async (options) => {
+    const skill = createAccessibleCLIOutputSkill();
+
+    const summary: SummaryInfo = {
+      total: parseInt(options.total, 10),
+      critical: parseInt(options.critical, 10),
+      high: parseInt(options.high, 10),
+      medium: parseInt(options.medium, 10),
+      low: parseInt(options.low, 10),
+      info: parseInt(options.info, 10),
+      reportPath: options.report,
+    };
+
+    const result = await skill.formatSummaryTool({ summary });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      const data = JSON.parse(content.text);
+      for (const line of data.lines) {
+        console.log(line);
+      }
+    }
+  });
+
+program
+  .command('json')
+  .description('Generate JSON report from findings')
+  .requiredOption('--input <file>', 'Input findings JSON file')
+  .option('--output <file>', 'Output JSON file (default: stdout)')
+  .option('--tool <name>', 'Tool name', 'bit-a11y')
+  .option('--version <ver>', 'Tool version', '0.1.0')
+  .action(async (options) => {
+    const skill = createAccessibleCLIOutputSkill();
+
+    const { readFile, writeFile } = await import('fs/promises');
+    const input = JSON.parse(await readFile(options.input, 'utf-8'));
+    const findings = input.findings || input;
+    const summary = input.summary || {
+      total: findings.length,
+      critical: findings.filter((f: Finding) => f.severity === 'critical').length,
+      high: findings.filter((f: Finding) => f.severity === 'high').length,
+      medium: findings.filter((f: Finding) => f.severity === 'medium').length,
+      low: findings.filter((f: Finding) => f.severity === 'low').length,
+      info: findings.filter((f: Finding) => f.severity === 'info').length,
+    };
+
+    const result = await skill.generateJSONReportTool({ findings, summary, tool: options.tool, version: options.version });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      const json = content.text;
+      if (options.output) {
+        await writeFile(options.output, json, 'utf-8');
+        console.log(`JSON report written to ${options.output}`);
+      } else {
+        console.log(json);
+      }
+    }
+  });
+
+program
+  .command('html')
+  .description('Generate accessible HTML report from findings')
+  .requiredOption('--input <file>', 'Input findings JSON file')
+  .option('--output <file>', 'Output HTML file (default: stdout)')
+  .option('--title <title>', 'Report title', 'Accessibility Report')
+  .option('--lang <code>', 'Language code', 'de')
+  .action(async (options) => {
+    const skill = createAccessibleCLIOutputSkill();
+
+    const { readFile, writeFile } = await import('fs/promises');
+    const input = JSON.parse(await readFile(options.input, 'utf-8'));
+    const findings = input.findings || input;
+    const summary = input.summary || {
+      total: findings.length,
+      critical: findings.filter((f: Finding) => f.severity === 'critical').length,
+      high: findings.filter((f: Finding) => f.severity === 'high').length,
+      medium: findings.filter((f: Finding) => f.severity === 'medium').length,
+      low: findings.filter((f: Finding) => f.severity === 'low').length,
+      info: findings.filter((f: Finding) => f.severity === 'info').length,
+    };
+
+    const result = await skill.generateHTMLReportTool({
+      findings,
+      summary,
+      options: { title: options.title, lang: options.lang },
+    });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      const html = content.text;
+      if (options.output) {
+        await writeFile(options.output, html, 'utf-8');
+        console.log(`HTML report written to ${options.output}`);
+      } else {
+        console.log(html);
+      }
+    }
+  });
+
+program
+  .command('detect-tty')
+  .description('Detect TTY and color preferences')
+  .action(async () => {
+    const skill = createAccessibleCLIOutputSkill();
+
+    const result = await skill.detectTTYTool({});
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      console.log(content.text);
+    }
+  });
+
+program
+  .command('env-color-prefs')
+  .description('Get environment color preferences')
+  .action(async () => {
+    const skill = createAccessibleCLIOutputSkill();
+
+    const result = await skill.getEnvColorPrefsTool({});
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      console.log(content.text);
+    }
+  });
+
+program
+  .command('output-schema')
+  .description('Get JSON Schema for output structures (Recommendation 3: Document output structure)')
+  .option('--schema <name>', 'Schema name (finding, progress, summary, jsonReport, validationResult)')
+  .option('--list', 'List available schemas')
+  .action(async (options) => {
+    const skill = createAccessibleCLIOutputSkill();
+
+    if (options.list) {
+      const result = await skill.getOutputSchemaTool({});
+      const content = result.content[0];
+      if (content && 'text' in content) {
+        const schemas = JSON.parse(content.text);
+        console.log('Available output schemas:');
+        for (const name of Object.keys(schemas)) {
+          console.log(`  ${name}`);
+        }
+      }
+      return;
+    }
+
+    const result = await skill.getOutputSchemaTool({ schema: options.schema });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      console.log(content.text);
+    }
+  });
+
+program.parse();

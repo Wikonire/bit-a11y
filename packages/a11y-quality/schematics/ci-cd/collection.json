@@ -1,0 +1,11 @@
+{
+  "$schema": "../node_modules/@angular-devkit/schematics/collection-schema.json",
+  "schematics": {
+    "ci-cd": {
+      "description": "Generates Three-Tier Accessibility CI/CD pipeline (Tier 3b mandatory)",
+      "factory": "./index#ciCdSchematic",
+      "schema": "./schema.json",
+      "aliases": ["accessibility-pipeline"]
+    }
+  }
+}

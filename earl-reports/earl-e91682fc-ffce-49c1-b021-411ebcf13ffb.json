@@ -1,0 +1,16 @@
+{
+  "@context": "http://www.w3.org/ns/earl#",
+  "@type": "Report",
+  "assertions": [],
+  "generatedAt": "2026-12-05T13:05:07.662Z",
+  "generatedBy": {
+    "@type": "Agent",
+    "name": "@bit-a11y/a11y-quality",
+    "type": "Software",
+    "version": "0.1.0",
+    "homepage": "https://github.com/bit-a11y/a11y-quality"
+  },
+  "toolVersions": {},
+  "commit": "bc5e4336296eca87a7ba308a83bdf95f15dbb34c",
+  "branch": "main"
+}

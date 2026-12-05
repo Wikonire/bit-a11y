@@ -1,0 +1,8 @@
+{
+  "ruleId": "09o5cg",
+  "testCaseId": "fail-1",
+  "html": "<p style=\"color: #666; background: white;\">Some text in English</p>",
+  "expected": "failed",
+  "description": "Light gray text has contrast ratio of 5.7:1 on white background (fails 1.4.6 but may pass 1.4.3)",
+  "wcagCriterion": "1.4.3"
+}

@@ -1,0 +1,527 @@
+/**
+ * @bit-a11y/advising-a11y-obligations
+ * Configuration and mappings for legal obligation checking
+ * 
+ * KORRIGIERT (K-02, K-03):
+ * - BehiG Art. 14 Abs. 2 (SR 151.3) — Web-Zugänglichkeitspflicht (nicht Art. 8)
+ * - BehiV Art. 10 (SR 151.31) — Verordnungsbestimmung
+ * - EMBAG Art. 3 Abs. 4 (SR 172.019) — E-Government-Zugänglichkeit
+ * - W013 v1.0 (2026-01-01) — **UNGEPRÜFT** (Bundeskanzlei-Folien: 11.12.2025)
+ * - DigiV SR 172.019.1 Art. 40 — **UNGEPRÜFT**
+ * - IVG, KVG, BESA, HMiV GESTRICHEN (kein Bezug zu Web-Barrierefreiheit)
+ * - Kantonale Gesetze: KEINE Fedlex-Links, Verweis auf kantonale Sammlungen/LexFind
+ */
+
+import type {
+  AdvisingConfig,
+  LawArticleMapping,
+  DeadlineMapping,
+  CantonalLawMapping,
+  OrganizationType,
+  ProjectType,
+  ProjectScope,
+} from './types.js';
+
+import { DEFAULT_ADVISING_CONFIG } from './types.js';
+
+export { DEFAULT_ADVISING_CONFIG };
+export type { AdvisingConfig };
+export type { OrganizationType, ProjectType, ProjectScope } from './types.js';
+
+// ============================================
+// Law to Article Mappings
+// ============================================
+
+export const LAW_ARTICLE_MAPPINGS: LawArticleMapping[] = [
+  // BehiG (Behindertengleichstellungsgesetz) - SR 151.3
+  // KORREKTUR: Art. 8 ist Rechtsanspruch, nicht Pflicht. Web-Pflicht = Art. 14 Abs. 2
+  {
+    srNumber: '151.3',
+    articleNumber: '14 Abs. 2',
+    requirement: 'mandatory',
+    wcagCriteria: ['1.1.1', '1.2.1', '1.3.1', '1.4.3', '2.1.1', '2.4.3', '2.4.6', '3.1.1', '3.2.1', '4.1.2'],
+    appliesTo: ['bund', 'kanton', 'gemeinde', 'oeffentliches-unternehmen'],
+    projectTypes: ['new', 'existing', 'redesign'],
+    scopes: ['website', 'webapp', 'mobile', 'document', 'kiosk'],
+    note: 'Web-Zugänglichkeitspflicht für öffentliche Stellen (Art. 14 Abs. 2 BehiG). Art. 8 BehiG ist Rechtsanspruch, keine behördliche Pflicht.',
+  },
+
+  // BehiV (Behindertengleichstellungsverordnung) - SR 151.31
+  {
+    srNumber: '151.31',
+    articleNumber: '10',
+    requirement: 'mandatory',
+    wcagCriteria: ['1.1.1', '1.2.1', '1.3.1', '1.4.3', '2.1.1', '2.4.3', '2.4.6', '3.1.1', '3.2.1', '4.1.2'],
+    appliesTo: ['bund', 'kanton', 'gemeinde', 'oeffentliches-unternehmen'],
+    projectTypes: ['new', 'existing', 'redesign'],
+    scopes: ['website', 'webapp', 'mobile', 'document'],
+    note: 'Konkrete Anforderungen an Web-Zugänglichkeit in der Verordnung (BehiV Art. 10).',
+  },
+
+  // EMBAG (E-Government-Gesetz) - SR 172.019
+  // KORREKTUR: SR 172.019 (nicht 172.010.1), Art. 3 Abs. 4 für Web-Zugänglichkeit
+  {
+    srNumber: '172.019',
+    articleNumber: '3 Abs. 4',
+    requirement: 'mandatory',
+    wcagCriteria: ['1.1.1', '1.2.1', '1.3.1', '1.4.3', '2.1.1', '2.4.3', '2.4.6', '3.1.1', '3.2.1', '4.1.2'],
+    appliesTo: ['bund'],
+    projectTypes: ['new', 'existing', 'redesign'],
+    scopes: ['website', 'webapp', 'mobile', 'document', 'kiosk'],
+    note: 'Barrierefreie E-Government-Dienste (EMBAG Art. 3 Abs. 4).',
+  },
+
+  // W013 v1.0 (Weisung nachhaltige digitale Transformation) - UNGEPRÜFT
+  // Bundeskanzlei-Folien: 11.12.2025, Inkraft: 2026-01-01
+  {
+    srNumber: 'W013',
+    articleNumber: '2.3.1.1',
+    requirement: 'mandatory',
+    wcagCriteria: [
+      '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
+      '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5',
+      '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
+      '2.1.1', '2.1.2', '2.1.4',
+      '2.2.1', '2.2.2',
+      '2.3.1', '2.3.2', '2.3.3',
+      '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
+      '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
+      '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
+      '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
+      '4.1.2', '4.1.3'
+    ],
+    appliesTo: ['bund'],
+    projectTypes: ['new', 'redesign'],
+    scopes: ['website', 'webapp', 'mobile', 'document', 'kiosk'],
+    note: 'UNGEPRÜFT: W013 v1.0 (2026-01-01), Bundeskanzlei-Folien 11.12.2025. WCAG 2.1 AA Referenz. 4.1.1 nur für ech0059-v3 Profil.',
+    unverified: true,
+  },
+  {
+    srNumber: 'W013',
+    articleNumber: '2.3.1.2',
+    requirement: 'mandatory',
+    wcagCriteria: [
+      '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
+      '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5',
+      '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
+      '2.1.1', '2.1.2', '2.1.4',
+      '2.2.1', '2.2.2',
+      '2.3.1', '2.3.2', '2.3.3',
+      '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
+      '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
+      '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
+      '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
+      '4.1.2', '4.1.3'
+    ],
+    appliesTo: ['bund'],
+    projectTypes: ['new', 'redesign'],
+    scopes: ['document'],
+    note: 'UNGEPRÜFT: W013 2.3.1.2 - Dokumente (PDF/UA-1 + WCAG 2.1 AA).',
+    unverified: true,
+  },
+  {
+    srNumber: 'W013',
+    articleNumber: '2.3.1.3',
+    requirement: 'recommended',
+    wcagCriteria: ['3.1.5'],
+    appliesTo: ['bund'],
+    projectTypes: ['new', 'redesign'],
+    scopes: ['website', 'webapp', 'mobile', 'document'],
+    note: 'UNGEPRÜFT: W013 2.3.1.3 - Leichte Sprache & Gebärdensprache (SOLL).',
+    unverified: true,
+  },
+  {
+    srNumber: 'W013',
+    articleNumber: '2.3.1.4',
+    requirement: 'mandatory',
+    wcagCriteria: [
+      '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
+      '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5',
+      '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
+      '2.1.1', '2.1.2', '2.1.4',
+      '2.2.1', '2.2.2',
+      '2.3.1', '2.3.2', '2.3.3',
+      '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
+      '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
+      '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
+      '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
+      '4.1.2', '4.1.3'
+    ],
+    appliesTo: ['bund'],
+    projectTypes: ['new', 'redesign'],
+    scopes: ['mobile'],
+    note: 'UNGEPRÜFT: W013 2.3.1.4 - Native Apps WCAG 2.1 AA.',
+    unverified: true,
+  },
+  {
+    srNumber: 'W013',
+    articleNumber: '2.3.1.5',
+    requirement: 'mandatory',
+    wcagCriteria: ['2.4.1', '2.4.2', '2.4.4', '2.4.6', '3.1.1', '3.2.1', '3.2.2', '3.3.2'],
+    appliesTo: ['bund'],
+    projectTypes: ['new', 'existing', 'redesign'],
+    scopes: ['website', 'webapp', 'mobile'],
+    note: 'UNGEPRÜFT: W013 2.3.1.5 - Barrierefreiheitserklärung.',
+    unverified: true,
+  },
+  {
+    srNumber: 'W013',
+    articleNumber: '2.3.1.6',
+    requirement: 'mandatory',
+    wcagCriteria: ['2.4.1', '2.4.4', '3.3.2'],
+    appliesTo: ['bund'],
+    projectTypes: ['new', 'existing', 'redesign'],
+    scopes: ['website', 'webapp', 'mobile'],
+    note: 'UNGEPRÜFT: W013 2.3.1.6 - Feedback-Mechanismus.',
+    unverified: true,
+  },
+
+  // DigiV (Digitalisierungsverordnung) - SR 172.019.1 - UNGEPRÜFT
+  {
+    srNumber: '172.019.1',
+    articleNumber: '40',
+    requirement: 'mandatory',
+    wcagCriteria: [
+      '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
+      '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5',
+      '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
+      '2.1.1', '2.1.2', '2.1.4',
+      '2.2.1', '2.2.2',
+      '2.3.1', '2.3.2', '2.3.3',
+      '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
+      '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
+      '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
+      '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
+      '4.1.2', '4.1.3'
+    ],
+    appliesTo: ['bund'],
+    projectTypes: ['new', 'existing', 'redesign'],
+    scopes: ['website', 'webapp', 'mobile', 'document', 'kiosk'],
+    note: 'UNGEPRÜFT: DigiV SR 172.019.1 Art. 40 - Rechtsgrundlage für W013.',
+    unverified: true,
+  },
+
+  // eCH-0059 V3 - Standard (referenziert WCAG 2.1 AA)
+  {
+    srNumber: 'eCH-0059',
+    articleNumber: 'V3',
+    requirement: 'mandatory',
+    wcagCriteria: [
+      '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
+      '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5',
+      '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
+      '2.1.1', '2.1.2', '2.1.4',
+      '2.2.1', '2.2.2',
+      '2.3.1', '2.3.2', '2.3.3',
+      '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
+      '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
+      '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
+      '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
+      '4.1.1', '4.1.2', '4.1.3'
+    ],
+    appliesTo: ['bund', 'kanton', 'gemeinde'],
+    projectTypes: ['new', 'existing', 'redesign'],
+    scopes: ['website', 'webapp', 'mobile', 'document'],
+    note: 'eCH-0059 V3 (rechtlich massgebend für Bund per BehiG/BehiV). Profil ech0059-v3 = 50 Kriterien (inkl. 4.1.1).',
+  },
+
+  // GESTRICHEN: IVG (831.20), KVG (832.10), BESA (831.10), HMiV (832.102.2)
+  // Begründung: Kein direkter Bezug zu Web-Barrierefreiheit. Diese Gesetze regeln Sozialversicherungen/medizinische Leistungen.
+];
+
+// ============================================
+// Deadline Mappings
+// ============================================
+
+export const DEADLINE_MAPPINGS: DeadlineMapping[] = [
+  // BehiG Art. 14 Abs. 2 (Web-Zugänglichkeit)
+  {
+    srNumber: '151.3',
+    articleNumber: '14 Abs. 2',
+    requirement: 'Web-Zugänglichkeitspflicht für öffentliche Stellen (BehiG Art. 14 Abs. 2)',
+    deadline: 'ongoing',
+    status: 'relative-to-project-start',
+    appliesTo: ['bund', 'kanton', 'gemeinde', 'oeffentliches-unternehmen'],
+  },
+
+  // BehiV Art. 10
+  {
+    srNumber: '151.31',
+    articleNumber: '10',
+    requirement: 'Konkrete Web-Zugänglichkeitsanforderungen (BehiV Art. 10)',
+    deadline: 'ongoing',
+    status: 'relative-to-project-start',
+    appliesTo: ['bund', 'kanton', 'gemeinde', 'oeffentliches-unternehmen'],
+  },
+
+  // EMBAG Art. 3 Abs. 4
+  {
+    srNumber: '172.019',
+    articleNumber: '3 Abs. 4',
+    requirement: 'Barrierefreie E-Government-Dienste (EMBAG Art. 3 Abs. 4)',
+    deadline: '2024-01-01',
+    status: 'fixed',
+    appliesTo: ['bund'],
+  },
+
+  // W013 - UNGEPRÜFT
+  {
+    srNumber: 'W013',
+    articleNumber: '2.3.1.1',
+    requirement: 'WCAG 2.1 AA für Websites und mobile Anwendungen (W013 2.3.1.1) — UNGEPRÜFT',
+    deadline: '2026-01-01',
+    status: 'fixed',
+    appliesTo: ['bund'],
+    note: 'UNGEPRÜFT: W013 v1.0 per 2026-01-01.',
+    unverified: true,
+  },
+  {
+    srNumber: 'W013',
+    articleNumber: '2.3.1.2',
+    requirement: 'WCAG 2.1 AA / PDF-UA für Dokumente (W013 2.3.1.2) — UNGEPRÜFT',
+    deadline: '2026-01-01',
+    status: 'fixed',
+    appliesTo: ['bund'],
+    note: 'UNGEPRÜFT.',
+    unverified: true,
+  },
+  {
+    srNumber: 'W013',
+    articleNumber: '2.3.1.3',
+    requirement: 'Leichte Sprache und Gebärdensprache (W013 2.3.1.3, SOLL) — UNGEPRÜFT',
+    deadline: '2026-01-01',
+    status: 'fixed',
+    appliesTo: ['bund'],
+    note: 'UNGEPRÜFT.',
+    unverified: true,
+  },
+  {
+    srNumber: 'W013',
+    articleNumber: '2.3.1.4',
+    requirement: 'WCAG 2.1 AA für Native Apps (W013 2.3.1.4) — UNGEPRÜFT',
+    deadline: '2026-01-01',
+    status: 'fixed',
+    appliesTo: ['bund'],
+    note: 'UNGEPRÜFT.',
+    unverified: true,
+  },
+  {
+    srNumber: 'W013',
+    articleNumber: '2.3.1.5',
+    requirement: 'Erklärung zur Barrierefreiheit (W013 2.3.1.5) — UNGEPRÜFT',
+    deadline: '2026-01-01',
+    status: 'fixed',
+    appliesTo: ['bund'],
+    note: 'UNGEPRÜFT.',
+    unverified: true,
+  },
+  {
+    srNumber: 'W013',
+    articleNumber: '2.3.1.6',
+    requirement: 'Feedback-Mechanismus (W013 2.3.1.6) — UNGEPRÜFT',
+    deadline: '2026-01-01',
+    status: 'fixed',
+    appliesTo: ['bund'],
+    note: 'UNGEPRÜFT.',
+    unverified: true,
+  },
+  {
+    srNumber: 'W013',
+    articleNumber: 'Review',
+    requirement: 'Weisung W013 Überprüfung durch DTI (alle 4 Jahre) — UNGEPRÜFT',
+    deadline: '2030-01-01',
+    status: 'fixed',
+    appliesTo: ['bund'],
+    note: 'UNGEPRÜFT.',
+    unverified: true,
+  },
+
+  // DigiV - UNGEPRÜFT
+  {
+    srNumber: '172.019.1',
+    articleNumber: '40',
+    requirement: 'Nachhaltige digitale Transformation: Accessibility (W013 Erlass) — UNGEPRÜFT',
+    deadline: '2026-01-01',
+    status: 'fixed',
+    appliesTo: ['bund'],
+    note: 'UNGEPRÜFT: DigiV SR 172.019.1 Art. 40.',
+    unverified: true,
+  },
+
+  // eCH-0059 V3
+  {
+    srNumber: 'eCH-0059',
+    articleNumber: 'V3',
+    requirement: 'eCH-0059 V3 WCAG 2.1 AA Konformität',
+    deadline: '2024-01-01',
+    status: 'fixed',
+    appliesTo: ['bund', 'kanton', 'gemeinde'],
+  },
+];
+
+// ============================================
+// Cantonal Law Mappings
+// ============================================
+// WICHTIG: Kantonale Gesetze sind NICHT auf Fedlex. Verweis auf kantonale Sammlungen/LexFind.
+
+export const CANTONAL_LAW_MAPPINGS: CantonalLawMapping[] = [
+  {
+    canton: 'ZH',
+    srNumber: 'ZH 150.1',
+    title: {
+      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG ZH)',
+      fr: 'Loi sur l\'égalité pour les personnes handicapées (LHand ZH)',
+      it: 'Legge sull\'uguaglianza per le persone con disabilità (LDis ZH)'
+    },
+    abbreviation: { de: 'BehiG ZH', fr: 'LHand ZH', it: 'LDis ZH' },
+    keyArticles: ['14'],
+    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung ZH oder LexFind.',
+  },
+  {
+    canton: 'BE',
+    srNumber: 'BE 151.1',
+    title: {
+      de: 'Gesetz über die Gleichstellung behinderter Menschen (BhG BE)',
+      fr: 'Loi sur l\'égalité des personnes handicapées (LEgph BE)',
+      it: 'Legge sull\'uguaglianza delle persone con disabilità (LUgpd BE)'
+    },
+    abbreviation: { de: 'BhG BE', fr: 'LEgph BE', it: 'LUgpd BE' },
+    keyArticles: ['8'],
+    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung BE oder LexFind.',
+  },
+  {
+    canton: 'VD',
+    srNumber: 'VD 151.1',
+    title: {
+      de: 'Loi sur l\'égalité pour les personnes handicapées (LEgph VD)',
+      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph VD)',
+      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd VD)'
+    },
+    abbreviation: { de: 'LEgph VD', fr: 'LEgph VD', it: 'LUgpd VD' },
+    keyArticles: ['6'],
+    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung VD oder LexFind.',
+  },
+  {
+    canton: 'GE',
+    srNumber: 'GE 151.1',
+    title: {
+      de: 'Loi sur l\'égalité pour les personnes handicapées (LEgph GE)',
+      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph GE)',
+      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd GE)'
+    },
+    abbreviation: { de: 'LEgph GE', fr: 'LEgph GE', it: 'LUgpd GE' },
+    keyArticles: ['6'],
+    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung GE oder LexFind.',
+  },
+  {
+    canton: 'TI',
+    srNumber: 'TI 151.1',
+    title: {
+      de: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd TI)',
+      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph TI)',
+      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd TI)'
+    },
+    abbreviation: { de: 'LUgpd TI', fr: 'LEgph TI', it: 'LUgpd TI' },
+    keyArticles: ['7'],
+    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung TI oder LexFind.',
+  },
+  {
+    canton: 'BS',
+    srNumber: 'BS 151.1',
+    title: {
+      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG BS)',
+      fr: 'Loi sur l\'égalité pour les personnes handicapées (LHand BS)',
+      it: 'Legge sull\'uguaglianza per le persone con disabilità (LDis BS)'
+    },
+    abbreviation: { de: 'BehiG BS', fr: 'LHand BS', it: 'LDis BS' },
+    keyArticles: ['8'],
+    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung BS oder LexFind.',
+  },
+  {
+    canton: 'SG',
+    srNumber: 'SG 151.1',
+    title: {
+      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG SG)',
+      fr: 'Loi sur l\'égalité des personnes handicapées (LHand SG)',
+      it: 'Legge sull\'uguaglianza per le persone con disabilità (LDis SG)'
+    },
+    abbreviation: { de: 'BehiG SG', fr: 'LHand SG', it: 'LDis SG' },
+    keyArticles: ['7'],
+    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung SG oder LexFind.',
+  },
+  {
+    canton: 'LU',
+    srNumber: 'LU 151.1',
+    title: {
+      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG LU)',
+      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph LU)',
+      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd LU)'
+    },
+    abbreviation: { de: 'BehiG LU', fr: 'LEgph LU', it: 'LUgpd LU' },
+    keyArticles: ['8'],
+    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung LU oder LexFind.',
+  },
+];
+
+// ============================================
+// Organization Type to Law Mapping
+// ============================================
+
+export const ORG_TYPE_LAW_MAP: Record<OrganizationType, string[]> = {
+  bund: ['151.3', '151.31', '172.019', 'W013', '172.019.1', 'eCH-0059'],
+  kanton: ['151.3', '151.31', 'eCH-0059'],
+  gemeinde: ['151.3', '151.31', 'eCH-0059'],
+  'oeffentliches-unternehmen': ['151.3', '151.31', 'eCH-0059'],
+  privat: ['eCH-0059'], // Freiwillig für Private (eCH-0059 als Best Practice)
+};
+
+// ============================================
+// Project Type/Scope to WCAG Profile Mapping
+// ============================================
+
+export const PROJECT_PROFILE_MAP: Record<ProjectScope, 'ech0059-v3' | 'wcag22-aa'> = {
+  website: 'ech0059-v3',
+  webapp: 'ech0059-v3',
+  mobile: 'ech0059-v3',
+  document: 'ech0059-v3',
+  kiosk: 'ech0059-v3',
+};
+
+// ============================================
+// WCAG 2.2 vs WCAG 2.1 Criteria by Profile
+// ============================================
+
+// ech0059-v3 = WCAG 2.1 AA (50 criteria, includes 4.1.1)
+export const ECH0059_V3_CRITERIA = [
+  '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
+  '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5', '1.3.6',
+  '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
+  '2.1.1', '2.1.2', '2.1.4',
+  '2.2.1', '2.2.2',
+  '2.3.1', '2.3.2', '2.3.3',
+  '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
+  '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6',
+  '3.1.1', '3.1.2',
+  '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5',
+  '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6',
+  '4.1.1', '4.1.2', '4.1.3'
+];
+
+// wcag22-aa = WCAG 2.2 AA (55 criteria, no 4.1.1, adds 6 new A/AA)
+export const WCAG22_AA_CRITERIA = [
+  '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
+  '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5',
+  '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
+  '2.1.1', '2.1.2', '2.1.4',
+  '2.2.1', '2.2.2',
+  '2.3.1', '2.3.2', '2.3.3',
+  '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7', '2.4.11',
+  '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
+  '3.1.1', '3.1.2',
+  '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
+  '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
+  '4.1.2', '4.1.3'
+];
+
+// WCAG 2.2 new A/AA criteria (6 total)
+export const WCAG_22_NEW_AA_CRITERIA = ['2.4.11', '2.5.7', '2.5.8', '3.2.6', '3.3.7', '3.3.8'];

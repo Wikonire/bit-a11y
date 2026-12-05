@@ -1,0 +1,92 @@
+/**
+ * B1: analyzing-components
+ * Analyzes component code and produces testbedarf.json
+ * Independent module - no imports from B5
+ */
+
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { z } from 'zod';
+
+import type { WritingTestsSkillConfig } from './types.js';
+import { validateWritingTestsConfig } from './config.js';
+import { deriveTestNeeds, validateTestbedarf, type DeriveTestNeedsInput, type Testbedarf } from '@bit-a11y/a11y-quality-shared';
+
+/**
+ * Input schema for analyze_component tool (B1)
+ * Accepts componentPath OR sourceCode (at least one required)
+ */
+const AnalyzeComponentInputSchema = z.object({
+  componentPath: z.string().optional(),
+  sourceCode: z.string().optional(),
+  profile: z.enum(['ech0059-v3', 'wcag22-aa']).default('ech0059-v3'),
+  designSystemDoc: z.string().optional(),
+}).refine(data => data.componentPath || data.sourceCode, {
+  message: 'Either componentPath or sourceCode is required',
+});
+
+/**
+ * B1 Analyzer class -独立 from B5
+ */
+export class B1ComponentAnalyzer {
+  private config: WritingTestsSkillConfig;
+
+  constructor(config: WritingTestsSkillConfig) {
+    this.config = validateWritingTestsConfig(config);
+  }
+
+  updateConfig(config: Partial<WritingTestsSkillConfig>): void {
+    this.config = validateWritingTestsConfig({ ...this.config, ...config });
+  }
+
+  /**
+   * Analyzes component code and produces testbedarf.json (B1 output contract)
+   * Uses shared deriveTestNeeds() function
+   */
+  async analyzeComponent(input: DeriveTestNeedsInput): Promise<Testbedarf> {
+    const result = deriveTestNeeds(input);
+
+    // Validate output against schema
+    const validation = validateTestbedarf(result);
+    if (!validation.valid) {
+      throw new Error(`Generated testbedarf invalid: ${validation.errors.join(', ')}`);
+    }
+
+    return result;
+  }
+
+  /**
+   * MCP Tool: analyze_component
+   * Analyzes component code and returns testbedarf.json
+   */
+  async analyzeComponentTool(args: unknown): Promise<CallToolResult> {
+    const input = AnalyzeComponentInputSchema.parse(args);
+
+    const result = await this.analyzeComponent({
+      componentCode: input.sourceCode || '',
+      componentPath: input.componentPath || '',
+      profile: input.profile,
+      designSystemDoc: input.designSystemDoc,
+    });
+
+    return {
+      content: [{
+        type: 'text',
+        text: JSON.stringify(result, null, 2),
+      }],
+    };
+  }
+
+  /**
+   * Returns the JSON schema for the analyze_component tool
+   */
+  getAnalyzeComponentSchema(): z.ZodTypeAny {
+    return AnalyzeComponentInputSchema;
+  }
+}
+
+/**
+ * Factory function to create B1 analyzer
+ */
+export function createB1Analyzer(config: WritingTestsSkillConfig): B1ComponentAnalyzer {
+  return new B1ComponentAnalyzer(config);
+}

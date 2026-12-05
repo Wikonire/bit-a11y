@@ -1,0 +1,44 @@
+{
+  "id": "govuk-content-table",
+  "name": "GOV.UK Content Page with Table",
+  "description": "Tax rates page with table, form, and video - known accessibility errors injected",
+  "htmlFile": "govuk-content-table.html",
+  "injectedErrors": [
+    {
+      "id": "table-missing-caption-scope",
+      "wcagCriterion": "1.3.1",
+      "axeRuleId": "table-caption",
+      "selector": "table.govuk-table",
+      "description": "Data table missing caption and th elements missing scope attribute",
+      "severity": "serious",
+      "category": "table-structure"
+    },
+    {
+      "id": "radio-group-missing-fieldset",
+      "wcagCriterion": "1.3.1",
+      "axeRuleId": "fieldset",
+      "selector": "input[name='taxYear']",
+      "description": "Radio button group missing fieldset and legend",
+      "severity": "serious",
+      "category": "form-structure"
+    },
+    {
+      "id": "button-icon-only-no-name",
+      "wcagCriterion": "4.1.2",
+      "axeRuleId": "button-name",
+      "selector": "button[type='submit']",
+      "description": "Submit button contains only SVG icon, no accessible name",
+      "severity": "critical",
+      "category": "missing-accessible-name"
+    },
+    {
+      "id": "video-missing-captions",
+      "wcagCriterion": "1.2.2",
+      "axeRuleId": "video-caption",
+      "selector": "video",
+      "description": "Video element missing captions or transcript",
+      "severity": "critical",
+      "category": "missing-captions"
+    }
+  ]
+}

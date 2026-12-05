@@ -1,0 +1,69 @@
+{
+  "name": "@bit-a11y/a11y-quality",
+  "version": "0.1.0",
+  "description": "Accessibility Quality Assurance Toolkit – WCAG 2.2 AA compliance testing, auditing, and reporting for BIT/FOITT projects",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src",
+    "prepublishOnly": "npm run build",
+    "eval:act": "tsx scripts/eval-act.ts",
+    "eval:seeded": "tsx scripts/eval-seeded.ts",
+    "eval:skills": "tsx scripts/eval-skills.ts",
+    "eval:oblique": "tsx scripts/eval-oblique-app.ts",
+    "fact-check": "tsx scripts/fact-check.ts"
+  },
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "wcag",
+    "quality-assurance",
+    "testing",
+    "audit",
+    "earl",
+    "playwright",
+    "guidepup",
+    "axe-core",
+    "bit-a11y"
+  ],
+  "author": "bit-a11y Team",
+  "license": "MIT",
+  "dependencies": {
+    "@bit-a11y/a11y-quality-shared": "file:skills/shared",
+    "@bit-a11y/accessible-cli-output": "file:skills/accessible-cli-output",
+    "@bit-a11y/advising-a11y-obligations": "file:skills/advising-a11y-obligations",
+    "@bit-a11y/auditing-accessibility": "file:skills/auditing-accessibility",
+    "@bit-a11y/checking-screen-reader-support": "file:skills/checking-screen-reader-support",
+    "@bit-a11y/explaining-a11y-results": "file:skills/explaining-a11y-results",
+    "@bit-a11y/fetching-wcag-source": "file:skills/fetching-wcag-source",
+    "@bit-a11y/recording-a11y-results": "file:skills/recording-a11y-results",
+    "@bit-a11y/validating-a11y-output": "file:skills/validating-a11y-output",
+    "@bit-a11y/writing-a11y-tests": "file:skills/writing-a11y-tests",
+    "@bit-a11y/writing-manual-sr-scripts": "file:skills/writing-manual-sr-scripts",
+    "@guidepup/playwright": "^0.21.0",
+    "@guidepup/virtual-screen-reader": "^0.33.0",
+    "axe-core": "^4.8.0",
+    "axe-playwright": "^2.2.2",
+    "playwright": "^1.40.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "eslint": "^8.55.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist"
+  ]
+}

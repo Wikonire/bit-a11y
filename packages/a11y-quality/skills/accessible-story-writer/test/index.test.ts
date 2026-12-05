@@ -1,0 +1,116 @@
+/**
+ * @bit-a11y/accessible-story-writer — Integration Tests
+ * End-to-end tests for all four modes
+ */
+
+import { describe, it, expect } from 'vitest';
+import { AccessibleStoryWriter } from '../src/index.js';
+import { StoryInput } from '../src/types.js';
+
+describe('AccessibleStoryWriter Integration', () => {
+  const writer = new AccessibleStoryWriter();
+  
+  const testStory: StoryInput = {
+    story: `# Story: User Registration\n**As a** new user\n**I want** to register an account\n**So that** I can access the service\n\n## Acceptance Criteria\n- Registration form with email, password, confirm password\n- Submit button creates account\n- Success redirects to dashboard`,
+    personas: ['screen_reader_user', 'keyboard_only_user', 'low_vision_user'],
+    wcagLevel: '2.2 AA',
+    projectContext: 'BIT/FOITT, Oblique components'
+  };
+
+  it('should extend story with all modes working together', async () => {
+    // 1. Extend
+    const extended = await writer.extend(testStory);
+    expect(extended.accessibilityACs.length).toBeGreaterThan(0);
+    expect(extended.threeTierPlan).toBeDefined();
+    expect(extended.dod).toBeDefined();
+
+    // 2. Review the extended story
+    const review = await writer.review({
+      ...testStory,
+      existingACs: extended.accessibilityACs.map(ac => ({
+        id: ac.id,
+        text: ac.text,
+        wcagCriteria: ac.wcagCriteria,
+        testable: true,
+        tierCoverage: ac.tierCoverage
+      }))
+    });
+    expect(review.missing.length).toBe(0); // Should have no missing after extend
+
+    // 3. Fix (should have minimal changes since already extended)
+    const fix = await writer.fix({
+      ...testStory,
+      existingACs: extended.accessibilityACs.map(ac => ({
+        id: ac.id,
+        text: ac.text,
+        wcagCriteria: ac.wcagCriteria,
+        testable: true,
+        tierCoverage: ac.tierCoverage
+      }))
+    });
+    // Fix may add minor improvements (e.g., making weak ACs testable)
+    expect(fix.diff.length).toBeLessThanOrEqual(2);
+
+    // 4. Validate with mock evidence
+    const evidence: any[] = extended.accessibilityACs.flatMap((ac) => {
+      if (ac.tierCoverage.tier1) {
+        return [{
+          acId: ac.id,
+          source: 'axe',
+          details: `axe: ${ac.id} passed`,
+          passed: true
+        }];
+      }
+      return [];
+    });
+    
+    const validation = await writer.validate({
+      ...testStory,
+      existingACs: extended.accessibilityACs.map(ac => ({
+        id: ac.id,
+        text: ac.text,
+        wcagCriteria: ac.wcagCriteria
+      }))
+    }, evidence, { tier1: true, tier2: true, tier3a: true, tier3b: true });
+    
+    expect(validation.results.length).toBe(extended.accessibilityACs.length);
+  });
+});
+
+describe('Oblique-specific story', () => {
+  const writer = new AccessibleStoryWriter();
+  
+  const obliqueStory: StoryInput = {
+    story: `# Story: Tax Calculator with Oblique\n**As a** keyboard-only user\n**I want** to calculate tax using ob-stepper and ob-input\n**So that** I can complete my tax return\n\n## Acceptance Criteria\n- ob-stepper shows 3 steps\n- Each step has ob-input with labels\n- ob-button for Next/Previous\n- ob-alert shows summary on completion`,
+    personas: ['keyboard_only_user', 'screen_reader_user'],
+    wcagLevel: '2.2 AA',
+    projectContext: 'BIT/FOITT, Oblique components'
+  };
+
+  it('should reference Oblique components in ACs', async () => {
+    const extended = await writer.extend(obliqueStory);
+    
+    const obliqueRefs = extended.accessibilityACs
+      .filter(ac => ac.obliqueComponent)
+      .map(ac => ac.obliqueComponent);
+    
+    expect(obliqueRefs).toContain('ob-input');
+    expect(obliqueRefs).toContain('ob-button');
+    expect(obliqueRefs).toContain('ob-alert');
+    // stepper might be referenced via focus/order
+  });
+
+  it('should map Oblique patterns to correct WCAG criteria', async () => {
+    const extended = await writer.extend(obliqueStory);
+    
+    // Find ACs referencing each Oblique component
+    const inputACs = extended.accessibilityACs.filter(ac => ac.obliqueComponent?.includes('ob-input'));
+    const buttonACs = extended.accessibilityACs.filter(ac => ac.obliqueComponent?.includes('ob-button'));
+    const alertACs = extended.accessibilityACs.filter(ac => ac.obliqueComponent?.includes('ob-alert'));
+    
+    // At least one AC for each should have expected WCAG criteria
+    expect(inputACs.some(ac => ac.wcagCriteria.includes('1.3.1') && ac.wcagCriteria.includes('3.3.2'))).toBe(true);
+    expect(buttonACs.some(ac => ac.wcagCriteria.includes('4.1.2'))).toBe(true);
+    expect(alertACs.some(ac => ac.wcagCriteria.includes('4.1.3'))).toBe(true);
+  });
+});

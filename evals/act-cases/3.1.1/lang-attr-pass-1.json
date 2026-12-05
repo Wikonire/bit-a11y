@@ -1,0 +1,8 @@
+{
+  "ruleId": "5b7ae0",
+  "testCaseId": "pass-1",
+  "html": "<html lang=\"EN\" xml:lang=\"en\"></html>",
+  "expected": "passed",
+  "description": "html element has identical primary language subtags for lang and xml:lang attributes",
+  "wcagCriterion": "3.1.1"
+}

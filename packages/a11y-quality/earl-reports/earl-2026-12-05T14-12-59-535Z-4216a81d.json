@@ -1,0 +1,111 @@
+{
+  "@context": "http://www.w3.org/ns/earl#",
+  "@type": "Report",
+  "assertions": [
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:fe71d069-2de4-4c57-af45-35b21ad84f7c",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "keyboard",
+        "url": "https://example.ch/login",
+        "snippet": "button.submit"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "keyboard",
+        "description": "Keyboard accessible",
+        "wcagCriterion": "2",
+        "actRule": "keyboard"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "passed",
+        "description": "Keyboard accessible",
+        "pointer": "button.submit",
+        "confidence": 0.9
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.8.0"
+      },
+      "date": "2026-12-05T14:12:59.529Z"
+    },
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:e7d86b0e-63ec-4a21-8a73-a84aa76ba18f",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "label",
+        "url": "https://example.ch/login",
+        "snippet": "input.email"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "label",
+        "description": "Form elements must have labels",
+        "wcagCriterion": "2",
+        "actRule": "label"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "passed",
+        "description": "Form elements must have labels",
+        "pointer": "input.email",
+        "confidence": 0.9
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.8.0"
+      },
+      "date": "2026-12-05T14:12:55.953Z"
+    }
+  ],
+  "generatedAt": "2026-12-05T14:12:59.535Z",
+  "generatedBy": {
+    "@type": "Agent",
+    "name": "@bit-a11y/recording-a11y-results",
+    "type": "Software",
+    "version": "0.1.0"
+  },
+  "toolVersions": {
+    "axe": "4.8.0"
+  },
+  "commit": "abc123",
+  "branch": "main",
+  "url": "https://example.ch/login",
+  "environment": {
+    "os": "linux",
+    "browser": "chrome"
+  },
+  "coverageSummary": {
+    "total": 2,
+    "automatic": 2,
+    "manual": 0,
+    "screenreader": 0,
+    "untested": 2,
+    "byCriterion": {
+      "2": {
+        "automatic": 2,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "1.4.3": {
+        "automatic": 0,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "1.3.1": {
+        "automatic": 0,
+        "manual": 0,
+        "screenreader": 0
+      }
+    }
+  }
+}

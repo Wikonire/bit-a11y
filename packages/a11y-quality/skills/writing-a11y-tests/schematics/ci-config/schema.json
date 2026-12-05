@@ -1,0 +1,154 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "a11y-quality-ci-config",
+  "title": "a11y-quality CI/CD Config Schematic",
+  "type": "object",
+  "description": "Generates CI/CD pipeline configuration for three-tier accessibility testing",
+  "properties": {
+    "ciSystem": {
+      "type": "string",
+      "description": "CI system to generate configuration for",
+      "enum": ["github-actions", "gitlab-ci", "jenkins", "all"],
+      "default": "github-actions"
+    },
+    "tiers": {
+      "type": "object",
+      "description": "Three-tier accessibility testing configuration",
+      "properties": {
+        "automated": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean", "default": true },
+            "trigger": { "type": "string", "enum": ["push", "pr", "schedule"], "default": "push" },
+            "tools": { "type": "array", "items": { "type": "string" }, "default": ["axe-core", "vsr"] },
+            "failOnViolations": { "type": "boolean", "default": false },
+            "failOnNewViolations": { "type": "boolean", "default": true }
+          },
+          "required": []
+        },
+        "screenReader": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean", "default": true },
+            "trigger": { "type": "string", "enum": ["schedule", "manual", "pr"], "default": "schedule" },
+            "schedule": { "type": "string", "default": "0 2 * * *" },
+            "timezone": { "type": "string", "default": "Europe/Zurich" },
+            "matrix": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "screenreader": { "type": "string", "enum": ["nvda", "voiceover", "orca"] },
+                  "os": { "type": "string" },
+                  "browser": { "type": "string" }
+                },
+                "required": ["screenreader", "os", "browser"]
+              },
+              "default": [
+                { "screenreader": "nvda", "os": "windows-2022", "browser": "chrome" },
+                { "screenreader": "nvda", "os": "windows-2022", "browser": "edge" },
+                { "screenreader": "nvda", "os": "windows-2022", "browser": "firefox" },
+                { "screenreader": "nvda", "os": "windows-2025", "browser": "chrome" },
+                { "screenreader": "nvda", "os": "windows-2025", "browser": "edge" },
+                { "screenreader": "nvda", "os": "windows-2025", "browser": "firefox" },
+                { "screenreader": "voiceover", "os": "macos-14", "browser": "chrome" },
+                { "screenreader": "voiceover", "os": "macos-14", "browser": "safari" },
+                { "screenreader": "voiceover", "os": "macos-15", "browser": "chrome" },
+                { "screenreader": "voiceover", "os": "macos-15", "browser": "safari" },
+                { "screenreader": "orca", "os": "ubuntu-22.04", "browser": "chrome" },
+                { "screenreader": "orca", "os": "ubuntu-22.04", "browser": "firefox" },
+                { "screenreader": "orca", "os": "ubuntu-24.04", "browser": "chrome" },
+                { "screenreader": "orca", "os": "ubuntu-24.04", "browser": "firefox" }
+              ]
+            },
+            "failOnViolations": { "type": "boolean", "default": false },
+            "failOnNewViolations": { "type": "boolean", "default": true }
+          },
+          "required": []
+        },
+        "manual": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean", "default": true },
+            "trigger": { "type": "string", "enum": ["manual", "schedule", "release"], "default": "manual" },
+            "schedule": { "type": "string", "default": "0 6 * * 1" },
+            "testers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "role": { "type": "string", "enum": ["developer", "expert"] },
+                  "count": { "type": "integer", "minimum": 1 }
+                },
+                "required": ["role", "count"]
+              },
+              "default": [
+                { "role": "developer", "count": 2 },
+                { "role": "expert", "count": 2 }
+              ]
+            },
+            "compensation": {
+              "type": "object",
+              "properties": {
+                "expertHourlyRate": { "type": "number", "default": 150 },
+                "currency": { "type": "string", "default": "CHF" },
+                "equalPayForDevelopers": { "type": "boolean", "default": true }
+              },
+              "required": []
+            },
+            "devicePolicy": { "type": "string", "enum": ["own", "provided"], "default": "own" },
+            "flexibleScheduling": { "type": "boolean", "default": true }
+          },
+          "required": []
+        }
+      },
+      "required": []
+    },
+    "artifacts": {
+      "type": "object",
+      "properties": {
+        "retentionDays": { "type": "integer", "default": 30 },
+        "includeEarl": { "type": "boolean", "default": true },
+        "includeHtmlReports": { "type": "boolean", "default": true },
+        "includeScreenshots": { "type": "boolean", "default": true },
+        "includeTraces": { "type": "boolean", "default": false }
+      },
+      "required": []
+    },
+    "notifications": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "channels": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["email", "slack", "teams", "mattermost", "webhook"] },
+          "default": ["email"]
+        },
+        "onFailureOnly": { "type": "boolean", "default": true },
+        "recipients": { "type": "array", "items": { "type": "string" }, "default": [] }
+      },
+      "required": []
+    },
+    "outputDir": {
+      "type": "string",
+      "description": "Directory for generated CI config files",
+      "default": ".ci"
+    },
+    "projectName": {
+      "type": "string",
+      "description": "Project name for CI job names",
+      "default": "a11y-quality"
+    },
+    "forceOverwrite": {
+      "type": "boolean",
+      "description": "Overwrite existing files if they exist",
+      "default": false
+    },
+    "skipExisting": {
+      "type": "boolean",
+      "description": "Skip generation of files that already exist",
+      "default": false
+    }
+  },
+  "required": []
+}

@@ -1,0 +1,8 @@
+{
+  "ruleId": "headings-labels",
+  "testCaseId": "pass-1",
+  "html": "<html><body><h1>Contact Us</h1><form><label for=\"name\">Your Name</label><input id=\"name\" type=\"text\" /></form></body></html>",
+  "expected": "passed",
+  "description": "Headings and labels describe topic or purpose",
+  "wcagCriterion": "2.4.6"
+}

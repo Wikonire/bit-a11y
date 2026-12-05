@@ -1,0 +1,182 @@
+[
+  {
+    "pageId": "govuk-contact-form",
+    "pageName": "GOV.UK Contact Form",
+    "totalInjected": 3,
+    "detected": [
+      {
+        "injectedError": {
+          "id": "low-contrast-button-text",
+          "wcagCriterion": "1.4.3",
+          "axeRuleId": "color-contrast",
+          "selector": "button.govuk-button",
+          "description": "Button text color #666 on background #005ea5 has insufficient contrast ratio",
+          "severity": "serious",
+          "category": "contrast"
+        },
+        "violation": {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT"
+          ],
+          "description": "Ensures the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.8/color-contrast?application=axeAPI",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "fgColor": "#666666",
+                    "bgColor": "#005ea5",
+                    "contrastRatio": 1.16,
+                    "fontSize": "12.0pt (16px)",
+                    "fontWeight": "bold",
+                    "messageKey": null,
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<button class=\"govuk-button\" style=\"color: #666;\">Send message</button>",
+                      "target": [
+                        "button"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element has insufficient color contrast of 1.16 (foreground color: #666666, background color: #005ea5, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<button class=\"govuk-button\" style=\"color: #666;\">Send message</button>",
+              "target": [
+                "button"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.16 (foreground color: #666666, background color: #005ea5, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        "matched": true
+      }
+    ],
+    "missed": [
+      {
+        "id": "missing-alt-informative-image",
+        "wcagCriterion": "1.1.1",
+        "axeRuleId": "image-alt",
+        "selector": "img[src*='govuk-logo']",
+        "description": "Informative image (GOV.UK logo) missing alt text",
+        "severity": "critical",
+        "category": "missing-alt"
+      },
+      {
+        "id": "missing-label-email-input",
+        "wcagCriterion": "1.3.1",
+        "axeRuleId": "label",
+        "selector": "input#email",
+        "description": "Email input has no label, only placeholder attribute",
+        "severity": "critical",
+        "category": "missing-label"
+      }
+    ],
+    "falsePositives": [],
+    "detectionRate": 0.3333333333333333,
+    "timestamp": "2026-12-05T16:53:09.460Z"
+  },
+  {
+    "pageId": "govuk-content-table",
+    "pageName": "GOV.UK Content Page with Table",
+    "totalInjected": 4,
+    "detected": [],
+    "missed": [
+      {
+        "id": "table-missing-caption-scope",
+        "wcagCriterion": "1.3.1",
+        "axeRuleId": "table-caption",
+        "selector": "table.govuk-table",
+        "description": "Data table missing caption and th elements missing scope attribute",
+        "severity": "serious",
+        "category": "table-structure"
+      },
+      {
+        "id": "radio-group-missing-fieldset",
+        "wcagCriterion": "1.3.1",
+        "axeRuleId": "fieldset",
+        "selector": "input[name='taxYear']",
+        "description": "Radio button group missing fieldset and legend",
+        "severity": "serious",
+        "category": "form-structure"
+      },
+      {
+        "id": "button-icon-only-no-name",
+        "wcagCriterion": "4.1.2",
+        "axeRuleId": "button-name",
+        "selector": "button[type='submit']",
+        "description": "Submit button contains only SVG icon, no accessible name",
+        "severity": "critical",
+        "category": "missing-accessible-name"
+      },
+      {
+        "id": "video-missing-captions",
+        "wcagCriterion": "1.2.2",
+        "axeRuleId": "video-caption",
+        "selector": "video",
+        "description": "Video element missing captions or transcript",
+        "severity": "critical",
+        "category": "missing-captions"
+      }
+    ],
+    "falsePositives": [],
+    "detectionRate": 0,
+    "timestamp": "2026-12-05T16:53:10.048Z"
+  },
+  {
+    "pageId": "govuk-navigation",
+    "pageName": "GOV.UK Navigation Page",
+    "totalInjected": 3,
+    "detected": [],
+    "missed": [
+      {
+        "id": "non-descriptive-heading",
+        "wcagCriterion": "2.4.6",
+        "axeRuleId": "heading-order",
+        "selector": "h2.govuk-card__heading:first-of-type",
+        "description": "Heading 'Section' does not describe topic or purpose of the section",
+        "severity": "moderate",
+        "category": "non-descriptive-heading"
+      },
+      {
+        "id": "duplicate-link-text-read-more",
+        "wcagCriterion": "2.4.4",
+        "axeRuleId": "link-name",
+        "selector": "a.govuk-link:contains('Read more')",
+        "description": "Multiple 'Read more' links without distinguishing context",
+        "severity": "serious",
+        "category": "ambiguous-link-text"
+      },
+      {
+        "id": "missing-skip-link",
+        "wcagCriterion": "2.4.1",
+        "axeRuleId": "skip-link",
+        "selector": "body",
+        "description": "No skip link to bypass repeated navigation blocks",
+        "severity": "moderate",
+        "category": "missing-skip-link"
+      }
+    ],
+    "falsePositives": [],
+    "detectionRate": 0,
+    "timestamp": "2026-12-05T16:53:10.625Z"
+  }
+]

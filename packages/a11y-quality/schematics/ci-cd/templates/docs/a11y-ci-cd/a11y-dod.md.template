@@ -1,0 +1,240 @@
+# Definition of Done — Accessibility (Three-Tier Model)
+
+**Project:** <%= projectName %>
+**Generated:** <%= now %>
+**Version:** 1.0
+
+---
+
+## Overview
+
+This Definition of Done (DoD) enforces the **Three-Tier Accessibility Testing Model** for all frontend features.
+**Tier 3b (Paid Disabled Experts) is MANDATORY per Feature & Release — cannot be waived.**
+
+| Tier | Who | Trigger | Scope |
+|------|-----|---------|-------|
+| **1** | Automated (axe/Playwright) | Every commit (CI) | Syntax, structure, contrast, ARIA, landmarks |
+| **2** | Automated Screenreader (Guidepup) | Nightly | NVDA, VoiceOver, Orca — focus, live regions, announcements |
+| **3a** | Developers | Every sprint/feature (DoD) | Keyboard, zoom 200%, forms, headings, links, reduce motion, full flow |
+| **3b** | **Paid Disabled Experts** | **Per feature/release (DoD)** | **Real workflows, assistive tech combos, cognitive barriers, legal compliance** |
+
+---
+
+## Tier 1: Automated (Every Commit)
+
+### Runs On
+- Every push to `main`/`master`
+- Every pull request
+
+### Tools
+- `axe-core` + Playwright (WCAG 2.2 AA tags: `wcag2aa`, `wcag21aa`)
+- `@bit-a11y/a11y-quality` scripts: `run-checks.ts`, `fact-check.ts`
+
+### Pass Criteria
+- **0 Critical violations**
+- **0 High violations**
+- Medium/Low violations documented with suppression register if accepted
+
+### Artifacts
+- EARL report: `earl-tier1.json`
+- HTML reports: `reports/tier1/`
+- GitHub PR comment with summary
+
+### Local Run
+```bash
+npm run a11y:tier1
+# or
+npx tsx packages/a11y-quality/scripts/run-checks.ts --url http://localhost:4200/a11y-test --output earl-tier1.json
+```
+
+---
+
+## 🌙 Tier 2: Screen Reader (Nightly)
+
+### Runs On
+- Nightly cron: `0 2 * * *` (02:00 UTC)
+- Manual trigger via workflow dispatch
+
+### Matrix
+| Runner | Screen Reader | Browser |
+|--------|---------------|---------|
+| `windows-latest` | NVDA 2024 | Chrome |
+| `macos-latest` | VoiceOver (macOS 14+) | Safari |
+| `ubuntu-latest` | Orca (Ubuntu 24.04) | Firefox |
+
+### Tools
+- Guidepup fixtures: `nvdaTest`, `voiceOverTest`, `orcaTest`
+- `@bit-a11y/checking-screen-reader-support` skill
+
+### Pass Criteria
+- **0 Regressions** vs approved baselines
+- Spoken phrase comparison (role/name/state — not exact phrasing)
+- Semantic changes flagged for review; formulation changes auto-approved
+
+### Artifacts
+- EARL per SR: `earl-tier2-nvda.json`, `earl-tier2-voiceover.json`, `earl-tier2-orca.json`
+- Baseline reports: `baseline-report-*.json`
+- HTML reports: `reports/tier2/{sr}/`
+
+### Baseline Management
+```bash
+# Approve new baseline (intentional change)
+npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts approve \
+  --sr nvda --report baseline-report-nvda.json
+```
+
+---
+
+## 👨‍💻 Tier 3a: Developers (Per Sprint/Feature)
+
+### Runs On
+- Manual workflow trigger per feature
+- At sprint end (DoD gate before merge)
+
+### Required User Journeys (All Mandatory)
+1. **Keyboard-only** — Complete feature via Tab, Shift+Tab, Enter, Space, Arrows, Escape
+2. **Zoom 200%** — Content reflows, no horizontal scroll (WCAG 1.4.10)
+3. **Forms** — Labels, required indicators, error messages, `aria-live`, focus management
+4. **Headings** — Logical hierarchy (h1→h6), no skipped levels, descriptive
+5. **Links** — Descriptive text, no "click here"/"read more" without context
+6. **Reduce Motion** — Respects `prefers-reduced-motion`, no auto-play >5s
+7. **Full Flow** — End-to-end critical user journey entry→goal
+
+### Tools
+- `scripts/ci/tier3a-checklist.sh` (interactive)
+- `@bit-a11y/writing-manual-sr-scripts` for SR script generation
+
+### Pass Criteria
+- **All 7 journeys PASS**
+- Evidence captured (screenshots, notes, EARL)
+- Documented in sprint DoD checklist
+
+### Local Run
+```bash
+./scripts/ci/tier3a-checklist.sh \
+  --feature "contact-form" \
+  --sprint "42" \
+  --url http://localhost:4200/a11y-test \
+  --journeys "keyboard,zoom200,forms,headings,links,reduce-motion,full-flow"
+```
+
+---
+
+## Tier 3b: Paid Disabled Experts (MANDATORY)
+
+### Runs On
+- **Per Feature** (before feature merge)
+- **Per Release** (before release tag)
+- **Cannot be skipped, delayed, or waived**
+
+### Expert Requirements
+| Requirement | Detail |
+|-------------|--------|
+| **Minimum Experts** | 2+ (enforced) |
+| **Disability Diversity** | ≥2 different types (screen reader, motor, cognitive, low vision, deaf/HoH) |
+| **Assistive Tech** | Own devices, preferred configurations |
+| **Scheduling** | Flexible, remote-first, async-friendly |
+| **Compensation** | Fair, per-session/feature/hour, paid within 30 days |
+
+### Mandatory Expert Journeys
+1. **Screen Reader + Braille** — NVDA/JAWS + Braille display
+2. **Voice Control** — Dragon NaturallySpeaking / Windows Speech Recognition
+3. **Switch Control** — Single/multiple switch navigation
+4. **High Contrast + Zoom** — Windows HC, macOS Zoom, 200%+ reflow
+5. **Cognitive Walkthrough** — Task completion with cognitive load assessment
+6. **Mobile AT** — VoiceOver (iOS), TalkBack (Android) + switch
+7. **Keyboard + Motor** — Sticky keys, slow keys, bounce keys
+8. **Color Blindness** — Protanopia, Deuteranopia, Tritanopia simulation
+
+### Deliverables (Per Expert)
+1. **EARL Report** — Machine-readable
+2. **Barrier Documentation** — WCAG criterion, severity, reproduction, impact, remediation
+3. **Signed DoD Sign-off** — Digital signature on accessibility statement
+4. **Session Recording** (optional, with consent)
+
+### Timeline (SLA: 20 Business Days Max)
+| Phase | Duration |
+|-------|----------|
+| Kickoff | 5 business days |
+| Testing | 10 business days |
+| Reports | 5 business days |
+| Sign-off | 3 business days |
+
+### Contract
+- Template: `contracts/expert-{feature}-{release}.md`
+- Contacts: `contracts/expert-contacts.json`
+- Legal basis: BehiG Art. 8, W013 2.3.1.1, DigiV Art. 40, eCH-0059 V3, UN CRPD Art. 9
+
+### Local Run
+```bash
+./scripts/ci/tier3b-contract.sh \
+  --feature "contact-form" \
+  --release "v2.1.0" \
+  --pool "external-agency" \
+  --min-experts 2 \
+  --compensation "per-session"
+```
+
+---
+
+## Combined DoD Checklist (Per Feature)
+
+### Before Development
+- [ ] Story passes `a11y-triage` (requirement gate)
+- [ ] Accessibility ACs added via `accessible-story-writer extend`
+- [ ] Three-Tier Plan reviewed with team
+
+### During Development (Tier 1)
+- [ ] Tier 1 CI passes on all commits
+- [ ] No Critical/High violations introduced
+
+### Sprint End (Tier 3a)
+- [ ] All 7 User Journeys tested by developer
+- [ ] Tier 3a EARL report generated
+- [ ] Evidence uploaded to sprint artifacts
+
+### Before Merge/Release (Tier 3b)
+- [ ] Expert contract signed
+- [ ] Minimum 2 experts scheduled
+- [ ] All expert EARL reports received
+- [ ] All Critical/High barriers remediated OR mitigation plan documented
+- [ ] Signed DoD from all experts
+- [ ] Accessibility Statement updated
+- [ ] Remediation roadmap prioritized by legal basis
+
+### Release Tag
+- [ ] Merged EARL (Tier 1+2+3a+3b) attached to release
+- [ ] HTML reports published
+- [ ] Transparency register entry created
+
+---
+
+## 🔗 Related Files
+
+| File | Purpose |
+|------|---------|
+| `scripts/a11y-triage.ts` | Requirement gate (pre-commit/PR) |
+| `scripts/ci/tier3a-checklist.sh` | Developer DoD checklist |
+| `scripts/ci/tier3b-contract.sh` | Expert contract & scheduling |
+| `contracts/expert-*.md` | Per-feature/release expert contracts |
+| `contracts/expert-contacts.json` | Expert pool contacts |
+| `.github/workflows/a11y-tier*.yml` | CI workflows |
+
+---
+
+## Legal & Ethical Compliance
+
+This DoD implements:
+- **BehiG Art. 8 (SR 151.3)** — Reasonable accommodations
+- **W013 2.3.1.1 (2026-01-01)** — WCAG 2.1 AA for websites
+- **DigiV Art. 40 (SR 172.019.1)** — Legal basis for W013
+- **eCH-0059 V3** — WCAG 2.1 AA baseline (exceeded: WCAG 2.2 AA)
+- **UN CRPD Art. 9** — Accessibility
+- **AlgorithmWatch HUMAN Framework** — Impact assessment, transparency, accountability
+- **AlgorithmWatch Recommendations** — Transparency register, monitoring, accountability
+
+**Fair compensation, own devices, flexible scheduling for disabled experts are ethically binding.**
+
+---
+
+*Generated by @bit-a11y/ci-cd-schematic — Three-Tier Model with Mandatory Tier 3b*

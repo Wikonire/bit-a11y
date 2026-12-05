@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "a11y-quality-config",
+  "title": "a11y-quality Config Schematic",
+  "type": "object",
+  "description": "Generates .a11yrc.json configuration file for a11y-quality",
+  "properties": {
+    "outputDir": {
+      "type": "string",
+      "description": "Output directory for generated tests",
+      "default": "tests/a11y"
+    },
+    "vsrSeparateFile": {
+      "type": "boolean",
+      "description": "Generate separate VSR test files",
+      "default": true
+    },
+    "vsrInlineSteps": {
+      "type": "boolean",
+      "description": "Include VSR steps inline in journey tests",
+      "default": true
+    },
+    "projectType": {
+      "type": "string",
+      "description": "Project framework type",
+      "enum": ["angular", "react", "vue", "vanilla", "svelte"],
+      "default": "vanilla"
+    },
+    "componentLibrary": {
+      "type": "string",
+      "description": "Component library in use",
+      "default": "custom"
+    },
+    "axeTags": {
+      "type": "array",
+      "description": "Axe-core tags to run",
+      "items": { "type": "string" },
+      "default": ["wcag2aa", "wcag21aa", "wcag22aa"]
+    },
+    "wcagVersion": {
+      "type": "string",
+      "description": "WCAG version to target",
+      "enum": ["2.1", "2.2"],
+      "default": "2.2"
+    },
+    "wcagLevel": {
+      "type": "string",
+      "description": "WCAG conformance level",
+      "enum": ["A", "AA", "AAA"],
+      "default": "AA"
+    },
+    "failOnViolations": {
+      "type": "boolean",
+      "description": "Fail CI on any violations",
+      "default": false
+    },
+    "failOnNewViolations": {
+      "type": "boolean",
+      "description": "Fail CI on new violations (ratchet mode)",
+      "default": true
+    },
+    "forceOverwrite": {
+      "type": "boolean",
+      "description": "Overwrite existing files if they exist",
+      "default": false
+    },
+    "skipExisting": {
+      "type": "boolean",
+      "description": "Skip generation of files that already exist",
+      "default": false
+    }
+  },
+  "required": []
+}

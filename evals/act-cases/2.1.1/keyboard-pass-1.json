@@ -1,0 +1,8 @@
+{
+  "ruleId": "keyboard-focusable",
+  "testCaseId": "pass-1",
+  "html": "<html><body><button>Click me</button><a href=\"/page\">Link</a><input type=\"text\" /></body></html>",
+  "expected": "passed",
+  "description": "All interactive elements are natively focusable and operable via keyboard",
+  "wcagCriterion": "2.1.1"
+}

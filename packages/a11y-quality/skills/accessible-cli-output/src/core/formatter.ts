@@ -1,0 +1,614 @@
+/**
+ * @bit-a11y/accessible-cli-output
+ * Core formatting and validation logic for accessible CLI output
+ */
+
+import type {
+  AccessibleCLIConfig,
+  Finding,
+  ProgressInfo,
+  SummaryInfo,
+  FormattedOutput,
+  ValidationResult,
+  ValidationViolation,
+  ValidationRuleId,
+  JSONReport,
+  HTMLReportOptions,
+} from '../types.js';
+
+import {
+  DEFAULT_CONFIG,
+  resolveConfig,
+  shouldUseColor,
+  shouldForceTextOnly,
+  SEVERITY_LABELS,
+} from '../types.js';
+
+interface JSONSchema7 {
+  $schema?: string;
+  $id?: string;
+  title?: string;
+  type?: string | string[];
+  required?: string[];
+  properties?: Record<string, JSONSchema7>;
+  items?: JSONSchema7;
+  additionalProperties?: boolean | JSONSchema7;
+  enum?: unknown[];
+  minimum?: number;
+  maximum?: number;
+  format?: string;
+  pattern?: string;
+  description?: string;
+  $ref?: string;
+}
+
+// ============================================
+// JSON Schema Generation (Recommendation 3: Document output structure)
+// ============================================
+
+export const OUTPUT_SCHEMAS = {
+  finding: {
+    $schema: 'http://json-schema.org/draft-07/schema#',
+    $id: 'https://bit-a11y.ch/schemas/finding.json',
+    title: 'Accessibility Finding',
+    type: 'object',
+    required: ['rule', 'wcag', 'level', 'element', 'url', 'severity'],
+    properties: {
+      rule: { type: 'string', description: 'Rule identifier (e.g., color-contrast)' },
+      wcag: { type: 'string', pattern: '^\\d+\\.\\d+\\.\\d+$', description: 'WCAG criterion (e.g., 1.4.3)' },
+      level: { type: 'string', enum: ['A', 'AA', 'AAA'], description: 'Conformance level' },
+      element: { type: 'string', description: 'CSS selector or element description' },
+      url: { type: 'string', format: 'uri', description: 'Page URL where finding occurs' },
+      severity: { type: 'string', enum: ['critical', 'high', 'medium', 'low', 'info'], description: 'Severity level' },
+      message: { type: 'string', description: 'Additional human-readable message' },
+      nextStep: { type: 'string', description: 'Recommended remediation step' },
+    },
+    additionalProperties: false,
+  } as JSONSchema7,
+
+  progress: {
+    $schema: 'http://json-schema.org/draft-07/schema#',
+    $id: 'https://bit-a11y.ch/schemas/progress.json',
+    title: 'Progress Information',
+    type: 'object',
+    required: ['current', 'total', 'url'],
+    properties: {
+      current: { type: 'integer', minimum: 1, description: 'Current step number' },
+      total: { type: 'integer', minimum: 1, description: 'Total steps' },
+      url: { type: 'string', format: 'uri', description: 'Current page URL' },
+      label: { type: 'string', description: 'Optional progress label' },
+    },
+    additionalProperties: false,
+  } as JSONSchema7,
+
+  summary: {
+    $schema: 'http://json-schema.org/draft-07/schema#',
+    $id: 'https://bit-a11y.ch/schemas/summary.json',
+    title: 'Summary Information',
+    type: 'object',
+    required: ['total', 'critical', 'high', 'medium', 'low', 'info'],
+    properties: {
+      total: { type: 'integer', minimum: 0, description: 'Total findings' },
+      critical: { type: 'integer', minimum: 0, description: 'Critical severity count' },
+      high: { type: 'integer', minimum: 0, description: 'High severity count' },
+      medium: { type: 'integer', minimum: 0, description: 'Medium severity count' },
+      low: { type: 'integer', minimum: 0, description: 'Low severity count' },
+      info: { type: 'integer', minimum: 0, description: 'Info severity count' },
+      reportPath: { type: 'string', description: 'Path to generated report file' },
+    },
+    additionalProperties: false,
+  } as JSONSchema7,
+
+  jsonReport: {
+    $schema: 'http://json-schema.org/draft-07/schema#',
+    $id: 'https://bit-a11y.ch/schemas/json-report.json',
+    title: 'JSON Accessibility Report',
+    type: 'object',
+    required: ['generatedAt', 'tool', 'version', 'summary', 'findings'],
+    properties: {
+      generatedAt: { type: 'string', format: 'date-time', description: 'ISO 8601 timestamp' },
+      tool: { type: 'string', description: 'Tool name' },
+      version: { type: 'string', description: 'Tool version' },
+      summary: { $ref: 'https://bit-a11y.ch/schemas/summary.json' },
+      findings: { type: 'array', items: { $ref: 'https://bit-a11y.ch/schemas/finding.json' } },
+    },
+    additionalProperties: false,
+  } as JSONSchema7,
+
+  validationResult: {
+    $schema: 'http://json-schema.org/draft-07/schema#',
+    $id: 'https://bit-a11y.ch/schemas/validation-result.json',
+    title: 'Accessible CLI Output Validation Result',
+    type: 'object',
+    required: ['passed', 'violations', 'summary'],
+    properties: {
+      passed: { type: 'boolean', description: 'Whether validation passed (no errors)' },
+      violations: {
+        type: 'array',
+        items: {
+          type: 'object',
+          required: ['rule', 'line', 'message', 'severity'],
+          properties: {
+            rule: { type: 'string', enum: ['no-spinners', 'progress-reported', 'no-tables-ascii', 'no-color-only-meaning', 'important-at-end', 'long-output-export', 'plain-error-messages', 'color-opt-out', 'numbered-menus'] },
+            line: { type: 'integer', minimum: 1, description: 'Line number in output' },
+            column: { type: 'integer', minimum: 1, description: 'Column number (optional)' },
+            message: { type: 'string', description: 'Violation description' },
+            severity: { type: 'string', enum: ['error', 'warning', 'info'] },
+            suggestion: { type: 'string', description: 'Suggested fix' },
+          },
+        },
+      },
+      summary: {
+        type: 'object',
+        required: ['errors', 'warnings'],
+        properties: {
+          errors: { type: 'integer', minimum: 0 },
+          warnings: { type: 'integer', minimum: 0 },
+        },
+      },
+    },
+    additionalProperties: false,
+  } as JSONSchema7,
+} as const;
+
+export type OutputSchemaKey = keyof typeof OUTPUT_SCHEMAS;
+
+export function getOutputSchema(key: OutputSchemaKey): JSONSchema7 {
+  return OUTPUT_SCHEMAS[key];
+}
+
+export function getAllOutputSchemas(): Record<string, JSONSchema7> {
+  return { ...OUTPUT_SCHEMAS };
+}
+
+export function getOutputSchemaList(): string[] {
+  return Object.keys(OUTPUT_SCHEMAS);
+}
+
+// ============================================
+// ANSI Color Codes (16 standard colors only)
+// ============================================
+
+const ANSI_COLORS = {
+  reset: '\x1b[0m',
+  bold: '\x1b[1m',
+  dim: '\x1b[2m',
+  // Foreground (16 colors)
+  black: '\x1b[30m',
+  red: '\x1b[31m',
+  green: '\x1b[32m',
+  yellow: '\x1b[33m',
+  blue: '\x1b[34m',
+  magenta: '\x1b[35m',
+  cyan: '\x1b[36m',
+  white: '\x1b[37m',
+  // Bright variants
+  brightRed: '\x1b[91m',
+  brightGreen: '\x1b[92m',
+  brightYellow: '\x1b[93m',
+  brightBlue: '\x1b[94m',
+  brightMagenta: '\x1b[95m',
+  brightCyan: '\x1b[96m',
+  brightWhite: '\x1b[97m',
+} as const;
+
+const SEVERITY_COLORS: Record<string, string> = {
+  critical: ANSI_COLORS.brightRed,
+  high: ANSI_COLORS.red,
+  medium: ANSI_COLORS.yellow,
+  low: ANSI_COLORS.blue,
+  info: ANSI_COLORS.cyan,
+  error: ANSI_COLORS.brightRed,
+  warning: ANSI_COLORS.yellow,
+  ok: ANSI_COLORS.green,
+};
+
+// ============================================
+// Color Helpers
+// ============================================
+
+function colorize(text: string, colorKey: keyof typeof ANSI_COLORS, useColor: boolean): string {
+  if (!useColor) return text;
+  return `${ANSI_COLORS[colorKey]}${text}${ANSI_COLORS.reset}`;
+}
+
+function colorizeSeverity(text: string, severity: string, useColor: boolean): string {
+  if (!useColor) return text;
+  const color = SEVERITY_COLORS[severity] || ANSI_COLORS.white;
+  return `${color}${text}${ANSI_COLORS.reset}`;
+}
+
+// ============================================
+// Template Interpolation
+// ============================================
+
+function interpolate(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ''));
+}
+
+// ============================================
+// Finding Formatter
+// ============================================
+
+export function formatFinding(finding: Finding, config?: Partial<AccessibleCLIConfig>): FormattedOutput {
+  const cfg = resolveConfig(config);
+  const useColor = shouldUseColor(cfg) && !shouldForceTextOnly(cfg);
+
+  const label = cfg.labels[severityToLabelKey(finding.severity)];
+  const severityLabel = SEVERITY_LABELS[finding.severity];
+
+  // Build the accessible line: LABEL: Rule, WCAG, Level, Element, URL
+  const parts = [
+    label,
+    `Rule ${finding.rule}`,
+    `WCAG ${finding.wcag} ${finding.level}`,
+    `Element ${finding.element}`,
+    `Page ${finding.url}`,
+  ];
+
+  if (finding.message) {
+    parts.push(finding.message);
+  }
+
+  let line = parts.join(', ');
+
+  if (useColor) {
+    line = colorizeSeverity(line, finding.severity, true);
+  }
+
+  return {
+    lines: [line],
+    json: finding,
+  };
+}
+
+function severityToLabelKey(severity: string): 'error' | 'warning' | 'ok' | 'info' {
+  switch (severity) {
+    case 'critical':
+    case 'high':
+      return 'error';
+    case 'medium':
+    case 'low':
+      return 'warning';
+    case 'info':
+      return 'info';
+    default:
+      return 'info';
+  }
+}
+
+// ============================================
+// Progress Formatter
+// ============================================
+
+export function formatProgress(progress: ProgressInfo, config?: Partial<AccessibleCLIConfig>): FormattedOutput {
+  const cfg = resolveConfig(config);
+
+  const values = {
+    current: progress.current,
+    total: progress.total,
+    url: progress.url,
+    label: progress.label || '',
+  };
+
+  const line = interpolate(cfg.progressTemplate, values);
+  return { lines: [line] };
+}
+
+// ============================================
+// Summary Formatter
+// ============================================
+
+export function formatSummary(summary: SummaryInfo, config?: Partial<AccessibleCLIConfig>): FormattedOutput {
+  const cfg = resolveConfig(config);
+  const useColor = shouldUseColor(cfg) && !shouldForceTextOnly(cfg);
+
+  const values = {
+    total: summary.total,
+    critical: summary.critical,
+    high: summary.high,
+    medium: summary.medium,
+    low: summary.low,
+    info: summary.info,
+    reportPath: summary.reportPath || 'no report',
+  };
+
+  let line = interpolate(cfg.summaryTemplate, values);
+
+  if (useColor && summary.critical > 0) {
+    line = colorizeSeverity(line, 'critical', true);
+  } else if (useColor && summary.high > 0) {
+    line = colorizeSeverity(line, 'high', true);
+  }
+
+  return { lines: [line] };
+}
+
+// ============================================
+// Full Report Formatters
+// ============================================
+
+export function formatAllFindings(findings: Finding[], config?: Partial<AccessibleCLIConfig>): FormattedOutput {
+  const lines: string[] = [];
+  const jsonFindings: Finding[] = [];
+
+  for (const finding of findings) {
+    const formatted = formatFinding(finding, config);
+    lines.push(...formatted.lines);
+    jsonFindings.push(finding);
+  }
+
+  return { lines, json: jsonFindings };
+}
+
+export function generateJSONReport(
+  findings: Finding[],
+  summary: SummaryInfo,
+  tool = 'bit-a11y',
+  version = '0.1.0'
+): JSONReport {
+  return {
+    generatedAt: new Date().toISOString(),
+    tool,
+    version,
+    summary,
+    findings,
+  };
+}
+
+export function generateHTMLReport(
+  findings: Finding[],
+  summary: SummaryInfo,
+  options: HTMLReportOptions = {}
+): string {
+  const { title = 'Accessibility Report', lang = 'de', includeStyles = true } = options;
+
+  const styles = includeStyles ? `
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    h1, h2, h3 { color: #1a1a1a; }
+    .summary { background: #f5f5f5; padding: 1rem; border-radius: 4px; margin: 1rem 0; }
+    .finding { border: 1px solid #ddd; padding: 1rem; margin: 1rem 0; border-radius: 4px; }
+    .finding.critical { border-left: 4px solid #c62828; }
+    .finding.high { border-left: 4px solid #e65100; }
+    .finding.medium { border-left: 4px solid #f9a825; }
+    .finding.low { border-left: 4px solid #2e7d32; }
+    .finding-header { font-weight: bold; margin-bottom: 0.5rem; }
+    .meta { color: #666; font-size: 0.9em; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td { padding: 0.5rem; border: 1px solid #ddd; text-align: left; }
+    th { background: #f5f5f5; }
+    .label { font-weight: bold; }
+  </style>
+  ` : '';
+
+  const findingsHtml = findings.map(f => `
+    <article class="finding ${f.severity}">
+      <div class="finding-header">
+        <span class="label">${f.severity.toUpperCase()}: </span>
+        Regel ${f.rule} (WCAG ${f.wcag} ${f.level})
+      </div>
+      <div class="meta">Element: <code>${f.element}</code> | Seite: <code>${f.url}</code></div>
+      ${f.message ? `<div>${f.message}</div>` : ''}
+      ${f.nextStep ? `<div class="label">Nächster Schritt:</div><div>${f.nextStep}</div>` : ''}
+    </article>
+  `).join('\n');
+
+  const summaryHtml = `
+    <section class="summary">
+      <h2>Zusammenfassung</h2>
+      <table>
+        <tr><th>Gesamt</th><td>${summary.total}</td></tr>
+        <tr><th>Kritisch</th><td>${summary.critical}</td></tr>
+        <tr><th>Hoch</th><td>${summary.high}</td></tr>
+        <tr><th>Mittel</th><td>${summary.medium}</td></tr>
+        <tr><th>Niedrig</th><td>${summary.low}</td></tr>
+        <tr><th>Info</th><td>${summary.info}</td></tr>
+      </table>
+      ${summary.reportPath ? `<p><strong>Bericht:</strong> <a href="${summary.reportPath}">${summary.reportPath}</a></p>` : ''}
+    </section>
+  `;
+
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+  <meta charset="UTF-8">
+  <title>${title}</title>
+  ${styles}
+</head>
+<body>
+  <h1>${title}</h1>
+  <p>Erstellt am: ${new Date().toLocaleDateString(lang)}</p>
+  ${summaryHtml}
+  <h2>Details</h2>
+  ${findingsHtml}
+</body>
+</html>`;
+}
+
+// ============================================
+// Validator
+// ============================================
+
+const SPINNER_PATTERNS = [
+  /[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/,  // Braille spinner
+  /[⣾⣽⣻⢿⡿⣟⣯⣷]/,       // Block spinner
+  /[|/-\\]/,                  // ASCII spinner
+  /[⠁⠂⠄⠂]/,                // Dot spinner
+];
+
+const EMOJI_PATTERN = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
+
+const TABLE_PATTERNS = [
+  /^[┌┐└┘├┤┬┴┼│─]+$/,  // Box drawing
+  /\|.*\|.*\|/,        // Pipe tables
+  /\+[-+]+\+/,         // ASCII tables
+];
+
+const REDRAW_PATTERNS = [
+  /\x1b\[[0-9;]*[HJK]/,  // Cursor movement (CUU, CUD, CUF, CUB, CHA, etc.)
+  /\x1b\[2J/,             // Clear screen
+  /\x1b\[K/,              // Clear line
+];
+
+export function validateOutput(text: string, config?: Partial<AccessibleCLIConfig>): ValidationResult {
+  const violations: ValidationViolation[] = [];
+  const lines = text.split('\n');
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const lineNum = i + 1;
+
+    // Rule 1: No spinners/animations
+    for (const pattern of SPINNER_PATTERNS) {
+      if (pattern.test(line)) {
+        violations.push({
+          rule: 'no-spinners',
+          line: lineNum,
+          message: 'Spinner/Animation detected. Use static text like "Working…" instead.',
+          severity: 'error',
+          suggestion: 'Replace with static progress line: "Prüfe Seite 3 von 12: /kontakt"',
+        });
+      }
+    }
+
+    // Rule 1/9: No redraw sequences (in-place updates)
+    for (const pattern of REDRAW_PATTERNS) {
+      if (pattern.test(line)) {
+        violations.push({
+          rule: 'no-spinners',
+          line: lineNum,
+          message: 'Terminal redraw sequence detected. Screenreaders announce "blank" or wrong content.',
+          severity: 'error',
+          suggestion: 'Use additive output only (append lines, never redraw)',
+        });
+      }
+    }
+
+    // Rule 3: No framed tables / ASCII art
+    for (const pattern of TABLE_PATTERNS) {
+      if (pattern.test(line)) {
+        violations.push({
+          rule: 'no-tables-ascii',
+          line: lineNum,
+          message: 'Table/ASCII art detected. Screenreaders cannot navigate terminal tables.',
+          severity: 'error',
+          suggestion: 'Use flat lines: "Label: Wert" format per finding',
+        });
+      }
+    }
+
+    // Rule 4: No emoji-only meaning (emoji present without text label)
+    const emojiMatches = line.match(EMOJI_PATTERN);
+    if (emojiMatches) {
+      // Check if line starts with text label
+      const hasLabel = /^(FEHLER|WARNUNG|OK|INFO|KRITISCH|HOCH|MITTEL|NIEDRIG):/i.test(line.trim());
+      if (!hasLabel) {
+        violations.push({
+          rule: 'no-color-only-meaning',
+          line: lineNum,
+          message: `Emoji found without text label: ${emojiMatches.join(', ')}. Meaning conveyed only via emoji.`,
+          severity: 'warning',
+          suggestion: 'Prefix every line with text label: "FEHLER:", "WARNUNG:", "OK:"',
+        });
+      }
+    }
+
+    // Rule 4: Color-only meaning (heuristic: colored text without label)
+    if (/\x1b\[[0-9;]*m/.test(line)) {
+      const hasLabel = /^(FEHLER|WARNUNG|OK|INFO|KRITISCH|HOCH|MITTEL|NIEDRIG):/i.test(line.trim());
+      if (!hasLabel && line.trim().length > 0) {
+        violations.push({
+          rule: 'no-color-only-meaning',
+          line: lineNum,
+          message: 'ANSI color codes found without text label prefix.',
+          severity: 'warning',
+          suggestion: 'Add text label prefix: "FEHLER:", "WARNUNG:", "OK:"',
+        });
+      }
+    }
+  }
+
+  // Rule 2: Progress reported (check if any progress-like lines exist for long operations)
+  const hasProgress = lines.some(l => /Prüfe Seite \d+ von \d+/.test(l) || /Processing \d+\/\d+/.test(l));
+  const hasSummary = lines.some(l => /Ergebnis:|Result:|Summary:/.test(l));
+
+  if (lines.length > 10 && !hasProgress) {
+    violations.push({
+      rule: 'progress-reported',
+      line: lines.length,
+      message: 'Long output without progress indicators. Users cannot tell if process is running.',
+      severity: 'warning',
+      suggestion: 'Add progress lines: "Prüfe Seite 3 von 12: /kontakt"',
+    });
+  }
+
+  // Rule 5: Important info at end (summary should be in last 3 lines)
+  if (!hasSummary && lines.length > 5) {
+    violations.push({
+      rule: 'important-at-end',
+      line: lines.length,
+      message: 'No summary line at end. Most important info should be at cursor position.',
+      severity: 'warning',
+      suggestion: 'Add final line: "Ergebnis: 12 Verstösse, 3 kritisch. Bericht: report.html"',
+    });
+  }
+
+  // Rule 6: Long output export (heuristic: >50 lines should have JSON/HTML export mention)
+  if (lines.length > 50 && !/(--json|--html|\.json|\.html)/.test(text)) {
+    violations.push({
+      rule: 'long-output-export',
+      line: lines.length,
+      message: 'Long output (>50 lines) without export option mention.',
+      severity: 'info',
+      suggestion: 'Provide --json and --html flags; mention in help: "Bericht: report.html"',
+    });
+  }
+
+  // Rule 7: Plain error messages (check for jargon)
+  const jargonPatterns = [/\bRegex\b/i, /\bSelector\b/i, /\bXPath\b/i, /\bAST\b/i, /\bDOM\b/i];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^(FEHLER|ERROR):/i.test(line.trim())) {
+      for (const pattern of jargonPatterns) {
+        if (pattern.test(line)) {
+          violations.push({
+            rule: 'plain-error-messages',
+            line: i + 1,
+            message: `Technical jargon in error message: ${pattern.source}.`,
+            severity: 'warning',
+            suggestion: 'Use plain language: "Selektor nicht gefunden" instead of "Regex selector match failed"',
+          });
+        }
+      }
+    }
+  }
+
+  // Rule 8: Color opt-out (checked via config/env, not output content)
+  // Rule 9: Numbered menus (not validated here, UI concern)
+
+  const errors = violations.filter(v => v.severity === 'error').length;
+  const warnings = violations.filter(v => v.severity === 'warning').length;
+
+  return {
+    passed: errors === 0,
+    violations,
+    summary: { errors, warnings },
+  };
+}
+
+// ============================================
+// Auto-fix (safe transformations only)
+// ============================================
+
+export function autoFixOutput(text: string): string {
+  let result = text;
+
+  // Remove emoji (safe: they're decorative)
+  result = result.replace(EMOJI_PATTERN, '');
+
+  // Replace common spinner chars with static text
+  result = result.replace(/[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏⣾⣽⣻⢿⡿⣟⣯⣷|\\\/]/g, '');
+
+  return result;
+}

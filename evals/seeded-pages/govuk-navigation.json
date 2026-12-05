@@ -1,0 +1,35 @@
+{
+  "id": "govuk-navigation",
+  "name": "GOV.UK Navigation Page",
+  "description": "Services and information landing page with known accessibility errors",
+  "htmlFile": "govuk-navigation.html",
+  "injectedErrors": [
+    {
+      "id": "non-descriptive-heading",
+      "wcagCriterion": "2.4.6",
+      "axeRuleId": "heading-order",
+      "selector": "h2.govuk-card__heading:first-of-type",
+      "description": "Heading 'Section' does not describe topic or purpose of the section",
+      "severity": "moderate",
+      "category": "non-descriptive-heading"
+    },
+    {
+      "id": "duplicate-link-text-read-more",
+      "wcagCriterion": "2.4.4",
+      "axeRuleId": "link-name",
+      "selector": "a.govuk-link:contains('Read more')",
+      "description": "Multiple 'Read more' links without distinguishing context",
+      "severity": "serious",
+      "category": "ambiguous-link-text"
+    },
+    {
+      "id": "missing-skip-link",
+      "wcagCriterion": "2.4.1",
+      "axeRuleId": "skip-link",
+      "selector": "body",
+      "description": "No skip link to bypass repeated navigation blocks",
+      "severity": "moderate",
+      "category": "missing-skip-link"
+    }
+  ]
+}

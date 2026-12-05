@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-12-05T16:03:41.087Z",
+  "wcagBaseline": [],
+  "totalAssertions": 6,
+  "summary": {
+    "total": 6,
+    "automatic": 6,
+    "manual": 0,
+    "screenreader": 0,
+    "untested": 0,
+    "byCriterion": {
+      "1.1.1": {
+        "automatic": 1,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "1.4.3": {
+        "automatic": 1,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "2.1.1": {
+        "automatic": 1,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "2.4.7": {
+        "automatic": 1,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "3.3.1": {
+        "automatic": 1,
+        "manual": 0,
+        "screenreader": 0
+      },
+      "4.1.2": {
+        "automatic": 1,
+        "manual": 0,
+        "screenreader": 0
+      }
+    }
+  },
+  "matrix": []
+}

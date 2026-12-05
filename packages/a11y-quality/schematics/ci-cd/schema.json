@@ -1,0 +1,159 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "type": "object",
+  "title": "A11y CI/CD Schematic Options",
+  "properties": {
+    "ciSystem": {
+      "type": "string",
+      "description": "CI system to generate configuration for",
+      "enum": ["github-actions", "gitlab-ci", "jenkins", "all"],
+      "default": "all",
+      "x-prompt": "Which CI system(s) to generate?"
+    },
+    "projectName": {
+      "type": "string",
+      "description": "Project name (used in workflow names)",
+      "default": "",
+      "x-prompt": "Project name (e.g., 'tax-calculator')"
+    },
+    "repositoryUrl": {
+      "type": "string",
+      "description": "Git repository URL",
+      "default": "",
+      "x-prompt": "Repository URL (e.g., https://github.com/org/repo)"
+    },
+    "branchStrategy": {
+      "type": "string",
+      "description": "Branch strategy",
+      "enum": ["main-only", "main-pr", "gitflow", "trunk"],
+      "default": "main-pr",
+      "x-prompt": "Branch strategy"
+    },
+    "nodeVersion": {
+      "type": "string",
+      "description": "Node.js version",
+      "default": "20",
+      "x-prompt": "Node.js version"
+    },
+    "testUrl": {
+      "type": "string",
+      "description": "Base URL of the test application (deprecated - use a11yConfigPath or testUrls)",
+      "default": "http://localhost:4200",
+      "x-prompt": "Base URL of your application (e.g., https://preview.myapp.example.ch)"
+    },
+    "a11yConfigPath": {
+      "type": "string",
+      "description": "Path to existing .a11yrc.json (if present, used for test targets)",
+      "default": ".a11yrc.json"
+    },
+    "testUrls": {
+      "type": "array",
+      "description": "Routes to test (Tier 1) - used if no .a11yrc.json exists",
+      "items": { "type": "string" },
+      "default": ["/", "/kontakt", "/login"],
+      "x-prompt": "Routes to test (comma-separated, e.g., /,/kontakt,/login)"
+    },
+    "authType": {
+      "type": "string",
+      "description": "Authentication type for protected routes",
+      "enum": ["none", "cookie", "oidc", "basic"],
+      "default": "none",
+      "x-prompt": "Authentication type for protected routes"
+    },
+    "authLoginUrl": {
+      "type": "string",
+      "description": "Login URL for authentication",
+      "default": "/login"
+    },
+    "authTestUserEnv": {
+      "type": "string",
+      "description": "Environment variable name for test user credentials",
+      "default": "E2E_TEST_USER"
+    },
+    "playwrightBrowsers": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["chromium", "firefox", "webkit"] },
+      "default": ["chromium", "firefox", "webkit"],
+      "x-prompt": "Playwright browsers for Tier 1"
+    },
+    "tier1FailOn": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
+      "default": ["critical", "high"],
+      "x-prompt": "Fail Tier 1 on violation severity"
+    },
+    "tier2Schedule": {
+      "type": "string",
+      "description": "Cron schedule for nightly Tier 2 runs (UTC)",
+      "default": "0 2 * * *",
+      "x-prompt": "Tier 2 nightly schedule (cron, UTC)"
+    },
+    "tier2Matrix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "runner": { "type": "string" },
+          "sr": { "type": "string", "enum": ["nvda", "voiceover"] },
+          "browser": { "type": "string" }
+        },
+        "required": ["runner", "sr", "browser"]
+      },
+      "default": [
+        { "runner": "windows-latest", "sr": "nvda", "browser": "chrome" },
+        { "runner": "macos-latest", "sr": "voiceover", "browser": "safari" }
+      ]
+    },
+    "tier3aJourneys": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["keyboard", "zoom200", "forms", "headings", "links", "reduce-motion", "full-flow"] },
+      "default": ["keyboard", "zoom200", "forms", "headings", "links", "reduce-motion", "full-flow"],
+      "x-prompt": "Tier 3a User Journeys (all mandatory)"
+    },
+    "expertPool": {
+      "type": "string",
+      "description": "Source of paid disabled experts",
+      "enum": ["internal", "external-agency", "mixed"],
+      "default": "external-agency",
+      "x-prompt": "Expert pool for Tier 3b"
+    },
+    "minExperts": {
+      "type": "number",
+      "description": "Minimum experts per feature/release (minimum 2)",
+      "default": 2,
+      "minimum": 2,
+      "x-prompt": "Minimum experts per feature/release"
+    },
+    "compensationModel": {
+      "type": "string",
+      "description": "Compensation model for experts",
+      "enum": ["hourly", "per-session", "per-feature"],
+      "default": "per-session",
+      "x-prompt": "Compensation model"
+    },
+    "generateContracts": {
+      "type": "boolean",
+      "description": "Generate expert contract templates",
+      "default": true
+    },
+    "notifications": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["slack", "teams", "email", "none"] },
+      "default": ["none"],
+      "x-prompt": "Notification channels on failure"
+    },
+    "artifactRetentionDays": {
+      "type": "number",
+      "description": "Artifact retention in days",
+      "default": 30,
+      "x-prompt": "Artifact retention (days)"
+    },
+    "skipInstall": {
+      "type": "boolean",
+      "description": "Skip npm install after generation",
+      "default": false
+    }
+  },
+  "required": ["ciSystem", "projectName", "repositoryUrl"],
+  "additionalProperties": false
+}

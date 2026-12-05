@@ -1,0 +1,121 @@
+/**
+ * @bit-a11y/accessible-story-writer — Extend Tests
+ */
+
+import { describe, it, expect } from 'vitest';
+import { extendStory } from '../src/extend.js';
+import { StoryInput } from '../src/types.js';
+
+describe('extendStory', () => {
+  const baseInput: StoryInput = {
+    story: `# Story: Contact Form\n**As a** user\n**I want** to submit a contact form\n**So that** I can request support\n\n## Acceptance Criteria\n- Form has name, email, subject, message fields\n- Submit button sends data\n- Success message shown`,
+    personas: ['screen_reader_user', 'keyboard_only_user'],
+    wcagLevel: '2.2 AA',
+    projectContext: 'BIT/FOITT, Oblique components'
+  };
+
+  it('should return extended story with accessibility ACs', async () => {
+    const result = await extendStory(baseInput);
+    
+    expect(result).toBeDefined();
+    expect(result.accessibilityACs).toBeInstanceOf(Array);
+    expect(result.accessibilityACs.length).toBeGreaterThan(0);
+  });
+
+  it('should include critical ACs for screen reader users', async () => {
+    const result = await extendStory(baseInput);
+    
+    const acIds = result.accessibilityACs.map(ac => ac.id);
+    expect(acIds).toContain('AC-A11y-1'); // labels
+    expect(acIds).toContain('AC-A11y-3'); // error announcement
+    expect(acIds).toContain('AC-A11y-12'); // skip link
+  });
+
+  it('should include WCAG mapping for each AC', async () => {
+    const result = await extendStory(baseInput);
+    
+    for (const ac of result.accessibilityACs) {
+      expect(ac.wcagCriteria).toBeInstanceOf(Array);
+      expect(ac.wcagCriteria.length).toBeGreaterThan(0);
+      for (const criterion of ac.wcagCriteria) {
+        expect(criterion).toMatch(/^\d+\.\d+\.\d+$/);
+      }
+    }
+  });
+
+  it('should include tier coverage for each AC', async () => {
+    const result = await extendStory(baseInput);
+    
+    for (const ac of result.accessibilityACs) {
+      expect(ac.tierCoverage).toBeDefined();
+      expect(typeof ac.tierCoverage.tier1).toBe('boolean');
+      expect(typeof ac.tierCoverage.tier2).toBe('boolean');
+      expect(typeof ac.tierCoverage.tier3a).toBe('boolean');
+      expect(typeof ac.tierCoverage.tier3b).toBe('boolean');
+    }
+  });
+
+  it('should generate three-tier plan', async () => {
+    const result = await extendStory(baseInput);
+    
+    expect(result.threeTierPlan).toBeDefined();
+    expect(result.threeTierPlan.tier1).toBeDefined();
+    expect(result.threeTierPlan.tier2).toBeDefined();
+    expect(result.threeTierPlan.tier3a).toBeDefined();
+    expect(result.threeTierPlan.tier3b).toBeDefined();
+    
+    for (const tier of ['tier1', 'tier2', 'tier3a', 'tier3b'] as const) {
+      expect(result.threeTierPlan[tier].tool).toBeDefined();
+      expect(result.threeTierPlan[tier].coveredACs).toBeInstanceOf(Array);
+      expect(result.threeTierPlan[tier].testApproach).toBeDefined();
+    }
+  });
+
+  it('should include DoD checklist', async () => {
+    const result = await extendStory(baseInput);
+    
+    expect(result.dod).toBeDefined();
+    expect(typeof result.dod.tier1).toBe('boolean');
+    expect(typeof result.dod.tier2).toBe('boolean');
+    expect(typeof result.dod.tier3a).toBe('boolean');
+    expect(typeof result.dod.tier3b).toBe('boolean');
+  });
+
+  it('should include Oblique component references', async () => {
+    const result = await extendStory(baseInput);
+    
+    const obliqueRefs = result.accessibilityACs
+      .filter(ac => ac.obliqueComponent)
+      .map(ac => ac.obliqueComponent);
+    
+    expect(obliqueRefs.length).toBeGreaterThan(0);
+    expect(obliqueRefs).toContain('ob-input');
+    expect(obliqueRefs).toContain('ob-button');
+  });
+
+  it('should handle keyboard-only persona', async () => {
+    const input: StoryInput = {
+      ...baseInput,
+      personas: ['keyboard_only_user']
+    };
+    
+    const result = await extendStory(input);
+    
+    const acIds = result.accessibilityACs.map(ac => ac.id);
+    expect(acIds).toContain('AC-A11y-4'); // focus indicator
+    expect(acIds).toContain('AC-A11y-12'); // skip link
+  });
+
+  it('should handle low vision persona', async () => {
+    const input: StoryInput = {
+      ...baseInput,
+      personas: ['low_vision_user']
+    };
+    
+    const result = await extendStory(input);
+    
+    const acIds = result.accessibilityACs.map(ac => ac.id);
+    expect(acIds).toContain('AC-A11y-6'); // zoom 200%
+    expect(acIds).toContain('AC-A11y-4'); // focus visible
+  });
+});

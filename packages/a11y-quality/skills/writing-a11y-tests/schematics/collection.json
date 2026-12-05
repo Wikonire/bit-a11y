@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "schematics": {
+    "config": {
+      "description": "Generates .a11yrc.json configuration file for a11y-quality",
+      "factory": "./config/index.js",
+      "schema": "./config/schema.json"
+    },
+    "ci-config": {
+      "description": "Generates CI/CD pipeline configuration for three-tier accessibility testing",
+      "factory": "./ci-config/index.js",
+      "schema": "./ci-config/schema.json"
+    },
+    "accessibility-statement": {
+      "description": "Generates ACCESSIBILITY.md for GitHub accessibility statements",
+      "factory": "./accessibility-statement/index.js",
+      "schema": "./accessibility-statement/schema.json"
+    }
+  }
+}

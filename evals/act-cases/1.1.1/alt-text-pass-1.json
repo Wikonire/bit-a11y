@@ -1,0 +1,8 @@
+{
+  "ruleId": "46ca7f",
+  "testCaseId": "pass-1",
+  "html": "<img src=\"/test-assets/shared/w3c-logo.png\" alt=\"\" />",
+  "expected": "passed",
+  "description": "img element marked as decorative through empty alt attribute and has semantic role of none",
+  "wcagCriterion": "1.1.1"
+}

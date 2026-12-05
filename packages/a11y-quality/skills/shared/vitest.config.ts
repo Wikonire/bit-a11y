@@ -1,0 +1,18 @@
+import { defineConfig } from 'vitest/config';
+import { resolve } from 'path';
+
+export default defineConfig({
+  test: {
+    include: ['test/**/*.test.ts'],
+    environment: 'node',
+    globals: true,
+    alias: {
+      '@bit-a11y/a11y-quality-shared': resolve(__dirname, './src'),
+    },
+  },
+  resolve: {
+    alias: {
+      '@bit-a11y/a11y-quality-shared': resolve(__dirname, './src'),
+    },
+  },
+});

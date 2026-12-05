@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact us - GOV.UK</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        .govuk-width-container { max-width: 1020px; margin: 0 auto; padding: 0 15px; }
+        .govuk-heading-xl { font-size: 48px; font-weight: 700; line-height: 1.1; margin-bottom: 16px; }
+        .govuk-form-group { margin-bottom: 24px; }
+        .govuk-label { font-weight: 700; display: block; margin-bottom: 8px; }
+        .govuk-input { width: 100%; max-width: 400px; padding: 8px; border: 2px solid #0b0c0c; font-size: 16px; }
+        .govuk-button { background: #005ea5; color: white; padding: 12px 24px; border: none; font-size: 16px; font-weight: 700; cursor: pointer; }
+        .govuk-error-summary { background: #fef2f2; border: 4px solid #d4351c; padding: 16px; margin-bottom: 24px; }
+        .govuk-error-message { color: #d4351c; display: block; margin-top: 4px; }
+        .govuk-hint { color: #505a5f; font-size: 16px; margin-top: 4px; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    </style>
+</head>
+<body>
+    <main class="govuk-width-container">
+        <h1 class="govuk-heading-xl">Contact us</h1>
+
+        <!-- Injected Error 1: Missing alt text on informative image -->
+        <img src="/assets/govuk-logo.png" width="120" height="40">
+
+        <form action="/contact" method="post">
+            <div class="govuk-form-group">
+                <label class="govuk-label" for="full-name">Full name</label>
+                <input class="govuk-input" id="full-name" name="fullName" type="text" autocomplete="name">
+            </div>
+
+            <!-- Injected Error 2: Missing label for input (only placeholder) -->
+            <div class="govuk-form-group">
+                <input class="govuk-input" id="email" name="email" type="email" placeholder="Email address">
+            </div>
+
+            <div class="govuk-form-group">
+                <label class="govuk-label" for="subject">Subject</label>
+                <select class="govuk-input" id="subject" name="subject">
+                    <option value="">Select a subject</option>
+                    <option value="general">General enquiry</option>
+                    <option value="accessibility">Accessibility issue</option>
+                </select>
+            </div>
+
+            <div class="govuk-form-group">
+                <label class="govuk-label" for="message">Message</label>
+                <textarea class="govuk-input" id="message" name="message" rows="5"></textarea>
+            </div>
+
+            <!-- Injected Error 3: Low contrast button text -->
+            <button class="govuk-button" style="color: #666;">Send message</button>
+        </form>
+    </main>
+</body>
+</html>

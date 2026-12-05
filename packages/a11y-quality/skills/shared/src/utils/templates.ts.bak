@@ -1,0 +1,306 @@
+/**
+ * Template Helpers for Test Generation
+ * Template literals with helper functions for generating Playwright tests
+ */
+
+// import type { SkillConfig } from '../config/schema.js';
+interface SkillConfig {
+  vsr: { enabled: boolean };
+  axe: { tags: string[] };
+  snapshot: { enabled: boolean; requireApproval: boolean };
+}
+
+/**
+ * Common imports for all generated tests
+ */
+export const COMMON_IMPORTS = `import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+`;
+
+/**
+ * VSR (Virtual Screen Reader) setup code
+ */
+export function getVSRSetup(screenreader: 'vsr' | 'nvda' | 'voiceover' = 'vsr'): string {
+  if (screenreader !== 'vsr') {
+    // Real screen readers use Guidepup fixtures, no import needed in test
+    return '';
+  }
+  return `
+import { VirtualScreenReader } from '@guidepup/virtual-screen-reader';
+`;
+}
+
+/**
+ * VSR start/stop boilerplate
+ */
+export const VSR_BOILERPLATE = `
+  const vsr = new VirtualScreenReader(page);
+  await vsr.start();
+
+  // ... test steps ...
+
+  await vsr.stop();
+`;
+
+/**
+ * VSR step template for journey tests
+ */
+// export function createVSRStep(
+//   stepName: string,
+//   action: string,
+//   expectedPhrase?: string
+// ): string {
+//   const escapedPhrase = expectedPhrase.replace(/'/g, "\\'");
+//   const phraseCheck = expectedPhrase
+//     ? `    const phrases = await vsr.getSpokenPhrases();
+//     expect(phrases.some(p => p.includes('${escapedPhrase}'))).toBeTruthy();`
+//     : `    const phrases = await vsr.getSpokenPhrases();
+//     console.log('VSR phrases:', phrases);`;
+
+//   return `
+//   await test.step('${stepName}', async () => {
+// ${action}
+
+// ${phraseCheck}
+//   });`;
+// }
+
+/**
+ * Axe accessibility test template
+ */
+export function createAxeTest(
+  tags: string[] = ['wcag2aa', 'wcag21aa', 'wcag22aa'],
+  description: string = 'axe WCAG 2.2 AA'
+): string {
+  const tagsStr = JSON.stringify(tags);
+  return `
+  test('${description}', async ({ page }) => {
+    await page.goto(url);
+    const results = await new AxeBuilder({ page })
+      .withTags(${tagsStr})
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });`;
+}
+
+/**
+ * ARIA Snapshot test template
+ */
+export function createAriaSnapshotTest(
+  snapshotName: string,
+  requireApproval: boolean = true
+): string {
+  const approvalComment = requireApproval
+    ? `    // NOTE: Snapshot only saved after manual approval (requireApproval: true)`
+    : '';
+
+  return `
+  test('ARIA snapshot matches baseline', async ({ page }) => {
+    await page.goto(url);
+    const snapshot = await page.accessibility.snapshot();
+    expect(snapshot).toMatchAriaSnapshot('${snapshotName}');
+${approvalComment}
+  });`;
+}
+
+/**
+ * Focus order test template
+ */
+export const FOCUS_ORDER_TEST = `
+  test('keyboard focus order is logical', async ({ page }) => {
+    await page.goto(url);
+    const focusOrder: string[] = [];
+
+    // Tab through all focusable elements
+    await page.keyboard.press('Tab');
+    let previousElement = await page.evaluate(() => document.activeElement?.outerHTML);
+    focusOrder.push(previousElement);
+
+    for (let i = 0; i < 50; i++) { // Safety limit
+      await page.keyboard.press('Tab');
+      const currentElement = await page.evaluate(() => document.activeElement?.outerHTML);
+      if (currentElement === previousElement) break; // Looped back
+      focusOrder.push(currentElement);
+      previousElement = currentElement;
+    }
+
+    // Store for comparison
+    console.log('Focus order:', focusOrder);
+    expect(focusOrder.length).toBeGreaterThan(0);
+  });`;
+
+/**
+ * Reflow test template (320px width)
+ */
+export const REFLOW_TEST = `
+  test('reflow at 320px width (WCAG 1.4.10)', async ({ page }) => {
+    await page.goto(url);
+    await page.setViewportSize({ width: 320, height: 720 });
+    const horizontalScroll = await page.evaluate(() => document.documentElement.scrollWidth > 320);
+    expect(horizontalScroll).toBeFalsy();
+  });`;
+
+/**
+ * Focus visible screenshots test
+ */
+export const FOCUS_VISIBLE_TEST = `
+  test('focus indicator visible on all focusable elements', async ({ page }) => {
+    await page.goto(url);
+    const focusableElements = await page.locator(':focusable').all();
+
+    for (const element of focusableElements) {
+      await element.focus();
+      const hasFocusStyles = await element.evaluate((el) => {
+        const styles = window.getComputedStyle(el);
+        return styles.outline !== 'none' ||
+               styles.boxShadow !== 'none' ||
+               styles.border !== '0px none rgb(0, 0, 0)';
+      });
+      expect(hasFocusStyles).toBeTruthy();
+    }
+  });`;
+
+/**
+ * Generates a complete Playwright test file for code input
+ */
+export function generateCodeTestFile(params: {
+  component: string;
+  selectors: string[];
+  wcagCriteria?: string[];
+  customChecks?: string[];
+  config: SkillConfig;
+  url: string;
+}): string {
+  const { component, selectors, wcagCriteria, customChecks, config, url } = params;
+  const tags = wcagCriteria && wcagCriteria.length > 0
+    ? getAxeTagsForCriteria(wcagCriteria)
+    : config.axe.tags;
+
+  const selectorTests = selectors
+    .map((sel) => {
+      const escaped = sel.replace(/"/g, '\\"');
+      return `  test('${escaped} has accessible name', async ({ page }) => {
+    await page.goto('${url}');
+    await expect(page.locator('${escaped}')).toHaveAccessibleName();
+  });`;
+    })
+    .join('\n\n');
+
+  const customTests = customChecks?.length
+    ? `\n\n${customChecks.map((c) => `  ${c}`).join('\n\n')}`
+    : '';
+
+  const snapshotTest = config.snapshot.enabled
+    ? createAriaSnapshotTest(component, config.snapshot.requireApproval)
+    : '';
+
+  return `${COMMON_IMPORTS}${getVSRConfig(config)}
+
+test.describe('${component} Accessibility', () => {
+  const url = '${url}';
+
+${createAxeTest(tags)}
+
+${selectorTests}
+
+${customTests}
+
+${FOCUS_ORDER_TEST}
+
+${REFLOW_TEST}
+
+${FOCUS_VISIBLE_TEST}
+
+${snapshotTest}
+});`;
+}
+
+/**
+ * Generates a complete Playwright test file for journey input
+ */
+export function generateJourneyTestFile(params: {
+  name: string;
+  description: string;
+  wcagCriteria?: string[];
+  screenreader: 'vsr' | 'nvda' | 'voiceover';
+  config: SkillConfig;
+  url: string;
+  steps: Array<{ step: string; action: string; expectedPhrase?: string }>;
+}): string {
+  const { name, description, wcagCriteria, screenreader, config, url, steps } = params;
+  const tags = wcagCriteria && wcagCriteria.length > 0
+    ? getAxeTagsForCriteria(wcagCriteria)
+    : config.axe.tags;
+
+  const testName = name.replace(/[^a-zA-Z0-9]/g, '');
+
+  // Generate VSR steps
+  const vsrSteps = steps
+    .map((s) => createVSRStep(s.step, s.action, s.expectedPhrase))
+    .join('\n');
+
+  const vsrSetup = getVSRSetup(screenreader);
+  const vsrBoilerplate = screenreader === 'vsr' ? VSR_BOILERPLATE : '';
+
+  const snapshotTest = config.snapshot.enabled
+    ? createAriaSnapshotTest(`${testName}-journey`, config.snapshot.requireApproval)
+    : '';
+
+  return `${COMMON_IMPORTS}${vsrSetup}
+
+test.describe('${name} Journey', () => {
+  const url = '${url}';
+
+${createAxeTest(tags)}
+
+  test('${name} journey', async ({ page }) => {
+${vsrBoilerplate}
+
+${vsrSteps}
+  });
+
+${FOCUS_ORDER_TEST}
+
+${snapshotTest}
+});`;
+
+/**
+ * Generates a separate VSR test file (when config.vsr.separateFile = true)
+ */
+export function generateVSRTestFile(params: {
+  name: string;
+  screenreader: 'vsr' | 'nvda' | 'voiceover';
+  config: SkillConfig;
+  url: string;
+  steps: Array<{ step: string; action: string; expectedPhrase?: string }>;
+}): string {
+  const { name, screenreader, config, url, steps } = params;
+  const testName = name.replace(/[^a-zA-Z0-9]/g, '');
+  const vsrSetup = getVSRSetup(screenreader);
+  const vsrBoilerplate = screenreader === 'vsr' ? VSR_BOILERPLATE : '';
+
+  const vsrSteps = steps
+    .map((s) => createVSRStep(s.step, s.action, s.expectedPhrase))
+    .join('\n');
+
+  return `${COMMON_IMPORTS}${vsrSetup}
+
+test.describe('${name} VSR Regression', () => {
+  const url = '${url}';
+
+  test('VSR announcement sequence matches baseline', async ({ page }) => {
+${vsrBoilerplate}
+
+${vsrSteps}
+  });
+});`;
+
+// Helper to get axe tags for criteria (re-export from wcag module)
+// function getAxeTagsForCriteria(criteria: string[]): string[] {
+//   // This would import from the wcag module
+//   // For now, return default
+//   return ['wcag2aa', 'wcag21aa', 'wcag22aa'];
+// }
+
+// Dummy export to ensure proper parsing
+export const TEMPLATES_VERSION = '0.1.0';

@@ -1,0 +1,170 @@
+/**
+ * @bit-a11y/auditing-accessibility
+ * CLI entry point for the auditing-accessibility skill
+ */
+
+import { Command } from 'commander';
+import { createAuditingAccessibilitySkill } from '../index.js';
+import type { AuditConfig } from '../types.js';
+
+const program = new Command();
+
+program
+  .name('auditing-accessibility')
+  .description('Orchestrate full accessibility audits using all a11y skills')
+  .version('0.1.0');
+
+program
+  .command('run')
+  .description('Run a full accessibility audit')
+  .requiredOption('--org-type <type>', 'Organization type', 'bund')
+  .requiredOption('--org-name <name>', 'Organization name')
+  .option('--canton <canton>', 'Canton code (for kanton/gemeinde)')
+  .option('--legal-form <form>', 'Legal form')
+  .option('--project-type <type>', 'Project type', 'new')
+  .option('--scope <scope>', 'Project scope', 'website')
+  .option('--urls <urls>', 'Comma-separated URLs to audit', (val: string) => val.split(',').map(s => s.trim()))
+  .option('--tiers <tiers>', 'Comma-separated tiers to run (automated,screenReader,manual)', (val: string) => val.split(',').map(s => s.trim()))
+  .option('--output-formats <formats>', 'Comma-separated output formats', (val: string) => val.split(',').map(s => s.trim()))
+  .option('--executive-summary', 'Generate executive summary', true)
+  .option('--technical-report', 'Generate technical report', true)
+  .option('--accessibility-statement', 'Generate accessibility statement', true)
+  .option('--remediation-roadmap', 'Generate remediation roadmap', true)
+  .action(async (options) => {
+    const skill = createAuditingAccessibilitySkill();
+
+    const config: AuditConfig = {
+      organization: {
+        type: options.orgType as any,
+        name: options.orgName,
+        canton: options.canton,
+        legalForm: options.legalForm,
+      },
+      project: {
+        type: options.projectType as any,
+        scope: options.scope as any,
+        wcagTarget: '2.2-aa',
+        urls: options.urls || [],
+      },
+      tiers: {
+        automated: options.tiers?.includes('automated') ?? true,
+        screenReader: options.tiers?.includes('screenReader') ?? true,
+        manual: options.tiers?.includes('manual') ?? true,
+      },
+      output: {
+        formats: (options.outputFormats as any) || ['html', 'json', 'earl'],
+        executiveSummary: options.executiveSummary ?? true,
+        technicalReport: options.technicalReport ?? true,
+        accessibilityStatement: options.accessibilityStatement ?? true,
+        remediationRoadmap: options.remediationRoadmap ?? true,
+      },
+    };
+
+    const result = await skill.runAuditTool({ config });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      console.log(content.text);
+    }
+  });
+
+program
+  .command('status')
+  .description('Get audit status')
+  .requiredOption('--audit-id <id>', 'Audit ID')
+  .action(async (options) => {
+    const skill = createAuditingAccessibilitySkill();
+
+    const result = await skill.getAuditStatusTool({ auditId: options.auditId });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      console.log(content.text);
+    }
+  });
+
+program
+  .command('results')
+  .description('Get audit results')
+  .requiredOption('--audit-id <id>', 'Audit ID')
+  .option('--format <format>', 'Output format', 'json')
+  .action(async (options) => {
+    const skill = createAuditingAccessibilitySkill();
+
+    const result = await skill.getAuditResultsTool({ auditId: options.auditId, format: options.format as any });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      console.log(content.text);
+    }
+  });
+
+program
+  .command('gaps')
+  .description('Get identified gaps')
+  .requiredOption('--audit-id <id>', 'Audit ID')
+  .option('--severity <severity>', 'Filter by severity (comma-separated)', (val: string) => val.split(',').map(s => s.trim()))
+  .action(async (options) => {
+    const skill = createAuditingAccessibilitySkill();
+
+    const result = await skill.getGapsTool({ auditId: options.auditId, severity: options.severity as any });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      console.log(content.text);
+    }
+  });
+
+program
+  .command('report')
+  .description('Generate a specific report')
+  .requiredOption('--audit-id <id>', 'Audit ID')
+  .requiredOption('--type <type>', 'Report type', 'executive')
+  .option('--format <format>', 'Output format', 'html')
+  .action(async (options) => {
+    const skill = createAuditingAccessibilitySkill();
+
+    const result = await skill.generateReportTool({
+      auditId: options.auditId,
+      type: options.type as any,
+      format: options.format as any,
+    });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      console.log(content.text);
+    }
+  });
+
+program
+  .command('list')
+  .description('List all audits')
+  .option('--status <status>', 'Filter by status')
+  .option('--organization <org>', 'Filter by organization name')
+  .option('--limit <limit>', 'Limit results', '50')
+  .option('--offset <offset>', 'Offset for pagination', '0')
+  .action(async (options) => {
+    const skill = createAuditingAccessibilitySkill();
+
+    const result = await skill.listAuditsTool({
+      status: options.status as any,
+      organization: options.organization,
+      limit: parseInt(options.limit, 10),
+      offset: parseInt(options.offset, 10),
+    });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      console.log(content.text);
+    }
+  });
+
+program
+  .command('cancel')
+  .description('Cancel a running audit')
+  .requiredOption('--audit-id <id>', 'Audit ID')
+  .action(async (options) => {
+    const skill = createAuditingAccessibilitySkill();
+
+    const result = await skill.cancelAuditTool({ auditId: options.auditId });
+    const content = result.content[0];
+    if (content && 'text' in content) {
+      console.log(content.text);
+    }
+  });
+
+program.parse();

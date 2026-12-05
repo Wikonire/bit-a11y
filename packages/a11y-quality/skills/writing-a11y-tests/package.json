@@ -1,0 +1,39 @@
+{
+  "name": "@bit-a11y/writing-a11y-tests",
+  "version": "0.1.0",
+  "description": "MCP Skill for generating accessibility tests from code or journey descriptions",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./generators": "./dist/generators.js",
+    "./templates": "./dist/templates.js",
+    "./validators": "./dist/validators.js",
+    "./config": "./dist/config.js",
+    "./schematics": "./dist/schematics/collection.json",
+    "./package.json": "./package.json"
+  },
+  "schematics": "./dist/schematics/collection.json",
+  "scripts": {
+    "build": "tsc && npm run build:schematics",
+    "build:schematics": "tsc -p schematics/tsconfig.json && mkdir -p dist/schematics/config/files dist/schematics/ci-config/files dist/schematics/accessibility-statement/files && cp schematics/config/files/.a11yrc.json.template dist/schematics/config/files/ && cp -r schematics/ci-config/files/* dist/schematics/ci-config/files/ && cp -r schematics/accessibility-statement/files/* dist/schematics/accessibility-statement/files/ && cp schematics/ci-config/schema.json dist/schematics/ci-config/ && cp schematics/config/schema.json dist/schematics/config/ && cp schematics/accessibility-statement/schema.json dist/schematics/accessibility-statement/ && cp schematics/collection.json dist/schematics/",
+    "dev": "tsc --watch",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@angular-devkit/core": "^22.3.0",
+    "@angular-devkit/schematics": "^22.3.0",
+    "@bit-a11y/a11y-quality-shared": "file:../shared",
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

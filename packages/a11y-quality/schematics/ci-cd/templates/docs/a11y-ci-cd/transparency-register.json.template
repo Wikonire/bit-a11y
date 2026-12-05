@@ -1,0 +1,137 @@
+{
+  "$schema": "https://algorithmwatch.ch/schemas/transparency-register-v1.json",
+  "registerVersion": "1.0",
+  "generatedAt": "<%= now %>",
+  "project": {
+    "name": "<%= projectName %>",
+    "repository": "<%= repositoryUrl %>",
+    "organization": "BIT/FOITT",
+    "contact": "frontend-cop@bit.admin.ch"
+  },
+  "system": {
+    "name": "<%= projectName %>",
+    "type": "frontend-web-application",
+    "purpose": "User-facing web application for [describe purpose]",
+    "technologyStack": [
+      "Angular",
+      "Oblique Design System",
+      "TypeScript",
+      "RxJS"
+    ],
+    "deploymentModel": "cloud-hosted",
+    "accessibilityStandard": "WCAG 2.2 AA (exceeds eCH-0059 V3 / WCAG 2.1 AA)",
+    "legalBasis": [
+      "BehiG Art. 8 (SR 151.3)",
+      "W013 2.3.1.1 (2026-01-01)",
+      "DigiV Art. 40 (SR 172.019.1)",
+      "eCH-0059 V3",
+      "UN CRPD Art. 9"
+    ]
+  },
+  "testing": {
+    "model": "Three-Tier",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Automated",
+        "frequency": "every-commit",
+        "tools": ["axe-core", "Playwright"],
+        "scope": "WCAG 2.2 AA (wcag2aa, wcag21aa tags)",
+        "passCriteria": "0 Critical, 0 High violations",
+        "artifact": "earl-tier1.json",
+        "lastRun": null,
+        "status": "pending"
+      },
+      {
+        "tier": 2,
+        "name": "Screen Reader Regression",
+        "frequency": "nightly (02:00 UTC)",
+        "tools": ["Guidepup (NVDA, VoiceOver, Orca)"],
+        "scope": "Focus, live regions, announcements, semantic structure",
+        "passCriteria": "0 regressions vs approved baselines",
+        "artifact": "earl-tier2-{sr}.json",
+        "lastRun": null,
+        "status": "pending"
+      },
+      {
+        "tier": "3a",
+        "name": "Developer Manual (DoD)",
+        "frequency": "per-sprint, per-feature",
+        "tools": ["Manual testing scripts", "Keyboard, Zoom, SR"],
+        "scope": "7 User Journeys: keyboard, zoom200, forms, headings, links, reduce-motion, full-flow",
+        "passCriteria": "All 7 journeys PASS",
+        "artifact": "earl-tier3a.json",
+        "lastRun": null,
+        "status": "pending"
+      },
+      {
+        "tier": "3b",
+        "name": "Paid Disabled Experts (MANDATORY)",
+        "frequency": "per-feature, per-release",
+        "tools": ["Expert testing with own AT"],
+        "scope": "8 Expert Journeys: SR+Braille, Voice, Switch, HC+Zoom, Cognitive, Mobile AT, Motor, Color Blindness",
+        "passCriteria": "Min 2 experts, all Critical/High remediated, signed DoD",
+        "artifact": "earl-tier3b.json (merged)",
+        "lastRun": null,
+        "status": "pending",
+        "mandatory": true,
+        "expertRequirements": {
+          "minExperts": 2,
+          "diversity": ">=2 disability types",
+          "compensation": "fair, own devices, flexible scheduling",
+          "legalBasis": "BehiG Art. 8, UN CRPD Art. 9"
+        }
+      }
+    ]
+  },
+  "results": {
+    "latestTier1": {
+      "runId": null,
+      "date": null,
+      "passes": 0,
+      "violations": { "critical": 0, "high": 0, "medium": 0, "low": 0 },
+      "earlUrl": null
+    },
+    "latestTier2": {
+      "nvda": { "runId": null, "date": null, "regressions": 0, "earlUrl": null },
+      "voiceover": { "runId": null, "date": null, "regressions": 0, "earlUrl": null },
+      "orca": { "runId": null, "date": null, "regressions": 0, "earlUrl": null }
+    },
+    "latestTier3a": {
+      "feature": null,
+      "sprint": null,
+      "date": null,
+      "journeys": { "keyboard": null, "zoom200": null, "forms": null, "headings": null, "links": null, "reduceMotion": null, "fullFlow": null },
+      "earlUrl": null
+    },
+    "latestTier3b": {
+      "feature": null,
+      "release": null,
+      "date": null,
+      "experts": [],
+      "barriers": { "critical": 0, "high": 0, "medium": 0, "low": 0 },
+      "remediationStatus": "pending",
+      "dodSigned": false,
+      "earlUrl": null
+    }
+  },
+  "accessibilityStatement": {
+    "url": "https://[deployment-url]/accessibility-statement",
+    "lastUpdated": null,
+    "complianceLevel": "WCAG 2.2 AA",
+    "knownIssues": [],
+    "contactForBarriers": "accessibility@bit.admin.ch"
+  },
+  "remediationRoadmap": {
+    "lastUpdated": null,
+    "items": [],
+    "prioritization": "legal-basis-first (BehiG > W013 > cantonal > best-practice)"
+  },
+  "transparency": {
+    "publicRegister": true,
+    "algorithmWatchCompliant": true,
+    "humanFrameworkAligned": true,
+    "monitoring": "tier1-every-commit, tier2-nightly, tier3a-per-sprint, tier3b-per-release",
+    "accountability": "tier3b-expert-dod-signoff-required"
+  }
+}

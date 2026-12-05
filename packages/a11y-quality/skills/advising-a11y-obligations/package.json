@@ -1,0 +1,55 @@
+{
+  "name": "@bit-a11y/advising-a11y-obligations",
+  "version": "0.1.0",
+  "description": "MCP Skill for checking accessibility legal obligations using Swiss Federal Law (Fedlex)",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/core/cli.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src --ext .ts"
+  },
+  "bin": {
+    "advising-a11y-obligations": "dist/core/cli.js"
+  },
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "legal",
+    "compliance",
+    "swiss",
+    "fedlex",
+    "behig",
+    "embag",
+    "mcp",
+    "skill"
+  ],
+  "author": "BIT/FOITT Frontend CoP",
+  "license": "MIT",
+  "dependencies": {
+    "zod": "^3.22.4",
+    "date-fns": "^3.6.0",
+    "commander": "^12.0.0",
+    "@bit-a11y/fedlex-lookup": "file:../../../fedlex-lookup",
+    "@bit-a11y/a11y-quality-shared": "file:../shared"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.0",
+    "tsx": "^4.7.0",
+    "vitest": "^1.0.0",
+    "@types/node": "^20.10.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

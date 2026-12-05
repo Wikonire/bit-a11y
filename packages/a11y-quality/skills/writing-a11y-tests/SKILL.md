@@ -1,0 +1,220 @@
+# Skill: writing-a11y-tests
+
+**Version:** 0.1.0
+**Status:** Draft
+**Package:** @bit-a11y/a11y-quality
+
+---
+
+## Purpose
+
+Generates **Playwright tests** for accessibility from two input types:
+1. **Code** – Component selectors, Page Objects, Test IDs
+2. **User Journey** – Natural language description of a process (e.g., "Login, then fill form, then submit, then confirmation")
+
+Both input types produce the **same output format**: Playwright test files (`.spec.ts`) + ARIA snapshots (`.aria.yml`) + EARL results.
+
+---
+
+## Triggers
+
+| Input Type | Example | Output |
+|------------|---------|--------|
+| **Code** | `test('Button has accessible name', async ({ page }) => { await expect(page.locator('#submit')).toHaveAccessibleName(); });` | Playwright Test + ARIA Snapshot |
+| **Journey** | "Check the checkout process: cart, then address, then payment, then confirmation. Focus order, error messages, ARIA labels." | Playwright Test Suite + Guidepup VSR Steps |
+
+---
+
+## Capabilities
+
+### 1. Code-based Test Generation
+- Uses Playwright `test()` and `expect()` API
+- Integrates axe-core via `@axe-core/playwright`
+- Generates ARIA snapshots with `page.accessibility.snapshot()`
+- Uses `toHaveAccessibleName()`, `toHaveAttribute()`, `toBeVisible()` etc.
+
+### 2. Journey-based Test Generation
+- Parses natural language user journeys
+- Extracts: steps, expectations, WCAG criteria
+- Generates Playwright test suite with `test.step()`
+- Adds Guidepup VSR commands (`virtualScreenReader.speak()`, `virtualScreenReader.navigate()`)
+
+### 3. Guidepup VSR Integration (Tier 1)
+- Adds `@guidepup/virtual-screen-reader` commands
+- Checks: role, name, state, focus order
+- Stores `spokenPhraseLog` as snapshot (unit test only, **not** SR proof)
+
+### 4. ARIA Snapshots (Regression)
+- Generates `.aria.yml` via Playwright
+- **Important:** First snapshot **only after manual approval** (no frozen bugs)
+- For axe only fingerprint: `Rule-ID + Selector` (Playwright recommendation)
+
+### 5. EARL Output
+- Each test writes assertions to EARL 1.0 JSON-LD
+- `mode: "automatic"` for axe/Playwright
+- `mode: "screenreader"` for Guidepup VSR
+
+---
+
+## Inputs
+
+```typescript
+interface CodeInput {
+  type: 'code';
+  component: string;           // e.g., 'Button', 'Form', 'Navigation'
+  selectors: string[];         // CSS selectors / Test IDs
+  wcagCriteria: string[];      // e.g., ['1.4.3', '2.1.1', '4.1.2']
+  customChecks?: string[];     // Additional Playwright expects
+}
+
+interface JourneyInput {
+  type: 'journey';
+  description: string;         // Natural language journey
+  wcagCriteria?: string[];     // Optional: explicit criteria
+  screenreader?: 'vsr' | 'nvda' | 'voiceover'; // Default: 'vsr'
+}
+```
+
+---
+
+## Outputs
+
+| File | Content |
+|------|---------|
+| `tests/a11y/<component>.spec.ts` | Playwright Tests |
+| `snapshots/<component>.aria.yml` | ARIA Snapshot (after approval) |
+| `earl-reports/earl-<runId>.json` | EARL 1.0 Report |
+| `spoken-phrase-logs/<component>.json` | VSR spokenPhraseLog (optional) |
+
+---
+
+## Example: Code Input
+
+**Input:**
+```json
+{
+  "type": "code",
+  "component": "LoginForm",
+  "selectors": ["#email", "#password", "#submit", ".error-message"],
+  "wcagCriteria": ["1.3.1", "1.3.5", "2.1.1", "3.3.1", "3.3.2", "4.1.2"]
+}
+```
+
+**Output (Auszug):**
+```typescript
+// tests/a11y/LoginForm.spec.ts
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test.describe('LoginForm Accessibility', () => {
+  test('form fields have accessible names', async ({ page }) => {
+    await page.goto('/login');
+    await expect(page.locator('#email')).toHaveAccessibleName('E-Mail-Adresse');
+    await expect(page.locator('#password')).toHaveAccessibleName('Passwort');
+  });
+
+  test('keyboard navigation works', async ({ page }) => {
+    await page.goto('/login');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#email')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#password')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#submit')).toBeFocused();
+  });
+
+  test('axe WCAG 2.1 AA', async ({ page }) => {
+    await page.goto('/login');
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2aa'])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test('ARIA snapshot matches baseline', async ({ page }) => {
+    await page.goto('/login');
+    const snapshot = await page.accessibility.snapshot();
+    expect(snapshot).toMatchAriaSnapshot('LoginForm');
+  });
+});
+```
+
+---
+
+## Beispiel: Journey-Eingabe
+
+**Input:**
+```json
+{
+  "type": "journey",
+  "description": "User Journey: Newsletter-Anmeldung. Schritte: 1. Navigiere zu /newsletter 2. Fülle E-Mail-Feld aus 3. Klicke 'Anmelden' 4. Erwarte Bestätigungsmeldung. Prüfe: Fokus-Reihenfolge, Fehlermeldung bei ungültiger E-Mail, ARIA-Live-Region für Bestätigung.",
+  "wcagCriteria": ["2.1.1", "2.4.3", "3.3.1", "3.3.3", "4.1.3"],
+  "screenreader": "vsr"
+}
+```
+
+**Output (Auszug):**
+```typescript
+// tests/a11y/newsletter-journey.spec.ts
+import { test, expect } from '@playwright/test';
+import { VirtualScreenReader } from '@guidepup/virtual-screen-reader';
+
+test.describe('Newsletter Signup Journey', () => {
+  test('complete newsletter signup journey', async ({ page }) => {
+    const vsr = new VirtualScreenReader(page);
+    await vsr.start();
+
+    await test.step('Navigate to newsletter page', async () => {
+      await page.goto('/newsletter');
+      await expect(page).toHaveTitle(/Newsletter/);
+    });
+
+    await test.step('Fill email and submit', async () => {
+      await page.fill('#email', 'test@example.com');
+      await page.click('#subscribe');
+    });
+
+    await test.step('Verify confirmation announced', async () => {
+      await page.waitForSelector('[role="status"]');
+      const spoken = await vsr.getSpokenPhrases();
+      expect(spoken.some(s => s.includes('Bestätigung') || s.includes('erfolgreich'))).toBeTruthy();
+    });
+
+    await test.step('ARIA snapshot', async () => {
+      const snapshot = await page.accessibility.snapshot();
+      expect(snapshot).toMatchAriaSnapshot('newsletter-journey');
+    });
+
+    await vsr.stop();
+  });
+});
+```
+
+---
+
+## Abhängigkeiten
+
+| Package | Zweck |
+|---------|-------|
+| `@playwright/test` | Test-Framework |
+| `@axe-core/playwright` | axe-core Integration |
+| `@guidepup/virtual-screen-reader` | VSR für Unit-Tests |
+| `@bit-a11y/a11y-quality` | EARL Recording, WCAG Criteria |
+
+---
+
+## Referenzen
+
+- [WCAG Map](../references/wcag-map.md) – Kriterien zu Tools Mapping
+- [Methodology](../references/methodology.md) – Drei-Ebenen-Modell, EARL, Fact-Check
+- [Limits](../references/limits.md) – Statistische Grenzen, VSR Limitationen
+
+---
+
+## Grenzen (wichtig!)
+
+> **Virtual Screen Reader ist eine Simulation.** Es gibt keine Spezifikation für Screenreader-Ausgaben. VSR nur als schneller Unit-Test nutzen, **nie als Nachweis für echte Screenreader**.
+
+> **ARIA-Snapshots frieren Fehler ein.** Ersten Snapshot erst nach manueller Prüfung freigeben.
+
+> **Bestanden ≠ Konform.** Ein bestandener ACT-Test bedeutet nur, dass keine Verstöße gefunden wurden. Das Kriterium kann trotzdem verletzt sein.

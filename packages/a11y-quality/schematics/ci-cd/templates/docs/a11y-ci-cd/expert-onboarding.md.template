@@ -1,0 +1,199 @@
+# Expert Onboarding Guide — Tier 3b Accessibility Testing
+
+**Project:** <%= projectName %>
+**Generated:** <%= now %>
+
+---
+
+## Purpose
+
+This guide onboards paid disabled experts for **Tier 3b** accessibility testing.
+Tier 3b is **MANDATORY per Feature & Release** — not optional.
+
+---
+
+## What We Need From You
+
+### Your Expertise
+You test with **your own devices** and **preferred assistive technology**.
+We value your authentic experience — not a simulated one.
+
+### Required Disability Types (Per Feature)
+We need **at least 2 experts with different disability types**:
+
+| Type | Example Assistive Tech |
+|------|------------------------|
+| Screen reader user | NVDA, JAWS, VoiceOver, Orca + Braille display |
+| Motor impairment | Dragon, Switch Control, Voice Control, Sticky Keys |
+| Low vision | ZoomText, Windows Magnifier, macOS Zoom, High Contrast |
+| Cognitive | Simplified UI, extended time, reduced distraction |
+| Deaf/Hard of Hearing | Captions, transcripts, visual alerts |
+
+### What You Test (Beyond Automated Tools)
+Automated tools catch ~30-50% of issues. You catch the rest:
+
+| Category | What You Verify |
+|----------|-----------------|
+| **Real workflows** | Can you complete the task independently? |
+| **Assistive tech combos** | SR + Braille, Voice + Switch, etc. |
+| **Cognitive load** | Is the flow understandable, not just operable? |
+| **Error recovery** | Can you fix errors without sighted help? |
+| **Mobile parity** | Does mobile work as well as desktop? |
+
+---
+
+## Process Overview
+
+### 1. Contract & Scheduling (5 business days)
+- Receive contract: `contracts/expert-{feature}-{release}.md`
+- Confirm availability, preferred hours, timezone
+- Sign contract (digital signature OK)
+
+### 2. Kickoff Meeting (30 min)
+- Feature walkthrough with dev/PM
+- Test environment access (URL, credentials)
+- Questions about user journeys
+
+### 3. Testing Window (10 business days)
+- Test **all 8 mandatory journeys** (see below)
+- Document barriers as you find them
+- Async communication via Slack/Teams channel
+
+### 4. Report Delivery (5 business days)
+- Submit EARL report (machine-readable)
+- Submit barrier documentation (human-readable)
+- Optional: session recording (with your consent)
+
+### 5. Sign-off (3 business days)
+- Review remediation plan
+- Sign DoD on accessibility statement
+- Invoice for payment
+
+---
+
+## 🧪 Mandatory Test Journeys (8)
+
+| # | Journey | What to Verify |
+|---|---------|----------------|
+| 1 | **SR + Braille** | Content, navigation, forms, live regions on Braille display |
+| 2 | **Voice Control** | All actions via voice commands (Dragon/Voice Control) |
+| 3 | **Switch Control** | Complete flow with 1-2 switches, no keyboard |
+| 4 | **High Contrast + Zoom** | 200% zoom, Windows HC, macOS Zoom, no horizontal scroll |
+| 5 | **Cognitive Walkthrough** | Task success rate, time, confusion points, error recovery |
+| 6 | **Mobile AT** | VoiceOver (iOS) / TalkBack (Android) + switch |
+| 7 | **Keyboard + Motor** | Sticky/Slow/Bounce keys, dwell click, no fine motor |
+| 8 | **Color Blindness** | Protanopia/Deuteranopia/Tritanopia — info not color-only |
+
+---
+
+## 📝 Barrier Documentation Format
+
+For **each barrier** you find, document:
+
+```markdown
+## Barrier: [Short Title]
+
+**WCAG Criterion:** 1.3.1 / 2.4.7 / 3.3.3 / etc.
+**Severity:** Critical / High / Medium / Low
+**Journey:** Screen Reader + Braille / Voice Control / etc.
+**URL/Component:** /path/to/page#element
+
+**Steps to Reproduce:**
+1. Go to...
+2. Activate...
+3. Observe...
+
+**Expected:** What should happen
+**Actual:** What happens (with your AT)
+
+**Impact:** How this blocks/impedes you
+**Remediation Suggestion:** What would fix it
+```
+
+---
+
+## Compensation & Logistics
+
+| Model | Details |
+|-------|---------|
+| **Per Session** | Fixed rate per testing session (default) |
+| **Per Feature** | Fixed rate per feature tested |
+| **Hourly** | Tracked hours times agreed rate |
+
+- **Payment:** Within 30 days of signed DoD
+- **Expenses:** Pre-approved assistive tech costs reimbursed
+- **Tax:** You handle your own tax obligations (contractor model)
+
+### Scheduling
+- **Flexible hours** — you choose when to test
+- **Remote-first** — no travel required
+- **Async-friendly** — Slack/Teams for questions, no mandatory sync meetings
+- **Timezone aware** — we work around your schedule
+
+---
+
+## Your Rights & Protections
+
+| Right | Guarantee |
+|-------|-----------|
+| **Fair pay** | Market rate for accessibility expertise |
+| **Own devices** | Test with your preferred setup |
+| **No masking** | Test authentically, not "passing" |
+| **Psychological safety** | No pressure to minimize barriers |
+| **Consent** | Recording only with explicit opt-in |
+| **Data privacy** | Your data not shared beyond project team |
+
+---
+
+## 📞 Contact & Escalation
+
+| Role | Contact | For |
+|------|---------|-----|
+| Accessibility Lead | [TBD] | Test scope, barriers, remediation |
+| Project Manager | [TBD] | Scheduling, contracts, payment |
+| Dev Team | [TBD] | Technical questions, test environment |
+
+**Escalation:** If barriers block testing → immediate sync with Accessibility Lead
+
+---
+
+## Legal & Ethical Basis
+
+This engagement implements:
+- **BehiG Art. 8 (SR 151.3)** — Reasonable accommodations
+- **W013 2.3.1.1 (2026-01-01)** — WCAG 2.1 AA for websites
+- **UN CRPD Art. 9** — Accessibility
+- **AlgorithmWatch HUMAN Framework** — Impact assessment, affected-person involvement
+- **AlgorithmWatch Recommendations** — Fair compensation, transparency, accountability
+
+**You are not a "test resource" — you are an expert consultant whose lived experience validates our product.**
+
+---
+
+## Quick Start Checklist
+
+- [ ] Contract received and signed
+- [ ] Test URL accessible: `<%= testUrl %>`
+- [ ] Credentials received (if needed)
+- [ ] Slack/Teams channel joined
+- [ ] 8 mandatory journeys understood
+- [ ] Preferred AT setup confirmed
+- [ ] Availability calendar shared
+- [ ] Invoice details provided
+
+---
+
+## 📄 Template Files
+
+| File | Location | Purpose |
+|------|----------|---------|
+| Expert Contract | `contracts/expert-{feature}-{release}.md` | Legal agreement |
+| Expert Contacts | `contracts/expert-contacts.json` | Your contact info |
+| Barrier Template | `docs/a11y-ci-cd/barrier-template.md` | Copy for each barrier |
+| DoD Sign-off | `contracts/dod-signoff-{feature}.md` | Your signature |
+
+---
+
+**Questions?** Reach out to the Accessibility Lead. We value your expertise and time.
+
+*Generated by @bit-a11y/ci-cd-schematic — Tier 3b is mandatory, fair, and respectful.*

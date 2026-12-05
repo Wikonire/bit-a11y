@@ -1,0 +1,48 @@
+{
+  "project": {
+    "name": "Example Project",
+    "urls": [
+      "https://example.ch"
+    ],
+    "type": "existing",
+    "scope": "website",
+    "wcagTarget": "2.2-aa",
+    "testSelectors": [
+      "main",
+      "nav",
+      "header",
+      "footer",
+      "form",
+      "button",
+      "a[href]",
+      "input, select, textarea",
+      "[role]",
+      "[aria-label]"
+    ]
+  },
+  "organization": {
+    "type": "bund",
+    "name": "Bundesamt für Informatik und Telekommunikation"
+  },
+  "tiers": {
+    "automated": true,
+    "screenReader": true,
+    "manual": true
+  },
+  "execution": {
+    "ciMode": false,
+    "generateOnly": false,
+    "outputDir": "./audit-reports"
+  },
+  "output": {
+    "formats": [
+      "html",
+      "json",
+      "earl"
+    ],
+    "executiveSummary": true,
+    "technicalReport": true,
+    "accessibilityStatement": true,
+    "remediationRoadmap": true
+  }
+}

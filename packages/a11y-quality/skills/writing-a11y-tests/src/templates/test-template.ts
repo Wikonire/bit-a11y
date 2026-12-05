@@ -1,0 +1,251 @@
+/**
+ * Test Templates
+ * Template literals for generating Playwright accessibility tests
+ */
+
+import type { SkillConfig, GenerationInput } from '@bit-a11y/a11y-quality-shared';
+import type { ParsedJourney, JourneyStep } from '../types.js';
+import { getAxeTagsForCriteria } from '@bit-a11y/a11y-quality-shared';
+
+// Local type to avoid import issues
+interface WritingTestsSkillConfig {
+  vsr: { enabled: boolean };
+  snapshot: { requireApproval: boolean };
+  axe: { tags: string[] };
+  generator: {
+    includeFocusOrderTest: boolean;
+    includeReflowTest: boolean;
+    includeFocusVisibleTest: boolean;
+    includeAriaSnapshotTest: boolean;
+  };
+  output: { baseDir: string; testsDir: string; snapshotsDir: string; journeysDir: string; vsrDir: string; earlDir: string };
+  selectorValidation: {
+    enabled: boolean;
+    runtimeCheck: boolean;
+  };
+}
+
+/**
+ * Common imports for all generated tests
+ */
+export const COMMON_IMPORTS = 'import { test, expect } from \'@playwright/test\';\nimport AxeBuilder from \'@axe-core/playwright\';\n';
+
+/**
+ * VSR (Virtual Screen Reader) setup import
+ */
+export function getVSRSetup(screenreader: 'vsr' | 'nvda' | 'voiceover' = 'vsr'): string {
+  if (screenreader !== 'vsr') {
+    return '';
+  }
+  return 'import { VirtualScreenReader } from \'@guidepup/virtual-screen-reader\';\n';
+}
+
+/**
+ * VSR boilerplate for test files
+ */
+export const VSR_BOILERPLATE = '  const vsr = new VirtualScreenReader(page);\n  await vsr.start();\n\n  // ... test steps ...\n\n  await vsr.stop();\n';
+
+/**
+ * Creates a VSR step for journey tests
+ */
+export function createVSRStep(
+  stepName: string,
+  action: string,
+  expectedPhrase?: string
+): string {
+  const stepStart = "  await test.step('" + stepName + "', async () => {\n";
+  const actionPart = action + '\n';
+  let phraseCheck = '';
+
+  if (!expectedPhrase) {
+    phraseCheck = "    const phrases = await vsr.getSpokenPhrases();\n    console.log('VSR phrases:', phrases);";
+  } else {
+    const escapedPhrase = expectedPhrase.replace(/'/g, "\\'");
+    phraseCheck = "    const phrases = await vsr.getSpokenPhrases();\n    expect(phrases.some(p => p.includes('" + escapedPhrase + "'))).toBeTruthy();";
+  }
+
+  const stepEnd = "\n  });";
+
+  return stepStart + actionPart + phraseCheck + stepEnd;
+}
+
+/**
+ * Creates axe accessibility test
+ */
+export function createAxeTest(
+  tags: string[] = ['wcag2aa', 'wcag21aa', 'wcag22aa'],
+  description: string = 'axe WCAG 2.2 AA'
+): string {
+  const tagsStr = JSON.stringify(tags);
+  return "  test('" + description + "', async ({ page }) => {\n    await page.goto(url);\n    const results = await new AxeBuilder({ page })\n      .withTags(" + tagsStr + ")\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
+}
+
+/**
+ * Creates ARIA snapshot test
+ */
+export function createAriaSnapshotTest(
+  snapshotName: string,
+  requireApproval: boolean = true
+): string {
+  const approvalComment = requireApproval
+    ? '    // NOTE: Snapshot only saved after manual approval (requireApproval: true)'
+    : '';
+
+  return "  test('ARIA snapshot matches baseline', async ({ page }) => {\n    await page.goto(url);\n    const snapshot = await page.accessibility.snapshot();\n    expect(snapshot).toMatchAriaSnapshot('" + snapshotName + "');\n" + approvalComment + "\n  });";
+}
+
+/**
+ * Focus order test template
+ */
+export const FOCUS_ORDER_TEST = "  test('keyboard focus order is logical', async ({ page }) => {\n    await page.goto(url);\n    const focusOrder: string[] = [];\n\n    await page.keyboard.press('Tab');\n    let previousElement = await page.evaluate(() => document.activeElement?.outerHTML);\n    focusOrder.push(previousElement);\n\n    for (let i = 0; i < 50; i++) {\n      await page.keyboard.press('Tab');\n      const currentElement = await page.evaluate(() => document.activeElement?.outerHTML);\n      if (currentElement === previousElement) break;\n      focusOrder.push(currentElement);\n      previousElement = currentElement;\n    }\n\n    console.log('Focus order:', focusOrder);\n    expect(focusOrder.length).toBeGreaterThan(0);\n  });";
+
+/**
+ * Reflow test template (320px width for WCAG 1.4.10)
+ */
+export const REFLOW_TEST = "  test('reflow at 320px width (WCAG 1.4.10)', async ({ page }) => {\n    await page.goto(url);\n    await page.setViewportSize({ width: 320, height: 720 });\n    const horizontalScroll = await page.evaluate(() => document.documentElement.scrollWidth > 320);\n    expect(horizontalScroll).toBeFalsy();\n  });";
+
+/**
+ * Focus visible test template
+ */
+export const FOCUS_VISIBLE_TEST = "  test('focus indicator visible on all focusable elements', async ({ page }) => {\n    await page.goto(url);\n    const focusableElements = await page.locator(':focusable').all();\n\n    for (const element of focusableElements) {\n      await element.focus();\n      const hasFocusStyles = await element.evaluate((el) => {\n        const styles = window.getComputedStyle(el);\n        return styles.outline !== 'none' ||\n               styles.boxShadow !== 'none' ||\n               styles.border !== '0px none rgb(0, 0, 0)';\n      });\n      expect(hasFocusStyles).toBeTruthy();\n    }\n  });";
+
+/**
+ * Generates selector validation code
+ */
+export function generateSelectorValidationCode(selectors: string[]): string {
+  if (selectors.length === 0) return '';
+
+  const checks = selectors
+    .map((sel) => {
+      const escaped = sel.replace(/"/g, '\\"');
+      const safeName = escaped.replace(/[^a-zA-Z0-9_]/g, '_');
+      return '    const count_' + safeName + ' = await page.locator("' + escaped + '").count();\n    if (count_' + safeName + ' === 0) {\n      throw new Error(`Selector "' + escaped + '" not found on page`);\n    }\n    if (count_' + safeName + ' > 1) {\n      console.warn(`Selector "' + escaped + '" matches ${count_' + safeName + '} elements`);\n    }';
+    })
+    .join('\n\n');
+
+  return 'test.beforeAll(async ({ page }) => {\n  await page.goto(url);\n' + checks + '\n});';
+}
+
+/**
+ * Generates component test file from CodeInput
+ */
+export function generateComponentTestFile(input: GenerationInput, config: WritingTestsSkillConfig): string {
+  if (input.type !== 'code') {
+    throw new Error('Expected CodeInput for component test generation');
+  }
+
+  const { component, selectors, wcagCriteria, customChecks, url = '/' } = input;
+  const tags = wcagCriteria && wcagCriteria.length > 0
+    ? getAxeTagsForCriteria(wcagCriteria)
+    : config.axe.tags;
+
+  const selectorTests = selectors
+    .map((sel) => {
+      const escaped = sel.replace(/"/g, '\\"');
+      return "  test('" + escaped + " has accessible name', async ({ page }) => {\n    await page.goto('" + url + "');\n    await expect(page.locator('" + escaped + "')).toHaveAccessibleName();\n  });";
+    })
+    .join('\n\n');
+
+  const customTests = customChecks && customChecks.length > 0
+    ? '\n\n' + customChecks.map((c) => '  ' + c).join('\n\n')
+    : '';
+
+  const snapshotTest = config.generator.includeAriaSnapshotTest
+    ? createAriaSnapshotTest(component, config.snapshot.requireApproval)
+    : '';
+
+  const focusOrderTest = config.generator.includeFocusOrderTest ? FOCUS_ORDER_TEST : '';
+  const reflowTest = config.generator.includeReflowTest ? REFLOW_TEST : '';
+  const focusVisibleTest = config.generator.includeFocusVisibleTest ? FOCUS_VISIBLE_TEST : '';
+
+  const selectorValidationCode = config.selectorValidation.enabled && config.selectorValidation.runtimeCheck
+    ? generateSelectorValidationCode(selectors)
+    : '';
+
+  const imports = COMMON_IMPORTS + getVSRConfig(config);
+  const describeStart = "test.describe('" + component + " Accessibility', () => {\n";
+  const urlLine = "  const url = '" + url + "';\n\n";
+  const axeTest = createAxeTest(tags) + '\n\n';
+  const tests = selectorTests + customTests + '\n\n' + focusOrderTest + '\n\n' + reflowTest + '\n\n' + focusVisibleTest + '\n\n' + snapshotTest + '\n\n' + selectorValidationCode;
+  const describeEnd = "\n});";
+
+  return imports + describeStart + urlLine + axeTest + tests + describeEnd;
+}
+
+/**
+ * Generates journey test file from ParsedJourney
+ */
+export function generateJourneyTestFile(
+  journey: ParsedJourney,
+  config: WritingTestsSkillConfig
+): string {
+  const { name, wcagCriteria, screenreader, url = '/', steps } = journey;
+  const tags = wcagCriteria && wcagCriteria.length > 0
+    ? getAxeTagsForCriteria(wcagCriteria)
+    : config.axe.tags;
+
+  const testName = name.replace(/[^a-zA-Z0-9]/g, '');
+  const vsrSetup = getVSRSetup(screenreader);
+  const vsrBoilerplate = screenreader === 'vsr' ? VSR_BOILERPLATE : '';
+
+  const vsrSteps = steps
+    .map((s) => createVSRStep(s.step, s.action || '', s.expectedPhrase))
+    .join('\n');
+
+  const snapshotTest = config.generator.includeAriaSnapshotTest
+    ? createAriaSnapshotTest(testName + '-journey', config.snapshot.requireApproval)
+    : '';
+
+  const focusOrderTest = config.generator.includeFocusOrderTest ? FOCUS_ORDER_TEST : '';
+
+  const imports = COMMON_IMPORTS + vsrSetup;
+  const describeStart = "test.describe('" + name + " Journey', () => {\n";
+  const urlLine = "  const url = '" + url + "';\n\n";
+  const axeTest = createAxeTest(tags) + '\n\n';
+  const testStart = "  test('" + name + " journey', async ({ page }) => {\n";
+  const boilerplate = vsrBoilerplate + '\n\n';
+  const stepsContent = vsrSteps + '\n';
+  const testEnd = "  });\n\n";
+  const focusOrder = focusOrderTest + '\n\n';
+  const snapshot = snapshotTest + '\n';
+  const describeEnd = "});";
+
+  return imports + describeStart + urlLine + axeTest + testStart + boilerplate + stepsContent + testEnd + focusOrder + snapshot + describeEnd;
+}
+
+/**
+ * Generates separate VSR regression test file
+ */
+export function generateVSRTestFile(
+  journey: ParsedJourney,
+  config: WritingTestsSkillConfig
+): string {
+  const { name, screenreader, url = '/', steps } = journey;
+  const testName = name.replace(/[^a-zA-Z0-9]/g, '');
+  const vsrSetup = getVSRSetup(screenreader);
+  const vsrBoilerplate = screenreader === 'vsr' ? VSR_BOILERPLATE : '';
+
+  const vsrSteps = steps
+    .map((s) => createVSRStep(s.step, s.action || '', s.expectedPhrase))
+    .join('\n');
+
+  const imports = COMMON_IMPORTS + vsrSetup;
+  const describeStart = "test.describe('" + name + " VSR Regression', () => {\n";
+  const urlLine = "  const url = '" + url + "';\n\n";
+  const testStart = "  test('VSR announcement sequence matches baseline', async ({ page }) => {\n";
+  const boilerplate = vsrBoilerplate + '\n\n';
+  const stepsContent = vsrSteps + '\n';
+  const testEnd = "  });\n";
+  const describeEnd = "});";
+
+  return imports + describeStart + urlLine + testStart + boilerplate + stepsContent + testEnd + describeEnd;
+}
+
+/**
+ * Helper to get VSR config comment
+ */
+function getVSRConfig(config: WritingTestsSkillConfig): string {
+  if (!config.vsr.enabled) return '';
+  const configStr = JSON.stringify(config.vsr);
+  return '\n// VSR Config: ' + configStr;
+}

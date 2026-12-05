@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Services and information - GOV.UK</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        .govuk-width-container { max-width: 1020px; margin: 0 auto; padding: 0 15px; }
+        .govuk-heading-xl { font-size: 48px; font-weight: 700; line-height: 1.1; margin-bottom: 16px; }
+        .govuk-grid-row { display: flex; flex-wrap: wrap; margin: 0 -15px; }
+        .govuk-grid-column-one-third { flex: 0 0 33.333%; max-width: 33.333%; padding: 0 15px; }
+        .govuk-card { border: 1px solid #b1b4b6; border-radius: 4px; padding: 24px; margin-bottom: 24px; }
+        .govuk-card__heading { font-size: 24px; font-weight: 700; margin-bottom: 16px; }
+        .govuk-link { color: #005ea5; text-decoration: underline; }
+        .govuk-link:hover { color: #003078; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    </style>
+</head>
+<body>
+    <main class="govuk-width-container">
+        <h1 class="govuk-heading-xl">Services and information</h1>
+
+        <nav aria-label="Main navigation">
+            <ul style="list-style: none; padding: 0; display: flex; gap: 16px; flex-wrap: wrap;">
+                <li><a href="/benefits" class="govuk-link">Benefits</a></li>
+                <li><a href="/births-deaths-marriages" class="govuk-link">Births, deaths, marriages</a></li>
+                <li><a href="/business" class="govuk-link">Business</a></li>
+                <li><a href="/childcare-parenting" class="govuk-link">Childcare and parenting</a></li>
+                <li><a href="/citizenship" class="govuk-link">Citizenship</a></li>
+            </ul>
+        </nav>
+
+        <div class="govuk-grid-row">
+            <!-- Injected Error 4: Heading without descriptive text -->
+            <div class="govuk-grid-column-one-third">
+                <div class="govuk-card">
+                    <h2 class="govuk-card__heading">Section</h2>
+                    <p>Information about benefits and entitlements.</p>
+                    <a href="/benefits" class="govuk-link">Read more</a>
+                </div>
+            </div>
+
+            <div class="govuk-grid-column-one-third">
+                <div class="govuk-card">
+                    <h2 class="govuk-card__heading">Births, deaths and marriages</h2>
+                    <p>Register a birth, death, marriage or civil partnership.</p>
+                    <a href="/births-deaths-marriages" class="govuk-link">Read more</a>
+                </div>
+            </div>
+
+            <!-- Injected Error 5: Duplicate link text "Read more" without context -->
+            <div class="govuk-grid-column-one-third">
+                <div class="govuk-card">
+                    <h2 class="govuk-card__heading">Business and self-employed</h2>
+                    <p>Tools and guidance for businesses.</p>
+                    <a href="/business" class="govuk-link">Read more</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Injected Error 6: Missing skip link -->
+        <footer style="margin-top: 48px; padding-top: 24px; border-top: 1px solid #b1b4b6;">
+            <p><a href="/accessibility" class="govuk-link">Accessibility statement</a></p>
+        </footer>
+    </main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "runId1": "330b65e4-2429-4c41-830f-b826f5fa57f6",
+  "runId2": "330b65e4-2429-4c41-830f-b826f5fa57f6",
+  "comparedAt": "2026-12-05T13:04:22.411Z",
+  "newFailures": [],
+  "fixedFailures": [],
+  "newPasses": [],
+  "regressions": [],
+  "flaky": [],
+  "summary": {
+    "totalBefore": 3,
+    "totalAfter": 3,
+    "passedBefore": 1,
+    "passedAfter": 1,
+    "failedBefore": 1,
+    "failedAfter": 1
+  }
+}

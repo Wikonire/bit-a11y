@@ -1,0 +1,8 @@
+{
+  "ruleId": "link-purpose",
+  "testCaseId": "pass-1",
+  "html": "<html><body><p>Read more about <a href=\"/accessibility\">accessibility guidelines</a></p></body></html>",
+  "expected": "passed",
+  "description": "Link text describes the purpose of the link in context",
+  "wcagCriterion": "2.4.4"
+}

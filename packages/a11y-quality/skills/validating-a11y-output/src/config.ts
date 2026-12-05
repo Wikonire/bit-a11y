@@ -1,0 +1,41 @@
+/**
+ * Configuration for validating-a11y-output skill
+ */
+
+import { z } from 'zod';
+import type { ValidateInput, RuleConfig, Severity, OutputFormat } from './types.js';
+
+export const ValidateInputSchema = z.object({
+  paths: z.array(z.string()).min(1),
+  rules: z.array(z.object({
+    id: z.string(),
+    severity: z.enum(['error', 'warning', 'off']),
+  })).optional(),
+  fix: z.boolean().default(false),
+  format: z.enum(['console', 'json', 'sarif']).default('console'),
+  ignorePatterns: z.array(z.string()).optional(),
+});
+
+export const RuleConfigSchema = z.object({
+  id: z.string(),
+  severity: z.enum(['error', 'warning', 'off']),
+});
+
+export function validateValidateInput(input: unknown) {
+  return ValidateInputSchema.parse(input);
+}
+
+export function validateRuleConfig(input: unknown) {
+  return RuleConfigSchema.parse(input);
+}
+
+export function mergeRules(defaults: RuleConfig[], overrides?: RuleConfig[]): RuleConfig[] {
+  if (!overrides) return defaults;
+  const map = new Map(overrides.map(r => [r.id, r]));
+  return defaults.map(r => map.get(r.id) ?? r);
+}
+
+export function getEffectiveSeverity(rules: RuleConfig[], ruleId: string): Severity {
+  const rule = rules.find(r => r.id === ruleId);
+  return rule?.severity ?? 'off';
+}

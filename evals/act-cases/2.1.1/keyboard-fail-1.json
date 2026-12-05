@@ -1,0 +1,8 @@
+{
+  "ruleId": "keyboard-focusable",
+  "testCaseId": "fail-1",
+  "html": "<html><body><div onclick=\"doSomething()\" tabindex=\"0\">Click me</div></body></html>",
+  "expected": "failed",
+  "description": "Non-interactive div used as button with tabindex but missing keyboard event handlers",
+  "wcagCriterion": "2.1.1"
+}

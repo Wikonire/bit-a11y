@@ -1,0 +1,8 @@
+{
+  "ruleId": "headings-labels",
+  "testCaseId": "fail-1",
+  "html": "<html><body><h1>Contact Us</h1><form><input type=\"text\" placeholder=\"Enter name\" /></form></body></html>",
+  "expected": "failed",
+  "description": "Input field has no label, only placeholder",
+  "wcagCriterion": "2.4.6"
+}

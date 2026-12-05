@@ -1,0 +1,55 @@
+{
+  "projectName": "<%= projectName %>",
+  "baseUrl": "<%= a11yConfig.baseUrl %>",
+  "testTargets": {
+    "tier1": {
+      "urls": [
+<% a11yConfig.testTargets.tier1.urls.forEach((url, i) => { %>
+        "<%= url %>"<%= i < a11yConfig.testTargets.tier1.urls.length - 1 ? ',' : '' %>
+<% }); %>
+      ],
+      "waitFor": "<%= a11yConfig.testTargets.tier1.waitFor || 'networkidle' %>",
+      "auth": {
+        "type": "<%= a11yConfig.testTargets.tier1.auth?.type || 'none' %>"
+<% if (a11yConfig.testTargets.tier1.auth?.type !== 'none') { %>
+        ,"loginUrl": "<%= a11yConfig.testTargets.tier1.auth?.loginUrl || '/login' %>"
+        ,"testUserEnv": "<%= a11yConfig.testTargets.tier1.auth?.testUserEnv || 'E2E_TEST_USER' %>"
+<% } %>
+      }
+    },
+    "tier2": {
+      "journeys": [
+<% a11yConfig.testTargets.tier2.journeys.forEach((journey, i) => { %>
+        {
+          "name": "<%= journey.name %>",
+          "url": "<%= journey.url %>",
+          "steps": [
+<% journey.steps.forEach((step, j) => { %>
+            "<%= step %>"<%= j < journey.steps.length - 1 ? ',' : '' %>
+<% }); %>
+          ]
+        }<%= i < a11yConfig.testTargets.tier2.journeys.length - 1 ? ',' : '' %>
+<% }); %>
+      ]
+    },
+    "tier3a": {
+      "journeys": [
+<% a11yConfig.testTargets.tier3a.journeys.forEach((journey, i) => { %>
+        "<%= journey %>"<%= i < a11yConfig.testTargets.tier3a.journeys.length - 1 ? ',' : '' %>
+<% }); %>
+      ],
+      "pages": [
+<% a11yConfig.testTargets.tier3a.pages.forEach((page, i) => { %>
+        "<%= page %>"<%= i < a11yConfig.testTargets.tier3a.pages.length - 1 ? ',' : '' %>
+<% }); %>
+      ]
+    },
+    "tier3b": {
+      "criticalFlows": [
+<% a11yConfig.testTargets.tier3b.criticalFlows.forEach((flow, i) => { %>
+        "<%= flow %>"<%= i < a11yConfig.testTargets.tier3b.criticalFlows.length - 1 ? ',' : '' %>
+<% }); %>
+      ]
+    }
+  }
+}

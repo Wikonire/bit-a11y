@@ -1,0 +1,182 @@
+/**
+ * @bit-a11y/accessible-story-writer — Main Entry Point
+ * MCP Skill for accessible user story processing
+ */
+
+export { extendStory } from './extend.js';
+export { reviewStory } from './review.js';
+export { fixStory } from './fix.js';
+export { validateStory, generateEvidenceFromTestResults } from './validate.js';
+export { WCAG_CRITERIA, WCAG_TIER_COVERAGE, WCAG_SEVERITY, getTierCoverage, getSeverity, getCriterion, getAllCriteria, filterByLevel, filterByPrinciple } from './wcag-mapping.js';
+export { OBLIQUE_PATTERNS, getPattern, getPatternsForCriteria, getAllPatterns } from './oblique-patterns.js';
+
+// Types
+export type {
+  StoryInput,
+  Persona,
+  WCAGLevel,
+  Severity,
+  ValidationStatus,
+  DoDStatus,
+  DiffType,
+  TierCoverage,
+  AcceptanceCriterion,
+  AccessibilityAC,
+  WCAGCriterionRef,
+  WCAGMapping,
+  TierTestPlan,
+  ThreeTierPlan,
+  DoDChecklist,
+  ExtendedStory,
+  ReviewResult,
+  ReviewItem,
+  MissingAC,
+  WeakAC,
+  TierGap,
+  FixResult,
+  DiffItem,
+  Justification,
+  ValidationResult,
+  ValidationItem,
+  DoDVerdict,
+  ValidationEvidence
+} from './types.js';
+
+/**
+ * AccessibleStoryWriter — Main class for programmatic usage
+ */
+export class AccessibleStoryWriter {
+  /**
+   * Extend a story with accessibility ACs, WCAG mapping, Three-Tier plan
+   */
+  async extend(input: StoryInput): Promise<ExtendedStory> {
+    const { extendStory } = await import('./extend.js');
+    return extendStory(input);
+  }
+
+  /**
+   * Review a story for accessibility gaps
+   */
+  async review(input: StoryInput): Promise<ReviewResult> {
+    const { reviewStory } = await import('./review.js');
+    return reviewStory(input);
+  }
+
+  /**
+   * Fix a story with justifications
+   */
+  async fix(input: StoryInput): Promise<FixResult> {
+    const { fixStory } = await import('./fix.js');
+    return fixStory(input);
+  }
+
+  /**
+   * Validate a story against DoD with evidence
+   */
+  async validate(
+    input: StoryInput,
+    evidence: ValidationEvidence[],
+    dod: { tier1: boolean; tier2: boolean; tier3a: boolean; tier3b: boolean }
+  ): Promise<ValidationResult> {
+    const { validateStory } = await import('./validate.js');
+    return validateStory(input, evidence, dod);
+  }
+}
+
+/**
+ * MCP Skill Definition
+ */
+export const skillDefinition = {
+  name: 'accessible-story-writer',
+  version: '0.1.0',
+  description: 'Embed accessibility into user stories from the start (shift-left). Extends, reviews, fixes, and validates stories for WCAG 2.2 AA compliance with Three-Tier test coverage.',
+  tools: [
+    {
+      name: 'extend_story',
+      description: 'Add accessibility ACs, WCAG mapping, Three-Tier plan to existing story',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          story: { type: 'string', description: 'Raw story markdown/text' },
+          personas: { 
+            type: 'array', 
+            items: { type: 'string', enum: ['screen_reader_user', 'keyboard_only_user', 'low_vision_user', 'cognitive_disability_user', 'motor_impairment_user', 'deaf_hoh_user'] },
+            description: 'Target disability personas'
+          },
+          wcagLevel: { type: 'string', enum: ['2.1 AA', '2.2 AA'], default: '2.2 AA' },
+          projectContext: { type: 'string', description: 'e.g., BIT/FOITT, Oblique components' },
+          existingACs: { type: 'array', description: 'Existing acceptance criteria' }
+        },
+        required: ['story']
+      }
+    },
+    {
+      name: 'review_story',
+      description: 'Gap analysis: missing ACs, missing WCAG criteria, weak testability',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          story: { type: 'string' },
+          personas: { type: 'array', items: { type: 'string' } },
+          wcagLevel: { type: 'string', enum: ['2.1 AA', '2.2 AA'] },
+          projectContext: { type: 'string' },
+          existingACs: { type: 'array' }
+        },
+        required: ['story']
+      }
+    },
+    {
+      name: 'fix_story',
+      description: 'Correct story with diff and justifications (WCAG + Three-Tier)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          story: { type: 'string' },
+          personas: { type: 'array', items: { type: 'string' } },
+          wcagLevel: { type: 'string', enum: ['2.1 AA', '2.2 AA'] },
+          projectContext: { type: 'string' },
+          existingACs: { type: 'array' }
+        },
+        required: ['story']
+      }
+    },
+    {
+      name: 'validate_story',
+      description: 'Validate story against DoD with evidence',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          story: { type: 'string' },
+          existingACs: { type: 'array' },
+          evidence: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                acId: { type: 'string' },
+                source: { type: 'string', enum: ['axe', 'guidepup', 'manual-dev', 'manual-expert', 'unknown'] },
+                details: { type: 'string' },
+                passed: { type: 'boolean' }
+              },
+              required: ['acId', 'source', 'details', 'passed']
+            }
+          },
+          dod: {
+            type: 'object',
+            properties: {
+              tier1: { type: 'boolean' },
+              tier2: { type: 'boolean' },
+              tier3a: { type: 'boolean' },
+              tier3b: { type: 'boolean' }
+            },
+            required: ['tier1', 'tier2', 'tier3a', 'tier3b']
+          }
+        },
+        required: ['story', 'evidence', 'dod']
+      }
+    }
+  ]
+};
+
+// Type imports for skillDefinition
+import type { StoryInput, ReviewResult, FixResult, ValidationResult, ValidationEvidence, ExtendedStory } from './types.js';
