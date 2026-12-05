@@ -99,94 +99,51 @@ export class ObligationChecker {
     // 6. Generate recommendations
     const recommendations = this.generateRecommendations(allLaws, deadlines, requiredCriteria, organization, project);
 
+    // Input validation: canton/gemeinde without canton specified -> ERROR
+    if ((organization.type === 'kanton' || organization.type === 'gemeinde') && !organization.canton) {
+      throw new Error(`Organization type '${organization.type}' requires 'canton' field to be specified`);
+    }
+
+    // Input validation: bund without found laws -> ERROR
+    // (checked after fetching laws)
+
+    // No laws found at all
+    if (allLaws.length === 0) {
+      if (organization.type === 'bund' || organization.type === 'oeffentliches-unternehmen') {
+        throw new Error(`No applicable federal laws found for organization type '${organization.type}'. Expected at least BehiG, BehiV, EMBAG, W013, DigiV, eCH-0059.`);
+      }
+      // For other types, this should not happen with the new mappings
+      throw new Error(`No applicable laws found for organization type '${organization.type}'.`);
+    }
+
     // Determine data quality
     let dataQuality: DataQuality = 'complete';
 
-    // Input validation: kanton/gemeinde without canton specified
-    if ((organization.type === 'kanton' || organization.type === 'gemeinde') && !organization.canton) {
-      dataQuality = 'kanton-ohne-angabe';
-    }
-    // No laws found at all
-    else if (allLaws.length === 0) {
-      if (organization.type === 'bund') {
-        // Bund must have federal laws (BehiG, DigiV, EMBAG, W013) - error if none found
-        dataQuality = 'bund-ohne-treffer';
-      } else if (organization.type === 'kanton' || organization.type === 'gemeinde') {
-        // Check if canton explicitly has NO own law (EBGB source) vs not in DB
-        const cantonLaws = getCantonalLaws(organization.canton || '');
-        if (cantonLaws.length === 0) {
-          // Distinguish: known canton with no law (ZH) vs unknown canton
-          const KANTONE_OHNE_EIGENES_GESETZ = new Set(['ZH']); // Per EBGB April 2026
-          if (organization.canton && KANTONE_OHNE_EIGENES_GESETZ.has(organization.canton)) {
-            dataQuality = 'kein-kantonales-gesetz';
-          } else {
-            dataQuality = 'kanton-nicht-erfasst';
-          }
-        }
-      } else if (organization.type === 'privat') {
-        if (organization.canton) {
-          // Private with canton - check cantonal law
-          const cantonLaws = getCantonalLaws(organization.canton);
-          if (cantonLaws.length === 0) {
-            const KANTONE_OHNE_EIGENES_GESETZ = new Set(['ZH']);
-            if (KANTONE_OHNE_EIGENES_GESETZ.has(organization.canton)) {
-              dataQuality = 'kein-kantonales-gesetz';
-            } else {
-              dataQuality = 'kanton-nicht-erfasst';
-            }
-          }
-        } else if (organization.mandate) {
-          // Private with public mandate - BehiG Art. 6 applies (SR 151.3)
-          dataQuality = 'privat-mit-oeffentlicher-aufgabe';
+    // Canton check for kanton/gemeinde/privat with canton
+    if ((organization.type === 'kanton' || organization.type === 'gemeinde' || organization.type === 'privat') && organization.canton) {
+      const cantonLaws = getCantonalLaws(organization.canton);
+      if (cantonLaws.length === 0) {
+        const KANTONE_OHNE_EIGENES_GESETZ = new Set(['ZH']); // Per EBGB April 2026
+        if (KANTONE_OHNE_EIGENES_GESETZ.has(organization.canton)) {
+          dataQuality = 'kein-kantonales-gesetz';
         } else {
-          // Private without canton and no mandate - only eCH-0059 voluntary
-          // But BehiG Art. 6 still applies if offering public services
-          // We don't know if they offer public services, so partial
-          dataQuality = 'partial';
+          dataQuality = 'kanton-nicht-erfasst';
         }
-      } else if (organization.type === 'oeffentliches-unternehmen') {
-        // Public enterprise - federal laws apply
-        dataQuality = 'bund-ohne-treffer';
-      } else {
-        dataQuality = 'partial';
       }
     }
-    // Laws found, but check for completeness
-    else {
-      // Federal laws found - check if all expected federal laws are present for this org type
-      const expectedFederal = ['151.3', '172.019.1', '172.019', 'W013']; // BehiG, DigiV, EMBAG, W013
-      const foundFederal = allLaws.filter(l => expectedFederal.includes(l.srNumber)).map(l => l.srNumber);
-      const missingFederal = expectedFederal.filter(sr => !foundFederal.includes(sr));
 
-      if (missingFederal.length > 0 && (organization.type === 'bund' || organization.type === 'oeffentliches-unternehmen')) {
-        dataQuality = 'partial';
-      }
+    // Private without canton: BehiG Art. 6 applies (public services) -> specific dataQuality
+    if (organization.type === 'privat' && !organization.canton) {
+      dataQuality = 'privat-mit-oeffentlicher-aufgabe';
+    }
 
-      // Canton check for kanton/gemeinde
-      if ((organization.type === 'kanton' || organization.type === 'gemeinde') && organization.canton) {
-        const cantonLaws = getCantonalLaws(organization.canton);
-        if (cantonLaws.length === 0) {
-          const KANTONE_OHNE_EIGENES_GESETZ = new Set(['ZH']);
-          if (KANTONE_OHNE_EIGENES_GESETZ.has(organization.canton)) {
-            dataQuality = 'kein-kantonales-gesetz';
-          } else {
-            dataQuality = 'kanton-nicht-erfasst';
-          }
-        }
-      }
+    // Federal laws found - check if all expected federal laws are present for this org type
+    const expectedFederal = ['151.3', '172.019.1', '172.019', 'W013']; // BehiG, DigiV, EMBAG, W013
+    const foundFederal = allLaws.filter(l => expectedFederal.includes(l.srNumber)).map(l => l.srNumber);
+    const missingFederal = expectedFederal.filter(sr => !foundFederal.includes(sr));
 
-      // Private with canton
-      if (organization.type === 'privat' && organization.canton) {
-        const cantonLaws = getCantonalLaws(organization.canton);
-        if (cantonLaws.length === 0) {
-          const KANTONE_OHNE_EIGENES_GESETZ = new Set(['ZH']);
-          if (KANTONE_OHNE_EIGENES_GESETZ.has(organization.canton)) {
-            dataQuality = 'kein-kantonales-gesetz';
-          } else {
-            dataQuality = 'kanton-nicht-erfasst';
-          }
-        }
-      }
+    if (missingFederal.length > 0 && (organization.type === 'bund' || organization.type === 'oeffentliches-unternehmen')) {
+      dataQuality = 'partial';
     }
 
     return {

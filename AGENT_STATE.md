@@ -145,7 +145,9 @@ npx tsx scripts/fact-check.ts
 
 | ID | Thema | Status |
 |----|-------|--------|
+| B11 | `advising-a11y-obligations` dataQuality in ObligationResult | **OFFEN** (siehe Details unten) |
 | K-04b | B5 `generateFromCode` Eval ohne `testbedarf.json` | Offenes Paket |
+| Skill 9 | `fetching-wcag-source`: Versions-Vorprüfung Mock-Aufrufzähler 0 belegen, Mock-Fallback entfernen, Testzahlen aus vitest JSON | OFFEN |
 | Skill 10 | `accessible-cli-output` mit `validating-a11y-output` verbinden + auf alle CLI-Skripte anwenden | In Progress |
 | Subagent `a11y-auditor` | End-to-End-Automatisierung | Geplant |
 | Integration Tests | ACT Test Cases + Seeded Error Pages | Geplant |
@@ -154,6 +156,37 @@ npx tsx scripts/fact-check.ts
 | Paket A1 | `verify-quotes.ts` URL-Pfad fix + Offline-Evals | **ERLEDIGT** (2026-12-05) |
 | Paket A2 | `status-report.ts` (vitest JSON → STATUS.md mit Requirement-ID-Mapping) | **ERLEDIGT** (2026-12-05) |
 | Paket A3 | `protected-paths.txt` + `check-protected.ts` + pre-commit Hook | **ERLEDIGT** (2026-12-05), CI-Workflows **VORBEREITET, NICHT AKTIV** |
+
+### B11: dataQuality in ObligationResult (OFFEN)
+
+| Aufgabe | Beschreibung | Status |
+|---------|--------------|--------|
+| a) | Typ `privat` ergibt **nicht** `no-laws-found`, für Private, die Dienstleistungen öffentlich anbieten, gilt BehiG Art. 6 (Quelle: BehiG-PDF aus Register, Wortlaut zeigen) | OFFEN |
+| b) | `missing-canton` aufteilen in `kein-kantonales-gesetz` (Quelle EBGB-Übersicht, Stand April 2026) und `kanton-nicht-erfasst` | OFFEN |
+| c) | Bund ohne gefundene Gesetze wirft einen Fehler | OFFEN |
+| d) | Typ `kanton` oder `gemeinde` ohne `canton` wirft einen Fehler | OFFEN |
+| Tests | Je ein negativer Test pro Aufgabe | OFFEN |
+
+### Skill 9: fetching-wcag-source (OFFEN)
+
+| Aufgabe | Beschreibung | Status |
+|---------|--------------|--------|
+| a) | Versions-Vorprüfung mit Mock-Aufrufzähler 0 belegen | OFFEN |
+| b) | Mock-Fallback entfernen | OFFEN |
+| c) | Testzahlen aus vitest JSON auslesen und dokumentieren | OFFEN |
+
+### Skill 11: accessible-story-writer / Mock-Reviewer (OFFEN)
+
+| Aufgabe | Beschreibung | Status |
+|---------|--------------|--------|
+| a) | Mock-Reviewer ohne fest eingebaute Texte | OFFEN |
+| b) | Für E-R03 bis E-R12 je den Grund dokumentieren, warum sie nicht laufen (Fälle nicht ändern) | OFFEN |
+
+### B5 Eval
+
+| Aufgabe | Beschreibung | Status |
+|---------|--------------|--------|
+| B5 Eval | `generateFromCode` Eval **ohne** `testbedarf.json` zeigen (K-04b) | OFFEN |
 
 ---
 

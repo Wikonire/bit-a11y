@@ -13,6 +13,19 @@
     "localPdfSha256": "7773ce9d2dfa02988e130fdb5073cf693f41f1a36cb0b6a595a7984af71343f3"
   },
   {
+    "srNumber": "151.3",
+    "articleNumber": "6",
+    "title": "BehiG Art. 6 - Dienstleistungen Privater (Diskriminierungsverbot)",
+    "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2003/667/20200701/de/pdf-a/fedlex-data-admin-ch-eli-cc-2003-667-20200701-de-pdf-a.pdf",
+    "source": "fedlex",
+    "verified": true,
+    "retrievedAt": "2025-12-06",
+    "note": "SR 151.3 BehiG - Art. 6: Private, die Dienstleistungen öffentlich anbieten, dürfen Behinderte nicht auf Grund ihrer Behinderung diskriminieren. Verifiziert via SPARQL (ELI: https://fedlex.data.admin.ch/eli/cc/2003/667) und PDF-Text-Extraktion. Titel, Nummer, Artikel im PDF bestätigt.",
+    "localPdfPath": "fedlex/behig_20200701.pdf",
+    "localPdfRetrievedAt": "2025-12-06",
+    "localPdfSha256": "7773ce9d2dfa02988e130fdb5073cf693f41f1a36cb0b6a595a7984af71343f3"
+  },
+  {
     "srNumber": "151.31",
     "articleNumber": "10",
     "title": "BehiV Art. 10 - Konkrete Anforderungen an Web-Zugänglichkeit",

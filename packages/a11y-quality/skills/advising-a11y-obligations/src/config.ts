@@ -249,6 +249,19 @@ export const LAW_ARTICLE_MAPPINGS: LawArticleMapping[] = [
     note: 'eCH-0059 V3 als Best Practice für Private und öffentliche Unternehmen (freiwillig).',
   },
 
+  // BehiG Art. 6 - Dienstleistungen Privater (für Private, die öffentlich anbieten)
+  // Quelle: BehiG PDF (SR 151.3) - "Private, die Dienstleistungen öffentlich anbieten, dürfen Behinderte nicht auf Grund ihrer Behinderung diskriminieren."
+  {
+    srNumber: '151.3',
+    articleNumber: '6',
+    requirement: 'mandatory',
+    wcagCriteria: ['1.1.1', '1.2.1', '1.3.1', '1.4.3', '2.1.1', '2.4.3', '2.4.6', '3.1.1', '3.2.1', '4.1.2'],
+    appliesTo: ['privat'],
+    projectTypes: ['new', 'existing', 'redesign'],
+    scopes: ['website', 'webapp', 'mobile', 'document', 'kiosk'],
+    note: 'BehiG Art. 6: Private, die Dienstleistungen öffentlich anbieten, dürfen Behinderte nicht diskriminieren. Web-Zugänglichkeit als Diskriminierungsverbot.',
+  },
+
   // GESTRICHEN: IVG (831.20), KVG (832.10), BESA (831.10), HMiV (832.102.2)
   // Begründung: Kein direkter Bezug zu Web-Barrierefreiheit. Diese Gesetze regeln Sozialversicherungen/medizinische Leistungen.
 ];
@@ -512,7 +525,7 @@ export const ORG_TYPE_LAW_MAP: Record<OrganizationType, string[]> = {
   kanton: ['151.3', '151.31', 'eCH-0059'],
   gemeinde: ['151.3', '151.31', 'eCH-0059'],
   'oeffentliches-unternehmen': ['151.3', '151.31', 'eCH-0059'],
-  privat: ['eCH-0059'], // Freiwillig für Private (eCH-0059 als Best Practice)
+  privat: ['151.3', 'eCH-0059'], // BehiG Art. 6 (pflicht) + eCH-0059 V3 (freiwillig Best Practice)
 };
 
 // ============================================

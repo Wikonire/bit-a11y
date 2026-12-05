@@ -34,6 +34,7 @@ function loadFixture<T>(path: string): T {
 
 // Positive Fixtures (Bundesrecht auf Fedlex)
 const BEHIG_ART_14 = loadFixture<FedlexArticle>('behig/151.3_article_14.json');
+const BEHIG_ART_6 = loadFixture<FedlexArticle>('behig/151.3_article_6.json');
 const BEHIV_ART_10 = loadFixture<FedlexArticle>('behiv/151.31_article_10.json');
 const EMBAG_ART_3 = loadFixture<FedlexArticle>('embag/172.019_article_3.json');
 const W013_2311 = loadFixture<any>('w013/w013_2.3.1.1.json');
@@ -58,6 +59,20 @@ function createMockFedlexClient() {
           : BEHIG_ART_14.text;
         return {
           ...BEHIG_ART_14,
+          language: lang,
+          text,
+        };
+      }
+
+      // BehiG Art. 6 - Dienstleistungen Privater
+      if (srNumber === '151.3' && article === '6') {
+        const text = lang === 'fr'
+          ? 'Les privés qui offrent des services au public ne doivent pas discriminer les personnes handicapées en raison de leur handicap.'
+          : lang === 'it'
+          ? 'I privati che offrono servizi al pubblico non devono discriminare le persone con disabilità a causa della loro disabilità.'
+          : BEHIG_ART_6.text;
+        return {
+          ...BEHIG_ART_6,
           language: lang,
           text,
         };
@@ -705,7 +720,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
       expect(criteriaIds).toContain('4.1.1'); // Parsing nur in ech0059-v3
     });
 
-    it('Privat + website -> nur eCH-0059 als Best Practice (freiwillig)', async () => {
+    it('Privat + website -> BehiG Art. 6 (pflicht) + eCH-0059 V3 (freiwillig)', async () => {
       const result = await skill.checkObligations({
         organization: { type: 'privat', name: 'Private AG' },
         project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
@@ -714,8 +729,10 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
 
       const laws = result.applicableLaws.map(l => l.srNumber);
       expect(laws).toContain('eCH-0059');
-      expect(laws).not.toContain('151.3');
+      expect(laws).toContain('151.3'); // BehiG Art. 6 gilt für Private mit öffentlicher Dienstleistung
       expect(laws).not.toContain('172.019');
+      expect(laws).not.toContain('W013');
+      expect(result.dataQuality).toBe('privat-mit-oeffentlicher-aufgabe');
     });
   });
 
@@ -756,6 +773,165 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
         project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
         language: 'de'
       })).rejects.toThrow();
+    });
+  });
+
+  // ----------------------------------------
+  // B11: dataQuality in ObligationResult — Negative Tests
+  // ----------------------------------------
+
+  describe('B11a: Typ privat ergibt NICHT no-laws-found — BehiG Art. 6 gilt für Private mit öffentlicher Dienstleistung', () => {
+    it('Private ohne canton/mandate liefert BehiG Art. 6 (dataQuality: privat-mit-oeffentlicher-aufgabe)', async () => {
+      const result = await skill.checkObligations({
+        organization: { type: 'privat', name: 'Private AG' },
+        project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
+        language: 'de'
+      });
+
+      const laws = result.applicableLaws.map(l => l.srNumber);
+      expect(laws).toContain('151.3'); // BehiG Art. 6
+      expect(laws).toContain('eCH-0059'); // Best Practice
+      expect(result.dataQuality).toBe('privat-mit-oeffentlicher-aufgabe');
+
+      const behig = result.applicableLaws.find(l => l.srNumber === '151.3');
+      const article = behig!.articles.find(a => a.number === '6');
+      expect(article).toBeDefined();
+      expect(article!.text.de).toContain('Private, die Dienstleistungen öffentlich anbieten');
+    });
+
+    it('dataQuality ist NICHT "no-laws-found" und NICHT "partial"', async () => {
+      const result = await skill.checkObligations({
+        organization: { type: 'privat', name: 'Private AG' },
+        project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
+        language: 'de'
+      });
+
+      expect(result.dataQuality).not.toBe('no-laws-found');
+      expect(result.dataQuality).not.toBe('partial');
+      expect(result.dataQuality).not.toBe('bund-ohne-treffer');
+    });
+  });
+
+  describe('B11b: missing-canton aufgeteilt in kein-kantonales-gesetz vs kanton-nicht-erfasst', () => {
+    it('Kanton ZH (EBGB April 2026: kein eigenes Gesetz) -> dataQuality: kein-kantonales-gesetz', async () => {
+      const result = await skill.checkObligations({
+        organization: { type: 'kanton', name: 'Kanton Zürich', canton: 'ZH' },
+        project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
+        language: 'de'
+      });
+
+      expect(result.dataQuality).toBe('kein-kantonales-gesetz');
+    });
+
+    it('Unbekannter Kanton (nicht in CANTONAL_LAW_MAPPINGS) -> dataQuality: kanton-nicht-erfasst', async () => {
+      const result = await skill.checkObligations({
+        organization: { type: 'kanton', name: 'Kanton Unbekannt', canton: 'XX' },
+        project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
+        language: 'de'
+      });
+
+      expect(result.dataQuality).toBe('kanton-nicht-erfasst');
+    });
+
+    it('Gemeinde in ZH -> dataQuality: kein-kantonales-gesetz', async () => {
+      const result = await skill.checkObligations({
+        organization: { type: 'gemeinde', name: 'Stadt Zürich', canton: 'ZH' },
+        project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
+        language: 'de'
+      });
+
+      expect(result.dataQuality).toBe('kein-kantonales-gesetz');
+    });
+
+    it('Private mit Kanton ZH -> dataQuality: kein-kantonales-gesetz', async () => {
+      const result = await skill.checkObligations({
+        organization: { type: 'privat', name: 'Private AG', canton: 'ZH' },
+        project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
+        language: 'de'
+      });
+
+      expect(result.dataQuality).toBe('kein-kantonales-gesetz');
+    });
+
+    it('Private mit unbekanntem Kanton -> dataQuality: kanton-nicht-erfasst', async () => {
+      const result = await skill.checkObligations({
+        organization: { type: 'privat', name: 'Private AG', canton: 'XX' },
+        project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
+        language: 'de'
+      });
+
+      expect(result.dataQuality).toBe('kanton-nicht-erfasst');
+    });
+  });
+
+  describe('B11c: Bund ohne gefundene Gesetze wirft Fehler', () => {
+    it('Bund mit Fedlex-Client der keine Gesetze liefert (leere Results) -> Error', async () => {
+      const emptyClient = createMockFedlexClient();
+      // Mock getLawMetadata to return metadata but getArticle to return null (article not found)
+      emptyClient.getArticle = vi.fn(async () => null);
+      emptyClient.getLawMetadata = vi.fn(async (srNumber: string) => {
+        const mapping: Record<string, any> = {
+          '151.3': { srNumber: '151.3', eliId: 'https://fedlex.data.admin.ch/eli/cc/1959/9999_9999_9999/de', title: { de: 'BehiG', fr: 'LHand', it: 'LDis' }, abbreviation: { de: 'BehiG', fr: 'LHand', it: 'LDis' }, currentVersion: '2024-01-01', firstVersion: '2004-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
+          '151.31': { srNumber: '151.31', eliId: 'https://fedlex.data.admin.ch/eli/cc/2003/8888_8888/de', title: { de: 'BehiV', fr: 'OHand', it: 'ODis' }, abbreviation: { de: 'BehiV', fr: 'OHand', it: 'ODis' }, currentVersion: '2024-01-01', firstVersion: '2004-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
+          '172.019': { srNumber: '172.019', eliId: 'https://fedlex.data.admin.ch/eli/cc/2023/1234_5678_9012/de', title: { de: 'EMBAG', fr: 'LEG', it: 'LSEG' }, abbreviation: { de: 'EMBAG', fr: 'LEG', it: 'LSEG' }, currentVersion: '2024-01-01', firstVersion: '2024-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
+          'W013': { srNumber: 'W013', eliId: 'https://fedlex.data.admin.ch/eli/oc/2025/9999_9999/de', title: { de: 'W013', fr: 'W013', it: 'W013' }, abbreviation: { de: 'W013', fr: 'W013', it: 'W013' }, currentVersion: '2026-01-01', firstVersion: '2026-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
+          '172.019.1': { srNumber: '172.019.1', eliId: 'https://fedlex.data.admin.ch/eli/cc/2025/XXX_XXX_XXX/de', title: { de: 'DigiV', fr: 'OPrestNum', it: 'OPrestNum' }, abbreviation: { de: 'DigiV', fr: 'OPrestNum', it: 'OPrestNum' }, currentVersion: '2024-12-05', firstVersion: '2024-12-05', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
+          'eCH-0059': { srNumber: 'eCH-0059', eliId: 'https://www.ech.ch/vechweb/page?p=ech-0059-v3', title: { de: 'eCH-0059 V3', fr: 'eCH-0059 V3', it: 'eCH-0059 V3' }, abbreviation: { de: 'eCH-0059', fr: 'eCH-0059', it: 'eCH-0059' }, currentVersion: '2023-06-15', firstVersion: '2023-06-15', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
+        };
+        return mapping[srNumber] || null;
+      });
+      emptyClient.getEliId = vi.fn(() => null);
+
+      const emptySkill = createAdvisingA11yObligationsSkill({ fedlexClient: emptyClient as any });
+
+      await expect(emptySkill.checkObligations({
+        organization: { type: 'bund', name: 'Bundesamt Test' },
+        project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
+        language: 'de'
+      })).rejects.toThrow('No applicable federal laws found');
+    });
+
+    it('oeffentliches-unternehmen ohne gefundene Gesetze -> Error', async () => {
+      const emptyClient = createMockFedlexClient();
+      emptyClient.getArticle = vi.fn(async () => null);
+      emptyClient.getLawMetadata = vi.fn(async (srNumber: string) => {
+        const mapping: Record<string, any> = {
+          '151.3': { srNumber: '151.3', eliId: 'https://fedlex.data.admin.ch/eli/cc/1959/9999_9999_9999/de', title: { de: 'BehiG', fr: 'LHand', it: 'LDis' }, abbreviation: { de: 'BehiG', fr: 'LHand', it: 'LDis' }, currentVersion: '2024-01-01', firstVersion: '2004-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
+          '151.31': { srNumber: '151.31', eliId: 'https://fedlex.data.admin.ch/eli/cc/2003/8888_8888/de', title: { de: 'BehiV', fr: 'OHand', it: 'ODis' }, abbreviation: { de: 'BehiV', fr: 'OHand', it: 'ODis' }, currentVersion: '2024-01-01', firstVersion: '2004-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
+          '172.019': { srNumber: '172.019', eliId: 'https://fedlex.data.admin.ch/eli/cc/2023/1234_5678_9012/de', title: { de: 'EMBAG', fr: 'LEG', it: 'LSEG' }, abbreviation: { de: 'EMBAG', fr: 'LEG', it: 'LSEG' }, currentVersion: '2024-01-01', firstVersion: '2024-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
+          'W013': { srNumber: 'W013', eliId: 'https://fedlex.data.admin.ch/eli/oc/2025/9999_9999/de', title: { de: 'W013', fr: 'W013', it: 'W013' }, abbreviation: { de: 'W013', fr: 'W013', it: 'W013' }, currentVersion: '2026-01-01', firstVersion: '2026-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
+          '172.019.1': { srNumber: '172.019.1', eliId: 'https://fedlex.data.admin.ch/eli/cc/2025/XXX_XXX_XXX/de', title: { de: 'DigiV', fr: 'OPrestNum', it: 'OPrestNum' }, abbreviation: { de: 'DigiV', fr: 'OPrestNum', it: 'OPrestNum' }, currentVersion: '2024-12-05', firstVersion: '2024-12-05', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
+          'eCH-0059': { srNumber: 'eCH-0059', eliId: 'https://www.ech.ch/vechweb/page?p=ech-0059-v3', title: { de: 'eCH-0059 V3', fr: 'eCH-0059 V3', it: 'eCH-0059 V3' }, abbreviation: { de: 'eCH-0059', fr: 'eCH-0059', it: 'eCH-0059' }, currentVersion: '2023-06-15', firstVersion: '2023-06-15', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
+        };
+        return mapping[srNumber] || null;
+      });
+      emptyClient.getEliId = vi.fn(() => null);
+
+      const emptySkill = createAdvisingA11yObligationsSkill({ fedlexClient: emptyClient as any });
+
+      await expect(emptySkill.checkObligations({
+        organization: { type: 'oeffentliches-unternehmen', name: 'Öffentliche AG' },
+        project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
+        language: 'de'
+      })).rejects.toThrow('No applicable federal laws found');
+    });
+  });
+
+  describe('B11d: Typ kanton/gemeinde ohne canton wirft Fehler', () => {
+    it('kanton ohne canton-Feld -> Error', async () => {
+      await expect(skill.checkObligations({
+        organization: { type: 'kanton', name: 'Kanton Test' }, // canton fehlt
+        project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
+        language: 'de'
+      })).rejects.toThrow("requires 'canton' field");
+    });
+
+    it('gemeinde ohne canton-Feld -> Error', async () => {
+      await expect(skill.checkObligations({
+        organization: { type: 'gemeinde', name: 'Gemeinde Test' }, // canton fehlt
+        project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
+        language: 'de'
+      })).rejects.toThrow("requires 'canton' field");
     });
   });
 });
