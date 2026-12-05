@@ -8,16 +8,18 @@ We are committed to fostering an environment that respects and promotes the dign
 
 ## Encouraged Behaviors
 
-While acknowledging differences in social norms, we all strive to meet our community's expectations for positive behavior. We also understand that our words and actions may be interpreted differently than we intend based on culture, background, or native language.
+While acknowledging differences in social norms, we all strive to meet our community's expectations for positive behavior. We also understand that our words and actions may be interpreted differently than we intend based on culture, background, or native language. **Impact matters more than intent.**
 
 With these considerations in mind, we agree to behave mindfully toward each other and act in ways that center our shared values, including:
 
 - Respecting the purpose of our community, our activities, and our ways of gathering.
 - Engaging kindly and honestly with others.
-- Respecting different viewpoints and experiences.
+- Respecting different viewpoints and experiences — **speak for yourself, not for others**.
 - Taking responsibility for our actions and contributions.
 - Gracefully giving and accepting constructive feedback.
 - Committing to repairing harm when it occurs.
+- **Being aware of power dynamics** (role, seniority, majority status, access) and not abusing them.
+- **Actively learning** about inclusion, accessibility, and systemic bias; expecting the same of peers.
 - Behaving in other ways that promote and sustain the well-being of our community.
 
 ## Restricted Behaviors
@@ -27,6 +29,15 @@ We agree to restrict the following behaviors in our community. Instances, threat
 - **Harassment.** Violating explicitly expressed boundaries or engaging in unnecessary personal attention after any clear request to stop.
 - **Character attacks.** Making insulting, demeaning, or pejorative comments directed at a community member or group of people.
 - **Stereotyping or discrimination.** Characterizing anyone's personality or behavior on the basis of immutable identities or traits.
+- **Misgendering.** Intentionally or repeatedly referring to someone with gendered language (pronouns, honorifics, gendered nouns) that does not align with their gender identity.
+- **Deadnaming.** Using a former name of a trans or non-binary person without their consent.
+- **Outing.** Disclosing someone's gender identity, sexual orientation, disability, neurodivergence, or other protected status without their explicit permission.
+- **Microaggressions.** Subtle, often unintentional behaviors that marginalize, such as:
+  - Assuming competence, role, or background based on identity.
+  - Backhanded compliments (e.g., "You're so articulate for someone from…").
+  - Speaking over or ignoring contributions from marginalized people.
+  - Questioning the legitimacy of someone's access needs or accommodations.
+  - Tokenizing: expecting one person to represent an entire group.
 - **Sexualization.** Behaving in a way that would generally be considered inappropriately intimate in the context or purpose of the community.
 - **Violating confidentiality.** Sharing or acting on someone's personal or private information without their permission.
 - **Endangerment.** Causing, encouraging, or threatening violence or other harm toward any person or group.
@@ -92,5 +103,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 ## Attribution
 
 This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 3.0, available at https://www.contributor-covenant.org/version/3/0/.
+
+Additional explicit protections for misgendering, deadnaming, outing, microaggressions, power dynamics, and impact-over-intent draw on the Rust Code of Conduct, Django Code of Conduct, Citizen Code of Conduct, and Berlin Code of Conduct / JSConf EU.
 
 Contributor Covenant is stewarded by the Organization for Ethical Source and licensed under CC BY-SA 4.0.
