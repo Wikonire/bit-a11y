@@ -366,18 +366,6 @@ export const DEADLINE_MAPPINGS: DeadlineMapping[] = [
 
 export const CANTONAL_LAW_MAPPINGS: CantonalLawMapping[] = [
   {
-    canton: 'ZH',
-    srNumber: 'ZH 150.1',
-    title: {
-      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG ZH)',
-      fr: 'Loi sur l\'égalité pour les personnes handicapées (LHand ZH)',
-      it: 'Legge sull\'uguaglianza per le persone con disabilità (LDis ZH)'
-    },
-    abbreviation: { de: 'BehiG ZH', fr: 'LHand ZH', it: 'LDis ZH' },
-    keyArticles: ['14'],
-    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung ZH oder LexFind.',
-  },
-  {
     canton: 'BE',
     srNumber: 'BE 151.1',
     title: {

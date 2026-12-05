@@ -132,6 +132,15 @@ export interface Recommendation {
   wcagCriteria?: string[];
 }
 
+export type DataQuality =
+  | 'complete'                    // All applicable laws found (federal + canton if in DB)
+  | 'partial'                     // Some laws found but gaps remain (e.g. Fedlex fetch failed for one law)
+  | 'kein-kantonales-gesetz'      // Canton explicitly has no own accessibility law (EBGB source, e.g. ZH)
+  | 'kanton-nicht-erfasst'        // Canton not in CANTONAL_LAW_MAPPINGS yet (data gap)
+  | 'bund-ohne-treffer'           // Federal laws expected but none found (error - BehiG Art. 6/8, DigiV, W013)
+  | 'kanton-ohne-angabe'          // Type kanton/gemeinde but no canton specified (input error)
+  | 'privat-mit-oeffentlicher-aufgabe'; // Private with public mandate - BehiG Art. 6 applies
+
 export interface ObligationResult {
   organization: OrganizationInfo;
   project?: ProjectInfo;
@@ -142,7 +151,7 @@ export interface ObligationResult {
   recommendations: Recommendation[];
   checkedAt: string;
   language: Language;
-  dataQuality: 'complete' | 'partial' | 'missing-canton' | 'no-laws-found';
+  dataQuality: DataQuality;
 }
 
 export interface DeadlinesResult {

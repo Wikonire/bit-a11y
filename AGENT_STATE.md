@@ -149,8 +149,11 @@ npx tsx scripts/fact-check.ts
 | Skill 10 | `accessible-cli-output` mit `validating-a11y-output` verbinden + auf alle CLI-Skripte anwenden | In Progress |
 | Subagent `a11y-auditor` | End-to-End-Automatisierung | Geplant |
 | Integration Tests | ACT Test Cases + Seeded Error Pages | Geplant |
-| CI/CD Pipeline | Three-Tier Automation (GitHub Actions) | Geplant |
+| CI/CD Pipeline | Three-Tier Automation (GitHub Actions) | **VORBEREITET** (Workflows in `.github/workflows/`, aber NICHT AKTIV — kein Remote) |
 | CONTRIBUTING.md | Contribution Guidelines mit CoC 2.1 | Geplant |
+| Paket A1 | `verify-quotes.ts` URL-Pfad fix + Offline-Evals | **ERLEDIGT** (2026-12-05) |
+| Paket A2 | `status-report.ts` (vitest JSON → STATUS.md mit Requirement-ID-Mapping) | **ERLEDIGT** (2026-12-05) |
+| Paket A3 | `protected-paths.txt` + `check-protected.ts` + pre-commit Hook | **ERLEDIGT** (2026-12-05), CI-Workflows **VORBEREITET, NICHT AKTIV** |
 
 ---
 

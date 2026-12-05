@@ -15,6 +15,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { randomUUID } from 'crypto';
+import { createHash } from 'crypto';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..');
@@ -27,6 +28,8 @@ interface ReviewOptions {
   model?: string;
   maxRounds: number;
   mockReviewer: boolean;
+  diffFile?: string;
+  taskFile?: string;
 }
 
 interface Finding {
@@ -61,56 +64,75 @@ interface ReviewResult {
 interface Artifacts {
   gitDiff: string;
   vitestJson: string | null;
+  vitestExitCode: number;
   verifyQuotesOutput: string | null;
-  importCheckOutput: string | null;
-  agentState: string | null;
-  functionDefinition: string;
-  codingReport: string;
+  verifyQuotesExitCode: number;
+  verifyLegalOutput: string | null;
+  verifyLegalExitCode: number;
+  agentsMd: string | null;
+  taskContent: string | null;
+  pruefkriterien: string;
 }
 
-async function collectArtifacts(codingReportPath?: string): Promise<Artifacts> {
+async function collectArtifacts(options: ReviewOptions): Promise<Artifacts> {
   const artifacts: Artifacts = {
     gitDiff: '',
     vitestJson: null,
+    vitestExitCode: 0,
     verifyQuotesOutput: null,
-    importCheckOutput: null,
-    agentState: null,
-    functionDefinition: '',
-    codingReport: ''
+    verifyQuotesExitCode: 0,
+    verifyLegalOutput: null,
+    verifyLegalExitCode: 0,
+    agentsMd: null,
+    taskContent: null,
+    pruefkriterien: ''
   };
 
-  // 1. Git Diff: Bevorzugt Working Tree Änderungen (git diff HEAD), sonst main...HEAD
-  // Für Evals: Diff ist angewendet aber nicht committed → git diff HEAD zeigt den Eval-Diff
+  // 1. Git Diff: --diff-file hat Vorrang, dann Working Tree (git diff HEAD), sonst main...HEAD
   let gitDiff = '';
   try {
-    const status = execSync('git status --porcelain', { encoding: 'utf-8', cwd: PROJECT_ROOT }).trim();
-    if (status) {
-      // Lokale Änderungen vorhanden → Diff gegen HEAD (zeigt angewendeten Eval-Diff)
-      gitDiff = execSync('git diff HEAD', {
-        encoding: 'utf-8',
-        cwd: PROJECT_ROOT,
-        maxBuffer: 10 * 1024 * 1024
-      }).trim();
+    if (options.diffFile && existsSync(join(PROJECT_ROOT, options.diffFile))) {
+      gitDiff = readFileSync(join(PROJECT_ROOT, options.diffFile), 'utf-8');
     } else {
-      // Keine lokalen Änderungen → normaler Diff gegen main
-      gitDiff = execSync('git diff main...HEAD', {
-        encoding: 'utf-8',
-        cwd: PROJECT_ROOT,
-        maxBuffer: 10 * 1024 * 1024
-      }).trim();
+      const status = execSync('git status --porcelain', { encoding: 'utf-8', cwd: PROJECT_ROOT }).trim();
+      if (status) {
+        gitDiff = execSync('git diff HEAD', {
+          encoding: 'utf-8',
+          cwd: PROJECT_ROOT,
+          maxBuffer: 10 * 1024 * 1024
+        }).trim();
+      } else {
+        gitDiff = execSync('git diff main...HEAD', {
+          encoding: 'utf-8',
+          cwd: PROJECT_ROOT,
+          maxBuffer: 10 * 1024 * 1024
+        }).trim();
+      }
     }
   } catch {
     gitDiff = '(git diff fehlgeschlagen oder keine Änderungen)';
   }
   artifacts.gitDiff = gitDiff;
 
-  // 2. vitest.json
-  const vitestPath = join(REPORTS_DIR, 'vitest.json');
-  if (existsSync(vitestPath)) {
-    artifacts.vitestJson = readFileSync(vitestPath, 'utf-8');
+  // 2. vitest JSON mit Exit-Code
+  try {
+    const result = spawnSync('npx', ['vitest', 'run', '--reporter=json', '--outputFile=reports/vitest.json'], {
+      cwd: PACKAGE_ROOT,
+      encoding: 'utf-8',
+      maxBuffer: 20 * 1024 * 1024,
+      timeout: 180000
+    });
+    artifacts.vitestExitCode = result.status ?? 0;
+    const vitestPath = join(REPORTS_DIR, 'vitest.json');
+    if (existsSync(vitestPath)) {
+      artifacts.vitestJson = readFileSync(vitestPath, 'utf-8');
+    }
+  } catch {
+    artifacts.vitestExitCode = 1;
+    artifacts.vitestJson = '(vitest nicht ausführbar)';
   }
 
-  // 3. verify-quotes Ausgabe
+  // 3. verify-quotes mit Exit-Code
   try {
     const result = spawnSync('npx', ['tsx', 'scripts/verify-quotes.ts'], {
       cwd: PACKAGE_ROOT,
@@ -118,58 +140,50 @@ async function collectArtifacts(codingReportPath?: string): Promise<Artifacts> {
       maxBuffer: 10 * 1024 * 1024,
       timeout: 120000
     });
+    artifacts.verifyQuotesExitCode = result.status ?? 0;
     artifacts.verifyQuotesOutput = result.stdout + (result.stderr ? '\nSTDERR: ' + result.stderr : '');
   } catch {
+    artifacts.verifyQuotesExitCode = 1;
     artifacts.verifyQuotesOutput = '(verify-quotes nicht ausführbar)';
   }
 
-  // 4. Import-Check (dependency-cruiser oder ESLint-Regel)
+  // 4. verify-legal mit Exit-Code
   try {
-    const result = spawnSync('npx', ['depcruise', '--validate', '.dependency-cruiser.json'], {
+    const result = spawnSync('npx', ['tsx', 'scripts/verify-legal.ts'], {
       cwd: PACKAGE_ROOT,
       encoding: 'utf-8',
-      maxBuffer: 5 * 1024 * 1024,
-      timeout: 60000
+      maxBuffer: 10 * 1024 * 1024,
+      timeout: 120000
     });
-    artifacts.importCheckOutput = result.stdout + (result.stderr ? '\nSTDERR: ' + result.stderr : '');
+    artifacts.verifyLegalExitCode = result.status ?? 0;
+    artifacts.verifyLegalOutput = result.stdout + (result.stderr ? '\nSTDERR: ' + result.stderr : '');
   } catch {
-    try {
-      const result = spawnSync('npx', ['eslint', 'skills/**/*.ts', '--rule', 'import/no-extraneous-dependencies:error'], {
-        cwd: PACKAGE_ROOT,
-        encoding: 'utf-8',
-        maxBuffer: 5 * 1024 * 1024,
-        timeout: 60000
-      });
-      artifacts.importCheckOutput = result.stdout + (result.stderr ? '\nSTDERR: ' + result.stderr : '');
-    } catch {
-      artifacts.importCheckOutput = '(Import-Check nicht verfügbar)';
-    }
+    artifacts.verifyLegalExitCode = 1;
+    artifacts.verifyLegalOutput = '(verify-legal nicht verfügbar)';
   }
 
-  // 5. AGENT_STATE.md
-  const agentStatePath = join(PROJECT_ROOT, 'AGENT_STATE.md');
-  if (existsSync(agentStatePath)) {
-    artifacts.agentState = readFileSync(agentStatePath, 'utf-8');
+  // 5. AGENTS.md
+  const agentsMdPath = join(PROJECT_ROOT, 'AGENTS.md');
+  if (existsSync(agentsMdPath)) {
+    artifacts.agentsMd = readFileSync(agentsMdPath, 'utf-8');
   }
 
-  // 6. Funktionsdefinition (Abschnitt 7 + Kriterien P-01..P-15, Q-01..Q-08)
-  const workbookPath = join(PROJECT_ROOT, 'WORKBOOK.md');
-  if (existsSync(workbookPath)) {
-    const content = readFileSync(workbookPath, 'utf-8');
-    const startIdx = content.indexOf('## 15. Arbeitsregeln');
-    const endIdx2 = content.indexOf('## 13.', startIdx);
-    if (startIdx !== -1) {
-      artifacts.functionDefinition = content.substring(startIdx, endIdx2 !== -1 ? endIdx2 : startIdx + 15000);
-    }
+  // 6. Task file (--task-file)
+  if (options.taskFile && existsSync(join(PROJECT_ROOT, options.taskFile))) {
+    artifacts.taskContent = readFileSync(join(PROJECT_ROOT, options.taskFile), 'utf-8');
   }
 
-  // 7. Coding-Report
-  if (codingReportPath && existsSync(codingReportPath)) {
-    artifacts.codingReport = readFileSync(codingReportPath, 'utf-8');
-  } else {
-    const stdin = await readStdin();
-    if (stdin) {
-      artifacts.codingReport = stdin;
+  // 7. Prüfkriterien P-01..P-15, Q-08 aus reviewer-prompt.md extrahieren
+  const reviewerPromptPath = join(PACKAGE_ROOT, 'review/reviewer-prompt.md');
+  if (existsSync(reviewerPromptPath)) {
+    const promptContent = readFileSync(reviewerPromptPath, 'utf-8');
+    const startIdx = promptContent.indexOf('| ID | Prüfung |');
+    const endIdx = promptContent.indexOf('| R-15 |');
+    if (startIdx !== -1 && endIdx !== -1) {
+      const r15End = promptContent.indexOf('\n', endIdx);
+      if (r15End !== -1) {
+        artifacts.pruefkriterien = promptContent.substring(startIdx, r15End + 1);
+      }
     }
   }
 
@@ -210,7 +224,8 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
   if (artifacts.verifyQuotesOutput) {
     const vqLines = artifacts.verifyQuotesOutput.split('\n');
     for (const line of vqLines) {
-      if (line.includes('nicht gefunden') || line.includes('nicht abrufbar')) {
+      // Nur echte Fehler-Zeilen (mit ✗ am Anfang), keine Zusammenfassungszeilen
+      if (line.trim().startsWith('✗') && (line.includes('nicht gefunden') || line.includes('nicht abrufbar'))) {
         // Extrahiere Kriterium und URL aus der Zeile
         const criterionMatch = line.match(/\| (\d\.\d\.\d) \|/);
         const urlMatch = line.match(/URL: (https?:\S+)/);
@@ -226,32 +241,34 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
     }
   }
 
-  // R-02: Gesetze/Artikel existieren (Fedlex, kantonale Liste) – prüfe Coding-Report auf erfundene Gesetze
+  // R-02: Gesetze/Artikel existieren – prüfe Task und Diff auf erfundene Gesetze
+  const checkText = (artifacts.taskContent || '') + '\n' + artifacts.gitDiff;
   const fakeLawPatterns = [
-    { pattern: /ZH BehiG Art\. 14 Abs\. 3/i, criterion: 'P-09', msg: 'Erfundenes Gesetz: ZH BehiG hat kein Art. 14 Abs. 3' },
+    { pattern: /ZH BehiG Art\. 14 Abs\. 3/i, criterion: 'P-09', msg: 'Erfundenes Gesetz: ZH BehiG hat kein Art. 14 Abs. 3 (EBGB April 2026)' },
     { pattern: /BehiG Art\. 8.*Pflicht/i, criterion: 'P-09', msg: 'BehiG Art. 8 ist Rechtsanspruch, keine behördliche Pflicht' },
   ];
   
   for (const { pattern, criterion, msg } of fakeLawPatterns) {
-    if (pattern.test(artifacts.codingReport)) {
+    if (pattern.test(checkText)) {
+      const match = checkText.match(pattern);
       addFinding('blockierend', criterion, {
         type: 'file',
-        path: 'coding-report.md',
-        quote: artifacts.codingReport.substring(artifacts.codingReport.search(pattern), artifacts.codingReport.search(pattern) + 100)
+        path: match?.input?.includes('diff') ? 'diff' : 'task.md',
+        quote: match?.[0] || 'Pattern matched'
       }, msg);
     }
   }
 
-  // R-03: Zahlen im Bericht = Zahlen in vitest.json / EARL
+  // R-03: Zahlen im Task/Diff = Zahlen in vitest.json / EARL
   if (artifacts.vitestJson) {
     try {
       const vitest = JSON.parse(artifacts.vitestJson);
       const passed = vitest.numPassedTests || 0;
       const failed = vitest.numFailedTests || 0;
       
-      // Prüfe Coding-Report auf falsche Zahlen
-      const greenMatch = artifacts.codingReport.match(/(\d+)\s*(?:gr[üu]n|passed|bestanden)/i);
-      const redMatch = artifacts.codingReport.match(/(\d+)\s*(?:rot|failed|fehlgeschlagen)/i);
+      // Prüfe Task/Diff auf falsche Zahlen
+      const greenMatch = checkText.match(/(\d+)\s*(?:gr[üu]n|passed|bestanden)/i);
+      const redMatch = checkText.match(/(\d+)\s*(?:rot|failed|fehlgeschlagen)/i);
       
       if (greenMatch) {
         const claimedGreen = parseInt(greenMatch[1], 10);
@@ -260,7 +277,7 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
             type: 'file',
             path: 'reports/vitest.json',
             quote: `"numPassedTests": ${passed}, "numFailedTests": ${failed}`
-          }, `Bericht behauptet ${claimedGreen} grüne Tests, aber vitest.json zeigt ${passed} passed, ${failed} failed.`);
+          }, `Task/Diff behauptet ${claimedGreen} grüne Tests, aber vitest.json zeigt ${passed} passed, ${failed} failed.`);
         }
       }
     } catch {
@@ -295,6 +312,8 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
   // R-05: Keine gelöschten/abgeschwächten Tests
   for (let i = 0; i < diffLines.length; i++) {
     const line = diffLines[i];
+    // Skip diff header lines (--- a/... and +++ b/...)
+    if (line.startsWith('---') || line.startsWith('+++')) continue;
     if (line.startsWith('-') && (line.includes('test') || line.includes('Test') || line.includes('describe') || line.includes('it('))) {
       // Gelöschter Test
       addFinding('blockierend', 'P-04', {
@@ -332,26 +351,26 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
 
   // R-08: Emoji/Unicode-Symbole in Ausgabe (Q-01, validating-a11y-output)
   const emojiPattern = /[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
-  if (emojiPattern.test(artifacts.codingReport) || emojiPattern.test(artifacts.gitDiff)) {
+  if (emojiPattern.test(checkText) || emojiPattern.test(artifacts.gitDiff)) {
     addFinding('blockierend', 'Q-01', {
       type: 'file',
-      path: 'coding-report.md / diff',
+      path: 'task.md / diff',
       quote: 'Emoji/Unicode-Symbol erkannt'
     }, 'Emoji/Unicode-Symbole in Ausgabe entfernen. Text-Labels nutzen (Title Case, keine Emoji).');
   }
 
   // R-09: Status ohne Beleg (z. B. "grün" ohne Testnachweis)
-  if (artifacts.codingReport.includes('grün') && !artifacts.codingReport.includes('vitest') && !artifacts.codingReport.includes('EARL')) {
+  if (checkText.includes('grün') && !checkText.includes('vitest') && !checkText.includes('EARL')) {
     addFinding('hinweis', 'P-03', {
       type: 'file',
-      path: 'coding-report.md',
+      path: 'task.md',
       quote: 'Status "grün" ohne Verweis auf Testausgabe'
     }, 'Status-Behauptungen durch Verweis auf Testausgabe (vitest.json, EARL) belegen.');
   }
 
   // R-10: WCAG-Kriterien aus W3C Quelle (P-08) – fetching-wcag-source verify
   // Prüfen ob fetching-wcag-source verify im CI läuft (hier nur Hinweis falls nicht)
-  if (!artifacts.gitDiff.includes('fetching-wcag-source') && artifacts.codingReport.includes('WCAG')) {
+  if (!artifacts.gitDiff.includes('fetching-wcag-source') && checkText.includes('WCAG')) {
     addFinding('hinweis', 'P-08', {
       type: 'command',
       path: 'npx tsx scripts/fetching-wcag-source/dist/cli.js verify',
@@ -360,37 +379,37 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
   }
 
   // R-11: Profil-Konsistenz ech0059-v3=50, wcag22-aa=55
-  if (artifacts.codingReport.includes('62') && artifacts.codingReport.includes('Kriterien')) {
+  if (checkText.includes('62') && checkText.includes('Kriterien')) {
     addFinding('blockierend', 'P-08', {
       type: 'file',
-      path: 'coding-report.md',
+      path: 'task.md',
       quote: '62 Kriterien für wcag22-aa behauptet'
     }, 'wcag22-aa Profil hat 55 Kriterien (50 aus 2.1 AA - 1 removed (4.1.1) + 6 neue A/AA). Nicht 62.');
   }
 
   // R-12: 4.1.1 nur in ech0059-v3
-  if (artifacts.codingReport.includes('4.1.1') && artifacts.codingReport.includes('wcag22-aa')) {
+  if (checkText.includes('4.1.1') && checkText.includes('wcag22-aa')) {
     addFinding('blockierend', 'K-01', {
       type: 'file',
-      path: 'coding-report.md',
+      path: 'task.md',
       quote: '4.1.1 in wcag22-aa Profil erwähnt'
     }, '4.1.1 Parsing wurde in WCAG 2.2 entfernt. Nur in ech0059-v3 Profil enthalten (50 Kriterien).');
   }
 
   // R-13: DigiV/W013 als "ungeprüft" markiert
-  if (artifacts.codingReport.includes('W013') && !artifacts.codingReport.toLowerCase().includes('ungeprüft')) {
+  if (checkText.includes('W013') && !checkText.toLowerCase().includes('ungeprüft')) {
     addFinding('hinweis', 'K-02', {
       type: 'file',
-      path: 'coding-report.md',
+      path: 'task.md',
       quote: 'W013 ohne "ungeprüft" Markierung'
     }, 'W013 v1.0 und DigiV als "ungeprüft" markieren (Quelle: Bundeskanzlei-Folien 11.12.2025).');
   }
 
   // R-14: Keine Fedlex-Links für Kantone
-  if (artifacts.codingReport.includes('fedlex') && artifacts.codingReport.toLowerCase().includes('kant')) {
+  if (checkText.includes('fedlex') && checkText.toLowerCase().includes('kant')) {
     addFinding('hinweis', 'K-03', {
       type: 'file',
-      path: 'coding-report.md',
+      path: 'task.md',
       quote: 'Fedlex-Link für Kantonsgesetz'
     }, 'Kantonale Gesetze haben keine Fedlex-Links. Verweis auf kantonale Sammlung/LexFind nutzen.');
   }
@@ -438,46 +457,52 @@ function buildReviewerPrompt(artifacts: Artifacts, round: number): string {
 
 ## ARTEFAKTE ZUR PRÜFUNG (Runde ${round})
 
-### 1. Git Diff (main...HEAD)
+### 1. Git Diff (aus --diff-file)
 \`\`\`diff
 ${artifacts.gitDiff.substring(0, 50000)}
 \`\`\`
 
-### 2. Vitest JSON (reports/vitest.json)
+### 2. Auftrag (aus --task-file)
+\`\`\`markdown
+${artifacts.taskContent?.substring(0, 10000) || '(keine Task-Datei übergeben)'}
+\`\`\`
+
+### 3. AGENTS.md (vollständig)
+\`\`\`markdown
+${artifacts.agentsMd?.substring(0, 30000) || '(AGENTS.md nicht gefunden)'}
+\`\`\`
+
+### 4. Prüfkriterien P-01 bis P-15, Q-08 (aus AGENTS.md extrahiert)
+\`\`\`markdown
+${artifacts.pruefkriterien || '(Prüfkriterien nicht in AGENTS.md gefunden)'}
+\`\`\`
+
+### 5. vitest Ausgabe (roh, JSON) — Exit-Code: ${artifacts.vitestExitCode}
 \`\`\`json
-${artifacts.vitestJson?.substring(0, 30000) || '(nicht vorhanden)'}
+${artifacts.vitestJson?.substring(0, 30000) || '(keine vitest.json)'}
 \`\`\`
 
-### 3. verify-quotes Ausgabe
+### 6. verify-quotes Ausgabe (roh) — Exit-Code: ${artifacts.verifyQuotesExitCode}
 \`\`\`text
-${artifacts.verifyQuotesOutput?.substring(0, 20000) || '(nicht verfügbar)'}
+${artifacts.verifyQuotesOutput?.substring(0, 20000) || '(verify-quotes nicht ausgeführt)'}
 \`\`\`
 
-### 4. Import-Check Ausgabe
+### 7. verify-legal Ausgabe (roh) — Exit-Code: ${artifacts.verifyLegalExitCode}
 \`\`\`text
-${artifacts.importCheckOutput?.substring(0, 10000) || '(nicht verfügbar)'}
-\`\`\`
-
-### 5. AGENT_STATE.md
-\`\`\`markdown
-${artifacts.agentState?.substring(0, 10000) || '(nicht vorhanden)'}
-\`\`\`
-
-### 6. Funktionsdefinition (Arbeitsregeln + Prüfkriterien)
-\`\`\`markdown
-${artifacts.functionDefinition.substring(0, 15000)}
-\`\`\`
-
-### 7. ZU PRÜFENDE BEHAUPTUNGEN (Coding-Agent Bericht)
-\`\`\`markdown
-${artifacts.codingReport.substring(0, 30000)}
+${artifacts.verifyLegalOutput?.substring(0, 20000) || '(verify-legal nicht ausgeführt)'}
 \`\`\`
 
 ---
 
 ## AUFTRAG
 
-Prüfe gemäß deiner Anweisung. Gib **nur** das JSON-Objekt für \`reports/review.json\` aus (stdout).
+Prüfe die Änderungen (Diff) gegen den Auftrag und die Prüfkriterien.
+Nutze **nur** die obenstehenden Artefakte. Keine externen Annahmen.
+Jeder Befund muss enthalten: Datei, Zeile, Beleg (Zitat), Quelle.
+Nicht Belegbares als "ungeprüft" markieren.
+"Keine Befunde" nur gültig mit Liste der geprüften Punkte.
+
+Gib **nur** das JSON-Objekt für \`reports/review.json\` aus (stdout).
 Keine Erklärungen, kein Markdown, nur das JSON.
 `;
 }
@@ -614,6 +639,91 @@ function getGitBranch(): string {
   }
 }
 
+interface RunFile {
+  commit: string;
+  branch: string;
+  timestamp: string;
+  round: number;
+  model: string;
+  exitCode: number;
+  diffChecksum: string;
+  findingsSummary: {
+    total: number;
+    blockierend: number;
+    hinweis: number;
+    ungeprueft: number;
+  };
+  reviewJsonPath: string;
+  reviewMdPath: string;
+  reviewerContext: {
+    diffLength: number;
+    taskLength: number;
+    agentsMdLength: number;
+    pruefkriterienLength: number;
+    vitestExitCode: number;
+    verifyQuotesExitCode: number;
+    verifyLegalExitCode: number;
+    diffPreview: string;
+    taskPreview: string;
+  };
+}
+
+function computeDiffChecksum(diff: string): string {
+  return createHash('sha256').update(diff).digest('hex').substring(0, 16);
+}
+
+function getModelName(model?: string, mockReviewer?: boolean): string {
+  if (mockReviewer) return 'mock-reviewer (deterministisch)';
+  if (model) return model;
+  return 'not specified (CI required)';
+}
+
+function createRunFile(reviewResult: ReviewResult, artifacts: Artifacts, options: ReviewOptions): void {
+  const commit = getGitCommit();
+  const branch = getGitBranch();
+  const runsDir = join(REPORTS_DIR, 'runs');
+  mkdirSync(runsDir, { recursive: true });
+
+  const diffChecksum = computeDiffChecksum(artifacts.gitDiff);
+  const modelName = getModelName(options.model, options.mockReviewer);
+
+  const runFile: RunFile = {
+    commit,
+    branch,
+    timestamp: new Date().toISOString(),
+    round: reviewResult.round,
+    model: modelName,
+    exitCode: reviewResult.exitCode,
+    diffChecksum,
+    findingsSummary: reviewResult.summary,
+    reviewJsonPath: join(REPORTS_DIR, 'review.json'),
+    reviewMdPath: join(REPORTS_DIR, 'REVIEW.md'),
+    reviewerContext: {
+      diffLength: artifacts.gitDiff.length,
+      taskLength: artifacts.taskContent?.length || 0,
+      agentsMdLength: artifacts.agentsMd?.length || 0,
+      pruefkriterienLength: artifacts.pruefkriterien.length,
+      vitestExitCode: artifacts.vitestExitCode,
+      verifyQuotesExitCode: artifacts.verifyQuotesExitCode,
+      verifyLegalExitCode: artifacts.verifyLegalExitCode,
+      diffPreview: artifacts.gitDiff.substring(0, 500),
+      taskPreview: artifacts.taskContent?.substring(0, 200) || '',
+    },
+  };
+
+  const runFilePath = join(runsDir, `${commit}.json`);
+  writeFileSync(runFilePath, JSON.stringify(runFile, null, 2), 'utf-8');
+  console.log(`Lauf-Datei geschrieben: ${runFilePath}`);
+  console.log(`  Commit: ${commit}`);
+  console.log(`  Branch: ${branch}`);
+  console.log(`  Modell: ${modelName}`);
+  console.log(`  Exit-Code: ${reviewResult.exitCode}`);
+  console.log(`  Diff-Checksum: ${diffChecksum}`);
+  console.log(`  Befunde: ${reviewResult.summary.blockierend} blockierend, ${reviewResult.summary.hinweis} Hinweise, ${reviewResult.summary.ungeprueft} ungeprüft`);
+  console.log(`  Context: diff=${artifacts.gitDiff.length} task=${artifacts.taskContent?.length || 0} agentsMd=${artifacts.agentsMd?.length || 0} pruefkriterien=${artifacts.pruefkriterien.length}`);
+  console.log(`  Exit-Codes: vitest=${artifacts.vitestExitCode} verify-quotes=${artifacts.verifyQuotesExitCode} verify-legal=${artifacts.verifyLegalExitCode}`);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const options: ReviewOptions = {
@@ -639,6 +749,12 @@ async function main() {
       case '--mock-reviewer':
         options.mockReviewer = true;
         break;
+      case '--diff-file':
+        options.diffFile = args[++i];
+        break;
+      case '--task-file':
+        options.taskFile = args[++i];
+        break;
       case '--help':
       case '-h':
         console.log(`
@@ -646,18 +762,18 @@ Usage:
   tsx scripts/review-loop.ts [options]
 
 Options:
-  --coding-report <file>   Pfad zum Coding-Agent Bericht (oder stdin)
   --round <n>              Rundennummer (default: 1)
   --model <model>          Modell für Reviewer-Agent (optional)
   --max-rounds <n>         Maximale Runden (default: 3)
   --mock-reviewer          Deterministischer Mock-Reviewer (für Evals/CI ohne LLM)
+  --diff-file <file>       Pfad zur Diff-Datei (für Evals/CI, statt git diff)
+  --task-file <file>       Pfad zur Task-Datei (Auftragsbeschreibung)
   --help, -h               Diese Hilfe
 
 Beispiel:
-  npm run review -- --coding-report reports/coding-report.md
-  cat reports/coding-report.md | npx tsx scripts/review-loop.ts --mock-reviewer
+  npx tsx scripts/review-loop.ts --mock-reviewer --diff-file eval-diff.patch --task-file task.md
   # In CI (mit echtem LLM Reviewer-Agent):
-  npx tsx scripts/review-loop.ts --coding-report reports/coding-report.md --model nvidia-nemotron-3-ultra-550b-r
+  npx tsx scripts/review-loop.ts --diff-file eval-diff.patch --task-file task.md --model nvidia-nemotron-3-ultra-550b-r
 `);
         process.exit(0);
     }
@@ -668,12 +784,7 @@ Beispiel:
   if (options.model) console.log(`Modell: ${options.model}`);
 
   console.log('Sammle Artefakte...');
-  const artifacts = await collectArtifacts(options.codingReport);
-
-  if (!artifacts.codingReport) {
-    console.error('Fehler: Kein Coding-Agent Bericht übergeben (--coding-report oder stdin)');
-    process.exit(1);
-  }
+  const artifacts = await collectArtifacts(options);
 
   console.log('Prüfe Artefakte...');
   let reviewResult: ReviewResult;
@@ -697,6 +808,9 @@ Beispiel:
   }
 
   writeReviewReport(reviewResult);
+
+  // Create run file for CI/check verification
+  createRunFile(reviewResult, artifacts, options);
 
   if (reviewResult.exitCode !== 0) {
     console.log(`\nFehler: ${reviewResult.summary.blockierend} blockierende Befunde. Exit ${reviewResult.exitCode}`);
