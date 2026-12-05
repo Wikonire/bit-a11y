@@ -13,6 +13,66 @@ export type WCAGVersion = '2.0' | '2.1' | '2.2';
 export type ConformanceLevel = 'A' | 'AA' | 'AAA';
 export type ChangeStatus = 'Unchanged' | 'Changed' | 'New' | 'Removed';
 
+// ============================================
+// Error Types (Decision 11.1)
+// ============================================
+
+export class WcagSourceError extends Error {
+  constructor(
+    message: string,
+    public readonly code: string,
+    public readonly criterion?: string,
+    public readonly version?: WCAGVersion
+  ) {
+    super(message);
+    this.name = 'WcagSourceError';
+  }
+
+  static criterionNotFound(criterion: string, version: WCAGVersion): WcagSourceError {
+    return new WcagSourceError(
+      `Criterion not found: ${criterion} in WCAG ${version}`,
+      'CRITERION_NOT_FOUND',
+      criterion,
+      version
+    );
+  }
+
+  static invalidCriterionFormat(input: string): WcagSourceError {
+    return new WcagSourceError(
+      `Invalid criterion format: ${input}. Expected format: X.Y.Z`,
+      'INVALID_CRITERION_FORMAT',
+      input
+    );
+  }
+
+  static networkError(message: string): WcagSourceError {
+    return new WcagSourceError(message, 'NETWORK_ERROR');
+  }
+
+  static parseError(criterion: string, message: string): WcagSourceError {
+    return new WcagSourceError(
+      `Failed to parse criterion ${criterion}: ${message}`,
+      'PARSE_ERROR',
+      criterion
+    );
+  }
+
+  static cacheError(message: string): WcagSourceError {
+    return new WcagSourceError(message, 'CACHE_ERROR');
+  }
+
+  static rateLimited(retryAfter?: number): WcagSourceError {
+    const msg = retryAfter
+      ? `GitHub rate limit exceeded. Retry after ${retryAfter}s`
+      : 'GitHub rate limit exceeded';
+    return new WcagSourceError(msg, 'RATE_LIMITED');
+  }
+}
+
+export function isWcagSourceError(error: unknown): error is WcagSourceError {
+  return error instanceof WcagSourceError;
+}
+
 export interface WCAGSuccessCriterion {
   number: string;
   handle: string;
@@ -420,19 +480,7 @@ export function handleToCriterionNumber(handle: string): string | null {
   return reverseMap[handle] || null;
 }
 
-export const WCAG_22_AA_CRITERIA: string[] = [
-  '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
-  '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5',
-  '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
-  '2.1.1', '2.1.2', '2.1.4',
-  '2.2.1', '2.2.2',
-  '2.3.1', '2.3.2', '2.3.3',
-  '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7', '2.4.11',
-  '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
-  '3.1.1', '3.1.2',
-  '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
-  '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
-  '4.1.2', '4.1.3'
-];
-
-export const WCAG_22_AA_COUNT = WCAG_22_AA_CRITERIA.length; // 55 (50 from WCAG 2.1 AA - 1 removed (4.1.1) + 6 new A/AA)
+// WCAG_22_AA_CRITERIA and WCAG_22_AA_COUNT are re-exported from @bit-a11y/a11y-quality-shared
+// See shared/src/wcag/criteria-registry.ts for the canonical definition
+// wcag22-aa = 55 criteria (31 A, 24 AA, 0 AAA)
+// ech0059-v3 = 50 criteria (includes 4.1.1)

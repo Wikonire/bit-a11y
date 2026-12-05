@@ -3,7 +3,9 @@
  * Maps each WCAG criterion to specific Playwright/axe checks that can verify it
  */
 
-import type { WCAGCriterion } from '@bit-a11y/a11y-quality';
+import type { WCAGCriterion, WCAGProfile } from './criteria-registry.js';
+
+export type { WCAGProfile };
 
 export interface PlaywrightCheck {
   name: string;
@@ -176,7 +178,7 @@ export const CRITERION_MAPPINGS: Record<string, CriterionMapping> = {
       { name: 'focus-order', type: 'axe', description: 'Focus order is logical', axeRules: ['focus-order'] },
       { name: 'focus-order-semantics', type: 'axe', description: 'Focus order matches semantics', axeRules: ['focus-order-semantics'] },
       { name: 'playwright-focus-order', type: 'playwright', description: 'Record tab sequence', playwrightCheck: 'testFocusOrder' },
-      { name: 'vsr-focus-order', type: 'vsr', description: 'Verify focus order announced', vsrCheck: 'focusOrder' },
+      { name: 'manual-focus-order', type: 'manual', description: 'Verify focus order matches visual/logical reading order', manualProcedure: 'Tab through page, verify focus moves in logical sequence matching visual layout and reading order' },
     ],
   },
 

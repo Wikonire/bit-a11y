@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "description": "verifyToolkitCriteriaTool output for WCAG 2.2 AA (Q-01-02, Q-01-03, Q-01-04, Q-01-05)",
+  "requirement": "Q-01-02: verify_toolkit_criteria → 0 Abweichungen; Q-01-03: 4.1.1 removedIn='2.2'; Q-01-04: 2.4.12/2.4.13 AAA; Q-01-05: 3.3.7/3.3.8 A/AA",
+  "input": { "version": "2.2", "level": "AA" },
+  "expectedOutput": {
+    "version": "2.2",
+    "level": "AA",
+    "totalExpected": 55,
+    "totalActual": 55,
+    "matches": 55,
+    "mismatches": [],
+    "missing": [],
+    "extra": [],
+    "expectedRemovals": ["4.1.1"],
+    "verifiedAt": "ISO-8601 timestamp"
+  },
+  "quelle": "https://github.com/w3c/wcag/blob/main/wcag22-aa.txt — 55 Kriterien (50 WCAG 2.1 AA - 1 removed (4.1.1) + 6 neue A/AA: 2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8). 2.4.12/2.4.13 sind AAA. 3.3.7/3.3.8 sind A/AA."
+}

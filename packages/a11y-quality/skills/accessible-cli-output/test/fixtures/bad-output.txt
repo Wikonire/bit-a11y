@@ -1,0 +1,9 @@
+ERROR: This is an error
+WARNING: This is a warning
+[CRITICAL] Something failed
+🔴 Red circle emoji
+| Table | Header |
+|-------|--------|
+| Cell  | Data   |
+Spinner: Processing...
+→ Arrow symbol

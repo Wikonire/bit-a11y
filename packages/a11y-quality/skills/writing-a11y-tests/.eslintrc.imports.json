@@ -1,0 +1,62 @@
+{
+  "root": true,
+  "env": { "node": true, "es2022": true },
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": { "ecmaVersion": "latest", "sourceType": "module" },
+  "plugins": ["@typescript-eslint"],
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@bit-a11y/a11y-quality"],
+            "message": "Skills must not import from main package (@bit-a11y/a11y-quality) to avoid circular dependencies."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/b1-analyze.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@bit-a11y/a11y-quality"],
+                "message": "Skills must not import from main package (@bit-a11y/a11y-quality) to avoid circular dependencies."
+              },
+              {
+                "group": ["./b5-generate.js"],
+                "message": "B1 (b1-analyze) must not import from B5 (b5-generate). Use shared library instead."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/b5-generate.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@bit-a11y/a11y-quality"],
+                "message": "Skills must not import from main package (@bit-a11y/a11y-quality) to avoid circular dependencies."
+              },
+              {
+                "group": ["./b1-analyze.js"],
+                "message": "B5 (b5-generate) must not import from B1 (b1-analyze). Use shared library instead."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

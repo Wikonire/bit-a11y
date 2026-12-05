@@ -179,7 +179,28 @@ export const HTTP_HEADERS = {
 // Re-export helpers from types
 // ============================================
 
-export { criterionNumberToHandle, handleToCriterionNumber, WCAG_22_AA_CRITERIA, WCAG_22_AA_COUNT } from './types.js';
+import {
+  WCAG_22_AA_BASELINE,
+  ECH0059_V3_BASELINE,
+  getCriterionIdsByProfile,
+  getAllWCAG22CriterionIds,
+  criterionExistsInVersion,
+} from '@bit-a11y/a11y-quality-shared';
+
+// WCAG 2.2 AA baseline: 55 criteria (31 A, 24 AA, 0 AAA)
+export const WCAG_22_AA_CRITERIA = WCAG_22_AA_BASELINE.map(c => c.id);
+export const WCAG_22_AA_COUNT = WCAG_22_AA_CRITERIA.length;
+
+// eCH-0059 V3 baseline: 50 criteria (includes 4.1.1)
+export const ECH0059_V3_CRITERIA = ECH0059_V3_BASELINE.map(c => c.id);
+export const ECH0059_V3_COUNT = ECH0059_V3_CRITERIA.length;
+
+// All WCAG 2.2 criteria (A, AA, AAA) - for fetch validation before network call
+export const WCAG_22_ALL_CRITERIA = getAllWCAG22CriterionIds();
+export const WCAG_22_ALL_COUNT = WCAG_22_ALL_CRITERIA.length;
+
+export { criterionNumberToHandle, handleToCriterionNumber } from './types.js';
+export { criterionExistsInVersion } from '@bit-a11y/a11y-quality-shared';
 
 // ============================================
 // Error Messages

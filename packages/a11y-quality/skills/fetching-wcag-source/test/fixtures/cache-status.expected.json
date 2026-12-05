@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "description": "getCacheStatusTool output (Q-02-04)",
+  "requirement": "Q-02-04: get_cache_status → criteriaCount, understandingCount, cacheSizeBytes",
+  "input": { "version": "2.2" },
+  "expectedOutput": {
+    "version": "2.2",
+    "criteriaCount": 55,
+    "understandingCount": 55,
+    "techniquesCount": 0,
+    "cacheSizeBytes": "number > 0",
+    "fetchedAt": "ISO-8601 timestamp or 'never'",
+    "lastVerifiedAt": "ISO-8601 timestamp or undefined",
+    "cacheDir": "string ending with .wcag-cache"
+  },
+  "quelle": "vom Menschen zu prüfen — Cache-Status hängt von vorherigen Fetch-Operationen ab"
+}

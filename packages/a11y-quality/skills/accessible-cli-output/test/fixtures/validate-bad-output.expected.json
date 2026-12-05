@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "description": "validateOutput output for bad CLI output (Q-05)",
+  "requirement": "Q-05: CLI-Output validiert 12 Regeln (Emoji, Spinner, ALL CAPS, Tabellen, Pfeile)",
+  "input": { "filePath": "test/fixtures/bad-output.txt" },
+  "expectedOutput": {
+    "passed": false,
+    "summary": { "errors": 5, "warnings": 0 },
+    "violations": [
+      { "ruleId": "no-all-caps", "line": 3, "message": "ALL CAPS word 'CRITICAL' detected", "autoFixable": true },
+      { "ruleId": "no-emoji", "line": 4, "message": "Emoji '🔴' detected", "autoFixable": true },
+      { "ruleId": "no-tables", "line": 5, "message": "Table markup detected", "autoFixable": false },
+      { "ruleId": "no-spinners", "line": 7, "message": "Spinner text 'Processing...' detected", "autoFixable": true },
+      { "ruleId": "no-arrows", "line": 8, "message": "Unicode arrow '→' detected", "autoFixable": true }
+    ]
+  },
+  "quelle": "vom Menschen zu prüfen — Validierungsregeln sind deterministisch, aber erwartete Output-Struktur hängt von Implementierung ab"
+}

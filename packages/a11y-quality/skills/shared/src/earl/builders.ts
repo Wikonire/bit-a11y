@@ -12,7 +12,7 @@ import type {
   EARLAgent,
   EARLOutcome,
   TestRun,
-} from '@bit-a11y/a11y-quality';
+} from './types.js';
 import { randomUUID } from 'crypto';
 
 /**
@@ -289,8 +289,8 @@ export function createCoverageMatrix(
   return {
     generatedAt: new Date().toISOString(),
     totalCriteria: wcagBaseline.length,
-    byCoverage: byCoverage as import('@bit-a11y/a11y-quality').CoverageMatrix['byCoverage'],
-    byLevel: byLevel as import('@bit-a11y/a11y-quality').CoverageMatrix['byLevel'],
-    entries: entries as import('@bit-a11y/a11y-quality').CoverageEntry[],
+    byCoverage,
+    byLevel,
+    entries,
   };
 }

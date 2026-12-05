@@ -5,9 +5,62 @@
  * Used by both B1 (analyzing-components) and B5 (generating-tests-from-code)
  */
 
-import type { WCAGCriterion, WCAGProfile } from '@bit-a11y/a11y-quality';
-import { getCriterionMapping, CRITERION_MAPPINGS } from './criteria-map.js';
+import { getCriterionMapping, CRITERION_MAPPINGS, type WCAGProfile } from './criteria-map.js';
 import { WCAG_CRITERIA, getCriteriaByProfile } from './criteria-registry.js';
+
+/**
+ * Quelle mapping: criterion -> source reference (WCAG Understanding, ACT Rules)
+ * Verified quotes from https://www.w3.org/WAI/WCAG22/Understanding/
+ * "ungeprüft" = Understanding page checked but no verifiable test-method statement found
+ */
+const QUELLE_BY_CRITERION: Record<string, string> = {
+  '1.1.1': 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html — Test Rules: "Image element has non-empty alt attribute", "Non-text content has accessible name"',
+  '1.3.1': 'https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html — Test Rules: "ARIA attribute is defined in WAI-ARIA", "Role attribute has valid value", "Form field has non-empty accessible name", "Headers attribute specified on a cell refers to cells in the same table element", "Table header cell has assigned cells"',
+  '1.3.2': 'https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html — ungeprüft',
+  '1.3.5': 'https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html — ungeprüft',
+  '1.4.1': 'https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html — ungeprüft',
+  '1.4.3': 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html — ungeprüft',
+  '1.4.4': 'https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html — ungeprüft',
+  '1.4.10': 'https://www.w3.org/WAI/WCAG22/Understanding/reflow.html — ungeprüft',
+  '1.4.11': 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html — ungeprüft',
+  '1.4.12': 'https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html — ungeprüft',
+  '1.4.13': 'https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-focus.html — ungeprüft',
+  '2.1.1': 'https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html — Test Rules: "Iframe with interactive elements is not excluded from tab-order", "Scrollable content can be reached with sequential focus navigation"',
+  '2.1.2': 'https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html — ungeprüft',
+  '2.1.4': 'https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html — ungeprüft',
+  '2.2.1': 'https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html — ungeprüft',
+  '2.2.2': 'https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html — ungeprüft',
+  '2.3.1': 'https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html — ungeprüft',
+  '2.3.2': 'https://www.w3.org/WAI/WCAG22/Understanding/three-flashes.html — ungeprüft',
+  '2.3.3': 'https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html — ungeprüft',
+  '2.4.1': 'https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html — ungeprüft',
+  '2.4.2': 'https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html — ungeprüft',
+  '2.4.3': 'https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html — "The focus order does not necessarily need to follow the visual presentation or layout. The focus order may not be identical to the programmatically determined reading order... as long as the user can still understand and operate the web page." ACT Rules: focus-order, focus-order-semantics. Manual: visual/logical sequence verification. Kein Screenreader-Test auf Understanding-Seite genannt.',
+  '2.4.4': 'https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html — ungeprüft',
+  '2.4.6': 'https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html — ungeprüft',
+  '2.4.7': 'https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Test Rule: "Element in sequential focus order has visible focus"',
+  '2.4.11': 'https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html — ungeprüft',
+  '2.4.12': 'https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html — ungeprüft',
+  '2.4.13': 'https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html — ungeprüft',
+  '2.5.1': 'https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html — ungeprüft',
+  '2.5.2': 'https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html — ungeprüft',
+  '2.5.3': 'https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html — ungeprüft',
+  '2.5.4': 'https://www.w3.org/WAI/WCAG22/Understanding/motion-actuation.html — ungeprüft',
+  '2.5.5': 'https://www.w3.org/WAI/WCAG22/Understanding/target-size.html — ungeprüft',
+  '2.5.7': 'https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html — ungeprüft',
+  '2.5.8': 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html — ungeprüft',
+  '3.1.1': 'https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html — ungeprüft',
+  '3.1.2': 'https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html — ungeprüft',
+  '3.2.1': 'https://www.w3.org/WAI/WCAG22/Understanding/on-focus.html — ungeprüft',
+  '3.2.2': 'https://www.w3.org/WAI/WCAG22/Understanding/on-input.html — ungeprüft',
+  '3.2.6': 'https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html — ungeprüft',
+  '3.3.1': 'https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html — ungeprüft',
+  '3.3.2': 'https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html — ungeprüft',
+  '3.3.7': 'https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication.html — ungeprüft',
+  '3.3.8': 'https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html — ungeprüft',
+  '4.1.2': 'https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html — Test Rules: "ARIA attribute is defined in WAI-ARIA", "Button has non-empty accessible name", "Form field has non-empty accessible name", "Element with role attribute has required states and properties", "Link has non-empty accessible name", "Menuitem has non-empty accessible name", "Iframe element has non-empty accessible name"',
+  '4.1.3': 'https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html — ungeprüft',
+};
 
 /**
  * Component role detection from code patterns
@@ -53,6 +106,7 @@ export interface TestNeed {
   navigationModes: NavigationMode[]; // How to navigate to test
   automatable: 'full' | 'partial' | 'manual';
   componentTypes: ComponentRole[]; // Which component types this applies to
+  quelle: string;                 // Source reference (WCAG Understanding, ACT Rule)
 }
 
 /**
@@ -282,6 +336,7 @@ export function deriveTestNeeds(input: DeriveTestNeedsInput): Testbedarf {
       navigationModes: NAVIGATION_MODES_BY_ROLE[role] || NAVIGATION_MODES_BY_ROLE.generic,
       automatable: mapping?.automatable || 'manual',
       componentTypes: [role],
+      quelle: QUELLE_BY_CRITERION[criterionId] || `WCAG 2.2 Understanding ${criterionId}; Source to be verified`,
     };
   });
 

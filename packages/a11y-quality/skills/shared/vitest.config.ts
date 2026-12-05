@@ -6,6 +6,7 @@ export default defineConfig({
     include: ['test/**/*.test.ts'],
     environment: 'node',
     globals: true,
+    pool: 'forks',
     alias: {
       '@bit-a11y/a11y-quality-shared': resolve(__dirname, './src'),
     },

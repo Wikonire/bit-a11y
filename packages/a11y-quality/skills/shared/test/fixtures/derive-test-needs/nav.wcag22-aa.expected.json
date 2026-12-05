@@ -14,7 +14,8 @@
       "testTypes": ["automatisch", "screenreader", "manuell"],
       "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
       "automatable": "partial",
-      "componentTypes": ["navigation"]
+      "componentTypes": ["navigation"],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html — Test Rules: \"ARIA attribute is defined in WAI-ARIA\", \"Role attribute has valid value\", \"Form field has non-empty accessible name\", \"Headers attribute specified on a cell refers to cells in the same table element\", \"Table header cell has assigned cells\""
     },
     {
       "criterion": "2.1.1",
@@ -24,7 +25,8 @@
       "testTypes": ["automatisch", "manuell"],
       "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
       "automatable": "partial",
-      "componentTypes": ["navigation"]
+      "componentTypes": ["navigation"],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html — Test Rules: \"Iframe with interactive elements is not excluded from tab-order\", \"Scrollable content can be reached with sequential focus navigation\""
     },
     {
       "criterion": "2.4.1",
@@ -34,17 +36,19 @@
       "testTypes": ["automatisch"],
       "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
       "automatable": "full",
-      "componentTypes": ["navigation"]
+      "componentTypes": ["navigation"],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html — ungeprüft"
     },
     {
       "criterion": "2.4.3",
       "title": "Focus Order",
       "level": "A",
       "profile": "wcag22-aa",
-      "testTypes": ["automatisch", "screenreader"],
+      "testTypes": ["automatisch", "manuell"],
       "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
       "automatable": "partial",
-      "componentTypes": ["navigation"]
+      "componentTypes": ["navigation"],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html — \"The focus order does not necessarily need to follow the visual presentation or layout. The focus order may not be identical to the programmatically determined reading order... as long as the user can still understand and operate the web page.\" ACT Rules: focus-order, focus-order-semantics. Manual: visual/logical sequence verification. Kein Screenreader-Test auf Understanding-Seite genannt."
     },
     {
       "criterion": "2.4.7",
@@ -54,7 +58,8 @@
       "testTypes": ["automatisch", "manuell"],
       "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
       "automatable": "partial",
-      "componentTypes": ["navigation"]
+      "componentTypes": ["navigation"],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Test Rule: \"Element in sequential focus order has visible focus\""
     },
     {
       "criterion": "2.4.11",
@@ -64,7 +69,8 @@
       "testTypes": ["manuell"],
       "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
       "automatable": "manual",
-      "componentTypes": ["navigation"]
+      "componentTypes": ["navigation"],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html — ungeprüft"
     },
     {
       "criterion": "4.1.2",
@@ -74,7 +80,8 @@
       "testTypes": ["automatisch", "screenreader", "manuell"],
       "navigationModes": ["tab", "virtual-cursor", "screenreader-cursor"],
       "automatable": "partial",
-      "componentTypes": ["navigation"]
+      "componentTypes": ["navigation"],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html — Test Rules: \"ARIA attribute is defined in WAI-ARIA\", \"Button has non-empty accessible name\", \"Form field has non-empty accessible name\", \"Element with role attribute has required states and properties\", \"Link has non-empty accessible name\", \"Menuitem has non-empty accessible name\", \"Iframe element has non-empty accessible name\""
     }
   ],
   "generatedAt": "2026-12-05T00:00:00.000Z",

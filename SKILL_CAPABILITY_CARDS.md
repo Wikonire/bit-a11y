@@ -41,7 +41,7 @@
 | **Nicht-Ziele** | Führt Tests nicht aus. Keine Story-Analyse. Keine SR-Tests (Guidepup). Ruft keinen anderen Baustein auf. |
 | **Rechtsbezug** | eCH-0059 V3, WCAG 2.2 — via `testbedarf.json` Profilangaben. |
 | **Fehlerverhalten** | <ul><li>Wenn Komponente nicht gefunden: Abbruch «Komponente nicht gefunden: <Pfad>».</li><li>Wenn `testbedarf.json` Schema-Fehler: Abbruch «testbedarf.json ungültig: <Feld>».</li><li>Wenn Selektor-Heuristik nichts findet: Test mit `test.skip` und Warnung «Selektor nicht ermittelbar: <Komponente>».</li></ul> |
-| **Akzeptanzkriterien** | <ul><li>Fixture: `Button.tsx` → generiert 5 Tests (2.1.1, 2.4.7, 4.1.2, 1.3.1, 3.2.2), alle mit korrekten Tags.</li><li>Fixture: ohne `testbedarf.json` → identisches Ergebnis wie mit `deriveTestNeeds()`-Ergebnis (eigene Fixture).</li><li>Generierte Tests laufen in Playwright ohne Fehler (Syntax, Imports).</li></ul> |
+| **Akzeptanzkriterien** | <ul><li><strong>B5-01</strong>: Fixture `Button.tsx` → generiert 5 Tests (2.1.1, 2.4.7, 4.1.2, 1.3.1, 3.2.2), alle mit korrekten Tags (`wcag:<SC>`, `profile:<profil>`, `mode:<navigation>`).</li><li><strong>B5-02</strong>: Fixture ohne `testbedarf.json` → identisches Ergebnis wie `deriveTestNeeds()`-Ergebnis (eigene Fixture).</li><li><strong>B5-03</strong>: Generierte Tests laufen in Playwright ohne Fehler (Syntax, Imports).</li><li><strong>B5-04</strong>: Ungültige Eingabe (fehlende Pflichtfelder) → Abbruch mit Meldung «CodeToTestsGenerator expects CodeInput».</li></ul> |
 | **Priorität** | Muss |
 
 ---
@@ -247,7 +247,7 @@
 | **Nicht-Ziele** | Führt keine Prüfungen durch. Erzeugt keine Berichte. |
 | **Rechtsbezug** | WCAG 2.0/2.1/2.2 (W3C), eCH-0059 V3 (referenziert WCAG 2.1), W013 v1.0 (referenziert WCAG 2.1 AA) — **Datum ungeprüft**. |
 | **Fehlerverhalten** | <ul><li>Wenn GitHub API Limit: Abbruch «GitHub API Limit erreicht, Cache nutzen».</li><li>Wenn Kriterium nicht existiert: Abbruch «Kriterium <id> nicht in Version <version>».</li></ul> |
-| **Akzeptanzkriterien** | <ul><li>Fixture: `fetch_criterion 1.4.3` → liefert SC mit level=AA, version=2.0, profile=both.</li><li>Fixture: `verify_toolkit_criteria` → 0 Abweichungen (wcag-criteria.ts ≡ W3C Quelle).</li><li>Fixture: 4.1.1 → `removedIn: '2.2'`, nicht in `wcag22-aa` Profil gelistet.</li><li>Fixture: 2.4.12, 2.4.13 → level=AAA, nicht in A/AA Profilen.</li><li>Fixture: 3.3.7, 3.3.8 → level=A/AA, in `wcag22-aa` Profil.</li></ul> |
+| **Akzeptanzkriterien** | <ul><li><strong>Q-01-01</strong>: Fixture `fetch_criterion 1.4.3` → liefert SC mit level=AA, version=2.0, profile=both.</li><li><strong>Q-01-02</strong>: Fixture `verify_toolkit_criteria` → 0 Abweichungen (wcag-criteria.ts ≡ W3C Quelle).</li><li><strong>Q-01-03</strong>: Fixture 4.1.1 → `removedIn: '2.2'`, nicht in `wcag22-aa` Profil gelistet.</li><li><strong>Q-01-04</strong>: Fixture 2.4.12, 2.4.13 → level=AAA, nicht in A/AA Profilen.</li><li><strong>Q-01-05</strong>: Fixture 3.3.7, 3.3.8 → level=A/AA, in `wcag22-aa` Profil.</li><li><strong>Q-02-01</strong>: Fixture `fetch_all_criteria AA` → 55 Kriterien, cached, keine Fehler.</li><li><strong>Q-02-02</strong>: Fixture `fetch_understanding 1.4.3` → Understanding Doc mit Sections.</li><li><strong>Q-02-03</strong>: Fixture `check_updates` → `hasUpdates: boolean`, `updatedCriteria: string[]`.</li><li><strong>Q-02-04</strong>: Fixture `get_cache_status` → criteriaCount, understandingCount, cacheSizeBytes.</li><li><strong>Q-02-05</strong>: Ungültige Eingabe (Kriterium `9.9.9` nicht existent) → Abbruch mit Meldung «Kriterium 9.9.9 nicht in Version 2.2».</li></ul> |
 | **Priorität** | Muss |
 
 ---
@@ -268,7 +268,7 @@
 | **Nicht-Ziele** | Keine inhaltliche Prüfung. Keine Test-Ausführung. |
 | **Rechtsbezug** | WCAG2ICT (Anwendung von WCAG auf Nicht-Web-Software), WCAG 2.1 AA (1.4.1, 1.4.3, 2.4.6) — angewendet auf Tool-Output. eCH-0059 V3 nur indirekt. |
 | **Fehlerverhalten** | <ul><li>Wenn Validierung fehlschlägt: Exit Code 1, Liste der Verstösse.</li><li>Wenn `--icon-friendly` ohne TTY: Warnung «Icon-Modus nur in interaktivem Terminal sinnvoll».</li></ul> |
-| **Akzeptanzkriterien** | <ul><li>Fixture: `formatFinding` → «Error: Rule color-contrast, WCAG 1.4.3 AA, Element #submit, URL https://example.ch».</li><li>Fixture: `formatProgress` 3/12 → «Progress: Check page 3 of 12: /contact».</li><li>Fixture: `validate` mit Emoji/Spinner → 2 Verstösse, autoFixable=true.</li><li>Fixture: `detect-tty` → true/false korrekt, `env-color-prefs` → NO_COLOR/CLICOLOR erkannt.</li></ul> |
+| **Akzeptanzkriterien** | <ul><li><strong>Q-05-01</strong>: Fixture `formatFinding` → «Error: Rule color-contrast, WCAG 1.4.3 AA, Element #submit, URL https://example.ch».</li><li><strong>Q-05-02</strong>: Fixture `formatProgress` 3/12 → «Progress: Check page 3 of 12: /contact».</li><li><strong>Q-05-03</strong>: Fixture `validate` mit Emoji/Spinner → 2 Verstösse, autoFixable=true.</li><li><strong>Q-05-04</strong>: Fixture `detect-tty` → true/false korrekt, `env-color-prefs` → NO_COLOR/CLICOLOR erkannt.</li><li><strong>Q-05-05</strong>: Negativ-Fixture: CLI-Output mit Emoji/Spinner/ALL CAPS → `passed=false`, `errors>0`, konkrete Regel-IDs.</li><li><strong>Q-05-06</strong>: Leere Datei → graceful handling: `passed=true`, `errors=0`.</li></ul> |
 | **Priorität** | Muss |
 
 ---
@@ -289,7 +289,7 @@
 | **Nicht-Ziele** | Keine Komponenten-Analyse. Keine Test-Ausführung. Keine Rechtsberatung. |
 | **Rechtsbezug** | eCH-0059 V3 (Profil `ech0059-v3`), WCAG 2.2 AA (Profil `wcag22-aa`), BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4 — für Tier-3b-Pflicht. |
 | **Fehlerverhalten** | <ul><li>Wenn Story-Datei nicht lesbar: Abbruch «Story nicht lesbar: <Pfad>».</li><li>Wenn `personas` unbekannt: Abbruch «Unbekannte Persona: <Wert> — erlaubt: <Liste>».</li></ul> |
-| **Akzeptanzkriterien** | <ul><li>Fixture: Story ohne ACs → `review.missing.length > 0`, `validate.tier3b = false`.</li><li>Fixture: Story mit schwachem AC «Button zugänglich» → `weak` erkannt, `fix` macht testbar (SC 4.1.2, 2.1.1, 2.4.7).</li><li>Fixture: Story mit ACs für alle 4 Tiers → `validate` alle true, `journey.json` mit 2 Journeys, 1 criticalFlow.</li><li>Output-Validierung: `accessible-cli-output validate` → 0 Verstösse.</li></ul> |
+| **Akzeptanzkriterien** | <ul><li><strong>B2-01</strong>: Fixture Story ohne ACs → `review.missing.length > 0`, `validate.tier3b = false`.</li><li><strong>B2-02</strong>: Fixture Story mit schwachem AC «Button zugänglich» → `weak` erkannt, `fix` macht testbar (SC 4.1.2, 2.1.1, 2.4.7).</li><li><strong>B2-03</strong>: Fixture Story mit ACs für alle 4 Tiers → `validate` alle true, `journey.json` mit 2 Journeys, 1 criticalFlow.</li><li><strong>B2-04</strong>: Output-Validierung: `accessible-cli-output validate` → 0 Verstösse.</li><li><strong>B2-05</strong>: Ungültige Eingabe (leere Story) → Abbruch mit Meldung «Story nicht lesbar: ...» oder «Ungültige Story-Datei».</li></ul> |
 | **Priorität** | Muss |
 
 ---

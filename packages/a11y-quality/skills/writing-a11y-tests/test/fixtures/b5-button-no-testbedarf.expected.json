@@ -1,0 +1,50 @@
+{
+  "version": "1.0",
+  "description": "B5 generateFromCode output for button component WITHOUT testbedarf.json (B5-02, K-04b)",
+  "requirement": "B5-02: Ohne testbedarf.json → identisches Ergebnis wie deriveTestNeeds()",
+  "input": {
+    "componentPath": "test/fixtures/button-component.ts",
+    "wcagCriteria": ["1.3.1", "2.1.1", "2.4.7", "4.1.2", "2.5.3"],
+    "profile": "wcag22-aa"
+  },
+  "expectedOutput": {
+    "files": [
+      {
+        "path": "button.component.a11y.spec.ts",
+        "type": "playwright",
+        "contains": [
+          "test.describe",
+          "axe-core",
+          "color-contrast",
+          "focus-visible",
+          "button-name",
+          "wcag:1.3.1",
+          "wcag:2.1.1",
+          "wcag:2.4.7",
+          "wcag:4.1.2",
+          "wcag:2.5.3",
+          "profile:wcag22-aa",
+          "mode:tab",
+          "mode:virtual-cursor",
+          "mode:screenreader-cursor"
+        ]
+      },
+      {
+        "path": "button.component.a11y.vsr.spec.ts",
+        "type": "vsr",
+        "contains": [
+          "test.describe",
+          "guidepup",
+          "nameRoleValue",
+          "focusOrder",
+          "wcag:1.3.1",
+          "wcag:4.1.2",
+          "profile:wcag22-aa",
+          "mode:screenreader-cursor"
+        ]
+      }
+    ],
+    "warnings": []
+  },
+  "quelle": "vom Menschen zu prüfen — Generierte Tests hängen von code-to-tests.ts Implementierung ab, deterministischer Vergleich nur über Struktur-Tags möglich"
+}

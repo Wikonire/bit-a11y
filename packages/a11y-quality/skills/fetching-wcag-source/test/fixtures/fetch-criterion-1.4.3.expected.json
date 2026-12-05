@@ -1,0 +1,27 @@
+{
+  "version": "1.0",
+  "description": "fetchCriterionTool output for criterion 1.4.3 (Q-01-01)",
+  "requirement": "Q-01-01: fetch_criterion 1.4.3 → liefert SC mit level=AA, version=2.0, profile=both",
+  "input": { "criterion": "1.4.3", "version": "2.2", "includeUnderstanding": true },
+  "expectedOutput": {
+    "version": "2.2",
+    "fetchedAt": "ISO-8601 timestamp",
+    "criteria": [
+      {
+        "number": "1.4.3",
+        "handle": "contrast-minimum",
+        "title": "Contrast (Minimum)",
+        "level": "AA",
+        "change": "Unchanged",
+        "text": "The visual presentation of text and images of text has a contrast ratio of at least 4.5:1",
+        "subPoints": [],
+        "notes": [],
+        "understandingUrl": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum",
+        "techniques": []
+      }
+    ],
+    "cacheStatus": "hit|miss|updated",
+    "errors": []
+  },
+  "quelle": "https://raw.githubusercontent.com/w3c/wcag/main/guidelines/sc/20/contrast-minimum.html — Verbatim quote: \"The visual presentation of text and images of text has a contrast ratio of at least 4.5:1\""
+}

@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
-import { WCAGSourceFetcher } from './core/fetcher.js';
+import { WCAGSourceFetcher, type FetcherOptions } from './core/fetcher.js';
 import type {
   FetchInput,
   FetchResult,
@@ -22,7 +22,9 @@ import type {
   VerifyToolkitInputMCP,
   CheckUpdatesInputMCP,
   GetCacheStatusInputMCP,
+  WcagSourceError,
 } from './types.js';
+import { isWcagSourceError } from './types.js';
 
 // ============================================
 // Zod Schemas for Input Validation
@@ -75,12 +77,17 @@ export class FetchingWCAGSourceSkill {
 
   private fetcher: WCAGSourceFetcher;
 
-  constructor(cacheDir?: string, githubToken?: string) {
-    this.fetcher = new WCAGSourceFetcher(cacheDir, githubToken);
+  constructor(fetcher?: WCAGSourceFetcher, fetcherOptions?: FetcherOptions) {
+    this.fetcher = fetcher || new WCAGSourceFetcher(fetcherOptions);
   }
 
   async initialize(): Promise<void> {
     await this.fetcher.initialize();
+  }
+
+  // Allow injecting a custom fetcher for testing
+  setFetcher(fetcher: WCAGSourceFetcher): void {
+    this.fetcher = fetcher;
   }
 
   // ============================================
@@ -88,20 +95,47 @@ export class FetchingWCAGSourceSkill {
   // ============================================
 
   async fetchCriterionTool(args: unknown): Promise<CallToolResult> {
-    const input = FetchCriterionInputSchema.parse(args);
+    let input: FetchCriterionInput;
+    try {
+      input = FetchCriterionInputSchema.parse(args);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: 'Invalid input', details: error.flatten().fieldErrors }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+      throw error;
+    }
 
-    const result = await this.fetcher.fetchCriterion({
-      version: input.version,
-      criteria: [input.criterion],
-      includeUnderstanding: input.includeUnderstanding ?? true,
-    });
+    try {
+      const result = await this.fetcher.fetchCriterion({
+        version: input.version,
+        criteria: [input.criterion],
+        includeUnderstanding: input.includeUnderstanding ?? true,
+      });
 
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify(result, null, 2),
-      }],
-    };
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify(result, null, 2),
+        }],
+      };
+    } catch (error) {
+      if (isWcagSourceError(error)) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: error.message, code: error.code }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+      throw error;
+    }
   }
 
   // ============================================
@@ -111,18 +145,31 @@ export class FetchingWCAGSourceSkill {
   async fetchAllCriteriaTool(args: unknown): Promise<CallToolResult> {
     const input = FetchAllCriteriaInputSchema.parse(args);
 
-    const result = await this.fetcher.fetchAllCriteria({
-      version: input.version,
-      level: input.level,
-      forceRefresh: input.forceRefresh,
-    });
+    try {
+      const result = await this.fetcher.fetchAllCriteria({
+        version: input.version,
+        level: input.level,
+        forceRefresh: input.forceRefresh,
+      });
 
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify(result, null, 2),
-      }],
-    };
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify(result, null, 2),
+        }],
+      };
+    } catch (error) {
+      if (isWcagSourceError(error)) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: error.message, code: error.code }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+      throw error;
+    }
   }
 
   // ============================================
@@ -130,29 +177,56 @@ export class FetchingWCAGSourceSkill {
   // ============================================
 
   async fetchUnderstandingTool(args: unknown): Promise<CallToolResult> {
-    const input = FetchUnderstandingInputSchema.parse(args);
+    let input: FetchUnderstandingInputMCP;
+    try {
+      input = FetchUnderstandingInputSchema.parse(args);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: 'Invalid input', details: error.flatten().fieldErrors }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+      throw error;
+    }
 
-    const result = await this.fetcher.fetchUnderstanding({
-      criterion: input.criterion,
-      version: input.version,
-    });
+    try {
+      const result = await this.fetcher.fetchUnderstanding({
+        criterion: input.criterion,
+        version: input.version,
+      });
 
-    if (!result) {
+      if (!result) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: 'Understanding document not found' }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+
       return {
         content: [{
           type: 'text',
-          text: JSON.stringify({ error: 'Understanding document not found' }, null, 2),
+          text: JSON.stringify(result, null, 2),
         }],
-        isError: true,
       };
+    } catch (error) {
+      if (isWcagSourceError(error)) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: error.message, code: error.code }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+      throw error;
     }
-
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify(result, null, 2),
-      }],
-    };
   }
 
   // ============================================
@@ -160,20 +234,47 @@ export class FetchingWCAGSourceSkill {
   // ============================================
 
   async fetchTechniquesTool(args: unknown): Promise<CallToolResult> {
-    const input = FetchTechniquesInputSchema.parse(args);
+    let input: FetchTechniquesInputMCP;
+    try {
+      input = FetchTechniquesInputSchema.parse(args);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: 'Invalid input', details: error.flatten().fieldErrors }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+      throw error;
+    }
 
-    const result = await this.fetcher.fetchTechniques({
-      criterion: input.criterion,
-      version: input.version,
-      technologies: input.technologies,
-    });
+    try {
+      const result = await this.fetcher.fetchTechniques({
+        criterion: input.criterion,
+        version: input.version,
+        technologies: input.technologies,
+      });
 
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify({ techniques: result }, null, 2),
-      }],
-    };
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify({ techniques: result }, null, 2),
+        }],
+      };
+    } catch (error) {
+      if (isWcagSourceError(error)) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: error.message, code: error.code }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+      throw error;
+    }
   }
 
   // ============================================
@@ -181,19 +282,46 @@ export class FetchingWCAGSourceSkill {
   // ============================================
 
   async verifyToolkitCriteriaTool(args: unknown): Promise<CallToolResult> {
-    const input = VerifyToolkitInputSchema.parse(args);
+    let input: VerifyToolkitInputMCP;
+    try {
+      input = VerifyToolkitInputSchema.parse(args);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: 'Invalid input', details: error.flatten().fieldErrors }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+      throw error;
+    }
 
-    const result = await this.fetcher.verifyToolkit({
-      version: input.version,
-      level: input.level,
-    });
+    try {
+      const result = await this.fetcher.verifyToolkit({
+        version: input.version,
+        level: input.level,
+      });
 
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify(result, null, 2),
-      }],
-    };
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify(result, null, 2),
+        }],
+      };
+    } catch (error) {
+      if (isWcagSourceError(error)) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: error.message, code: error.code }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+      throw error;
+    }
   }
 
   // ============================================
@@ -201,16 +329,43 @@ export class FetchingWCAGSourceSkill {
   // ============================================
 
   async checkUpdatesTool(args: unknown): Promise<CallToolResult> {
-    const input = CheckUpdatesInputSchema.parse(args);
+    let input: CheckUpdatesInputMCP;
+    try {
+      input = CheckUpdatesInputSchema.parse(args);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: 'Invalid input', details: error.flatten().fieldErrors }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+      throw error;
+    }
 
-    const result = await this.fetcher.checkUpdates(input.version);
+    try {
+      const result = await this.fetcher.checkUpdates(input.version);
 
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify(result, null, 2),
-      }],
-    };
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify(result, null, 2),
+        }],
+      };
+    } catch (error) {
+      if (isWcagSourceError(error)) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: error.message, code: error.code }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+      throw error;
+    }
   }
 
   // ============================================
@@ -218,16 +373,43 @@ export class FetchingWCAGSourceSkill {
   // ============================================
 
   async getCacheStatusTool(args: unknown): Promise<CallToolResult> {
-    const input = GetCacheStatusInputSchema.parse(args);
+    let input: GetCacheStatusInputMCP;
+    try {
+      input = GetCacheStatusInputSchema.parse(args);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: 'Invalid input', details: error.flatten().fieldErrors }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+      throw error;
+    }
 
-    const result = await this.fetcher.getCacheStatus(input.version);
+    try {
+      const result = await this.fetcher.getCacheStatus(input.version);
 
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify(result, null, 2),
-      }],
-    };
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify(result, null, 2),
+        }],
+      };
+    } catch (error) {
+      if (isWcagSourceError(error)) {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({ error: error.message, code: error.code }, null, 2),
+          }],
+          isError: true,
+        };
+      }
+      throw error;
+    }
   }
 
   // ============================================
@@ -337,8 +519,8 @@ export class FetchingWCAGSourceSkill {
 // Factory Function
 // ============================================
 
-export function createFetchingWCAGSourceSkill(cacheDir?: string, githubToken?: string): FetchingWCAGSourceSkill {
-  const skill = new FetchingWCAGSourceSkill(cacheDir, githubToken);
+export function createFetchingWCAGSourceSkill(fetcherOptions?: FetcherOptions): FetchingWCAGSourceSkill {
+  const skill = new FetchingWCAGSourceSkill(undefined, fetcherOptions);
   return skill;
 }
 

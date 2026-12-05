@@ -206,3 +206,35 @@ export function isAdditionalCriterion(id: string): boolean {
 export function isCriterionActiveInWCAG22(id: string): boolean {
   return !ALL_WCAG_CRITERIA.some(c => c.id === id && c.removedIn === '2.2');
 }
+
+// Get criterion IDs as strings for a profile
+export function getCriterionIdsByProfile(profile: 'ech0059-v3' | 'wcag22-aa' | 'wcag22-aaa'): string[] {
+  return getCriteriaByProfile(profile).map(c => c.id);
+}
+
+// Get all WCAG 2.2 criterion IDs (A, AA, AAA) - for fetching source validation
+export function getAllWCAG22CriterionIds(): string[] {
+  return ALL_WCAG_CRITERIA
+    .filter(c => c.version === '2.2' || c.version === '2.1' || c.version === '2.0')
+    .map(c => c.id);
+}
+
+// Check if criterion exists in the given WCAG version
+export function criterionExistsInVersion(criterion: string, version: '2.0' | '2.1' | '2.2'): boolean {
+  const criterionData = ALL_CRITERIA.find(c => c.id === criterion);
+  if (!criterionData) return false;
+  
+  // Check if criterion was removed in this version
+  if (criterionData.removedIn === version) return false;
+  
+  // Check if criterion's version is <= requested version
+  const versionOrder: Record<string, number> = { '2.0': 0, '2.1': 1, '2.2': 2 };
+  const criterionVersion = criterionData.version;
+  const requestedVersion = version;
+  
+  const criterionOrder = versionOrder[criterionVersion];
+  const requestedOrder = versionOrder[requestedVersion];
+  if (criterionOrder === undefined || requestedOrder === undefined) return false;
+  
+  return criterionOrder <= requestedOrder;
+}

@@ -14,7 +14,8 @@
       "testTypes": ["automatisch", "screenreader", "manuell"],
       "navigationModes": ["virtual-cursor", "screenreader-cursor"],
       "automatable": "partial",
-      "componentTypes": ["heading"]
+      "componentTypes": ["heading"],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html — Test Rules: \"ARIA attribute is defined in WAI-ARIA\", \"Role attribute has valid value\", \"Form field has non-empty accessible name\", \"Headers attribute specified on a cell refers to cells in the same table element\", \"Table header cell has assigned cells\""
     },
     {
       "criterion": "2.1.1",
@@ -24,7 +25,8 @@
       "testTypes": ["automatisch", "manuell"],
       "navigationModes": ["virtual-cursor", "screenreader-cursor"],
       "automatable": "partial",
-      "componentTypes": ["heading"]
+      "componentTypes": ["heading"],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html — Test Rules: \"Iframe with interactive elements is not excluded from tab-order\", \"Scrollable content can be reached with sequential focus navigation\""
     },
     {
       "criterion": "2.4.6",
@@ -34,7 +36,8 @@
       "testTypes": ["automatisch", "manuell"],
       "navigationModes": ["virtual-cursor", "screenreader-cursor"],
       "automatable": "partial",
-      "componentTypes": ["heading"]
+      "componentTypes": ["heading"],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html — ungeprüft"
     },
     {
       "criterion": "2.4.7",
@@ -44,7 +47,8 @@
       "testTypes": ["automatisch", "manuell"],
       "navigationModes": ["virtual-cursor", "screenreader-cursor"],
       "automatable": "partial",
-      "componentTypes": ["heading"]
+      "componentTypes": ["heading"],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Test Rule: \"Element in sequential focus order has visible focus\""
     },
     {
       "criterion": "4.1.2",
@@ -54,7 +58,8 @@
       "testTypes": ["automatisch", "screenreader", "manuell"],
       "navigationModes": ["virtual-cursor", "screenreader-cursor"],
       "automatable": "partial",
-      "componentTypes": ["heading"]
+      "componentTypes": ["heading"],
+      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html — Test Rules: \"ARIA attribute is defined in WAI-ARIA\", \"Button has non-empty accessible name\", \"Form field has non-empty accessible name\", \"Element with role attribute has required states and properties\", \"Link has non-empty accessible name\", \"Menuitem has non-empty accessible name\", \"Iframe element has non-empty accessible name\""
     }
   ],
   "generatedAt": "2026-12-05T00:00:00.000Z",

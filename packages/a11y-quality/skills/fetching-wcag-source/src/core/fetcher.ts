@@ -23,6 +23,7 @@ import type {
   CacheEntry,
   GitHubFile,
 } from '../types.js';
+import { WcagSourceError, isWcagSourceError } from '../types.js';
 
 import {
   GITHUB_RAW_BASE,
@@ -30,12 +31,14 @@ import {
   CACHE_CONFIG,
   FETCH_DEFAULTS,
   WCAG_22_AA_CRITERIA,
+  WCAG_22_ALL_CRITERIA,
   HTTP_HEADERS,
   RATE_LIMITS,
   ERROR_MESSAGES,
   criterionNumberToHandle,
   getCriterionSourceVersion,
   isCriterionRemovedInVersion,
+  criterionExistsInVersion,
   WCAG_22_REMOVED_CRITERIA,
 } from '../config.js';
 
@@ -176,49 +179,6 @@ interface FetchOptions {
   signal?: AbortSignal;
 }
 
-async function fetchWithRetry(
-  url: string,
-  options: FetchOptions = {},
-  retries: number = FETCH_DEFAULTS.maxRetries
-): Promise<Response> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), options.timeout || FETCH_DEFAULTS.timeout);
-
-  const headers = { ...HTTP_HEADERS, ...options.headers };
-
-  try {
-    const response = await fetch(url, {
-      ...options,
-      headers,
-      signal: controller.signal,
-    });
-
-    if (response.status === 429) {
-      const retryAfter = response.headers.get('Retry-After');
-      const delay = retryAfter ? parseInt(retryAfter, 10) * 1000 : FETCH_DEFAULTS.retryDelay * 2;
-      if (retries > 0) {
-        await new Promise(r => setTimeout(r, delay));
-        return fetchWithRetry(url, options, retries - 1);
-      }
-      throw new Error(ERROR_MESSAGES.RATE_LIMITED);
-    }
-
-    if (!response.ok) {
-      throw new Error(`${ERROR_MESSAGES.NETWORK_ERROR}: ${response.status} ${response.statusText}`);
-    }
-
-    return response;
-  } catch (error) {
-    if (retries > 0 && error instanceof Error && error.name !== 'AbortError') {
-      await new Promise(r => setTimeout(r, FETCH_DEFAULTS.retryDelay));
-      return fetchWithRetry(url, options, retries - 1);
-    }
-    throw error;
-  } finally {
-    clearTimeout(timeoutId);
-  }
-}
-
 // ============================================
 // HTML Parsing
 // ============================================
@@ -232,7 +192,11 @@ function parseSuccessCriterion(html: string, handle: string, number: string): WC
   }
 
   const title = scSection.find('h4').first().text().trim();
-  const level = scSection.find('.conformance-level').first().text().trim() as 'A' | 'AA' | 'AAA';
+  const levelRaw = scSection.find('.conformance-level').first().text().trim();
+  // Extract level without "Level " prefix: "Level AA" -> "AA", "Level A" -> "A", "Level AAA" -> "AAA"
+  // Order matters: AAA before AA before A to match longest first
+  const levelMatch = levelRaw.match(/Level\s+(AAA|AA|A)/);
+  const level = (levelMatch ? levelMatch[1] : levelRaw) as 'A' | 'AA' | 'AAA';
   const change = scSection.find('.change').first().text().trim() as 'Unchanged' | 'Changed' | 'New';
 
   // Main text: first <p> that's not .conformance-level, .change, or .note
@@ -268,7 +232,7 @@ function parseSuccessCriterion(html: string, handle: string, number: string): WC
     number,
     handle,
     title,
-    level: level || 'A',
+    level,
     change: change || 'Unchanged',
     text: mainText,
     subPoints,
@@ -302,17 +266,72 @@ function parseUnderstandingDoc(html: string): WCAGUnderstandingDoc['sections'] {
 // Main Fetcher Class
 // ============================================
 
+export interface FetcherOptions {
+  cacheDir?: string;
+  githubToken?: string;
+  fetch?: typeof fetch;
+}
+
 export class WCAGSourceFetcher {
   private cache: CacheManager;
   private githubToken?: string;
+  private customFetch: typeof fetch;
 
-  constructor(cacheDir?: string, githubToken?: string) {
-    this.cache = new CacheManager(cacheDir);
-    this.githubToken = githubToken || process.env.GITHUB_TOKEN;
+  constructor(options: FetcherOptions = {}) {
+    this.cache = new CacheManager(options.cacheDir);
+    this.githubToken = options.githubToken || process.env.GITHUB_TOKEN;
+    this.customFetch = options.fetch || globalThis.fetch;
   }
 
   async initialize(): Promise<void> {
     await this.cache.initialize();
+  }
+
+  // --------------------------------------------
+  // Private Methods
+  // --------------------------------------------
+
+  private async fetchWithRetry(
+    url: string,
+    options: FetchOptions = {},
+    retries: number = FETCH_DEFAULTS.maxRetries
+  ): Promise<Response> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), options.timeout || FETCH_DEFAULTS.timeout);
+
+    const headers = { ...HTTP_HEADERS, ...options.headers };
+
+    try {
+      const response = await this.customFetch(url, {
+        ...options,
+        headers,
+        signal: controller.signal,
+      });
+
+      if (response.status === 429) {
+        const retryAfter = response.headers.get('Retry-After');
+        const delay = retryAfter ? parseInt(retryAfter, 10) * 1000 : FETCH_DEFAULTS.retryDelay * 2;
+        if (retries > 0) {
+          await new Promise(r => setTimeout(r, delay));
+          return this.fetchWithRetry(url, options, retries - 1);
+        }
+        throw new Error(ERROR_MESSAGES.RATE_LIMITED);
+      }
+
+      if (!response.ok) {
+        throw new Error(`${ERROR_MESSAGES.NETWORK_ERROR}: ${response.status} ${response.statusText}`);
+      }
+
+      return response;
+    } catch (error) {
+      if (retries > 0 && error instanceof Error && error.name !== 'AbortError') {
+        await new Promise(r => setTimeout(r, FETCH_DEFAULTS.retryDelay));
+        return this.fetchWithRetry(url, options, retries - 1);
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
+    }
   }
 
   // --------------------------------------------
@@ -332,13 +351,14 @@ export class WCAGSourceFetcher {
     for (const criterionNumber of criteria) {
       try {
         const sc = await this.fetchSingleCriterion(criterionNumber, version, includeUnderstanding, forceRefresh);
-        if (sc) {
-          results.push(sc);
-          if (cacheStatus === 'hit') cacheStatus = 'miss';
-        } else {
-          errors.push(`Criterion ${criterionNumber} not found or failed to parse`);
-        }
+        results.push(sc);
+        if (cacheStatus === 'hit') cacheStatus = 'miss';
       } catch (error) {
+        if (isWcagSourceError(error)) {
+          // WcagSourceError for unknown criteria - propagate to caller
+          throw error;
+        }
+        // Other errors (network, parse) - collect in errors array
         errors.push(`Criterion ${criterionNumber}: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     }
@@ -414,18 +434,16 @@ export class WCAGSourceFetcher {
   }
 
   async verifyToolkit(input: { version?: WCAGVersion; level?: 'A' | 'AA' | 'AAA' } = {}): Promise<VerifyToolkitResult> {
-    // Import toolkit's criteria dynamically from main package
-    const { WCAG_CRITERIA } = await import('@bit-a11y/a11y-quality');
+    // Import toolkit's criteria from shared package (avoids circular dependency)
+    const { WCAG_CRITERIA, getCriteriaByProfile } = await import('@bit-a11y/a11y-quality-shared');
 
     const version = input.version || FETCH_DEFAULTS.version;
     const sourceResult = await this.fetchAllCriteria(input);
     const sourceCriteria = new Map(sourceResult.criteria.map((c: WCAGSuccessCriterion) => [c.number, c]));
 
-    const toolkitCriteria = WCAG_CRITERIA.filter((c: { level: string; id: string }) => {
-      if (input.level === 'AA') return c.level === 'A' || c.level === 'AA';
-      if (input.level === 'A') return c.level === 'A';
-      return true;
-    });
+    // Use shared package's profile-based filtering
+    const profile = input.level === 'AA' ? 'wcag22-aa' : input.level === 'A' ? 'wcag22-aa' : 'wcag22-aaa';
+    const toolkitCriteria = getCriteriaByProfile(profile);
 
     const mismatches: VerificationMismatch[] = [];
     const missing: string[] = [];
@@ -487,7 +505,7 @@ export class WCAGSourceFetcher {
     const apiUrl = FILE_PATTERNS.apiScDir(version);
 
     try {
-      const response = await fetchWithRetry(apiUrl, {
+      const response = await this.fetchWithRetry(apiUrl, {
         headers: this.githubToken ? { Authorization: `token ${this.githubToken}` } : {},
       });
 
@@ -534,23 +552,22 @@ export class WCAGSourceFetcher {
     version: WCAGVersion,
     includeUnderstanding: boolean,
     forceRefresh: boolean
-  ): Promise<WCAGSuccessCriterion | null> {
+  ): Promise<WCAGSuccessCriterion> {
     // Check if criterion was removed in this version
     if (isCriterionRemovedInVersion(number, version)) {
-      // Return a marker object for removed criteria
-      const handle = criterionNumberToHandle(number);
-      return {
-        number,
-        handle,
-        title: 'Parsing (Obsolete and removed)',
-        level: 'A',
-        change: 'Removed',
-        text: 'This criterion was removed in WCAG 2.2. It addressed problems with assistive technology directly parsing HTML, which is no longer necessary.',
-        subPoints: [],
-        notes: ['Removed in WCAG 2.2. See Understanding Parsing for details.'],
-        understandingUrl: `https://www.w3.org/WAI/WCAG22/Understanding/parsing.html`,
-        techniques: [],
-      };
+      throw WcagSourceError.criterionNotFound(number, version);
+    }
+
+    // Check if criterion is in WCAG 2.2 (A, AA, AAA) - profile filtering happens after fetching
+    // If not in WCAG 2.2, it's an unknown criterion -> CRITERION_NOT_FOUND without network call
+    const isKnownCriterion = WCAG_22_ALL_CRITERIA.includes(number);
+    if (!isKnownCriterion) {
+      throw WcagSourceError.criterionNotFound(number, version);
+    }
+
+    // Check if criterion exists in the requested version
+    if (!criterionExistsInVersion(number, version)) {
+      throw WcagSourceError.criterionNotFound(number, version);
     }
 
     const handle = criterionNumberToHandle(number);
@@ -566,13 +583,24 @@ export class WCAGSourceFetcher {
     }
 
     if (!html) {
-      const response = await fetchWithRetry(url);
-      html = await response.text();
-      await this.cache.writeSc(handle, html);
+      try {
+        const response = await this.fetchWithRetry(url);
+        html = await response.text();
+        await this.cache.writeSc(handle, html);
+      } catch (error) {
+        // Network error (not 404) -> FETCH_FAILED
+        if (error instanceof Error && !error.message.includes('404')) {
+          throw WcagSourceError.networkError(`Fetch failed for ${number}: ${error.message}`);
+        }
+        // 404 for known criterion -> CRITERION_NOT_FOUND (shouldn't happen but handle it)
+        throw WcagSourceError.criterionNotFound(number, version);
+      }
     }
 
     const sc = parseSuccessCriterion(html, handle, number);
-    if (!sc) return null;
+    if (!sc) {
+      throw WcagSourceError.parseError(number, 'Failed to parse HTML');
+    }
 
     // Fetch understanding if requested
     if (includeUnderstanding) {
@@ -597,7 +625,7 @@ export class WCAGSourceFetcher {
     }
 
     // Fetch from network
-    const response = await fetchWithRetry(url);
+    const response = await this.fetchWithRetry(url);
     const content = await response.text();
 
     // Write to cache
