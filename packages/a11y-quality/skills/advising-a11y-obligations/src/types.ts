@@ -102,6 +102,7 @@ export interface Deadline {
   status: 'passed' | 'upcoming' | 'ongoing';
   daysRemaining?: number;
   source: string;
+  unverified?: boolean;
 }
 
 export interface WCAGCriterionRef {
@@ -141,6 +142,7 @@ export interface ObligationResult {
   recommendations: Recommendation[];
   checkedAt: string;
   language: Language;
+  dataQuality: 'complete' | 'partial' | 'missing-canton' | 'no-laws-found';
 }
 
 export interface DeadlinesResult {
@@ -221,6 +223,8 @@ export interface LawArticleMapping {
   appliesTo: OrganizationType[];
   projectTypes: ProjectType[];
   scopes: ProjectScope[];
+  note?: string;
+  unverified?: boolean;
 }
 
 export interface DeadlineMapping {
@@ -230,6 +234,8 @@ export interface DeadlineMapping {
   deadline: string;
   status: 'fixed' | 'relative-to-project-start';
   appliesTo: OrganizationType[];
+  note?: string;
+  unverified?: boolean;
 }
 
 export interface CantonalLawMapping {
@@ -239,4 +245,5 @@ export interface CantonalLawMapping {
   abbreviation: { de: string; fr: string; it: string };
   keyArticles: string[];
   eliId?: string;
+  note?: string;
 }

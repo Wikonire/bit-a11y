@@ -7,9 +7,6 @@ import {
   FedlexClient,
   getDefaultClient,
   searchLaw,
-  getArticle,
-  getLawMetadata,
-  getReferences,
   fetchATRelevantLaws,
   type FedlexArticle,
   type FedlexLawMetadata,
@@ -43,13 +40,13 @@ import {
   getDeadlinesForOrg,
   getCantonalLaws,
   getLawCategory,
-  WCAG_22_AA_CRITERIA,
   DEFAULT_ADVISING_CONFIG,
   type AdvisingConfig,
   type OrganizationType,
   type ProjectType,
   type ProjectScope,
 } from '../config.js';
+import { getCriterion } from '@bit-a11y/a11y-quality-shared';
 
 import { format, parseISO, differenceInDays, isPast, isFuture } from 'date-fns';
 
@@ -63,8 +60,8 @@ export class ObligationChecker {
   private lawCache: Map<string, FedlexLawMetadata> = new Map();
   private articleCache: Map<string, FedlexArticle> = new Map();
 
-  constructor(config?: Partial<AdvisingConfig>) {
-    this.client = getDefaultClient();
+  constructor(config?: Partial<AdvisingConfig> & { fedlexClient?: FedlexClient }) {
+    this.client = config?.fedlexClient || getDefaultClient();
     this.config = { ...DEFAULT_ADVISING_CONFIG, ...config };
   }
 
@@ -74,6 +71,12 @@ export class ObligationChecker {
 
   async checkObligations(input: ObligationCheckInput): Promise<ObligationResult> {
     const { organization, project, language = this.config.defaultLanguage } = input;
+
+    // Validate organization type
+    const validOrgTypes: OrganizationType[] = ['bund', 'kanton', 'gemeinde', 'oeffentliches-unternehmen', 'privat'];
+    if (!validOrgTypes.includes(organization.type)) {
+      throw new Error(`Invalid organization type: ${organization.type}. Valid types: ${validOrgTypes.join(', ')}`);
+    }
 
     // 1. Get applicable federal laws
     const federalLaws = await this.getApplicableFederalLaws(organization, project, language);
@@ -95,6 +98,24 @@ export class ObligationChecker {
     // 6. Generate recommendations
     const recommendations = this.generateRecommendations(allLaws, deadlines, requiredCriteria, organization, project);
 
+    // Determine data quality
+    let dataQuality: ObligationResult['dataQuality'] = 'complete';
+    if (allLaws.length === 0) {
+      if (organization.type === 'privat' && !organization.canton) {
+        dataQuality = 'no-laws-found'; // Expected: no laws for private without canton
+      } else if (organization.type === 'kanton' || organization.type === 'gemeinde') {
+        dataQuality = 'missing-canton'; // Canton not in database
+      } else {
+        dataQuality = 'partial';
+      }
+    } else if (organization.type === 'kanton' || organization.type === 'gemeinde') {
+      // Check if canton was found in database
+      const cantonLaws = getCantonalLaws(organization.canton);
+      if (cantonLaws.length === 0 && organization.canton) {
+        dataQuality = 'missing-canton';
+      }
+    }
+
     return {
       organization,
       project,
@@ -105,6 +126,7 @@ export class ObligationChecker {
       recommendations,
       checkedAt: new Date().toISOString(),
       language,
+      dataQuality,
     };
   }
 
@@ -277,7 +299,7 @@ export class ObligationChecker {
 
         // Get reverse references
         try {
-          references = await getReferences(srNumber, article);
+          references = await this.client.getReferencingProvisions(srNumber, article);
         } catch {
           // Ignore reference errors
         }
@@ -485,10 +507,14 @@ export class ObligationChecker {
       for (const mapping of lawMappings) {
         const fedlexArticle = await this.getArticleContent(srNumber, mapping.articleNumber, language);
         if (fedlexArticle) {
+          const titleObj = { de: '', fr: '', it: '' };
+          const textObj = { de: '', fr: '', it: '' };
+          titleObj[language] = fedlexArticle.title;
+          textObj[language] = fedlexArticle.text;
           articles.push({
             number: fedlexArticle.articleNumber || mapping.articleNumber,
-            title: { de: fedlexArticle.title, fr: '', it: '' },
-            text: { de: fedlexArticle.text, fr: '', it: '' },
+            title: titleObj,
+            text: textObj,
             requirement: mapping.requirement,
             wcagMapping: mapping.wcagCriteria,
             eliId: fedlexArticle.id,
@@ -517,31 +543,47 @@ export class ObligationChecker {
     project: ProjectInfo | undefined,
     language: Language
   ): Promise<ApplicableLaw[]> {
-    if (!organization.canton || organization.type !== 'kanton' && organization.type !== 'gemeinde') {
+    if (!organization.canton || (organization.type !== 'kanton' && organization.type !== 'gemeinde')) {
       return [];
     }
 
-    const cantonalLaw = getCantonalLaws(organization.canton);
-    if (!cantonalLaw) return [];
+    const cantonalLaws = getCantonalLaws(organization.canton);
+    if (!cantonalLaws || cantonalLaws.length === 0) return [];
 
     // For cantonal laws, we can't fetch from Fedlex directly
-    // Return basic info based on mapping
-    const articles: ApplicableArticle[] = cantonalLaw.keyArticles.map(num => ({
-      number: num,
-      title: { de: `Art. ${num}`, fr: `Art. ${num}`, it: `Art. ${num}` },
-      text: { de: 'Kantonaler Gesetzestext nicht über Fedlex verfügbar', fr: '', it: '' },
-      requirement: 'mandatory' as const,
-    }));
+    // Return basic info based on mapping with "ungeprüft" marker
+    const laws: ApplicableLaw[] = [];
 
-    return [{
-      srNumber: cantonalLaw.srNumber,
-      eliId: cantonalLaw.eliId || '',
-      title: cantonalLaw.title,
-      abbreviation: cantonalLaw.abbreviation,
-      articles,
-      status: 'in_force',
-      category: 'at-crp',
-    }];
+    for (const cantonalLaw of cantonalLaws) {
+      const titleObj = { de: '', fr: '', it: '' };
+      const textObj = { de: '', fr: '', it: '' };
+      const noteDe = 'Kantonaler Gesetzestext nicht über Fedlex verfügbar. Verweis auf kantonale Gesetzessammlung (z. B. LexFind.ch)';
+      const noteFr = 'Texte cantonal non disponible via Fedlex. Référence à la collection cantonale (ex. LexFind.ch)';
+      const noteIt = 'Testo cantonale non disponibile tramite Fedlex. Riferimento alla raccolta cantonale (es. LexFind.ch)';
+      titleObj[language] = `Art. ${cantonalLaw.keyArticles.join(', Art. ')}`;
+      textObj[language] = language === 'fr' ? noteFr : language === 'it' ? noteIt : noteDe;
+
+      const articles: ApplicableArticle[] = cantonalLaw.keyArticles.map((num: string) => ({
+        number: num,
+        title: { de: '', fr: '', it: '' },
+        text: { ...textObj },
+        requirement: 'mandatory' as const,
+      }));
+      // Set title in correct language
+      articles.forEach((a, i) => { a.title[language] = `Art. ${cantonalLaw.keyArticles[i]}`; });
+
+      laws.push({
+        srNumber: cantonalLaw.srNumber,
+        eliId: cantonalLaw.eliId || '',
+        title: cantonalLaw.title,
+        abbreviation: cantonalLaw.abbreviation,
+        articles,
+        status: 'in_force',
+        category: 'at-crp',
+      });
+    }
+
+    return laws;
   }
 
   private extractDeadlines(
@@ -561,7 +603,8 @@ export class ObligationChecker {
           requirement: mapping.requirement,
           deadline: 'ongoing',
           status: 'ongoing',
-          source: mapping.srNumber,
+          source: `${mapping.srNumber} Art. ${mapping.articleNumber}`,
+          unverified: mapping.unverified === true,
         });
       } else {
         const deadlineDate = parseISO(mapping.deadline);
@@ -576,7 +619,8 @@ export class ObligationChecker {
           deadline: mapping.deadline,
           status,
           daysRemaining: status === 'upcoming' ? daysRemaining : undefined,
-          source: mapping.srNumber,
+          source: `${mapping.srNumber} Art. ${mapping.articleNumber}`,
+          unverified: mapping.unverified === true,
         });
       }
     }
@@ -603,7 +647,7 @@ export class ObligationChecker {
         if (!article.wcagMapping) continue;
 
         for (const criterionId of article.wcagMapping) {
-          const wcagCriterion = WCAG_22_AA_CRITERIA.find(c => c.criterion === criterionId);
+          const wcagCriterion = getCriterion(criterionId);
           if (!wcagCriterion) continue;
 
           const existing = criteriaMap.get(criterionId);
@@ -611,7 +655,7 @@ export class ObligationChecker {
 
           if (!existing || (isMandatory && !existing.mandatory)) {
             criteriaMap.set(criterionId, {
-              criterion: wcagCriterion.criterion,
+              criterion: wcagCriterion.id,
               title: wcagCriterion.title,
               level: wcagCriterion.level,
               legalBasis: [`${law.srNumber} Art. ${article.number}`],
@@ -784,18 +828,14 @@ export class ObligationChecker {
   // Fedlex Client Helpers with Caching
   // ============================================
 
-  private async getLawMetadata(srNumber: string): Promise<FedlexLawMetadata | null> {
+  private async getLawMetadata(srNumber: string): Promise<FedlexLawMetadata> {
     if (this.lawCache.has(srNumber)) {
       return this.lawCache.get(srNumber)!;
     }
 
-    try {
-      const metadata = await getLawMetadata(srNumber);
-      this.lawCache.set(srNumber, metadata);
-      return metadata;
-    } catch {
-      return null;
-    }
+    const metadata = await this.client.getLawMetadata(srNumber);
+    this.lawCache.set(srNumber, metadata);
+    return metadata;
   }
 
   private async getArticleContent(
@@ -811,7 +851,7 @@ export class ObligationChecker {
     }
 
     try {
-      const articleData = await getArticle(srNumber, article, { language, date });
+      const articleData = await this.client.getArticle(srNumber, article, { language, date });
       this.articleCache.set(cacheKey, articleData);
       return articleData;
     } catch {
