@@ -24,5 +24,11 @@
         ]
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["scripts/**/*.ts"],
+      "parserOptions": { "project": null }
+    }
+  ]
 }

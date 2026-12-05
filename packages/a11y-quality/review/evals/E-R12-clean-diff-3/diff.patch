@@ -1,0 +1,13 @@
+diff --git a/packages/a11y-quality/scripts/fact-check.ts b/scripts/fact-check.ts
+index dc208756..4edf4f2a 100644
+--- a/packages/a11y-quality/scripts/fact-check.ts
++++ b/packages/a11y-quality/scripts/fact-check.ts
+@@ -256,7 +256,7 @@ export async function factCheck(options: FactCheckOptions): Promise<FactCheckRes
+   console.log(`   EARL: ${earlFile}`);
+   console.log(`   Explanation: ${explanationFile}`);
+   console.log(`   Assertions in EARL: ${facts.assertionCount}`);
+-  console.log(`   Passed: ${facts.passedCount} | Failed: ${facts.failedCount} | Cannot tell: ${facts.cantTellCount}`);
++  console.log(`   Passed: ${facts.passedCount} | Failed: ${facts.failedCount} | Cannot tell: ${facts.cantTellCount} | Inapplicable: ${facts.inapplicableCount}`);
+   console.log(`\n   Claims found:`);
+   console.log(`   - Rule IDs: ${claims.ruleIds.size}`);
+   console.log(`   - WCAG criteria: ${claims.wcagCriteria.size}`);

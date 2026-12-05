@@ -296,7 +296,7 @@ function generateStatusMarkdown(result: VitestResult): string {
   for (const reqId of sortedReqs) {
     const data = byRequirement[reqId];
     const total = data.passed + data.failed;
-    const status = data.failed > 0 ? '🔴 FEHLGESCHLAGEN' : (total > 0 ? '🟢 BESTANDEN' : '⚪ KEINE TESTS');
+    const status = data.failed > 0 ? 'FEHLGESCHLAGEN' : (total > 0 ? 'BESTANDEN' : 'KEINE TESTS');
     const desc = REQUIREMENT_MAP[reqId] || (reqId === 'UNMAPPED' ? 'Nicht zugeordnet' : 'Unbekannt');
 
     lines.push(`| ${reqId} | ${desc} | ${total} | ${data.passed} | ${data.failed} | ${status} |`);
@@ -332,7 +332,7 @@ function generateStatusMarkdown(result: VitestResult): string {
       lines.push(``);
     }
   } else {
-    lines.push(`## Alle Tests bestanden ✓`);
+    lines.push(`## Alle Tests bestanden`);
     lines.push(``);
   }
 

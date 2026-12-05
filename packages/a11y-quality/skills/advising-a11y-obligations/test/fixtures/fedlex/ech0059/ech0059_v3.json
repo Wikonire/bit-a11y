@@ -1,0 +1,15 @@
+{
+  "srNumber": "eCH-0059",
+  "articleNumber": "V3",
+  "paragraph": "",
+  "language": "de",
+  "date": "2023-06-15",
+  "eliId": "https://www.ech.ch/vechweb/page?p=ech-0059-v3",
+  "title": "eCH-0059 V3 Barrierefreie Webangebote",
+  "text": "Die Norm eCH-0059 V3 legt die Anforderungen an barrierefreie Webangebote fest. Sie referenziert die WCAG 2.1 Level AA als Massstab und definiert 50 Prüfkriterien (inkl. 4.1.1 Parsing).\n\nKriterien (Auszug):\n- 1.1.1 Nicht-Text-Inhalte\n- 1.2.1 Nur-Audio und Nur-Video (voraufgezeichnet)\n- 1.2.2 Untertitel (voraufgezeichnet)\n- 1.2.3 Audiodeskription oder Medienalternative (voraufgezeichnet)\n- 1.2.4 Untertitel (Live)\n- 1.2.5 Audiodeskription (voraufgezeichnet)\n- 1.3.1 Info und Beziehungen\n- 1.3.2 Sinnvolle Reihenfolge\n- 1.3.3 Sensorische Merkmale\n- 1.3.4 Ausrichtung\n- 1.3.5 Eingabezweck bestimmen\n- 1.3.6 Zweckbestimmung (AAA)\n- 1.4.1 Benutzung von Farbe\n- 1.4.2 Audio-Steuerung\n- 1.4.3 Kontrast (Minimum)\n- 1.4.4 Textgrösse ändern\n- 1.4.5 Textbilder\n- 1.4.10 Umfluss\n- 1.4.11 Nicht-Text-Kontrast\n- 1.4.12 Textabstand\n- 1.4.13 Inhalt bei Hover/Focus\n- 2.1.1 Tastatur\n- 2.1.2 Keine Tastaturfalle\n- 2.1.4 Zeichentasten-Kurzbefehle (AAA)\n- 2.2.1 Zeitlich steuerbar\n- 2.2.2 Pause, Stop, Ausblenden\n- 2.3.1 Drei Blitze oder unter Schwelle\n- 2.3.2 Drei Blitze (AAA)\n- 2.3.3 Animation aus Bewegung (AAA)\n- 2.4.1 Blöcke umgehen\n- 2.4.2 Seite betitelt\n- 2.4.3 Fokus-Reihenfolge\n- 2.4.4 Link-Zweck (im Kontext)\n- 2.4.5 Mehrere Wege\n- 2.4.6 Überschriften und Labels\n- 2.4.7 Fokus sichtbar\n- 2.5.1 Zeigergesten\n- 2.5.2 Zeigerabbruch\n- 2.5.3 Bezeichnung im Namen\n- 2.5.4 Bewegungsauslösung\n- 2.5.5 Zielgrösse (AAA)\n- 2.5.6 Gleichzeitige Eingabemechanismen\n- 3.1.1 Sprache der Seite\n- 3.1.2 Sprache von Teilen\n- 3.2.1 Bei Fokus\n- 3.2.2 Bei Eingabe\n- 3.2.3 Konsistente Navigation\n- 3.2.4 Konsistente Identifikation\n- 3.2.5 Veränderung auf Verlangen (AAA)\n- 3.3.1 Fehlererkennung\n- 3.3.2 Beschriftungen oder Anweisungen\n- 3.3.3 Fehlervermeidung\n- 3.3.4 Fehlervermeidung (rechtlich, finanziell, Daten)\n- 3.3.5 Hilfe\n- 3.3.6 Fehlervermeidung (alle)\n- 4.1.1 Parsing\n- 4.1.2 Name, Rolle, Wert\n- 4.1.3 Statusmeldungen",
+  "requirement": "mandatory",
+  "source": "eCH",
+  "retrievedAt": "2025-06-15",
+  "verified": true,
+  "note": "eCH-0059 V3 ist auf eCH.ch publiziert, nicht auf Fedlex. Profil ech0059-v3 = 50 Kriterien (inkl. 4.1.1)."
+}

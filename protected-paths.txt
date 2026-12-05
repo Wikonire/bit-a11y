@@ -11,6 +11,8 @@ packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/
 packages/a11y-quality/scripts/verify-quotes.ts
 packages/a11y-quality/scripts/status-report.ts
 packages/a11y-quality/scripts/fact-check.ts
+packages/a11y-quality/scripts/verify-legal.ts
+packages/a11y-quality/scripts/legal-register.json
 
 # ESLint Import-Restriction-Konfigs
 packages/a11y-quality/skills/*/.eslintrc.imports.json

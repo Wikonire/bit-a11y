@@ -254,5 +254,7 @@ export interface CantonalLawMapping {
   abbreviation: { de: string; fr: string; it: string };
   keyArticles: string[];
   eliId?: string;
+  url?: string;
+  verified?: boolean;
   note?: string;
 }

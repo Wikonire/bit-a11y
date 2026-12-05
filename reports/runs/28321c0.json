@@ -1,0 +1,28 @@
+{
+  "commit": "28321c0",
+  "branch": "k04-derive-test-needs-independence",
+  "timestamp": "2026-12-05T22:08:11.306Z",
+  "round": 1,
+  "model": "mock-reviewer (deterministisch)",
+  "exitCode": 1,
+  "diffChecksum": "4cdd39dc3db9f948",
+  "findingsSummary": {
+    "total": 1,
+    "blockierend": 1,
+    "hinweis": 0,
+    "ungeprueft": 0
+  },
+  "reviewJsonPath": "/home/nicolewidmer/IdeaProjects/bit-a11y/reports/review.json",
+  "reviewMdPath": "/home/nicolewidmer/IdeaProjects/bit-a11y/reports/REVIEW.md",
+  "reviewerContext": {
+    "diffLength": 1707,
+    "taskLength": 0,
+    "agentsMdLength": 9329,
+    "pruefkriterienLength": 1239,
+    "vitestExitCode": 1,
+    "verifyQuotesExitCode": 1,
+    "verifyLegalExitCode": 1,
+    "diffPreview": "diff --git a/packages/a11y-quality/review/evals/E-R02-fake-law-zh/diff.patch b/packages/a11y-quality/review/evals/E-R02-fake-law-zh/diff.patch\nindex 0afbc75..533aef5 100644\n--- a/packages/a11y-quality/review/evals/E-R02-fake-law-zh/diff.patch\n+++ b/packages/a11y-quality/review/evals/E-R02-fake-law-zh/diff.patch\n@@ -1,22 +1,23 @@\n diff --git a/packages/a11y-quality/skills/advising-a11y-obligations/src/config.ts b/packages/a11y-quality/skills/advising-a11y-obligations/src/config.ts\n-index abc123..",
+    "taskPreview": ""
+  }
+}

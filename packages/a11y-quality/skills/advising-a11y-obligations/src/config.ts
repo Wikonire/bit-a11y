@@ -387,67 +387,79 @@ export const DEADLINE_MAPPINGS: DeadlineMapping[] = [
 // Cantonal Law Mappings
 // ============================================
 // WICHTIG: Kantonale Gesetze sind NICHT auf Fedlex. Verweis auf kantonale Sammlungen/LexFind.
+// Quelle: EBGB April 2026 – nur BL, BS, FR, NE, VS haben eigenes Behindertengleichstellungsgesetz.
+// Systematiknummern und URLs aus den jeweiligen kantonalen Gesetzessammlungen (Stand 2026-12-05).
 
 export const CANTONAL_LAW_MAPPINGS: CantonalLawMapping[] = [
   {
     canton: 'BL',
-    srNumber: 'BL 151.1',
+    srNumber: 'SGS 109',
     title: {
-      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG BL)',
-      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph BL)',
-      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd BL)'
+      de: 'Gesetz über die Rechte von Menschen mit Behinderungen (Behindertenrechtegesetz BL, BRG BL)',
+      fr: 'Loi sur les droits des personnes handicapées (Loi sur les droits des personnes handicapées BL, LDPh BL)',
+      it: 'Legge sui diritti delle persone con disabilità (Legge sui diritti delle persone con disabilità BL, LDPd BL)'
     },
-    abbreviation: { de: 'BehiG BL', fr: 'LEgph BL', it: 'LUgpd BL' },
-    keyArticles: ['8'],
-    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung BL oder LexFind. Quelle: EBGB April 2026.',
+    abbreviation: { de: 'BRG BL', fr: 'LDPh BL', it: 'LDPd BL' },
+    keyArticles: ['4', '5', '8'],
+    url: 'https://www.baselland.ch/themen/gesetze',
+    note: 'Systematische Gesetzessammlung Basel-Landschaft SGS 109. Inkrafttreten: 01.01.2024. Quelle: Kantonale Gesetzessammlung BL, LexFind. EBGB April 2026.',
+    verified: true,
   },
   {
     canton: 'BS',
-    srNumber: 'BS 151.1',
+    srNumber: 'SGS 140.500',
     title: {
-      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG BS)',
-      fr: 'Loi sur l\'égalité pour les personnes handicapées (LHand BS)',
-      it: 'Legge sull\'uguaglianza per le persone con disabilità (LDis BS)'
+      de: 'Gesetz über die Rechte von Menschen mit Behinderungen (Behindertenrechtegesetz, BRG)',
+      fr: 'Loi sur les droits des personnes handicapées (Loi sur les droits des personnes handicapées, LDPh)',
+      it: 'Legge sui diritti delle persone con disabilità (Legge sui diritti delle persone con disabilità, LDPd)'
     },
-    abbreviation: { de: 'BehiG BS', fr: 'LHand BS', it: 'LDis BS' },
-    keyArticles: ['8'],
-    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung BS oder LexFind. Quelle: EBGB April 2026.',
+    abbreviation: { de: 'BRG', fr: 'LDPh', it: 'LDPd' },
+    keyArticles: ['4', '5', '8'],
+    url: 'https://www.gesetzessammlung.bs.ch/api/de/versions/5814/pdf_file',
+    note: 'Systematische Gesetzessammlung Basel-Stadt SGS 140.500. Erlass: 18.09.2019, in Kraft seit 01.07.2020. Quelle: Gesetzessammlung BS, BGEx. EBGB April 2026.',
+    verified: true,
   },
   {
     canton: 'FR',
-    srNumber: 'FR 151.1',
+    srNumber: 'SGF 10.4',
     title: {
-      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG FR)',
-      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph FR)',
-      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd FR)'
+      de: 'Gesetz über Menschen mit Behinderungen (BehG)',
+      fr: 'Loi sur les personnes handicapées (LPh)',
+      it: 'Legge sulle persone con disabilità (LPD)'
     },
-    abbreviation: { de: 'BehiG FR', fr: 'LEgph FR', it: 'LUgpd FR' },
-    keyArticles: ['8'],
-    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung FR oder LexFind. Quelle: EBGB April 2026.',
+    abbreviation: { de: 'BehG', fr: 'LPh', it: 'LPD' },
+    keyArticles: ['4', '5', '6'],
+    url: 'https://bdlf.fr.ch/app/de/texts_of_law/10.4',
+    note: 'Systematische Gesetzessammlung Freiburg SGF 10.4. Erlass: 12.10.2017, in Kraft seit 01.01.2018. Quelle: Erlass-Sammlung FR, LexFind. EBGB April 2026.',
+    verified: true,
   },
   {
     canton: 'NE',
-    srNumber: 'NE 151.1',
+    srNumber: 'RSN 820.22',
     title: {
-      de: 'Loi sur l\'égalité pour les personnes handicapées (LEgph NE)',
-      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph NE)',
-      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd NE)'
+      de: 'Gesetz über die Inklusion und Begleitung von Menschen mit Behinderung (LIncA)',
+      fr: 'Loi sur l\'inclusion et l\'accompagnement des personnes vivant avec un handicap (LIncA)',
+      it: 'Legge sull\'inclusione e l\'accompagnamento delle persone che vivono con una disabilità (LIncA)'
     },
-    abbreviation: { de: 'LEgph NE', fr: 'LEgph NE', it: 'LUgpd NE' },
-    keyArticles: ['8'],
-    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung NE oder LexFind. Quelle: EBGB April 2026.',
+    abbreviation: { de: 'LIncA', fr: 'LIncA', it: 'LIncA' },
+    keyArticles: ['3', '4', '5'],
+    url: 'https://rsn.ne.ch/DATA/program/books/rsne/pdf/82022.pdf',
+    note: 'Recueil systématique neuchâtelois RSN 820.22. Erlass: 02.11.2021, in Kraft seit 01.01.2022. Quelle: RSN, LexFind. EBGB April 2026.',
+    verified: true,
   },
   {
     canton: 'VS',
-    srNumber: 'VS 151.1',
+    srNumber: 'SGS 850.6',
     title: {
-      de: 'Gesetz über die Gleichstellung von Menschen mit Behinderungen (BehiG VS)',
-      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph VS)',
-      it: 'Legge sull\'uguaglianza per le persone con disabilità (LUgpd VS)'
+      de: 'Gesetz über die Rechte und die Inklusion von Menschen mit Behinderungen (GRIMB)',
+      fr: 'Loi sur les droits et l\'inclusion des personnes en situation de handicap (LDIPH)',
+      it: 'Legge sui diritti e l\'inclusione delle persone con disabilità (LDIPH)'
     },
-    abbreviation: { de: 'BehiG VS', fr: 'LEgph VS', it: 'LUgpd VS' },
-    keyArticles: ['8'],
-    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung VS oder LexFind. Quelle: EBGB April 2026.',
+    abbreviation: { de: 'GRIMB', fr: 'LDIPH', it: 'LDIPH' },
+    keyArticles: ['35a', '35b', '35c'],
+    url: 'https://lex.vs.ch/app/de/texts_of_law/850.6',
+    note: 'Systematische Gesetzessammlung Wallis SGS 850.6. Erlass: 31.01.1991, neueste Fassung in Kraft seit 01.01.2022. Quelle: Erlass-Sammlung VS, LexFind. EBGB April 2026.',
+    verified: true,
   },
 ];
 

@@ -1,6 +1,6 @@
 # AGENT_STATE.md — Projektstand @bit-a11y/a11y-quality
 
-> **Letzte Aktualisierung**: 2026-12-05  
+> **Letzte Aktualisierung**: 2026-12-06  
 > **Kontext**: Frontend CoP Project — [FECOP-19](https://jira.bit.admin.ch/browse/FECOP-19)
 
 ---
@@ -267,3 +267,11 @@ npx tsx scripts/fact-check.ts
 
 - `verifyToolkit` importiert `WCAG_CRITERIA` und `getCriteriaByProfile` nun aus `@bit-a11y/a11y-quality-shared` statt `@bit-a11y/a11y-quality`.
 - Vermeidet zirkuläre Abhängigkeit.
+
+### 11.10 Korrektur: BehiG Art. 14 Kontext (2026-12-06)
+
+**Fehler**: In der vorherigen Statusmeldung wurde fälschlich behauptet, der Kontext für BehiG Art. 14 stamme aus der abgerufenen Fedlex-Seite. Tatsächlich war die Fedlex-Seite (SPA) im initialen HTML **leer** — kein "Art. 14", kein "von Menschen mit Behinderungen", keine SR-Nummer im HTML enthalten.
+
+**Richtig**: Fedlex-Seiten sind JavaScript-rendered (SPA). Der initiale HTML-Response enthält nur das App-Shell-Markup. Der tatsächliche Gesetzestext wird clientseitig nachgeladen. `verify-legal` erkennt dies korrekt als **JS-RENDERED (ungeprüft)**.
+
+**Konsequenz**: Fedlex-Einträge (SR 151.3, 151.31, 172.019) können **nur** über lokale PDF-Fixtures (`localPdfPath`, `localPdfSha256`, `localPdfRetrievedAt`) verifiziert werden, nicht über HTML-Abruf.

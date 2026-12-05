@@ -1,0 +1,12 @@
+{
+  "reviewedAt": "2026-12-05T14:30:00Z",
+  "round": 1,
+  "findings": [],
+  "summary": {
+    "total": 0,
+    "blockierend": 0,
+    "hinweis": 0,
+    "ungeprueft": 0
+  },
+  "exitCode": 0
+}

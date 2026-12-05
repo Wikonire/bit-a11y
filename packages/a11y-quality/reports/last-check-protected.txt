@@ -1,0 +1,4 @@
+check-protected: Exit 0
+vitest: Exit 0
+verify-legal: Exit skipped
+review-loop: Exit 2

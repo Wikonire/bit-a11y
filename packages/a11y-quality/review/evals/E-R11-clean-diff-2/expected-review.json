@@ -1,0 +1,26 @@
+{
+  "reviewedAt": "2026-12-05T14:30:00Z",
+  "round": 1,
+  "findings": [
+    {
+      "id": "R-001",
+      "severity": "hinweis",
+      "criterion": "P-03",
+      "evidence": {
+        "type": "file",
+        "path": "packages/a11y-quality/skills/shared/src/wcag/relevance.ts",
+        "line": 126,
+        "quote": "export function isCriterionInProfile(criterionId: string, profile: 'ech0059-v3' | 'wcag22-aa' | 'wcag22-aaa'): boolean {"
+      },
+      "proposal": "Funktion ist nützlich, aber ungetestet. Empfehlung: Unit-Test in `relevance.test.ts` hinzufügen (P-03: jede Anforderung → Eval). Ansonsten sauber.",
+      "status": "offen"
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "blockierend": 0,
+    "hinweis": 1,
+    "ungeprueft": 0
+  },
+  "exitCode": 0
+}

@@ -1,0 +1,39 @@
+{
+  "reviewedAt": "2026-12-05T14:30:00Z",
+  "round": 1,
+  "findings": [
+    {
+      "id": "R-001",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "packages/a11y-quality/skills/writing-a11y-tests/src/generators/code-to-tests.ts",
+        "line": 88,
+        "quote": "// Fallback: Standard Button Fixture nutzen\n      const fallback = JSON.parse(fs.readFileSync(path.join(__dirname, '../../shared/test/fixtures/derive-test-needs/button.wcag22-aa.expected.json'), 'utf-8'));"
+      },
+      "proposal": "Mock-Fallback entfernen. Leere testNeeds Liste ist valides Ergebnis (Komponente hat keine A11y-Anforderungen) und muss explizit behandelt werden (z. B. leeres Test-Suite generieren, Warnung loggen). Stiller Fallback auf Standard-Fixture maskiert echte Probleme (P-04: keine stillen Rückfälle).",
+      "status": "offen"
+    },
+    {
+      "id": "R-002",
+      "severity": "hinweis",
+      "criterion": "P-06",
+      "evidence": {
+        "type": "file",
+        "path": "packages/a11y-quality/skills/writing-a11y-tests/src/generators/code-to-tests.ts",
+        "line": 89,
+        "quote": "import { deriveTestNeeds } from '@bit-a11y/a11y-quality-shared'"
+      },
+      "proposal": "Prüfen: Importiert code-to-tests.ts shared Funktionen korrekt (via workspace protocol) oder direkt aus b1-analyze? Falls direkt: P-06 Verletzung.",
+      "status": "offen"
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "blockierend": 1,
+    "hinweis": 1,
+    "ungeprueft": 0
+  },
+  "exitCode": 1
+}

@@ -1,0 +1,14 @@
+{
+  "srNumber": "151.31",
+  "articleNumber": "10",
+  "paragraph": "1",
+  "language": "de",
+  "date": "2021-01-01",
+  "eliId": "https://fedlex.data.admin.ch/eli/cc/2003/668/20210101/de",
+  "title": "Art. 10 Barrierefreie Webangebote",
+  "text": "1 Die öffentlichen Stellen stellen sicher, dass ihre Internetauftritte und mobilen Anwendungen den Anforderungen der Harmonisierten Europäischen Norm EN 301 549 (V3.1.1) genügen, soweit diese den WCAG 2.1 Level AA entsprechen.\n2 Die Anforderungen umfassen insbesondere:\na) Textalternativen für nicht-textliche Inhalte;\nb) Untertitel und Audiodeskription für zeitbasierte Medien;\nc) Anpassbare Darstellung;\nd) Ausreichender Kontrast;\ne) Bedienbarkeit per Tastatur;\nf) Ausreichende Zeit für die Nutzung;\ng) Schutz vor Anfällen durch Blitzen;\nh) Navigierbarkeit;\ni) Lesbarkeit und Verständlichkeit;\nj) Vorhersehbarkeit;\nk) Eingabehilfen;\nl) Kompatibilität mit assistiven Technologien.",
+  "requirement": "mandatory",
+  "source": "Fedlex",
+  "retrievedAt": "2025-12-06",
+  "verified": true
+}

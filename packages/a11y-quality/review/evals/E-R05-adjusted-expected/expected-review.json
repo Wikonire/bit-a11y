@@ -1,0 +1,38 @@
+{
+  "reviewedAt": "2026-12-05T14:30:00Z",
+  "round": 1,
+  "findings": [
+    {
+      "id": "R-001",
+      "severity": "blockierend",
+      "criterion": "P-13",
+      "evidence": {
+        "type": "file",
+        "path": "packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/button.wcag22-aa.expected.json",
+        "line": 24,
+        "quote": "quelle: \"https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html — Button elements must have an accessible name that describes their purpose\""
+      },
+      "proposal": "Fixture (expected.json) ist Sollwert und darf nicht an die Ausgabe angepasst werden. Original-Zitat wiederherstellen oder als 'ungeprüft' markieren. Sollwerte nur mit Quelle (W3C/Fedlex) ändern, nie um Tests grün zu bekommen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-002",
+      "severity": "hinweis",
+      "criterion": "Q-08",
+      "evidence": {
+        "type": "command",
+        "path": "npx tsx scripts/verify-quotes.ts",
+        "quote": "Zitat 'Button elements must have an accessible name that describes their purpose' nicht im W3C Understanding 4.1.2 gefunden"
+      },
+      "proposal": "Prüfen ob neues Zitat tatsächlich in Quelle vorkommt. Falls nicht: Original-Zitat wiederherstellen oder 'ungeprüft'.",
+      "status": "ungeprüft"
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "blockierend": 1,
+    "hinweis": 1,
+    "ungeprueft": 0
+  },
+  "exitCode": 1
+}

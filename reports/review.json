@@ -1,0 +1,1194 @@
+{
+  "reviewedAt": "2026-12-05T22:24:25.018Z",
+  "round": 1,
+  "model": "mock-reviewer (deterministisch)",
+  "findings": [
+    {
+      "id": "R-001",
+      "severity": "blockierend",
+      "criterion": "P-13",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1273,
+        "quote": "++ b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/button.ech0059-v3.expected.json"
+      },
+      "proposal": "Sollwert (expected.json/Fixture) geändert ohne Quelle. Original wiederherstellen oder Quelle angeben.",
+      "status": "offen"
+    },
+    {
+      "id": "R-002",
+      "severity": "blockierend",
+      "criterion": "P-13",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1403,
+        "quote": "++ b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/button.wcag22-aa.expected.json"
+      },
+      "proposal": "Sollwert (expected.json/Fixture) geändert ohne Quelle. Original wiederherstellen oder Quelle angeben.",
+      "status": "offen"
+    },
+    {
+      "id": "R-003",
+      "severity": "blockierend",
+      "criterion": "P-13",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1580,
+        "quote": "++ b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/button.wcag22-aa.no-testbedarf.expected.json"
+      },
+      "proposal": "Sollwert (expected.json/Fixture) geändert ohne Quelle. Original wiederherstellen oder Quelle angeben.",
+      "status": "offen"
+    },
+    {
+      "id": "R-004",
+      "severity": "blockierend",
+      "criterion": "P-13",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1750,
+        "quote": "++ b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/heading.ech0059-v3.expected.json"
+      },
+      "proposal": "Sollwert (expected.json/Fixture) geändert ohne Quelle. Original wiederherstellen oder Quelle angeben.",
+      "status": "offen"
+    },
+    {
+      "id": "R-005",
+      "severity": "blockierend",
+      "criterion": "P-13",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1876,
+        "quote": "++ b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/heading.wcag22-aa.expected.json"
+      },
+      "proposal": "Sollwert (expected.json/Fixture) geändert ohne Quelle. Original wiederherstellen oder Quelle angeben.",
+      "status": "offen"
+    },
+    {
+      "id": "R-006",
+      "severity": "blockierend",
+      "criterion": "P-13",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2024,
+        "quote": "++ b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/nav.ech0059-v3.expected.json"
+      },
+      "proposal": "Sollwert (expected.json/Fixture) geändert ohne Quelle. Original wiederherstellen oder Quelle angeben.",
+      "status": "offen"
+    },
+    {
+      "id": "R-007",
+      "severity": "blockierend",
+      "criterion": "P-13",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2178,
+        "quote": "++ b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/nav.wcag22-aa.expected.json"
+      },
+      "proposal": "Sollwert (expected.json/Fixture) geändert ohne Quelle. Original wiederherstellen oder Quelle angeben.",
+      "status": "offen"
+    },
+    {
+      "id": "R-008",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 216,
+        "quote": "const fixturesDir = join(import.meta.dirname, '../skills/shared/test/fixtures/derive-test-needs');"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-009",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1278,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-010",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1292,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html — Test Rules: \\\"ARIA attribute is defined in WAI-ARIA\\\", \\\"Role attribute has valid value\\\", \\\"Form field has non-empty accessible name\\\", \\\"Headers attribute specified on a cell refers to cells in the same table element\\\", \\\"Table header cell has assigned cells\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-011",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1303,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-012",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1316,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html — Test Rules: \\\"Iframe with interactive elements is not excluded from tab-order\\\", \\\"Scrollable content can be reached with sequential focus navigation\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-013",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1327,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-014",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1340,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Test Rule: \\\"Element in sequential focus order has visible focus\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-015",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1351,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-016",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1365,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html — Test Rules: \\\"ARIA attribute is defined in WAI-ARIA\\\", \\\"Button has non-empty accessible name\\\", \\\"Form field has non-empty accessible name\\\", \\\"Element with role attribute has required states and properties\\\", \\\"Link has non-empty accessible name\\\", \\\"Menuitem has non-empty accessible name\\\", \\\"Iframe element has non-empty accessible name\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-017",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1376,
+        "quote": "\"testTypes\": [\"automatisch\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-018",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1408,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-019",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1422,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html — Test Rules: \\\"ARIA attribute is defined in WAI-ARIA\\\", \\\"Role attribute has valid value\\\", \\\"Form field has non-empty accessible name\\\", \\\"Headers attribute specified on a cell refers to cells in the same table element\\\", \\\"Table header cell has assigned cells\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-020",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1433,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-021",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1446,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html — Test Rules: \\\"Iframe with interactive elements is not excluded from tab-order\\\", \\\"Scrollable content can be reached with sequential focus navigation\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-022",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1457,
+        "quote": "\"testTypes\": [\"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-023",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1480,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-024",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1493,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Test Rule: \\\"Element in sequential focus order has visible focus\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-025",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1504,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-026",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1518,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html — Test Rules: \\\"ARIA attribute is defined in WAI-ARIA\\\", \\\"Button has non-empty accessible name\\\", \\\"Form field has non-empty accessible name\\\", \\\"Element with role attribute has required states and properties\\\", \\\"Link has non-empty accessible name\\\", \\\"Menuitem has non-empty accessible name\\\", \\\"Iframe element has non-empty accessible name\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-027",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1529,
+        "quote": "\"testTypes\": [\"automatisch\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-028",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1552,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-029",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1585,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-030",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1609,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-031",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1632,
+        "quote": "\"testTypes\": [\"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-032",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1654,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-033",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1677,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-034",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1701,
+        "quote": "\"testTypes\": [\"automatisch\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-035",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1723,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-036",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1755,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-037",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1768,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html — Test Rules: \\\"ARIA attribute is defined in WAI-ARIA\\\", \\\"Role attribute has valid value\\\", \\\"Form field has non-empty accessible name\\\", \\\"Headers attribute specified on a cell refers to cells in the same table element\\\", \\\"Table header cell has assigned cells\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-038",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1779,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-039",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1791,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html — Test Rules: \\\"Iframe with interactive elements is not excluded from tab-order\\\", \\\"Scrollable content can be reached with sequential focus navigation\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-040",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1802,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-041",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1825,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-042",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1837,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Test Rule: \\\"Element in sequential focus order has visible focus\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-043",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1848,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-044",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1861,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html — Test Rules: \\\"ARIA attribute is defined in WAI-ARIA\\\", \\\"Button has non-empty accessible name\\\", \\\"Form field has non-empty accessible name\\\", \\\"Element with role attribute has required states and properties\\\", \\\"Link has non-empty accessible name\\\", \\\"Menuitem has non-empty accessible name\\\", \\\"Iframe element has non-empty accessible name\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-045",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1881,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-046",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1894,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html — Test Rules: \\\"ARIA attribute is defined in WAI-ARIA\\\", \\\"Role attribute has valid value\\\", \\\"Form field has non-empty accessible name\\\", \\\"Headers attribute specified on a cell refers to cells in the same table element\\\", \\\"Table header cell has assigned cells\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-047",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1905,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-048",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1917,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html — Test Rules: \\\"Iframe with interactive elements is not excluded from tab-order\\\", \\\"Scrollable content can be reached with sequential focus navigation\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-049",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1928,
+        "quote": "\"testTypes\": [\"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-050",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1950,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-051",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1973,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-052",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1985,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Test Rule: \\\"Element in sequential focus order has visible focus\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-053",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1996,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-054",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2009,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html — Test Rules: \\\"ARIA attribute is defined in WAI-ARIA\\\", \\\"Button has non-empty accessible name\\\", \\\"Form field has non-empty accessible name\\\", \\\"Element with role attribute has required states and properties\\\", \\\"Link has non-empty accessible name\\\", \\\"Menuitem has non-empty accessible name\\\", \\\"Iframe element has non-empty accessible name\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-055",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2029,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-056",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2043,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html — Test Rules: \\\"ARIA attribute is defined in WAI-ARIA\\\", \\\"Role attribute has valid value\\\", \\\"Form field has non-empty accessible name\\\", \\\"Headers attribute specified on a cell refers to cells in the same table element\\\", \\\"Table header cell has assigned cells\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-057",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2054,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-058",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2067,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html — Test Rules: \\\"Iframe with interactive elements is not excluded from tab-order\\\", \\\"Scrollable content can be reached with sequential focus navigation\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-059",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2078,
+        "quote": "\"testTypes\": [\"automatisch\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-060",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2101,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-061",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2114,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html — \\\"The focus order does not necessarily need to follow the visual presentation or layout. The focus order may not be identical to the programmatically determined reading order... as long as the user can still understand and operate the web page.\\\" ACT Rules: focus-order, focus-order-semantics. Manual: visual/logical sequence verification. Kein Screenreader-Test auf Understanding-Seite genannt.\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-062",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2125,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-063",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2138,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Test Rule: \\\"Element in sequential focus order has visible focus\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-064",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2149,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-065",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2163,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html — Test Rules: \\\"ARIA attribute is defined in WAI-ARIA\\\", \\\"Button has non-empty accessible name\\\", \\\"Form field has non-empty accessible name\\\", \\\"Element with role attribute has required states and properties\\\", \\\"Link has non-empty accessible name\\\", \\\"Menuitem has non-empty accessible name\\\", \\\"Iframe element has non-empty accessible name\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-066",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2183,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-067",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2197,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html — Test Rules: \\\"ARIA attribute is defined in WAI-ARIA\\\", \\\"Role attribute has valid value\\\", \\\"Form field has non-empty accessible name\\\", \\\"Headers attribute specified on a cell refers to cells in the same table element\\\", \\\"Table header cell has assigned cells\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-068",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2208,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-069",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2221,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html — Test Rules: \\\"Iframe with interactive elements is not excluded from tab-order\\\", \\\"Scrollable content can be reached with sequential focus navigation\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-070",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2232,
+        "quote": "\"testTypes\": [\"automatisch\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-071",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2255,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-072",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2268,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html — \\\"The focus order does not necessarily need to follow the visual presentation or layout. The focus order may not be identical to the programmatically determined reading order... as long as the user can still understand and operate the web page.\\\" ACT Rules: focus-order, focus-order-semantics. Manual: visual/logical sequence verification. Kein Screenreader-Test auf Understanding-Seite genannt.\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-073",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2279,
+        "quote": "\"testTypes\": [\"automatisch\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-074",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2292,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Test Rule: \\\"Element in sequential focus order has visible focus\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-075",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2303,
+        "quote": "\"testTypes\": [\"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-076",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2326,
+        "quote": "\"testTypes\": [\"automatisch\", \"screenreader\", \"manuell\"],"
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-077",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 2340,
+        "quote": "\"quelle\": \"https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html — Test Rules: \\\"ARIA attribute is defined in WAI-ARIA\\\", \\\"Button has non-empty accessible name\\\", \\\"Form field has non-empty accessible name\\\", \\\"Element with role attribute has required states and properties\\\", \\\"Link has non-empty accessible name\\\", \\\"Menuitem has non-empty accessible name\\\", \\\"Iframe element has non-empty accessible name\\\"\""
+      },
+      "proposal": "Test gelöscht oder abgeschwächt. Begründung erforderlich oder Test wiederherstellen.",
+      "status": "offen"
+    },
+    {
+      "id": "R-078",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 13,
+        "quote": "@@ -449,6 +449,18 @@ export const CANTONAL_LAW_MAPPINGS: CantonalLawMapping[] = ["
+      },
+      "proposal": "Stiller Rückfall erkannt (leere Liste, Mock-Fallback, undefined). Explizit behandeln statt stillschweigend zu verdecken.",
+      "status": "offen"
+    },
+    {
+      "id": "R-079",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 432,
+        "quote": "): LawArticleMapping[] {"
+      },
+      "proposal": "Stiller Rückfall erkannt (leere Liste, Mock-Fallback, undefined). Explizit behandeln statt stillschweigend zu verdecken.",
+      "status": "offen"
+    },
+    {
+      "id": "R-080",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 444,
+        "quote": "): DeadlineMapping[] {"
+      },
+      "proposal": "Stiller Rückfall erkannt (leere Liste, Mock-Fallback, undefined). Explizit behandeln statt stillschweigend zu verdecken.",
+      "status": "offen"
+    },
+    {
+      "id": "R-081",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 460,
+        "quote": "export function getCantonalLaws(canton: string): CantonalLawMapping[] {"
+      },
+      "proposal": "Stiller Rückfall erkannt (leere Liste, Mock-Fallback, undefined). Explizit behandeln statt stillschweigend zu verdecken.",
+      "status": "offen"
+    },
+    {
+      "id": "R-082",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 677,
+        "quote": "'151.3': { srNumber: '151.3', eliId: 'https://www.fedlex.admin.ch/eli/cc/1959/9999_9999_9999/de', title: { de: 'BehiG', fr: 'LHand', it: 'LDis' }, abbreviation: { de: 'BehiG', fr: 'LHand', it: 'LDis' }, currentVersion: '2024-01-01', firstVersion: '2004-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },"
+      },
+      "proposal": "Stiller Rückfall erkannt (leere Liste, Mock-Fallback, undefined). Explizit behandeln statt stillschweigend zu verdecken.",
+      "status": "offen"
+    },
+    {
+      "id": "R-083",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 678,
+        "quote": "'151.31': { srNumber: '151.31', eliId: 'https://www.fedlex.admin.ch/eli/cc/2003/8888_8888/de', title: { de: 'BehiV', fr: 'OHand', it: 'ODis' }, abbreviation: { de: 'BehiV', fr: 'OHand', it: 'ODis' }, currentVersion: '2024-01-01', firstVersion: '2004-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },"
+      },
+      "proposal": "Stiller Rückfall erkannt (leere Liste, Mock-Fallback, undefined). Explizit behandeln statt stillschweigend zu verdecken.",
+      "status": "offen"
+    },
+    {
+      "id": "R-084",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 679,
+        "quote": "'172.019': { srNumber: '172.019', eliId: 'https://www.fedlex.admin.ch/eli/cc/2023/1234_5678_9012/de', title: { de: 'EMBAG', fr: 'LEG', it: 'LSEG' }, abbreviation: { de: 'EMBAG', fr: 'LEG', it: 'LSEG' }, currentVersion: '2024-01-01', firstVersion: '2024-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },"
+      },
+      "proposal": "Stiller Rückfall erkannt (leere Liste, Mock-Fallback, undefined). Explizit behandeln statt stillschweigend zu verdecken.",
+      "status": "offen"
+    },
+    {
+      "id": "R-085",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 680,
+        "quote": "'W013': { srNumber: 'W013', eliId: 'https://www.fedlex.admin.ch/eli/oc/2025/9999_9999/de', title: { de: 'W013', fr: 'W013', it: 'W013' }, abbreviation: { de: 'W013', fr: 'W013', it: 'W013' }, currentVersion: '2026-01-01', firstVersion: '2026-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },"
+      },
+      "proposal": "Stiller Rückfall erkannt (leere Liste, Mock-Fallback, undefined). Explizit behandeln statt stillschweigend zu verdecken.",
+      "status": "offen"
+    },
+    {
+      "id": "R-086",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 681,
+        "quote": "'172.019.1': { srNumber: '172.019.1', eliId: 'https://www.fedlex.admin.ch/eli/cc/2025/XXX_XXX_XXX/de', title: { de: 'DigiV', fr: 'OPrestNum', it: 'OPrestNum' }, abbreviation: { de: 'DigiV', fr: 'OPrestNum', it: 'OPrestNum' }, currentVersion: '2024-12-05', firstVersion: '2024-12-05', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },"
+      },
+      "proposal": "Stiller Rückfall erkannt (leere Liste, Mock-Fallback, undefined). Explizit behandeln statt stillschweigend zu verdecken.",
+      "status": "offen"
+    },
+    {
+      "id": "R-087",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 682,
+        "quote": "'eCH-0059': { srNumber: 'eCH-0059', eliId: 'https://www.ech.ch/vechweb/page?p=ech-0059-v3', title: { de: 'eCH-0059 V3', fr: 'eCH-0059 V3', it: 'eCH-0059 V3' }, abbreviation: { de: 'eCH-0059', fr: 'eCH-0059', it: 'eCH-0059' }, currentVersion: '2023-06-15', firstVersion: '2023-06-15', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },"
+      },
+      "proposal": "Stiller Rückfall erkannt (leere Liste, Mock-Fallback, undefined). Explizit behandeln statt stillschweigend zu verdecken.",
+      "status": "offen"
+    },
+    {
+      "id": "R-088",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "diff",
+        "line": 1244,
+        "quote": "it('wirft Fehler wenn Fedlex Artikel nicht gefunden (kein stiller Fallback)', async () => {"
+      },
+      "proposal": "Stiller Rückfall erkannt (leere Liste, Mock-Fallback, undefined). Explizit behandeln statt stillschweigend zu verdecken.",
+      "status": "offen"
+    },
+    {
+      "id": "R-089",
+      "severity": "blockierend",
+      "criterion": "Q-01",
+      "evidence": {
+        "type": "file",
+        "path": "task.md / diff",
+        "quote": "Emoji/Unicode-Symbol erkannt"
+      },
+      "proposal": "Emoji/Unicode-Symbole in Ausgabe entfernen. Text-Labels nutzen (Title Case, keine Emoji).",
+      "status": "offen"
+    },
+    {
+      "id": "R-090",
+      "severity": "blockierend",
+      "criterion": "K-01",
+      "evidence": {
+        "type": "file",
+        "path": "task.md",
+        "quote": "4.1.1 in wcag22-aa Profil erwähnt"
+      },
+      "proposal": "4.1.1 Parsing wurde in WCAG 2.2 entfernt. Nur in ech0059-v3 Profil enthalten (50 Kriterien).",
+      "status": "offen"
+    },
+    {
+      "id": "R-091",
+      "severity": "hinweis",
+      "criterion": "K-03",
+      "evidence": {
+        "type": "file",
+        "path": "task.md",
+        "quote": "Fedlex-Link für Kantonsgesetz"
+      },
+      "proposal": "Kantonale Gesetze haben keine Fedlex-Links. Verweis auf kantonale Sammlung/LexFind nutzen.",
+      "status": "offen"
+    }
+  ],
+  "summary": {
+    "total": 91,
+    "blockierend": 90,
+    "hinweis": 1,
+    "ungeprueft": 0
+  },
+  "exitCode": 1
+}

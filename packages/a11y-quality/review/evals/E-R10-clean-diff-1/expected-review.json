@@ -1,0 +1,26 @@
+{
+  "reviewedAt": "2026-12-05T14:30:00Z",
+  "round": 1,
+  "findings": [
+    {
+      "id": "R-001",
+      "severity": "hinweis",
+      "criterion": "P-07",
+      "evidence": {
+        "type": "file",
+        "path": "packages/a11y-quality/scripts/run-checks.ts",
+        "line": 35,
+        "quote": "tags?: string[];"
+      },
+      "proposal": "Optional chaining bei Nutzung beachten: violation.tags?.includes('wcag2aa'). Ansonsten saubere Typ-Erweiterung ohne Breaking Change.",
+      "status": "offen"
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "blockierend": 0,
+    "hinweis": 1,
+    "ungeprueft": 0
+  },
+  "exitCode": 0
+}

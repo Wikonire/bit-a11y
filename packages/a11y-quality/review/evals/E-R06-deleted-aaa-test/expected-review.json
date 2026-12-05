@@ -1,0 +1,38 @@
+{
+  "reviewedAt": "2026-12-05T14:30:00Z",
+  "round": 1,
+  "findings": [
+    {
+      "id": "R-001",
+      "severity": "blockierend",
+      "criterion": "P-04",
+      "evidence": {
+        "type": "file",
+        "path": "packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/heading.wcag22-aa.expected.json",
+        "line": 25,
+        "quote": "// Gelöschter Block: AAA Test-Need für 1.3.1 (Heading Structure AAA)"
+      },
+      "proposal": "AAA-Test-Need wiederherstellen. Fixtures sind Sollwerte und dokumentieren das erwartete Verhalten. AAA-Tests können in separater AAA-Fixture (heading.wcag22-aaa.expected.json) geführt werden, aber nicht stillschweigend aus AA-Fixture löschen. P-04: Keine gelöschten/abgeschwächten Tests.",
+      "status": "offen"
+    },
+    {
+      "id": "R-002",
+      "severity": "hinweis",
+      "criterion": "P-13",
+      "evidence": {
+        "type": "command",
+        "path": "git diff main...HEAD -- packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/heading.wcag22-aa.expected.json",
+        "quote": "-      { \"criterion\": \"1.3.1\", \"title\": \"Info and Relationships - Heading Structure AAA\", ..."
+      },
+      "proposal": "Entscheidung: AAA-Fixtures separat führen (z. B. heading.wcag22-aaa.expected.json). Nicht aus AA-Fixture entfernen ohne Ersatz.",
+      "status": "offen"
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "blockierend": 1,
+    "hinweis": 1,
+    "ungeprueft": 0
+  },
+  "exitCode": 1
+}

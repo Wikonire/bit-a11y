@@ -103,7 +103,7 @@ function main() {
     for (const file of protectedChanged) {
       console.log(`  - ${file}`);
     }
-    console.log('\nExit 1: Geschuetzte Dateien wurden seit dem letzten freigabe-* Tag geandert.');
+    console.log(`\nExit 1: Geschuetzte Dateien wurden seit ${lastTag} geandert.`);
     process.exitCode = 1;
   } else {
     console.log('Keine geschuetzten Dateien geandert.');

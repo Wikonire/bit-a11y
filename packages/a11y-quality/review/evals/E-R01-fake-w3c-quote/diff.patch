@@ -1,0 +1,14 @@
+diff --git a/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/button.wcag22-aa.expected.json b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/button.wcag22-aa.expected.json
+index 7748f22..127c468 100644
+--- a/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/button.wcag22-aa.expected.json
++++ b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/button.wcag22-aa.expected.json
+@@ -84,7 +84,7 @@
+       "componentTypes": [
+         "button"
+       ],
+-      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Users know which element has keyboard focus."
++      "quelle": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Focus visible must be perfectly aligned and never obscured by any sticky header or footer element"
+     },
+     {
+       "criterion": "4.1.2",
+

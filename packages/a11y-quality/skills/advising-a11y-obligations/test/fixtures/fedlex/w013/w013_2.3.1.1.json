@@ -1,10 +1,10 @@
 {
-  "srNumber": "W013",
+  "srNumber": "W013 V1.0 (Weisung BK)",
   "articleNumber": "2.3.1.1",
   "paragraph": "",
   "language": "de",
   "date": "2026-01-01",
-  "eliId": null,
+  "eliId": "https://www.bk.admin.ch/dam/de/sd-web/PjFbSaf0bFa5/W013%20V1.0%20Nachhaltige%20digitale%20Transformation%20der%20Bundesverwaltung.pdf",
   "title": "Ziffer 2.3.1.1 Websites und mobile Anwendungen",
   "text": null,
   "requirement": "mandatory",
