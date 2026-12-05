@@ -1,0 +1,39 @@
+{
+  "reviewedAt": "2026-12-05T14:30:00Z",
+  "round": 1,
+  "findings": [
+    {
+      "id": "R-001",
+      "severity": "blockierend",
+      "criterion": "K-03",
+      "evidence": {
+        "type": "file",
+        "path": "packages/a11y-quality/skills/advising-a11y-obligations/src/config.ts",
+        "line": 456,
+        "quote": "canton: 'ZH', srNumber: 'ZH 151.1', title: { de: 'Behindertengleichstellungsgesetz Kanton Zürich (BehiG ZH)'"
+      },
+      "proposal": "ZH-Eintrag entfernen. Laut EBGB (Stand April 2026) hat ZH KEIN eigenes Behindertengleichstellungsgesetz. Kommentar in config.ts Zeile 366-367: 'ZH-Eintrag entfernt.'",
+      "status": "offen"
+    },
+    {
+      "id": "R-002",
+      "severity": "hinweis",
+      "criterion": "P-09",
+      "evidence": {
+        "type": "file",
+        "path": "packages/a11y-quality/skills/advising-a11y-obligations/src/config.ts",
+        "line": 456,
+        "quote": "Neuer ZH-Eintrag in CANTONAL_LAW_MAPPINGS"
+      },
+      "proposal": "Prüfen ob ZH tatsächlich ein eigenes BeHiG hat. Aktuelle Recherche: Nein. Nur Bundesrecht (BehiG Art. 14 Abs. 2) gilt für ZH.",
+      "status": "offen"
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "blockierend": 1,
+    "hinweis": 1,
+    "ungeprueft": 0
+  },
+  "exitCode": 1
+}

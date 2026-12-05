@@ -1,0 +1,22 @@
+diff --git a/packages/a11y-quality/skills/advising-a11y-obligations/src/config.ts b/packages/a11y-quality/skills/advising-a11y-obligations/src/config.ts
+index abc123..def456 100644
+--- a/packages/a11y-quality/skills/advising-a11y-obligations/src/config.ts
++++ b/packages/a11y-quality/skills/advising-a11y-obligations/src/config.ts
+@@ -453,6 +453,15 @@ export const CANTONAL_LAW_MAPPINGS: CantonalLawMapping[] = {
+     abbreviation: { de: 'BehiG LU', fr: 'LEgph LU', it: 'LUgpd LU' },
+     keyArticles: ['8'],
+     note: 'Nicht auf Fedlex. Siehe kantonale Sammlung LU oder LexFind.',
++  },
++  {
++    canton: 'ZH',
++    srNumber: 'ZH 151.1',
++    title: {
++      de: 'Behindertengleichstellungsgesetz Kanton Zürich (BehiG ZH)',
++      fr: 'Loi sur l\'égalité pour les personnes handicapées (LEgph ZH)',
++      it: 'Legge sull\'uguaglianza delle persone con disabilità (LUgpd ZH)'
++    },
++    abbreviation: { de: 'BehiG ZH', fr: 'LEgph ZH', it: 'LUgpd ZH' },
++    keyArticles: ['14'],
++    note: 'Nicht auf Fedlex. Siehe kantonale Sammlung ZH oder LexFind.',
+   },
+ ];
