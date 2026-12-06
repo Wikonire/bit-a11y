@@ -276,6 +276,62 @@ Tests 9 passed (9)
 **Geänderte Dateien:**
 - `scripts/run-checks.ts` (nutzt jetzt automated-checks.ts Library)
 
+### B10 Eval (Skill 5: explaining-a11y-results) — **FERTIG** (2026-12-06)
+
+| Anforderung | Testname | Fixture | Quelle | Negativ-Fixture | Mutationsnachweis |
+|-------------|----------|---------|--------|-----------------|-------------------|
+| B10-AK1 | `developer: generiert technische Erklärung` | sample-report.json (5 failed) | EARL Assertions + CRITERION_DESCRIPTIONS + FIX_HINTS | empty-report.json | CRITERION_DESCRIPTIONS['1.1.1'] auskommentiert → Test rot → zurückgesetzt |
+| B10-AK1 | `product-owner: generiert Business-Erklärung` | sample-report.json | EARL + CRITERION_SEVERITY + userImpact | — | — |
+| B10-AK1 | `screenreader-user: screenreader-freundlich` | sample-report.json | EARL (keine Emoji, explizite Labels) | — | — |
+| B10-AK2 | `DE/FR/IT/EN: generiert in korrekter Sprache` | sample-report.json | 4 Sprachen in CRITERION_DESCRIPTIONS/FIX_HINTS | — | — |
+| B10-AK3 | `includePasses=true: fügt Passed-Erklärungen hinzu` | sample-report.json (2 passed) | EARL passed assertions | — | — |
+| B10-AK4 | `includeSuppressed=true: fügt Suppression-Erklärung hinzu` | sample-report.json (1 suppressed) | EARL [SUPPRESSED] assertions | — | — |
+| B10-AK5 | `factCheck: alle Erklärungen verifiziert` | sample-report.json (9 assertions) | factCheckExplanations() vs. EARL | fake assertions | — |
+| B10-AK6 | `DEFAULT_TEMPLATES: 4 Typen für DE/EN` | DEFAULT_TEMPLATES in types.ts | violation, regression, suppression, coverage-gap | — | — |
+| B10-AK7 | `explainAssertion: einzelne Assertion erklären` | sample-report.json (9 IDs) | EARL load + type-spezifisch | nicht existierende ID → null | — |
+| B10-AK8 | `scope: filtert criteria/modes/outcomes` | sample-report.json | EARL filterAssertions() | — | — |
+| B10-AK9 | `Summary: zählt Assertions korrekt` | sample-report.json | 9 total, 5 failed, 2 passed, 1 cantTell, 1 inapplicable, 1 suppressed | — | — |
+| B10-AK10 | `Hilfsdaten: Descriptions/Severity/FixHints` | CRITERION_DESCRIPTIONS, CRITERION_SEVERITY, FIX_HINTS | types.ts Konstanten | — | CRITERION_DESCRIPTIONS['1.1.1'] auskommentiert |
+| B10-NEG | `leere EARL-Report: 0 Erklärungen` | empty-report.json (generiert) | — | Erwartet 0 Erklärungen | — |
+| B10-REGRESSION | `Regression-Template verfügbar` | DEFAULT_TEMPLATES | regression-developer-de/en | — | — |
+| B10-COVERAGE | `Coverage-Gap-Template verfügbar` | DEFAULT_TEMPLATES | coverage-gap-developer-de/en | — | — |
+
+**Testausgabe (Exit 0, 34 Tests):**
+```
+✓ B10-AK1: Violation-Erklärungen für alle Zielgruppen (DE) (4 tests)
+✓ B10-AK2: Violation-Erklärungen in allen Sprachen (DE, FR, IT, EN) (4 tests)
+✓ B10-AK3: Pass-Erklärungen (includePasses) (2 tests)
+✓ B10-AK4: Suppression-Erklärungen (includeSuppressed) (2 tests)
+✓ B10-AK5: Fact-Check validiert gegen EARL-Assertions (4 tests)
+✓ B10-AK6: Template-System (DEFAULT_TEMPLATES) (2 tests)
+✓ B10-AK7: explainAssertion — Einzelne Assertion erklären (5 tests)
+✓ B10-AK8: Scope-Filterung (3 tests)
+✓ B10-AK9: Summary-Zusammenfassung (1 test)
+✓ B10-AK10: Hilfsdaten (Descriptions, Severity, Fix-Hints) (3 tests)
+✓ B10-NEG: Negative Fixtures (1 test)
+✓ B10-REGRESSION: Regression-Template verfügbar (1 test)
+✓ B10-COVERAGE: Coverage-Gap-Template (1 test)
+Test Files 1 passed (1)
+Tests 34 passed (34)
+```
+
+**Mutationsnachweis (Wortlaut):**
+1. In `skills/explaining-a11y-results/src/types.ts` Zeile `'1.1.1': { de: 'Nicht-Text-Inhalte haben Textalternativen', ... },` auskommentiert.
+2. Test `npm run test -- skills/explaining-a11y-results/test/b10-explanation-generation.eval.test.ts` ausgeführt.
+3. Test `B10-AK10: CRITERION_DESCRIPTIONS für alle Fixture-Kriterien vorhanden` schlug FEHL mit: `expected undefined not to be undefined`.
+4. Auskommentierung rückgängig gemacht.
+5. Test erneut ausgeführt → GRÜN (Exit 0, 34 Tests).
+
+**Check-protected Output:** Keine neuen Fehler (nur vorbestehende in scripts/ und .d.ts).
+
+**Neue Dateien:**
+- `skills/explaining-a11y-results/test/b10-explanation-generation.eval.test.ts` (34 Tests)
+- `skills/explaining-a11y-results/test/fixtures/earl-reports/sample-report.json` (9 Assertions)
+- `skills/explaining-a11y-results/test/fixtures/earl-reports/sample-report-previous.json` (4 Assertions)
+
+**Geänderte Dateien:**
+- `skills/explaining-a11y-results/src/types.ts` (CRITERION_DESCRIPTIONS + 1.2.2, CRITERION_SEVERITY + 1.2.2, FIX_HINTS + heading-order, region, video-caption, select-name)
+
 ### B5 Eval
 
 | Aufgabe | Beschreibung | Status |

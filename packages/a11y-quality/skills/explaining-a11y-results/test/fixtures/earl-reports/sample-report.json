@@ -1,0 +1,328 @@
+{
+  "@context": "http://www.w3.org/ns/earl#",
+  "@type": "Report",
+  "assertions": [
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:11111111-1111-1111-1111-111111111111",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Contact Form Page",
+        "url": "https://example.ch/kontakt",
+        "snippet": "<img src=\"logo.png\" alt=\"\">"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "Images must have alternate text",
+        "description": "All img elements must have an alt attribute",
+        "wcagCriterion": "1.1.1",
+        "actRule": "image-alt"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "description": "Image missing alt attribute",
+        "pointer": "img[src=\"logo.png\"]",
+        "confidence": 1.0
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.8.0"
+      },
+      "date": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:22222222-2222-2222-2222-222222222222",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Contact Form Page",
+        "url": "https://example.ch/kontakt",
+        "snippet": "<p class=\"low-contrast\">Text</p>"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "Ensure sufficient color contrast",
+        "description": "Text must have contrast ratio of at least 4.5:1",
+        "wcagCriterion": "1.4.3",
+        "actRule": "color-contrast"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "description": "Contrast ratio 2.1:1",
+        "pointer": ".low-contrast",
+        "confidence": 1.0
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.8.0"
+      },
+      "date": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:33333333-3333-3333-3333-333333333333",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Contact Form Page",
+        "url": "https://example.ch/kontakt",
+        "snippet": "<button class=\"no-focus\">Submit</button>"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "Focus indicator must be visible",
+        "description": "Focus indicator must be visible when element receives focus",
+        "wcagCriterion": "2.4.7",
+        "actRule": "focus-visible"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "description": "Focus indicator not visible",
+        "pointer": "button.no-focus",
+        "confidence": 1.0
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.8.0"
+      },
+      "date": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:44444444-4444-4444-4444-444444444444",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Contact Form Page",
+        "url": "https://example.ch/kontakt",
+        "snippet": "<input name=\"email\" type=\"email\">"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "Form fields must have labels",
+        "description": "Form fields must have associated labels",
+        "wcagCriterion": "3.3.2",
+        "actRule": "label"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "description": "Form field missing label",
+        "pointer": "input[name=\"email\"]",
+        "confidence": 1.0
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.8.0"
+      },
+      "date": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:55555555-5555-5555-5555-555555555555",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Contact Form Page",
+        "url": "https://example.ch/kontakt",
+        "snippet": "<h1>Contact Us</h1>"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "Page must have heading structure",
+        "description": "Page should have proper heading hierarchy",
+        "wcagCriterion": "1.3.1",
+        "actRule": "heading-order"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "passed",
+        "description": "Headings are in logical order",
+        "pointer": "h1",
+        "confidence": 1.0
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.8.0"
+      },
+      "date": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:66666666-6666-6666-6666-666666666666",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Contact Form Page",
+        "url": "https://example.ch/kontakt",
+        "snippet": "<main>Content</main>"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "Page should have main landmark",
+        "description": "Page should have a main landmark region",
+        "wcagCriterion": "1.3.1",
+        "actRule": "region"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "passed",
+        "description": "Main landmark found",
+        "pointer": "main",
+        "confidence": 1.0
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.8.0"
+      },
+      "date": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:77777777-7777-7777-7777-777777777777",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Contact Form Page",
+        "url": "https://example.ch/kontakt",
+        "snippet": "<div role=\"button\" tabindex=\"0\">Custom Button</div>"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "ARIA role button requires keyboard support",
+        "description": "Elements with role=button must be keyboard operable",
+        "wcagCriterion": "2.1.1",
+        "actRule": "keyboard"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "cantTell",
+        "description": "Cannot determine if custom button is keyboard accessible [SUPPRESSED] (SUP-2026-001)",
+        "pointer": "div[role=\"button\"]",
+        "confidence": 0.5
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.8.0"
+      },
+      "date": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:88888888-8888-8888-8888-888888888888",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Contact Form Page",
+        "url": "https://example.ch/kontakt",
+        "snippet": "<video src=\"video.mp4\"></video>"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "Video must have captions",
+        "description": "Prerecorded video content must have captions",
+        "wcagCriterion": "1.2.2",
+        "actRule": "video-caption"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "inapplicable",
+        "description": "No video content on page",
+        "pointer": "video",
+        "confidence": 1.0
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.8.0"
+      },
+      "date": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:99999999-9999-9999-9999-999999999999",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Contact Form Page",
+        "url": "https://example.ch/kontakt",
+        "snippet": "<select name=\"country\"><option>CH</option></select>"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "Select element must have accessible name",
+        "description": "Select elements must have an accessible name",
+        "wcagCriterion": "4.1.2",
+        "actRule": "select-name"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "description": "Select element missing accessible name",
+        "pointer": "select[name=\"country\"]",
+        "confidence": 1.0
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.8.0"
+      },
+      "date": "2026-12-06T10:00:00.000Z"
+    }
+  ],
+  "generatedAt": "2026-12-06T10:00:00.000Z",
+  "generatedBy": {
+    "@type": "Agent",
+    "name": "auditing-accessibility",
+    "type": "Software",
+    "version": "0.1.0"
+  },
+  "toolVersions": {
+    "axe-core": "4.8.0",
+    "playwright": "1.40.0"
+  },
+  "commit": "abc123def456",
+  "branch": "main",
+  "url": "https://example.ch/kontakt",
+  "environment": {
+    "os": "linux",
+    "browser": "chromium"
+  },
+  "coverageSummary": {
+    "total": 9,
+    "automatic": 9,
+    "manual": 0,
+    "screenreader": 0,
+    "byCriterion": {
+      "1.1.1": 1,
+      "1.4.3": 1,
+      "2.4.7": 1,
+      "3.3.2": 1,
+      "1.3.1": 2,
+      "2.1.1": 1,
+      "1.2.2": 1,
+      "4.1.2": 1
+    }
+  }
+}

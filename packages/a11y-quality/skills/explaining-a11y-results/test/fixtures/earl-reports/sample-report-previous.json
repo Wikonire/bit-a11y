@@ -1,0 +1,152 @@
+{
+  "@context": "http://www.w3.org/ns/earl#",
+  "@type": "Report",
+  "assertions": [
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Contact Form Page",
+        "url": "https://example.ch/kontakt",
+        "snippet": "<img src=\"logo.png\" alt=\"\">"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "Images must have alternate text",
+        "description": "All img elements must have an alt attribute",
+        "wcagCriterion": "1.1.1",
+        "actRule": "image-alt"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "description": "Image missing alt attribute",
+        "pointer": "img[src=\"logo.png\"]",
+        "confidence": 1.0
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.7.0"
+      },
+      "date": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Contact Form Page",
+        "url": "https://example.ch/kontakt",
+        "snippet": "<p class=\"low-contrast\">Text</p>"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "Ensure sufficient color contrast",
+        "description": "Text must have contrast ratio of at least 4.5:1",
+        "wcagCriterion": "1.4.3",
+        "actRule": "color-contrast"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "passed",
+        "description": "Contrast ratio 5.2:1",
+        "pointer": ".low-contrast",
+        "confidence": 1.0
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.7.0"
+      },
+      "date": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:cccccccc-cccc-cccc-cccc-cccccccccccc",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Contact Form Page",
+        "url": "https://example.ch/kontakt",
+        "snippet": "<button class=\"no-focus\">Submit</button>"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "Focus indicator must be visible",
+        "description": "Focus indicator must be visible when element receives focus",
+        "wcagCriterion": "2.4.7",
+        "actRule": "focus-visible"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "passed",
+        "description": "Focus indicator visible",
+        "pointer": "button.no-focus",
+        "confidence": 1.0
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.7.0"
+      },
+      "date": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:dddddddd-dddd-dddd-dddd-dddddddddddd",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Contact Form Page",
+        "url": "https://example.ch/kontakt",
+        "snippet": "<input name=\"email\" type=\"email\">"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "Form fields must have labels",
+        "description": "Form fields must have associated labels",
+        "wcagCriterion": "3.3.2",
+        "actRule": "label"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "description": "Form field missing label",
+        "pointer": "input[name=\"email\"]",
+        "confidence": 1.0
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.7.0"
+      },
+      "date": "2026-11-01T10:00:00.000Z"
+    }
+  ],
+  "generatedAt": "2026-11-01T10:00:00.000Z",
+  "generatedBy": {
+    "@type": "Agent",
+    "name": "auditing-accessibility",
+    "type": "Software",
+    "version": "0.1.0"
+  },
+  "toolVersions": {
+    "axe-core": "4.7.0",
+    "playwright": "1.39.0"
+  },
+  "commit": "def456ghi789",
+  "branch": "main",
+  "url": "https://example.ch/kontakt",
+  "environment": {
+    "os": "linux",
+    "browser": "chromium"
+  }
+}

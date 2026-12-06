@@ -278,6 +278,7 @@ export const DEFAULT_TEMPLATES: Template[] = [
 /** WCAG criterion descriptions (short) */
 export const CRITERION_DESCRIPTIONS: Record<string, { de: string; en: string; fr: string; it: string }> = {
   '1.1.1': { de: 'Nicht-Text-Inhalte haben Textalternativen', en: 'Non-text content has text alternatives', fr: 'Contenu non-textuel a des alternatives textuelles', it: 'Contenuti non testuali hanno alternative testuali' },
+  '1.2.2': { de: 'Untertitel für Prerecorded-Videos', en: 'Captions for prerecorded videos', fr: 'Sous-titres pour vidéos préenregistrées', it: 'Sottotitoli per video preregistrati' },
   '1.3.1': { de: 'Informationen und Beziehungen sind programmatisch ermittelbar', en: 'Info and relationships programmatically determinable', fr: 'Info et relations déterminables programmatiquement', it: 'Info e relazioni determinabili programmaticamente' },
   '1.4.3': { de: 'Kontrastverhältnis mindestens 4,5:1', en: 'Contrast ratio at least 4.5:1', fr: 'Rapport de contraste au moins 4,5:1', it: 'Rapporto di contrasto almeno 4,5:1' },
   '2.1.1': { de: 'Alle Funktionalität per Tastatur bedienbar', en: 'All functionality keyboard operable', fr: 'Toutes les fonctionnalités opérables au clavier', it: 'Tutte le funzionalità operabili da tastiera' },
@@ -290,6 +291,7 @@ export const CRITERION_DESCRIPTIONS: Record<string, { de: string; en: string; fr
 /** Severity mapping by criterion */
 export const CRITERION_SEVERITY: Record<string, Severity> = {
   '1.1.1': 'critical',
+  '1.2.2': 'high',
   '1.3.1': 'high',
   '1.4.3': 'high',
   '2.1.1': 'critical',
@@ -309,5 +311,9 @@ export const FIX_HINTS: Record<string, { de: string; en: string; fr: string; it:
   'focus-order': { de: 'Korrigieren Sie die Tab-Reihenfolge (DOM-Reihenfolge = visuelle Reihenfolge)', en: 'Fix tab order (DOM order = visual order)', fr: 'Corriger l\'ordre de tabulation (ordre DOM = ordre visuel)', it: 'Correggere l\'ordine di tab (ordine DOM = ordine visivo)' },
   'focus-visible': { de: 'Fügen Sie sichtbaren Fokus-Indikator hinzu (:focus-visible { outline: ... })', en: 'Add visible focus indicator (:focus-visible { outline: ... })', fr: 'Ajouter indicateur de focus visible (:focus-visible { outline: ... })', it: 'Aggiungere indicatore di focus visibile (:focus-visible { outline: ... })' },
   'keyboard': { de: 'Stellen Sie sicher, dass alle interaktiven Elemente per Tastatur erreichbar und bedienbar sind', en: 'Ensure all interactive elements are keyboard reachable and operable', fr: 'S\'assurer que tous les éléments interactifs sont accessibles et opérables au clavier', it: 'Assicurarsi che tutti gli elementi interattivi siano raggiungibili e operabili da tastiera' },
+  'heading-order': { de: 'Korrigieren Sie die Überschriften-Hierarchie (h1 → h2 → h3)', en: 'Fix heading hierarchy (h1 → h2 → h3)', fr: 'Corriger la hiérarchie des titres (h1 → h2 → h3)', it: 'Correggere la gerarchia dei titoli (h1 → h2 → h3)' },
+  'region': { de: 'Fügen Sie Landmark-Regionen hinzu (main, nav, aside, header, footer)', en: 'Add landmark regions (main, nav, aside, header, footer)', fr: 'Ajouter des régions de repère (main, nav, aside, header, footer)', it: 'Aggiungere regioni di riferimento (main, nav, aside, header, footer)' },
+  'video-caption': { de: 'Fügen Sie Untertitel für Videos hinzu', en: 'Add captions for videos', fr: 'Ajouter des sous-titres pour les vidéos', it: 'Aggiungere sottotitoli per i video' },
+  'select-name': { de: 'Fügen Sie dem Select ein Label oder aria-label hinzu', en: 'Add label or aria-label to select', fr: 'Ajouter un label ou aria-label au select', it: 'Aggiungere label o aria-label al select' },
   'aria-roles': { de: 'Verwenden Sie gültige ARIA-Rollen und -Attribute', en: 'Use valid ARIA roles and attributes', fr: 'Utiliser des rôles et attributs ARIA valides', it: 'Usare ruoli e attributi ARIA validi' },
 };

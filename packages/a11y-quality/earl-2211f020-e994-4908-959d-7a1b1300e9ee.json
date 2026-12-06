@@ -1,0 +1,113 @@
+{
+  "@context": "http://www.w3.org/ns/earl#",
+  "@type": "Report",
+  "assertions": [
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:ab12a55c-1f57-4bd4-94bf-2d0f69920397",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:45567/page-1-missing-alt.html",
+        "url": "http://localhost:45567/page-1-missing-alt.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.1.1",
+        "wcagCriterion": "1.1.1",
+        "actRule": "axe-core:image-alt"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "img[src=\"chart.png\"]"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:22:43.679Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:5eafb06e-c2e7-422f-a621-5a731293aa21",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:45567/page-1-missing-alt.html",
+        "url": "http://localhost:45567/page-1-missing-alt.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.1.1",
+        "wcagCriterion": "1.1.1",
+        "actRule": "axe-core:image-alt"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "img[src=\"logo.png\"]"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:22:43.679Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:174976fd-b70e-4d4a-8615-ae7a835dc2aa",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:45567/page-1-missing-alt.html",
+        "url": "http://localhost:45567/page-1-missing-alt.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.1.1",
+        "wcagCriterion": "1.1.1",
+        "actRule": "axe-core:image-alt"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "img[src=\"diagram.png\"]"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:22:43.679Z"
+    }
+  ],
+  "generatedAt": "2026-12-06T00:22:43.693Z",
+  "generatedBy": {
+    "@type": "Agent",
+    "name": "@bit-a11y/a11y-quality",
+    "type": "Software",
+    "version": "0.1.0",
+    "homepage": "https://github.com/bit-a11y/a11y-quality"
+  },
+  "toolVersions": {
+    "gitCommit": "9ef8acfd5ec73fa70b30c50052c963a8ebcfc7fb",
+    "gitBranch": "k04-derive-test-needs-independence",
+    "browser": "chromium",
+    "os": "linux",
+    "node": "v24.18.0"
+  },
+  "commit": "9ef8acfd5ec73fa70b30c50052c963a8ebcfc7fb",
+  "branch": "k04-derive-test-needs-independence"
+}

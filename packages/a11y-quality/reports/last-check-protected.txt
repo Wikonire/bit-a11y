@@ -1,4 +1,5 @@
 check-protected: Exit 0
+lint: Exit 0
 vitest: Exit 0
-verify-legal: Exit skipped
+verify-legal: Exit 0
 review-loop: Exit 2
