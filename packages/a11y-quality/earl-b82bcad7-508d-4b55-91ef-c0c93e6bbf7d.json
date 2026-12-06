@@ -1,0 +1,323 @@
+{
+  "@context": "http://www.w3.org/ns/earl#",
+  "@type": "Report",
+  "assertions": [
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:ae68ace8-6dc2-45e5-955c-4d7705bbc7e8",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:36483/page-3-keyboard-focus.html",
+        "url": "http://localhost:36483/page-3-keyboard-focus.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "2.4.7",
+        "wcagCriterion": "2.4.7",
+        "actRule": "axe-core:focus-visible"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "a.no-focus"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:39.546Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:e51cf3fa-a5d0-417f-b02d-a47bb85006a8",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:36483/page-3-keyboard-focus.html",
+        "url": "http://localhost:36483/page-3-keyboard-focus.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "2.4.7",
+        "wcagCriterion": "2.4.7",
+        "actRule": "axe-core:focus-visible"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "button.no-focus"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:39.546Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:ec62c778-0502-4c5f-b776-0d05a20f38fb",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:36483/page-3-keyboard-focus.html",
+        "url": "http://localhost:36483/page-3-keyboard-focus.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "2.4.7",
+        "wcagCriterion": "2.4.7",
+        "actRule": "axe-core:focus-visible"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "div.no-focus[tabindex]"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:39.546Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:8cfda90d-802d-4ae0-81de-da41aa675e6e",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:36483/page-3-keyboard-focus.html",
+        "url": "http://localhost:36483/page-3-keyboard-focus.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "2.4.7",
+        "wcagCriterion": "2.4.7",
+        "actRule": "axe-core:focus-visible"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "input.no-focus"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:39.546Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:3b165aa0-37c7-4773-a0fa-0f99194851bb",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:36483/page-3-keyboard-focus.html",
+        "url": "http://localhost:36483/page-3-keyboard-focus.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "2.4.7",
+        "wcagCriterion": "2.4.7",
+        "actRule": "axe-core:focus-visible"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "button.no-focus[type=submit]"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:39.546Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:7f0484dc-6df1-41f0-80b5-0836e03deb8a",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:36483/page-3-keyboard-focus.html",
+        "url": "http://localhost:36483/page-3-keyboard-focus.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "2.1.1",
+        "wcagCriterion": "2.1.1",
+        "actRule": "axe-core:keyboard"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "a.no-focus"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:39.546Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:9252556d-f47b-42e9-8e09-a1c6b29f3cb2",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:36483/page-3-keyboard-focus.html",
+        "url": "http://localhost:36483/page-3-keyboard-focus.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "2.1.1",
+        "wcagCriterion": "2.1.1",
+        "actRule": "axe-core:keyboard"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "button.no-focus"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:39.546Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:80682fe0-acfc-42c0-a89c-bdb5481a62a5",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:36483/page-3-keyboard-focus.html",
+        "url": "http://localhost:36483/page-3-keyboard-focus.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "2.1.1",
+        "wcagCriterion": "2.1.1",
+        "actRule": "axe-core:keyboard"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "div.no-focus[tabindex]"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:39.546Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:819c3cb9-e1bf-47f9-ab76-14b110344b96",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:36483/page-3-keyboard-focus.html",
+        "url": "http://localhost:36483/page-3-keyboard-focus.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "2.1.1",
+        "wcagCriterion": "2.1.1",
+        "actRule": "axe-core:keyboard"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "input.no-focus"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:39.546Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:008cde98-8b96-4f37-a6aa-b2e974cb9671",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:36483/page-3-keyboard-focus.html",
+        "url": "http://localhost:36483/page-3-keyboard-focus.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "2.1.1",
+        "wcagCriterion": "2.1.1",
+        "actRule": "axe-core:keyboard"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "button.no-focus[type=submit]"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:39.546Z"
+    }
+  ],
+  "generatedAt": "2026-12-06T00:20:39.558Z",
+  "generatedBy": {
+    "@type": "Agent",
+    "name": "@bit-a11y/a11y-quality",
+    "type": "Software",
+    "version": "0.1.0",
+    "homepage": "https://github.com/bit-a11y/a11y-quality"
+  },
+  "toolVersions": {
+    "gitCommit": "9ef8acfd5ec73fa70b30c50052c963a8ebcfc7fb",
+    "gitBranch": "k04-derive-test-needs-independence",
+    "browser": "chromium",
+    "os": "linux",
+    "node": "v24.18.0"
+  },
+  "commit": "9ef8acfd5ec73fa70b30c50052c963a8ebcfc7fb",
+  "branch": "k04-derive-test-needs-independence"
+}

@@ -1,0 +1,143 @@
+{
+  "@context": "http://www.w3.org/ns/earl#",
+  "@type": "Report",
+  "assertions": [
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:58f638da-777d-43bd-923c-6fa54f58480b",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:46273/page-2-color-contrast.html",
+        "url": "http://localhost:46273/page-2-color-contrast.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.4.3",
+        "wcagCriterion": "1.4.3",
+        "actRule": "axe-core:color-contrast"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": ".low-contrast"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:55.340Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:37b59c04-5795-4a24-97f1-874063747046",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:46273/page-2-color-contrast.html",
+        "url": "http://localhost:46273/page-2-color-contrast.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.4.3",
+        "wcagCriterion": "1.4.3",
+        "actRule": "axe-core:color-contrast"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": ".low-contrast-link"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:55.340Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:3ef98cd1-0382-498e-8ed0-e974d5f604f7",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:46273/page-2-color-contrast.html",
+        "url": "http://localhost:46273/page-2-color-contrast.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.4.3",
+        "wcagCriterion": "1.4.3",
+        "actRule": "axe-core:color-contrast"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": ".button-low"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:55.340Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:ba950d84-25c8-42b2-b7f7-694f0f72040e",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:46273/page-2-color-contrast.html",
+        "url": "http://localhost:46273/page-2-color-contrast.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.4.3",
+        "wcagCriterion": "1.4.3",
+        "actRule": "axe-core:color-contrast"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "input[placeholder]"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:20:55.340Z"
+    }
+  ],
+  "generatedAt": "2026-12-06T00:20:55.348Z",
+  "generatedBy": {
+    "@type": "Agent",
+    "name": "@bit-a11y/a11y-quality",
+    "type": "Software",
+    "version": "0.1.0",
+    "homepage": "https://github.com/bit-a11y/a11y-quality"
+  },
+  "toolVersions": {
+    "gitCommit": "9ef8acfd5ec73fa70b30c50052c963a8ebcfc7fb",
+    "gitBranch": "k04-derive-test-needs-independence",
+    "browser": "chromium",
+    "os": "linux",
+    "node": "v24.18.0"
+  },
+  "commit": "9ef8acfd5ec73fa70b30c50052c963a8ebcfc7fb",
+  "branch": "k04-derive-test-needs-independence"
+}

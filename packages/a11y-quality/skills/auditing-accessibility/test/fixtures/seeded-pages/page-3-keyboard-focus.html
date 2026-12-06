@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Seeded Page 3: Keyboard Focus</title>
+  <style>
+    .no-focus:focus { outline: none; }
+    .skip-link { position: absolute; top: -40px; left: 0; background: #000; color: #fff; padding: 8px; z-index: 100; }
+    .skip-link:focus { top: 0; }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Zum Hauptinhalt springen</a>
+  <header>
+    <nav>
+      <ul>
+        <li><a href="#home">Start</a></li>
+        <li><a href="#about" class="no-focus">Über uns (kein Fokus-Indikator)</a></li>
+        <li><a href="#contact">Kontakt</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main">
+    <h1>Testseite: Tastatur-Fokus</h1>
+    <p>Diese Seite testet WCAG 2.1.1 (Keyboard) und 2.4.7 (Focus Visible).</p>
+    <button class="no-focus">Button ohne sichtbaren Fokus</button>
+    <a href="#" class="no-focus">Link ohne sichtbaren Fokus</a>
+    <div tabindex="0" class="no-focus">Div mit tabindex aber ohne Fokus-Indikator</div>
+    <form>
+      <label for="input1">Eingabe:</label>
+      <input type="text" id="input1" class="no-focus">
+      <button type="submit" class="no-focus">Absenden</button>
+    </form>
+  </main>
+</body>
+</html>

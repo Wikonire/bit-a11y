@@ -1,0 +1,203 @@
+{
+  "@context": "http://www.w3.org/ns/earl#",
+  "@type": "Report",
+  "assertions": [
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:5455fd4d-f927-4f05-8c4d-9e0bc4cc781c",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:45651/page-5-forms-landmarks.html",
+        "url": "http://localhost:45651/page-5-forms-landmarks.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.3.1",
+        "wcagCriterion": "1.3.1",
+        "actRule": "axe-core:region"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "div.header"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:19:32.439Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:0fcfd262-11c1-4bce-99a0-bef0eba1e9af",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:45651/page-5-forms-landmarks.html",
+        "url": "http://localhost:45651/page-5-forms-landmarks.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.3.1",
+        "wcagCriterion": "1.3.1",
+        "actRule": "axe-core:region"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "div.content"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:19:32.439Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:bb076d5a-7344-4b54-a5f2-04b5633601dd",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:45651/page-5-forms-landmarks.html",
+        "url": "http://localhost:45651/page-5-forms-landmarks.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.3.1",
+        "wcagCriterion": "1.3.1",
+        "actRule": "axe-core:region"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "aside"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:19:32.439Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:f86ee94c-5ec4-4fae-b928-dfe3582a811d",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:45651/page-5-forms-landmarks.html",
+        "url": "http://localhost:45651/page-5-forms-landmarks.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.3.1",
+        "wcagCriterion": "1.3.1",
+        "actRule": "axe-core:region"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "footer"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:19:32.439Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:91a10f4d-3167-4c44-a181-59cc06af9e85",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:45651/page-5-forms-landmarks.html",
+        "url": "http://localhost:45651/page-5-forms-landmarks.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.3.1",
+        "wcagCriterion": "1.3.1",
+        "actRule": "axe-core:label"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "input[name=email]"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:19:32.439Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:d800a291-b069-48c6-9af4-8ecaf070db54",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: http://localhost:45651/page-5-forms-landmarks.html",
+        "url": "http://localhost:45651/page-5-forms-landmarks.html",
+        "snippet": "Viewport: 1280x720"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "4.1.2",
+        "wcagCriterion": "4.1.2",
+        "actRule": "axe-core:select-name"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "pointer": "select[name=land]"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "unknown"
+      },
+      "date": "2026-12-06T00:19:32.439Z"
+    }
+  ],
+  "generatedAt": "2026-12-06T00:19:32.447Z",
+  "generatedBy": {
+    "@type": "Agent",
+    "name": "@bit-a11y/a11y-quality",
+    "type": "Software",
+    "version": "0.1.0",
+    "homepage": "https://github.com/bit-a11y/a11y-quality"
+  },
+  "toolVersions": {
+    "gitCommit": "9ef8acfd5ec73fa70b30c50052c963a8ebcfc7fb",
+    "gitBranch": "k04-derive-test-needs-independence",
+    "browser": "chromium",
+    "os": "linux",
+    "node": "v24.18.0"
+  },
+  "commit": "9ef8acfd5ec73fa70b30c50052c963a8ebcfc7fb",
+  "branch": "k04-derive-test-needs-independence"
+}

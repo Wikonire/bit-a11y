@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Seeded Page 2: Color Contrast</title>
+  <style>
+    .low-contrast { color: #999; background: #fff; }
+    .low-contrast-link { color: #aaa; }
+    .button-low { background: #ddd; color: #888; border: none; padding: 8px 16px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Testseite: Farbkontrast</h1>
+    <p class="low-contrast">Dieser Text hat zu geringen Kontrast (WCAG 1.4.3 AA: 4.5:1).</p>
+    <p>Normaler Text mit gutem Kontrast.</p>
+    <a href="#" class="low-contrast-link">Link mit zu geringem Kontrast</a>
+    <button class="button-low">Button mit zu geringem Kontrast</button>
+    <input type="text" placeholder="Placeholder mit geringem Kontrast" style="color: #aaa; background: #fff;">
+  </main>
+</body>
+</html>

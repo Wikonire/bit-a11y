@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Seeded Page 5: Forms and Landmarks</title>
+</head>
+<body>
+  <div class="header">
+    <h1>Testseite: Formulare und Landmarks</h1>
+  </div>
+  <div class="content">
+    <p>Diese Seite testet WCAG 1.3.1 (Landmarks), 3.3.2 (Labels), 4.1.2 (Name Role Value).</p>
+    <form>
+      <div>
+        <span>E-Mail (kein label-Element):</span>
+        <input type="email" name="email" placeholder="ihre@email.de">
+      </div>
+      <div>
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name">
+      </div>
+      <div>
+        <input type="text" name="vorname" aria-label="Vorname">
+      </div>
+      <div>
+        <label>Nachname
+          <input type="text" name="nachname">
+        </label>
+      </div>
+      <fieldset>
+        <legend>Geschlecht</legend>
+        <input type="radio" name="gender" id="male" value="male">
+        <label for="male">Männlich</label>
+        <input type="radio" name="gender" id="female" value="female">
+        <label for="female">Weiblich</label>
+      </fieldset>
+      <div>
+        <select name="land">
+          <option value="">Bitte wählen</option>
+          <option value="de">Deutschland</option>
+          <option value="at">Österreich</option>
+        </select>
+      </div>
+      <button type="submit">Absenden</button>
+    </form>
+    <div role="main">
+      <p>Hauptinhalt ohne main-Element.</p>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="#">Navigation ohne landmark</a></li>
+      </ul>
+    </nav>
+    <aside>
+      <p>Sidebar ohne aside-Element oder role.</p>
+    </aside>
+  </div>
+  <footer>
+    <p>Footer ohne footer-Element oder role.</p>
+  </footer>
+</body>
+</html>

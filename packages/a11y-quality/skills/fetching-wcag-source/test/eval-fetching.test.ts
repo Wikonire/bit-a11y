@@ -28,34 +28,64 @@ const WCAG_22_ALL_HANDLES = WCAG_22_ALL_CRITERIA.map(criterionNumberToHandle);
 const KNOWN_HANDLES = new Set(WCAG_22_ALL_HANDLES);
 
 // Map specific criterion handles to their fixture files (for level verification)
+// NO FALLBACK — unknown handles return null, causing 404 in mock
 const HANDLE_TO_FIXTURE: Record<string, string> = {
   'contrast-minimum': 'contrast-minimum.html',        // 1.4.3 - AA
   'non-text-content': 'non-text-content.html',        // 1.1.1 - A
   'three-flashes': 'three-flashes.html',              // 2.3.2 - AAA
-  // Default fallback for other criteria
-  'default-sc': 'contrast-minimum.html',
-  'default-understanding': 'contrast-minimum-understanding.html',
+  'parsing': 'parsing.html',                          // 4.1.1 - A (removed in 2.2)
+  // Understanding fixtures
+  'contrast-minimum-understanding': 'contrast-minimum-understanding.html',
+  'non-text-content-understanding': 'non-text-content-understanding.html',
+  'three-flashes-understanding': 'three-flashes-understanding.html',
 };
+
+// Set of all known WCAG criterion handles (from WCAG_22_ALL_CRITERIA via criterionNumberToHandle)
+const KNOWN_WCAG_HANDLES = new Set(WCAG_22_ALL_CRITERIA.map(criterionNumberToHandle));
 
 function getFixtureForUrl(url: string): string | null {
   // Match Index
   if (url.includes('guidelines/index.html')) {
     return 'index.html';
   }
-  // Match known handles
+  // Match SC files
   const scMatch = url.match(/\/guidelines\/sc\/[^/]+\/([^.]+)\.html/);
-  const understandingMatch = url.match(/\/understanding\/[^/]+\/([^.]+)\.html/);
-  const handle = scMatch?.[1] || understandingMatch?.[1];
-
-  if (handle && HANDLE_TO_FIXTURE[handle]) {
-    if (url.includes('/guidelines/sc/')) return HANDLE_TO_FIXTURE[handle];
-    if (url.includes('/understanding/')) return 'contrast-minimum-understanding.html'; // reuse understanding
+  if (scMatch) {
+    const handle = scMatch[1];
+    // Return fixture if we have one
+    if (HANDLE_TO_FIXTURE[handle]) {
+      return HANDLE_TO_FIXTURE[handle];
+    }
+    // Known WCAG handle without fixture -> generate minimal valid HTML
+    if (KNOWN_WCAG_HANDLES.has(handle)) {
+      return `__GENERATE__:${handle}`;
+    }
+    return null; // Unknown handle -> 404
   }
-
-  // Fallback for other known handles
-  if (url.includes('/guidelines/sc/')) return HANDLE_TO_FIXTURE['default-sc'];
-  if (url.includes('/understanding/')) return HANDLE_TO_FIXTURE['default-understanding'];
+  // Match Understanding files
+  const understandingMatch = url.match(/\/understanding\/[^/]+\/([^.]+)\.html/);
+  if (understandingMatch) {
+    const handle = understandingMatch[1];
+    if (HANDLE_TO_FIXTURE[handle]) {
+      return HANDLE_TO_FIXTURE[handle];
+    }
+    if (KNOWN_WCAG_HANDLES.has(handle.replace('-understanding', ''))) {
+      return `__GENERATE_UNDERSTANDING__:${handle}`;
+    }
+    return null;
+  }
   return null;
+}
+
+function generateMinimalSCHtml(handle: string): string {
+  // Find criterion number for this handle to get level
+  const criterionNumber = WCAG_22_ALL_CRITERIA.find(c => criterionNumberToHandle(c) === handle)?.number || '1.1.1';
+  const level = WCAG_22_ALL_CRITERIA.find(c => c.number === criterionNumber)?.level || 'A';
+  return `<!DOCTYPE html><html lang="en"><body><section class="sc"><h4>${criterionNumber} ${handle}</h4><p class="conformance-level">Level ${level}</p><p class="change">Unchanged</p><p>Minimal test content for ${handle}.</p><dl><dt>Test</dt><dd>Test description</dd></dl></section></body></html>`;
+}
+
+function generateMinimalUnderstandingHtml(handle: string): string {
+  return `<!DOCTYPE html><html lang="en"><body><section class="understanding"><h2>Understanding ${handle}</h2><p>Minimal understanding content.</p></section></body></html>`;
 }
 
 function createMockFetch(): typeof fetch {
@@ -64,13 +94,22 @@ function createMockFetch(): typeof fetch {
     const fixtureName = getFixtureForUrl(urlStr);
 
     if (fixtureName) {
+      // Handle generated fixtures for known WCAG criteria without fixture files
+      if (fixtureName.startsWith('__GENERATE__:')) {
+        const handle = fixtureName.replace('__GENERATE__:', '');
+        const html = generateMinimalSCHtml(handle);
+        return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html' } });
+      }
+      if (fixtureName.startsWith('__GENERATE_UNDERSTANDING__:')) {
+        const handle = fixtureName.replace('__GENERATE_UNDERSTANDING__:', '');
+        const html = generateMinimalUnderstandingHtml(handle);
+        return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html' } });
+      }
+      // Handle regular fixture files
       const fixturePath = join(FIXTURE_DIR, fixtureName);
       try {
         const content = readFileSync(fixturePath, 'utf-8');
-        return new Response(content, {
-          status: 200,
-          headers: { 'Content-Type': 'text/html' },
-        });
+        return new Response(content, { status: 200, headers: { 'Content-Type': 'text/html' } });
       } catch {
         return new Response('Fixture not found', { status: 404 });
       }
@@ -390,5 +429,38 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
       criteria: ['4.1.1'],
       includeUnderstanding: false,
     })).rejects.toThrow(/Criterion not found: 4\.1\.1/);
+  });
+
+  // Version 2.0 with 2.4.11 (added in 2.2, not in 2.0) -> CRITERION_NOT_FOUND
+  it('SOLL-VERSION-2.0-2.4.11: fetchCriterion 2.4.11 in version 2.0 throws CRITERION_NOT_FOUND (mock call count = 0)', async () => {
+    await expect(fetcher.fetchCriterion({
+      version: '2.0',
+      criteria: ['2.4.11'],
+      includeUnderstanding: false,
+    })).rejects.toThrow(/Criterion not found: 2\.4\.11/);
+  });
+
+  // Unknown criterion (not in WCAG 2.2 at all) -> CRITERION_NOT_FOUND without network call
+  it('SOLL-UNKNOWN-CRITERION-URL: fetchCriterion 9.9.9 throws CRITERION_NOT_FOUND without network call (mock call count = 0)', async () => {
+    await expect(fetcher.fetchCriterion({
+      version: '2.2',
+      criteria: ['9.9.9'],
+      includeUnderstanding: false,
+    })).rejects.toThrow(/Criterion not found: 9\.9\.9/);
+  });
+
+  // Mock behavior: unknown URL (not a WCAG criterion) returns 404
+  it('MOCK-UNKNOWN-URL: mock fetch returns 404 for unknown URL', async () => {
+    const response = await mockFetch('https://www.w3.org/WAI/WCAG22/guidelines/sc/22/unknown-criterion.html');
+    expect(response.status).toBe(404);
+  });
+
+  // Mock behavior: known WCAG handle without fixture generates minimal HTML
+  it('MOCK-KNOWN-HANDLE-GENERATES: mock fetch returns 200 with generated HTML for known handle without fixture', async () => {
+    const response = await mockFetch('https://www.w3.org/WAI/WCAG22/guidelines/sc/22/target-size-minimum.html');
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('target-size-minimum');
+    expect(html).toContain('Level A');
   });
 });

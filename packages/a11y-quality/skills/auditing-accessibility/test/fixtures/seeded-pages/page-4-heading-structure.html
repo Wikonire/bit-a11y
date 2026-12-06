@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Seeded Page 4: Heading Structure</title>
+</head>
+<body>
+  <main>
+    <h1>Testseite: Überschriften-Struktur</h1>
+    <p>Diese Seite testet WCAG 1.3.1 (Info and Relationships) - Überschriften-Hierarchie.</p>
+    <h3>Überschrift Ebene 3 (springt von h1 zu h3 - WCAG 1.3.1 Verletzung)</h3>
+    <p>Text unter h3.</p>
+    <h2>Überschrift Ebene 2 (nach h3 - falsche Reihenfolge)</h2>
+    <p>Text unter h2.</p>
+    <h4>Überschrift Ebene 4</h4>
+    <h2>Eine weitere h2</h2>
+    <div role="heading" aria-level="1">Falsches role=heading ohne h-Tag</div>
+    <section>
+      <h2>Section mit h2</h2>
+      <p>Inhalt.</p>
+    </section>
+    <article>
+      <h3>Article mit h3 (sollte h2 sein)</h3>
+    </article>
+  </main>
+</body>
+</html>

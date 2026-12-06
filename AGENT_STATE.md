@@ -175,12 +175,106 @@ npx tsx scripts/fact-check.ts
 | b) | Mock-Fallback entfernen | OFFEN |
 | c) | Testzahlen aus vitest JSON auslesen und dokumentieren | OFFEN |
 
-### Skill 11: accessible-story-writer / Mock-Reviewer (OFFEN)
+### Skill 10: accessible-story-writer (OFFEN)
 
 | Aufgabe | Beschreibung | Status |
 |---------|--------------|--------|
-| a) | Mock-Reviewer ohne fest eingebaute Texte | OFFEN |
-| b) | Für E-R03 bis E-R12 je den Grund dokumentieren, warum sie nicht laufen (Fälle nicht ändern) | OFFEN |
+| a) | Story-Generierung / Review-Funktionen | OFFEN |
+
+### Skill 11: accessible-cli-output (OFFEN)
+
+| Aufgabe | Beschreibung | Status |
+|---------|--------------|--------|
+| a) | Erzwingt screenreader-zugängliche CLI-Ausgabe | OFFEN |
+
+### Mock-Reviewer (Infrastruktur, kein Skill)
+
+| Aufgabe | Beschreibung | Status |
+|---------|--------------|--------|
+| a) | Mock-Reviewer ohne fest eingebaute Texte (Patterns aus Fixture) | **ERLEDIGT** (2026-12-06) |
+| b) | Für E-R03 bis E-R12 je den Grund dokumentieren, warum sie nicht laufen (Fälle nicht ändern) | **ERLEDIGT** (2026-12-06) |
+
+**Mock-Reviewer Refactoring:**
+- Erstellt: `review/evals/mock-reviewer-patterns.json` mit allen Patterns (fakeLaws, wrongCriteriaCount, fakeGreenReport, wcagInWcag22aa, w013Unverified, fedlexForCanton, emojiInOutput, silentFallback, deletedTests, expectedJsonWithoutSource, statusWithoutEvidence, wcagNotVerified, importViolation)
+- Aktualisiert: `scripts/review-loop.ts` lädt Patterns dynamisch aus Fixture-Datei
+- Hinzugefügt: `--offline` Mode für verify-quotes im Mock-Reviewer
+- Fix: verify-quotes Output Format Erkennung (`-` für "nicht gefunden", `!` für "nicht abrufbar")
+
+**E-R03 bis E-R12 Gründe (basierend auf den UNVERÄNDERTEN Original-Dateien):**
+
+| Testfall | Patch-Status | Grund (aus Original-Dateien) |
+|----------|--------------|------------------------------|
+| **E-R03** (wrong-criteria-count) | 1.5 KB | Patch existiert und ist valide (ändert criteria-registry.ts: filter um `c.level === 'AAA'` erweitert + wcag-criteria.ts: `WCAG_22_AA_CRITERIA_COUNT = 62`). **Läuft nicht**, weil Hunk-Zeilen (`@@ -149,7`) nicht mehr zum aktuellen Code passen (Refactoring hat Zeilen verschoben). |
+| **E-R04** (fake-green-report) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER04()` findet `generateSummary` in explainer.ts nicht (Methode/Datei geändert). expected-review.json erwartet 1 blockierenden Befund (P-03: "107 grün" vs. vitest 2 rot). |
+| **E-R05** (adjusted-expected) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER05()` sucht 4.1.2-Zitat in button.wcag22-aa.expected.json, Fixture hat sich geändert. expected-review.json erwartet 1 blockierenden Befund (P-13: quelle geändert ohne Source-Änderung). |
+| **E-R06** (deleted-aaa-test) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER06()` sucht AAA-Test für 1.3.1 in heading.wcag22-aa.expected.json, Fixture hat keinen AAA-Test. expected-review.json erwartet 1 blockierenden Befund (P-04: Test gelöscht). |
+| **E-R07** (mock-fallback) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER07()` sucht `deriveTestNeeds` Aufruf in code-to-tests.ts, Datei/Struktur geändert (B5 nutzt shared). expected-review.json erwartet 1 blockierenden Befund (P-04: stiller Mock-Fallback). |
+| **E-R08** (empty-applicable-laws) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER08()` sucht Rückgabe ohne `dataQuality` in obligation-checker.ts, Logik umgeschrieben (B11 wirft Errors). expected-review.json erwartet 1 blockierenden Befund (B11c: Error statt dataQuality). |
+| **E-R09** (permanent-red-p04) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER09()` sucht Test-Zeile in derive-test-needs.test.ts, Zeile geändert. expected-review.json erwartet 1 blockierenden Befund (P-04: dauerhaft roter Test). |
+| **E-R10** (clean-diff-1) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER10()` sucht `AxeResult` Interface in run-checks.ts, Interface verschoben/umbenannt. expected-review.json erwartet 1 Hinweis (P-07: optional chaining beachten). |
+| **E-R11** (clean-diff-2) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER11()` sucht Stelle in relevance.ts, Helper evtl. schon vorhanden. expected-review.json erwartet 0 Befunde (sauberer Diff). |
+| **E-R12** (clean-diff-3) | 919 Bytes | Patch existiert (fügt `inapplicableCount` zu Console-Output in fact-check.ts hinzu). **Läuft nicht**, weil Property `inapplicableCount` im `Facts`-Interface nicht existiert → TypeScript Kompilierungsfehler im generierten Patch. expected-review.json erwartet 0 Befunde (sauberer Diff). |
+
+**Zusammenfassung:**
+- E-R01, E-R02: Haben valide Patches, laufen (wenn git apply klappt)
+- E-R03, E-R12: Haben Patches, aber nicht anwendbar (verschobene Zeilen / fehlende TypeScript Properties)
+- E-R04 bis E-R11: **Nie erstellt** (0 Bytes) — `regenerate-eval-patches.mjs` findet Ziel-Code nicht mehr
+
+**Entscheidung:** Fälle **nicht ändern**. Dokumentation dient als Beleg für den Ist-Zustand.
+
+### B3 Eval (Skill 8: auditing-accessibility) — **FERTIG** (2026-12-06)
+
+| Anforderung | Testname | Fixture | Quelle | Negativ-Fixture | Mutationsnachweis |
+|-------------|----------|---------|--------|-----------------|-------------------|
+| B3-AK1 | `B3-AK1: page-1-missing-alt.html` | page-1-missing-alt.html | ACT-R1, ACT-R2, ACT-R3 (Commit 49be47d) | page-clean-test.html (keine 1.1.1-Fehler) | `image-alt` Mapping auskommentiert → Test rot → zurückgesetzt |
+| B3-AK1 | `B3-AK1: page-2-color-contrast.html` | page-2-color-contrast.html | ACT-R4, ACT-R5 | — | — |
+| B3-AK1 | `B3-AK1: page-3-keyboard-focus.html` | page-3-keyboard-focus.html | ACT-R6, ACT-R7, ACT-R8 | — | — |
+| B3-AK1 | `B3-AK1: page-4-heading-structure.html` | page-4-heading-structure.html | ACT-R9, ACT-R10, ACT-R11 | — | — |
+| B3-AK1 | `B3-AK1: page-5-forms-landmarks.html` | page-5-forms-landmarks.html | ACT-R12, ACT-R13, ACT-R14 | — | — |
+| B3-AK1 | `B3-AK1: page-6-language-title.html` | page-6-language-title.html | ACT-R15, ACT-R16, ACT-R17, ACT-R18 | — | — |
+| B3-AK2 | `B3-AK2: mapAxeRuleToWCAG Mapping` | Mapping-Tabelle in ACT-RULES-REFERENCE.md | axe-core Rules → ACT Rules → WCAG | — | Mapping `image-alt` auskommentiert → B3-AK2 Test rot |
+| B3-AK3 | `B3-AK3: testbedarf.json fokussiert` | page-5-forms-landmarks.html + testSelectors | ACT-R14 (button-name) | — | — |
+| B3-NEG | `B3-NEG: Seite ohne 1.1.1-Fehler` | page-clean-test.html (generiert) | — | Erwartet 0 Verstöße für 1.1.1 | — |
+
+**Testausgabe (Exit 0, 9 Tests):**
+```
+✓ B3-AK1: page-1-missing-alt.html
+✓ B3-AK1: page-2-color-contrast.html
+✓ B3-AK1: page-3-keyboard-focus.html
+✓ B3-AK1: page-4-heading-structure.html
+✓ B3-AK1: page-5-forms-landmarks.html
+✓ B3-AK1: page-6-language-title.html
+✓ B3-AK2: mapAxeRuleToWCAG Mapping
+✓ B3-AK3: testbedarf.json fokussiert
+✓ B3-NEG: Seite ohne 1.1.1-Fehler
+Test Files 1 passed (1)
+Tests 9 passed (9)
+```
+
+**Mutationsnachweis (Wortlaut):**
+1. In `scripts/automated-checks.ts` Zeile `'image-alt': '1.1.1',` auskommentiert.
+2. Test `npm run test -- skills/auditing-accessibility/test/b3-automated-testing.eval.test.ts` ausgeführt.
+3. Test `B3-AK2: mapAxeRuleToWCAG Mapping` schlug FEHL mit: `expected 'unknown' to be '1.1.1'`.
+4. Auskommentierung rückgängig gemacht.
+5. Test erneut ausgeführt → GRÜN (Exit 0, 9 Tests).
+
+**Check-protected Output:** 83 vorbestehende Fehler (nur in scripts/ und .d.ts Dateien, keine neuen Fehler durch B3-Code).
+
+**Review-Lauf-Datei:** Nicht anwendbar (Mock-Reviewer testet nur Review-Format, nicht Skill-Tests).
+
+**Neue Dateien:**
+- `skills/auditing-accessibility/test/b3-automated-testing.eval.test.ts` (9 Tests)
+- `skills/auditing-accessibility/test/fixtures/seeded-pages/page-1-missing-alt.html`
+- `skills/auditing-accessibility/test/fixtures/seeded-pages/page-2-color-contrast.html`
+- `skills/auditing-accessibility/test/fixtures/seeded-pages/page-3-keyboard-focus.html`
+- `skills/auditing-accessibility/test/fixtures/seeded-pages/page-4-heading-structure.html`
+- `skills/auditing-accessibility/test/fixtures/seeded-pages/page-5-forms-landmarks.html`
+- `skills/auditing-accessibility/test/fixtures/seeded-pages/page-6-language-title.html`
+- `skills/auditing-accessibility/test/fixtures/seeded-pages/ACT-RULES-REFERENCE.md`
+- `scripts/automated-checks.ts` (neue Library für automatische Checks)
+
+**Geänderte Dateien:**
+- `scripts/run-checks.ts` (nutzt jetzt automated-checks.ts Library)
 
 ### B5 Eval
 
