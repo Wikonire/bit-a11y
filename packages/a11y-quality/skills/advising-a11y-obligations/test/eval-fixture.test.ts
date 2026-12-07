@@ -14,10 +14,11 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createAdvisingA11yObligationsSkill, AdvisingA11yObligationsSkill } from '../src/index.js';
-import type { ObligationResult, ApplicableLaw, ApplicableArticle, Deadline, WCAGCriterionRef } from '../src/types.js';
+import type { AdvisingA11yObligationsSkill } from '../src/index.js';
+import { createAdvisingA11yObligationsSkill } from '../src/index.js';
+import type { ObligationResult } from '../src/types.js';
 import type { FedlexArticle } from '@bit-a11y/fedlex-lookup';
-import { LAW_ARTICLE_MAPPINGS, DEADLINE_MAPPINGS, CANTONAL_LAW_MAPPINGS } from '../src/config.js';
+import { LAW_ARTICLE_MAPPINGS } from '../src/config.js';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -37,9 +38,9 @@ const BEHIG_ART_14 = loadFixture<FedlexArticle>('behig/151.3_article_14.json');
 const BEHIG_ART_6 = loadFixture<FedlexArticle>('behig/151.3_article_6.json');
 const BEHIV_ART_10 = loadFixture<FedlexArticle>('behiv/151.31_article_10.json');
 const EMBAG_ART_3 = loadFixture<FedlexArticle>('embag/172.019_article_3.json');
-const W013_2311 = loadFixture<any>('w013/w013_2.3.1.1.json');
-const DIGIV_ART_40 = loadFixture<any>('digiv/172.019.1_article_40.json');
-const ECH0059_V3 = loadFixture<any>('ech0059/ech0059_v3.json');
+const W013_2311 = loadFixture<unknown>('w013/w013_2.3.1.1.json');
+const DIGIV_ART_40 = loadFixture<unknown>('digiv/172.019.1_article_40.json');
+const ECH0059_V3 = loadFixture<unknown>('ech0059/ech0059_v3.json');
 
 // ============================================
 // Mock Fedlex Client
@@ -47,7 +48,7 @@ const ECH0059_V3 = loadFixture<any>('ech0059/ech0059_v3.json');
 
 function createMockFedlexClient() {
   return {
-    getArticle: vi.fn(async (srNumber: string, article: string, options?: any) => {
+    getArticle: vi.fn(async (srNumber: string, article: string, options?: { language?: string }) => {
       const lang = options?.language || 'de';
 
       // BehiG Art. 14 Abs. 2
@@ -175,13 +176,13 @@ function createMockFedlexClient() {
       }
 
       // Unbekannt
-      const error = new Error(`Unknown SR number: ${srNumber}`) as any;
+      const error = new Error(`Unknown SR number: ${srNumber}`) as Error & { code?: string };
       error.code = 'INVALID_SR_NUMBER';
       throw error;
     }),
 
     getLawMetadata: vi.fn(async (srNumber: string) => {
-      const mapping: Record<string, any> = {
+      const mapping: Record<string, unknown> = {
         '151.3': { srNumber: '151.3', eliId: 'https://www.fedlex.admin.ch/eli/cc/1959/9999_9999_9999/de', title: { de: 'BehiG', fr: 'LHand', it: 'LDis' }, abbreviation: { de: 'BehiG', fr: 'LHand', it: 'LDis' }, currentVersion: '2024-01-01', firstVersion: '2004-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
         '151.31': { srNumber: '151.31', eliId: 'https://www.fedlex.admin.ch/eli/cc/2003/8888_8888/de', title: { de: 'BehiV', fr: 'OHand', it: 'ODis' }, abbreviation: { de: 'BehiV', fr: 'OHand', it: 'ODis' }, currentVersion: '2024-01-01', firstVersion: '2004-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
         '172.019': { srNumber: '172.019', eliId: 'https://www.fedlex.admin.ch/eli/cc/2023/1234_5678_9012/de', title: { de: 'EMBAG', fr: 'LEG', it: 'LSEG' }, abbreviation: { de: 'EMBAG', fr: 'LEG', it: 'LSEG' }, currentVersion: '2024-01-01', firstVersion: '2024-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
@@ -191,7 +192,7 @@ function createMockFedlexClient() {
       };
 
       if (!mapping[srNumber]) {
-        const error = new Error(`Unknown SR number: ${srNumber}`) as any;
+        const error = new Error(`Unknown SR number: ${srNumber}`) as Error & { code?: string };
         error.code = 'INVALID_SR_NUMBER';
         throw error;
       }
@@ -247,7 +248,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
 
   beforeEach(() => {
     mockClient = createMockFedlexClient();
-    skill = createAdvisingA11yObligationsSkill({ fedlexClient: mockClient as any });
+    skill = createAdvisingA11yObligationsSkill({ fedlexClient: mockClient as never });
   });
 
   // ----------------------------------------
@@ -743,7 +744,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
   describe('EDGE: Unbekannte Organisationstypen', () => {
     it('wirft Fehler bei ungültigem Organisationstyp', async () => {
       await expect(skill.checkObligations({
-        organization: { type: 'invalid' as any, name: 'Test' },
+        organization: { type: 'invalid' as never, name: 'Test' },
         project: { type: 'new', scope: 'website', wcagTarget: '2.2-aa' },
         language: 'de'
       })).rejects.toThrow();
@@ -755,18 +756,18 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
       // Mock Client wirft für unbekannte SR-Nummern
       const brokenClient = createMockFedlexClient();
       brokenClient.getArticle = vi.fn(async () => {
-        const error = new Error('Unknown SR number: 999.999') as any;
+        const error = new Error('Unknown SR number: 999.999') as Error & { code?: string };
         error.code = 'INVALID_SR_NUMBER';
         throw error;
       });
       brokenClient.getLawMetadata = vi.fn(async () => {
-        const error = new Error('Unknown SR number: 999.999') as any;
+        const error = new Error('Unknown SR number: 999.999') as Error & { code?: string };
         error.code = 'INVALID_SR_NUMBER';
         throw error;
       });
       brokenClient.getEliId = vi.fn(() => null);
 
-      const brokenSkill = createAdvisingA11yObligationsSkill({ fedlexClient: brokenClient as any });
+      const brokenSkill = createAdvisingA11yObligationsSkill({ fedlexClient: brokenClient as never });
 
       await expect(brokenSkill.checkObligations({
         organization: { type: 'bund', name: 'Test' },
@@ -870,7 +871,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
       // Mock getLawMetadata to return metadata but getArticle to return null (article not found)
       emptyClient.getArticle = vi.fn(async () => null);
       emptyClient.getLawMetadata = vi.fn(async (srNumber: string) => {
-        const mapping: Record<string, any> = {
+        const mapping: Record<string, unknown> = {
           '151.3': { srNumber: '151.3', eliId: 'https://fedlex.data.admin.ch/eli/cc/1959/9999_9999_9999/de', title: { de: 'BehiG', fr: 'LHand', it: 'LDis' }, abbreviation: { de: 'BehiG', fr: 'LHand', it: 'LDis' }, currentVersion: '2024-01-01', firstVersion: '2004-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
           '151.31': { srNumber: '151.31', eliId: 'https://fedlex.data.admin.ch/eli/cc/2003/8888_8888/de', title: { de: 'BehiV', fr: 'OHand', it: 'ODis' }, abbreviation: { de: 'BehiV', fr: 'OHand', it: 'ODis' }, currentVersion: '2024-01-01', firstVersion: '2004-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
           '172.019': { srNumber: '172.019', eliId: 'https://fedlex.data.admin.ch/eli/cc/2023/1234_5678_9012/de', title: { de: 'EMBAG', fr: 'LEG', it: 'LSEG' }, abbreviation: { de: 'EMBAG', fr: 'LEG', it: 'LSEG' }, currentVersion: '2024-01-01', firstVersion: '2024-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
@@ -882,7 +883,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
       });
       emptyClient.getEliId = vi.fn(() => null);
 
-      const emptySkill = createAdvisingA11yObligationsSkill({ fedlexClient: emptyClient as any });
+      const emptySkill = createAdvisingA11yObligationsSkill({ fedlexClient: emptyClient as never });
 
       await expect(emptySkill.checkObligations({
         organization: { type: 'bund', name: 'Bundesamt Test' },
@@ -895,7 +896,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
       const emptyClient = createMockFedlexClient();
       emptyClient.getArticle = vi.fn(async () => null);
       emptyClient.getLawMetadata = vi.fn(async (srNumber: string) => {
-        const mapping: Record<string, any> = {
+        const mapping: Record<string, unknown> = {
           '151.3': { srNumber: '151.3', eliId: 'https://fedlex.data.admin.ch/eli/cc/1959/9999_9999_9999/de', title: { de: 'BehiG', fr: 'LHand', it: 'LDis' }, abbreviation: { de: 'BehiG', fr: 'LHand', it: 'LDis' }, currentVersion: '2024-01-01', firstVersion: '2004-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
           '151.31': { srNumber: '151.31', eliId: 'https://fedlex.data.admin.ch/eli/cc/2003/8888_8888/de', title: { de: 'BehiV', fr: 'OHand', it: 'ODis' }, abbreviation: { de: 'BehiV', fr: 'OHand', it: 'ODis' }, currentVersion: '2024-01-01', firstVersion: '2004-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
           '172.019': { srNumber: '172.019', eliId: 'https://fedlex.data.admin.ch/eli/cc/2023/1234_5678_9012/de', title: { de: 'EMBAG', fr: 'LEG', it: 'LSEG' }, abbreviation: { de: 'EMBAG', fr: 'LEG', it: 'LSEG' }, currentVersion: '2024-01-01', firstVersion: '2024-01-01', status: 'in_force', languages: ['de', 'fr', 'it'], articles: [] },
@@ -907,7 +908,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
       });
       emptyClient.getEliId = vi.fn(() => null);
 
-      const emptySkill = createAdvisingA11yObligationsSkill({ fedlexClient: emptyClient as any });
+      const emptySkill = createAdvisingA11yObligationsSkill({ fedlexClient: emptyClient as never });
 
       await expect(emptySkill.checkObligations({
         organization: { type: 'oeffentliches-unternehmen', name: 'Öffentliche AG' },

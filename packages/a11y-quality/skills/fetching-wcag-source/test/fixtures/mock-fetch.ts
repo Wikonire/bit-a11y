@@ -33,7 +33,7 @@ function resolveFixture(url: string): string | null {
 }
 
 export function createMockFetch(): typeof fetch {
-  return async function mockFetch(url: string | URL | Request, options?: RequestInit): Promise<Response> {
+  return async function mockFetch(url: string | URL | Request, _options?: RequestInit): Promise<Response> {
     const urlStr = url.toString();
     const fixtureName = resolveFixture(urlStr);
 

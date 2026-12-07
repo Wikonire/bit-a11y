@@ -7,6 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { deriveTestNeeds } from '../src/wcag/derive-test-needs.js';
+import type { Testbedarf } from '../src/wcag/derive-test-needs.js';
 
 const FIXTURES_DIR = join(__dirname, 'fixtures', 'derive-test-needs');
 
@@ -92,17 +93,18 @@ export class NavComponent {}`,
   }
 ];
 
-function normalizeTestbedarf(tb: any): any {
+function normalizeTestbedarf(tb: Testbedarf): Omit<Testbedarf, 'generatedAt'> & { generatedAt?: Testbedarf['generatedAt'] } {
   // Remove generatedAt for comparison (it's dynamic)
-  const { generatedAt, ...rest } = tb;
+  const rest: Omit<Testbedarf, 'generatedAt'> & { generatedAt?: Testbedarf['generatedAt'] } = { ...tb };
+  delete rest.generatedAt;
   // Sort testNeeds by criterion for stable comparison
   if (rest.testNeeds) {
-    rest.testNeeds.sort((a: any, b: any) => a.criterion.localeCompare(b.criterion));
+    rest.testNeeds.sort((a, b) => a.criterion.localeCompare(b.criterion));
   }
   return rest;
 }
 
-function loadExpected(file: string): any {
+function loadExpected(file: string): Testbedarf {
   const content = readFileSync(join(FIXTURES_DIR, file), 'utf-8');
   return JSON.parse(content);
 }

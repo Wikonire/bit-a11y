@@ -3,7 +3,8 @@
  * Angular Schematic for generating .a11yrc.json
  */
 
-import { Rule, SchematicContext, Tree, apply, url, template, move, mergeWith, chain, MergeStrategy, noop } from '@angular-devkit/schematics';
+import type { Rule, SchematicContext, Tree} from '@angular-devkit/schematics';
+import { apply, url, template, move, mergeWith, chain, MergeStrategy, noop } from '@angular-devkit/schematics';
 import { strings } from '@angular-devkit/core';
 
 export interface ConfigSchematicOptions {

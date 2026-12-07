@@ -5,12 +5,12 @@
  * Uses mocked fetch — no network calls
  */
 
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
-import { createFetchingWCAGSourceSkill, FetchingWCAGSourceSkill } from '../src/index.js';
+import { describe, it, expect, beforeAll } from 'vitest';
+import type { FetchingWCAGSourceSkill } from '../src/index.js';
+import { createFetchingWCAGSourceSkill } from '../src/index.js';
 import { WCAGSourceFetcher } from '../src/core/fetcher.js';
-import { CacheManager } from '../src/core/fetcher.js';
-import type { FetchResult, VerifyToolkitResult, FetchAllCriteriaResult, CacheStatus } from '../src/types.js';
-import { WCAG_22_AA_CRITERIA, WCAG_22_ALL_CRITERIA, criterionNumberToHandle, getCriterionSourceVersion } from '../src/config.js';
+import type { FetchAllCriteriaResult, CacheStatus } from '../src/types.js';
+import { WCAG_22_ALL_CRITERIA, criterionNumberToHandle } from '../src/config.js';
 import { readFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
@@ -23,9 +23,6 @@ const FIXTURE_DIR = join(__dirname, 'fixtures/html');
 // Use a unique temp directory for each test run to avoid cache pollution
 const TEST_CACHE_DIR = join(tmpdir(), `wcag-source-test-${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
-// Derive handles from ALL WCAG 2.2 criteria (A, AA, AAA) - fetcher checks all before network call
-const WCAG_22_ALL_HANDLES = WCAG_22_ALL_CRITERIA.map(criterionNumberToHandle);
-const KNOWN_HANDLES = new Set(WCAG_22_ALL_HANDLES);
 
 // Map specific criterion handles to their fixture files (for level verification)
 // NO FALLBACK — unknown handles return null, causing 404 in mock
@@ -89,7 +86,7 @@ function generateMinimalUnderstandingHtml(handle: string): string {
 }
 
 function createMockFetch(): typeof fetch {
-  return async function mockFetch(url: string | URL | Request, options?: RequestInit): Promise<Response> {
+  return async function mockFetch(url: string | URL | Request, _options?: RequestInit): Promise<Response> {
     const urlStr = url.toString();
     const fixtureName = getFixtureForUrl(urlStr);
 
@@ -127,17 +124,6 @@ function createMockFetch(): typeof fetch {
 }
 
 // Reverse mapping for mock version check
-function handleToCriterionNumber(handle: string): string | null {
-  const map: Record<string, string> = {
-    'contrast-minimum': '1.4.3',
-    'non-text-content': '1.1.1',
-    'three-flashes': '2.3.2',
-    'target-size-minimum': '2.5.8',
-    'parsing': '4.1.1',
-  };
-  return map[handle] || null;
-}
-
 describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
   let skill: FetchingWCAGSourceSkill;
   let fetcher: WCAGSourceFetcher;

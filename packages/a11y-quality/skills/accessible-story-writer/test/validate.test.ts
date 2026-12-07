@@ -3,8 +3,9 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { validateStory, ValidationEvidence } from '../src/validate.js';
-import { StoryInput } from '../src/types.js';
+import type { ValidationEvidence } from '../src/validate.js';
+import { validateStory } from '../src/validate.js';
+import type { StoryInput } from '../src/types.js';
 
 describe('validateStory', () => {
   const baseInput: StoryInput = {

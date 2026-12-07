@@ -57,7 +57,7 @@ describe('accessible-cli-output Eval', () => {
     expect(output).toContain('#submit-button');
     expect(output).toContain('https://example.ch/kontakt');
     expect(output).toContain('Contrast ratio 2.1:1');
-    expect(output).not.toMatch(/[✓✗⚠🔴🟡🟢]/);
+    expect(output).not.toMatch(/[✓✗⚠🔴🟡🟢]/u);
     expect(output).not.toContain('|');
     // severity ist im JSON-Teil, nicht im Text
     expect(result.json?.severity).toBe('critical');
@@ -70,7 +70,7 @@ describe('accessible-cli-output Eval', () => {
     const output = result.lines.join('\n');
     expect(output).toContain('Check page 3 of 12:');
     expect(output).toContain('https://example.ch/kontakt');
-    expect(output).not.toMatch(/[✓✗⚠🔴🟡🟢]/);
+    expect(output).not.toMatch(/[✓✗⚠🔴🟡🟢]/u);
   });
 
   it('formatSummary returns flat text with counts per severity', () => {
@@ -81,7 +81,7 @@ describe('accessible-cli-output Eval', () => {
     expect(output).toContain('12');
     expect(output).toContain('3');
     expect(output).toContain('report.html');
-    expect(output).not.toMatch(/[✓✗⚠🔴🟡🟢]/);
+    expect(output).not.toMatch(/[✓✗⚠🔴🟡🟢]/u);
   });
 
   it('validateOutput detects violations (ALL CAPS, brackets, emoji, tables)', () => {

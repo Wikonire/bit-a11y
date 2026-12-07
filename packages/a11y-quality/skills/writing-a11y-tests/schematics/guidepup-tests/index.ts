@@ -4,10 +4,11 @@
  * Generates tests for NVDA, VoiceOver, and Orca screen readers
  */
 
-import {
+import type {
   Rule,
   SchematicContext,
-  Tree,
+  Tree} from '@angular-devkit/schematics';
+import {
   apply,
   url,
   template,
@@ -176,7 +177,6 @@ function generateGuidepupTest(
   options: Required<GuidepupTestsSchematicOptions>
 ): string {
   const { name, steps, url = '/' } = journey;
-  const testName = name.replace(/[^a-zA-Z0-9]/g, '');
   const fixtureName = sr === 'voiceover' ? 'voiceOverTest' : sr === 'orca' ? 'orcaTest' : 'nvdaTest';
   const browser = sr === 'voiceover' ? 'safari' : sr === 'orca' ? 'firefox' : 'chrome';
   const os = sr === 'voiceover' ? 'macOS' : sr === 'orca' ? 'Linux' : 'Windows';
@@ -321,7 +321,7 @@ function generateGuidepupAction(step: JourneyStep, sr: 'nvda' | 'voiceover' | 'o
 /**
  * Converts Playwright action to Guidepup-compatible action
  */
-function convertPlaywrightToGuidepup(action: string, selector?: string): string {
+function convertPlaywrightToGuidepup(action: string, _selector?: string): string {
   return action
     .replace(/page\.locator/g, 'sr.page.locator')
     .replace(/await page/g, 'await sr.page');

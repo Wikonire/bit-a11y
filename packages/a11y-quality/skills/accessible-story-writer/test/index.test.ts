@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { AccessibleStoryWriter } from '../src/index.js';
-import { StoryInput } from '../src/types.js';
+import type { StoryInput, ValidationEvidence } from '../src/types.js';
 
 describe('AccessibleStoryWriter Integration', () => {
   const writer = new AccessibleStoryWriter();
@@ -52,7 +52,7 @@ describe('AccessibleStoryWriter Integration', () => {
     expect(fix.diff.length).toBeLessThanOrEqual(2);
 
     // 4. Validate with mock evidence
-    const evidence: any[] = extended.accessibilityACs.flatMap((ac) => {
+    const evidence: ValidationEvidence[] = extended.accessibilityACs.flatMap((ac) => {
       if (ac.tierCoverage.tier1) {
         return [{
           acId: ac.id,

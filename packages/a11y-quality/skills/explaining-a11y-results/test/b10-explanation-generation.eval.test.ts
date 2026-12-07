@@ -9,7 +9,7 @@
  * FR/IT-Texte: als ungeprüft gekennzeichnet
  */
 
-import { describe, it, expect, beforeAll, vi } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -24,14 +24,12 @@ import {
   CRITERION_LEVEL,
   FIX_HINTS,
 } from '../src/types.js';
-import type { ExplainInput, ExplanationEntry, FactCheckResult } from '../src/types.js';
-import { validateOutput } from '../../validating-a11y-output/src/core/validator.js';
+import type { ExplainInput, ExplanationEntry } from '../src/types.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = join(__filename, '..');
 const FIXTURES_DIR = join(__dirname, 'fixtures', 'earl-reports');
 const CURRENT_REPORT = join(FIXTURES_DIR, 'sample-report.json');
-const PREVIOUS_REPORT = join(FIXTURES_DIR, 'sample-report-previous.json');
 
 describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL', () => {
   let currentOutput: Awaited<ReturnType<typeof generateExplanations>>;
@@ -96,15 +94,7 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
       delete CRITERION_DESCRIPTIONS['1.1.1'];
 
       // Test: generateExplanations should produce "Keine Beschreibung verfügbar" for 1.1.1
-      const input: ExplainInput = {
-        earlReportPaths: [CURRENT_REPORT],
-        audience: 'developer',
-        language: 'de',
-        scope: { criteria: ['1.1.1'] },
-        includePasses: false,
-        includeSuppressed: false,
-      };
-
+      // The actual mutation check happens in Q-01-01 after restoring.
       // This test documents the mutation behavior - the actual mutation is done manually
       // Restore
       CRITERION_DESCRIPTIONS['1.1.1'] = original;
@@ -285,7 +275,7 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
     it('FR-Beschreibungen: CRITERION_DESCRIPTIONS[fr] = "ungeprüft" Marker', () => {
       // In der aktuellen Implementation sind FR/IT Texte kopiert von DE/EN
       // Sie sollten als "ungeprüft" markiert sein
-      for (const [criterion, desc] of Object.entries(CRITERION_DESCRIPTIONS)) {
+      for (const [, desc] of Object.entries(CRITERION_DESCRIPTIONS)) {
         // FR und IT sind in der Implementierung vorhanden, aber als ungeprüft zu kennzeichnen
         // Dieser Test dokumentiert den aktuellen Stand
         expect(desc.fr).toBeDefined();
@@ -294,7 +284,7 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
     });
 
     it('FIX_HINTS[fr] und [it]: Als ungeprüft gekennzeichnet', () => {
-      for (const [rule, hints] of Object.entries(FIX_HINTS)) {
+      for (const [, hints] of Object.entries(FIX_HINTS)) {
         expect(hints.fr).toBeDefined();
         expect(hints.it).toBeDefined();
       }

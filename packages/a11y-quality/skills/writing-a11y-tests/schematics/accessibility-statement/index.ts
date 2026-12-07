@@ -4,7 +4,8 @@
  * https://github.com/orgs/community/discussions/45554
  */
 
-import { Rule, SchematicContext, Tree, apply, url, template, move, mergeWith, chain, MergeStrategy, noop } from '@angular-devkit/schematics';
+import type { Rule, SchematicContext, Tree} from '@angular-devkit/schematics';
+import { apply, url, template, move, mergeWith, chain, MergeStrategy, noop } from '@angular-devkit/schematics';
 import { strings } from '@angular-devkit/core';
 
 export interface AccessibilityStatementSchematicOptions {

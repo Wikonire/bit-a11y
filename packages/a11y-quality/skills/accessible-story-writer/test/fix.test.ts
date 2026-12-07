@@ -4,7 +4,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { fixStory } from '../src/fix.js';
-import { StoryInput } from '../src/types.js';
+import type { StoryInput } from '../src/types.js';
 
 describe('fixStory', () => {
   const baseInput: StoryInput = {

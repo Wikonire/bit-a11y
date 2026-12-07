@@ -6,7 +6,7 @@
  * 2. Verändertes Zitat (Negativ-Fixture) -> "nicht gefunden"
  */
 
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';

@@ -6,7 +6,6 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { B5CodeToTestsGenerator } from '../src/b5-generate.js';
@@ -29,8 +28,6 @@ describe('B5: generating-tests-from-code — without testbedarf.json (K-04b)', (
   };
 
   const generator = new B5CodeToTestsGenerator(config);
-  const componentPath = join(__dirname, 'fixtures/button-component.ts');
-  const componentCode = readFileSync(componentPath, 'utf-8');
 
   // CodeInput benötigt type, component, selectors (gemäss types.ts)
   const input: CodeInput = {
@@ -74,7 +71,6 @@ describe('B5: generating-tests-from-code — without testbedarf.json (K-04b)', (
 
   // B5-02: Ohne testbedarf.json → Ergebnis basiert nur auf wcagCriteria input
   it('B5-02: without testbedarf.json uses only wcagCriteria input', () => {
-    const pwContent = result.files.find(f => f.type === 'component')?.content || '';
     // Keine testbedarf-Warnung
     expect(result.warnings).not.toContain('testbedarf');
   });

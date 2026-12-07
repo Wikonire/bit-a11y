@@ -3,7 +3,8 @@
  * Angular Schematic for generating three-tier CI/CD accessibility pipeline configuration
  */
 
-import { Rule, SchematicContext, Tree, apply, url, template, move, mergeWith, chain, MergeStrategy } from '@angular-devkit/schematics';
+import type { Rule, SchematicContext, Tree} from '@angular-devkit/schematics';
+import { apply, url, template, move, mergeWith, chain, MergeStrategy } from '@angular-devkit/schematics';
 import { strings } from '@angular-devkit/core';
 
 // MergeStrategy enum values: Default=0, Error=1, AllowOverwriteConflict=2, Overwrite=14
@@ -86,7 +87,6 @@ function generateJenkinsfile(options: Required<CiConfigSchematicOptions>): strin
   const tiers = options.tiers;
   const artifacts = options.artifacts;
   const notifications = options.notifications;
-  const projectName = options.projectName;
 
   const lines: string[] = [];
 
