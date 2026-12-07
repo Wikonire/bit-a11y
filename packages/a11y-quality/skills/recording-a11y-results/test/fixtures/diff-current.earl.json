@@ -1,0 +1,166 @@
+{
+  "@context": "http://www.w3.org/ns/earl#",
+  "@type": "Report",
+  "assertions": [
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:bbbbbbbb-0001-4000-8000-000000000001",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: /fixture",
+        "url": "https://example.ch/"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.1.1",
+        "wcagCriterion": "1.1.1",
+        "actRule": "axe-core:image-alt",
+        "profile": "ech0059-v3"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "description": "finding",
+        "pointer": "#banner",
+        "severity": "medium"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.10.0"
+      },
+      "date": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:bbbbbbbb-0002-4000-8000-000000000002",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: /fixture",
+        "url": "https://example.ch/"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.4.3",
+        "wcagCriterion": "1.4.3",
+        "actRule": "axe-core:color-contrast",
+        "profile": "ech0059-v3"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "description": "finding",
+        "pointer": "#text",
+        "severity": "high"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.10.0"
+      },
+      "date": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:bbbbbbbb-0003-4000-8000-000000000003",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: /fixture",
+        "url": "https://example.ch/"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "2.4.4",
+        "wcagCriterion": "2.4.4",
+        "actRule": "axe-core:link-name",
+        "profile": "ech0059-v3"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "description": "finding",
+        "pointer": "#link",
+        "severity": "medium"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.10.0"
+      },
+      "date": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:bbbbbbbb-0005-4000-8000-000000000005",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: /fixture",
+        "url": "https://example.ch/"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "3.3.2",
+        "wcagCriterion": "3.3.2",
+        "actRule": "axe-core:label",
+        "profile": "ech0059-v3"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "description": "finding",
+        "pointer": "#field",
+        "severity": "medium"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.10.0"
+      },
+      "date": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:bbbbbbbb-0006-4000-8000-000000000006",
+      "subject": {
+        "@type": "TestSubject",
+        "title": "Page: /fixture",
+        "url": "https://example.ch/"
+      },
+      "test": {
+        "@type": "TestCriterion",
+        "title": "1.4.3",
+        "wcagCriterion": "1.4.3",
+        "actRule": "axe-core:color-contrast",
+        "profile": "wcag22-aa"
+      },
+      "result": {
+        "@type": "Result",
+        "outcome": "failed",
+        "description": "finding",
+        "pointer": "#text",
+        "severity": "high"
+      },
+      "mode": "automatic",
+      "testedBy": {
+        "@type": "Agent",
+        "name": "axe-core",
+        "type": "Software",
+        "version": "4.10.0"
+      },
+      "date": "2026-12-07T00:00:00.000Z"
+    }
+  ]
+}

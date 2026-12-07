@@ -1,116 +1,18 @@
+#!/usr/bin/env tsx
 /**
- * @bit-a11y/a11y-quality – diff-runs.ts
- * Compares two EARL reports and identifies regressions, fixes, flaky tests
+ * diff-runs.ts
+ * Thin CLI wrapper around the B8 diff logic in the recording-a11y-results skill.
  */
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
+import { join } from 'path';
 import { fileURLToPath } from 'url';
-import { DiffResult, EARLReport, EARLAssertion, EARLOutcome } from '../src/types.js';
+import {
+  loadReport,
+  diffReports,
+  writeDiffOutput,
+} from '../skills/recording-a11y-results/src/core/diff.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const PROJECT_ROOT = join(__dirname, '..', '..', '..');
-const OUTPUT_DIR = join(PROJECT_ROOT, 'diff-reports');
-
-function loadReport(filepath: string): EARLReport {
-  return JSON.parse(readFileSync(filepath, 'utf-8')) as EARLReport;
-}
-
-function assertionKey(assertion: EARLAssertion): string {
-  // Unique key per test case: criterion + selector + tool
-  const criterion = assertion.test.wcagCriterion || assertion.test.actRule || 'unknown';
-  const selector = assertion.result.pointer || 'document';
-  const tool = assertion.testedBy.name;
-  return `${tool}|${criterion}|${selector}`;
-}
-
-function getOutcome(assertion: EARLAssertion): EARLOutcome {
-  return assertion.result.outcome;
-}
-
-export function diffReports(report1: EARLReport, report2: EARLReport): DiffResult {
-  const map1 = new Map(report1.assertions.map(a => [assertionKey(a), a]));
-  const map2 = new Map(report2.assertions.map(a => [assertionKey(a), a]));
-
-  const allKeys = new Set([...map1.keys(), ...map2.keys()]);
-
-  const newFailures: EARLAssertion[] = [];
-  const fixedFailures: EARLAssertion[] = [];
-  const newPasses: EARLAssertion[] = [];
-  const regressions: EARLAssertion[] = [];
-  const flaky: EARLAssertion[] = [];
-
-  for (const key of allKeys) {
-    const a1 = map1.get(key);
-    const a2 = map2.get(key);
-
-    if (!a1 && a2) {
-      // New assertion in report2
-      if (getOutcome(a2) === 'failed') newFailures.push(a2);
-      else if (getOutcome(a2) === 'passed') newPasses.push(a2);
-    } else if (a1 && !a2) {
-      // Removed assertion
-      if (getOutcome(a1) === 'failed') fixedFailures.push(a1);
-      else if (getOutcome(a1) === 'passed') newFailures.push(a1); // passed -> gone = regression
-    } else if (a1 && a2) {
-      const o1 = getOutcome(a1);
-      const o2 = getOutcome(a2);
-
-      if (o1 !== o2) {
-        // Outcome changed
-        if (o1 === 'passed' && o2 === 'failed') {
-          regressions.push(a2);
-        } else if (o1 === 'failed' && o2 === 'passed') {
-          fixedFailures.push(a2);
-        } else if ((o1 === 'cantTell' || o1 === 'inapplicable') && (o2 === 'failed' || o2 === 'passed')) {
-          // Previously inconclusive, now definitive
-          if (o2 === 'failed') newFailures.push(a2);
-          else newPasses.push(a2);
-        } else if ((o2 === 'cantTell' || o2 === 'inapplicable') && (o1 === 'failed' || o1 === 'passed')) {
-          // Now inconclusive
-          if (o1 === 'failed') fixedFailures.push(a1);
-          else newFailures.push(a1);
-        } else {
-          // Other changes (e.g., passed <-> cantTell)
-          flaky.push(a2);
-        }
-      }
-    }
-  }
-
-  const summary = {
-    totalBefore: report1.assertions.length,
-    totalAfter: report2.assertions.length,
-    passedBefore: report1.assertions.filter(a => getOutcome(a) === 'passed').length,
-    passedAfter: report2.assertions.filter(a => getOutcome(a) === 'passed').length,
-    failedBefore: report1.assertions.filter(a => getOutcome(a) === 'failed').length,
-    failedAfter: report2.assertions.filter(a => getOutcome(a) === 'failed').length
-  };
-
-  return {
-    runId1: report1.assertions[0]?.assertionId?.split(':')[2] || 'unknown',
-    runId2: report2.assertions[0]?.assertionId?.split(':')[2] || 'unknown',
-    comparedAt: new Date().toISOString(),
-    newFailures,
-    fixedFailures,
-    newPasses,
-    regressions,
-    flaky,
-    summary
-  };
-}
-
-function writeDiffOutput(diff: DiffResult, outputDir: string = join(__dirname, '..', '..', '..', 'diff-reports')): string {
-  mkdirSync(outputDir, { recursive: true });
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const filepath = join(outputDir, `diff-${timestamp}.json`);
-  writeFileSync(filepath, JSON.stringify(diff, null, 2), 'utf-8');
-  return filepath;
-}
-
-// ============================================
-// CLI
-// ============================================
+const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
 async function main() {
   const args = process.argv.slice(2);
@@ -132,7 +34,7 @@ Options:
   }
 
   const [file1, file2] = args.filter(a => !a.startsWith('--'));
-  let outputDir = join(__dirname, '..', '..', '..', 'diff-reports');
+  let outputDir = join(__dirname, '..', '..', 'diff-reports');
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--output') {
@@ -153,18 +55,20 @@ Options:
   const report2 = loadReport(file2);
 
   const diff = diffReports(report1, report2);
-  const filepath = writeDiffOutput(diff);
+  const filepath = writeDiffOutput(diff, outputDir);
 
   console.log(`\nOkay: Diff written to: ${filepath}`);
   console.log(`\nSummary:`);
   console.log(`   Total assertions: ${diff.summary.totalBefore} to ${diff.summary.totalAfter}`);
   console.log(`   Passed: ${diff.summary.passedBefore} to ${diff.summary.passedAfter}`);
   console.log(`   Failed: ${diff.summary.failedBefore} to ${diff.summary.failedAfter}`);
+  console.log(`   Changed: ${diff.summary.changed}`);
   console.log(`\nNew failures: ${diff.newFailures.length}`);
   console.log(`Fixed failures: ${diff.fixedFailures.length}`);
   console.log(`New passes: ${diff.newPasses.length}`);
   console.log(`Regressions: ${diff.regressions.length}`);
   console.log(`Flaky: ${diff.flaky.length}`);
+  console.log(`Changed: ${diff.changed.length}`);
 
   if (diff.regressions.length > 0) {
     console.log(`\nWarning: REGRESSIONS DETECTED:`);

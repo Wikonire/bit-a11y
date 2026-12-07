@@ -25,14 +25,14 @@ describe('B2: analyzing-story — review mode', () => {
       { id: 'AC-3', text: 'User is redirected to dashboard on success', testable: false },
     ],
     personas: [
-      'screen_reader_user',
-      'keyboard_only_user',
-      'low_vision_user',
-      'cognitive_disability_user',
-      'motor_impairment_user',
-      'deaf_hoh_user'
+      'screen_reader_navigation',
+      'keyboard_navigation',
+      'zoom_reflow',
+      'cognitive_load',
+      'switch_control',
+      'captions_transcripts'
     ],
-    wcagLevel: '2.1 AA',
+    wcagLevel: 'ech0059-v3',
   };
 
   it('B2-01: review missing ACs for all 4 tiers — ACTUAL BEHAVIOR', async () => {
@@ -73,8 +73,8 @@ describe('B2: analyzing-story — review mode', () => {
     const emptyInput: StoryInput = {
       story: '',
       existingACs: [],
-      personas: ['screen_reader_user'],
-      wcagLevel: '2.1 AA',
+      personas: ['screen_reader_navigation'],
+      wcagLevel: 'ech0059-v3',
     };
 
     const result = await reviewStory(emptyInput);

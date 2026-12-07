@@ -1,164 +1,164 @@
-# Grenzen & Limitationen – a11y-quality Toolkit
+# Limits & limitations – a11y-quality toolkit
 
-**Stand:** 5. Dezember 2026
+**Status:** 5 December 2026
 **Version:** 1.0
 
 ---
 
-## 1. Statistische Grenzen automatisierter Tests
+## 1. Statistical limits of automated tests
 
-> **Kernbotschaft:** „Grüne Tests heißen nicht barrierefrei.“
+> **Core message:** “green tests do not mean accessible.”
 
-| Quelle | Jahr | Methode | Ergebnis | Einschränkung |
+| Source | Year | Method | Result | Limitation |
 |--------|------|---------|----------|---------------|
-| [GOV.UK](https://accessibility.blog.gov.uk/2017/02/24/what-we-found-when-we-tested-tools-on-the-worlds-least-accessible-webpage/) | 2017 | 143 Fehler auf 1 Seite, 10 Tools | Alle Tools zusammen: **71%** gefunden, bestes einzelnes Tool: **41%** | Künstliche Testseite, Tool-Stand 2017 |
-| [Deque](https://www.deque.com/automated-accessibility-coverage-report/) | 2023 | axe-core Coverage Report | **57,38%** der Fehler automatisch gefunden, aber nur in **16 von 50 AA-Kriterien** | Deque entwickelt axe-core (Eigeninteresse) |
-| [DWP](https://accessibility-manual.dwp.gov.uk/best-practice/manual-accessibility-testing) | 2022 | Mehrere Tools kombiniert | Bestes Tool ~**40%**, drei Tools zusammen bis zu **50%** | Keine Methodik veröffentlicht |
-| [WebAIM #11](https://webaim.org/projects/screenreadersurvey11/) | 2026 | 1.780 Antworten | SR-Nutzung: JAWS 55%, NVDA 32,9%, VO Mobile 72,2% | 54,1% Nordamerika, unkontrollierte Stichprobe |
+| [GOV.UK](https://accessibility.blog.gov.uk/2017/02/24/what-we-found-when-we-tested-tools-on-the-worlds-least-accessible-webpage/) | 2017 | 143 errors on 1 page, 10 tools | All tools combined: **71%** found, best single tool: **41%** | Artificial test page, tool state 2017 |
+| [Deque](https://www.deque.com/automated-accessibility-coverage-report/) | 2023 | axe-core coverage report | **57.38%** of errors found automatically, but only in **16 of 50 AA criteria** | Deque develops axe-core (conflict of interest) |
+| [DWP](https://accessibility-manual.dwp.gov.uk/best-practice/manual-accessibility-testing) | 2022 | Several tools combined | Best tool ~**40%**, three tools together up to **50%** | No methodology published |
+| [WebAIM #11](https://webaim.org/projects/screenreadersurvey11/) | 2026 | 1.780 Antworten | SR usage: JAWS 55%, NVDA 32.9%, VO mobile 72.2% | 54.1% North America, uncontrolled sample |
 
-### Interpretation für das Toolkit
+### Interpretation for the toolkit
 
-- **Automatische Tests decken ca. 1/3 der AA-Kriterien ab** (16/50 nach Deque für WCAG 2.1; bei WCAG 2.2 AA: 59 Kriterien)
-- **Kombination mehrerer Tools** erhöht Detection Rate, aber nie 100%
-- **Manuelle + SR-Tests sind unverzichtbar** für die restlichen ~2/3 der Kriterien
-- **Tool-Versionen fixieren**: Neue axe-Versionen verschieben Ergebnisse ohne Code-Änderung
+- **Automatic tests cover about 1/3 of the AA criteria** (16/50 per Deque for WCAG 2.1; for WCAG 2.2 AA: 59 criteria)
+- **Combining several tools** increases the detection rate, but never 100%
+- **Manual and SR tests are indispensable** for the remaining ~2/3 of the criteria
+- **Pin tool versions**: new axe versions shift results without code changes
 
 ---
 
-## 2. Tool-spezifische Limitationen
+## 2. Tool-specific limitations
 
 ### 2.1 axe-core
-| Limitation | Auswirkung | Workaround |
+| Limitation | Impact | Workaround |
 |------------|------------|------------|
-| Keine Kontext-Prüfung | „Link Purpose“ nur in Kontext prüfbar | Manuelle Ergänzung |
-| Keine kognitive Barrieren | Plain Language, Einfache Sprache nicht prüfbar | Manual Review |
-| Keine PDF-Prüfung | PDF/UA separat nötig | PAC Tool |
-| False Positives bei komplexen ARIA | Übermäßige Warnungen | Suppression Register mit Begründung |
+| No context checking | “link purpose” checkable only in context | Manual follow-up |
+| No cognitive barriers | plain language, Einfache Sprache not checkable | Manual review |
+| No PDF check | PDF/UA required separately | PAC tool |
+| False positives on complex ARIA | excessive warnings | suppression register with justification |
 
 ### 2.2 Playwright Accessibility
-| Limitation | Auswirkung | Workaround |
+| Limitation | Impact | Workaround |
 |------------|------------|------------|
-| Nur Chromium/WebKit/Firefox Engines | Safari/Edge Unterschiede möglich | Multi-Browser CI |
-| ARIA-Snapshot friert Fehler ein | Erst nach Review freigeben | Process-Gate |
-| Keine echte SR-Simulation | Nur Accessibility Tree | Guidepup VSR + echte SR |
+| Only Chromium/WebKit/Firefox engines | Safari/Edge differences possible | multi-browser CI |
+| ARIA snapshot freezes errors in | only release after review | process gate |
+| No real SR simulation | only the accessibility tree | Guidepup VSR + real SR |
 
 ### 2.3 Guidepup Virtual Screen Reader (VSR)
-| Limitation | Auswirkung | Workaround |
+| Limitation | Impact | Workaround |
 |------------|------------|------------|
-| **Keine Spezifikation** für SR-Ausgaben | Ergebnisse nicht normativ | Nur Unit-Test, nie Nachweis |
-| Simuliert nur Basisfunktionen | Komplexe Interaktionen fehlen | Echte SR für Regression |
-| Browser-unabhängig | Browser-spezifisches Verhalten fehlt | Echte SR in Browser testen |
+| **No specification** for SR output | results not normative | unit test only, never evidence |
+| Simulates basic functions only | complex interactions missing | real SR for regression |
+| Browser-independent | browser-specific behavior missing | test real SR in browsers |
 
 ### 2.4 Guidepup Echte Screenreader (NVDA, VoiceOver)
-| Limitation | Auswirkung | Workaround |
+| Limitation | Impact | Workaround |
 |------------|------------|------------|
-| **Nur NVDA (Windows) + VoiceOver (macOS)** | JAWS, TalkBack, VO iOS fehlen | Manuelle Tests |
-| **TCC/SIP auf macOS** | Automatisierung kann blockiert sein | CI-Check für TCC-Zugriff |
-| **SR-Versionen ändern Ansagen** | Snapshots brechen bei SR-Update | Version in Metadaten, Review vor Freigabe |
-| **Kein exakter Wortlaut normativ** (APG Support Tables) | Gleiches Element = unterschiedliche Ansagen | Prüfen: Rolle, Name, Zustand |
+| **Only NVDA (Windows) + VoiceOver (macOS)** | JAWS, TalkBack, VO iOS missing | manual tests |
+| **TCC/SIP on macOS** | automation may be blocked | CI check for TCC access |
+| **SR versions change announcements** | snapshots break on SR updates | version in metadata, review before release |
+| **No exact wording is normative** (APG support tables) | same element = different announcements | check: role, name, state |
 
 ### 2.5 W3C ACT Rules
 | Limitation | Auswirkung |
 |------------|------------|
-| „Passed“ ≠ Konform | Kriterium kann trotzdem verletzt sein |
-| Testcases decken nicht alle Randfälle ab | Ergänzung durch Seeded Pages nötig |
-| Regel-Implementierung tool-abhängig | Cross-Tool-Vergleich nötig |
+| “Passed” ≠ conformant | criterion may still be violated |
+| Test cases do not cover all edge cases | supplement with seeded pages |
+| Rule implementation is tool-dependent | cross-tool comparison required |
 
 ---
 
-## 3. Methodische Grenzen
+## 3. Methodological limits
 
-### 3.1 WCAG-EM Konformität
-- **Tool-only Audit ist nicht WCAG-EM konform** (EM verlangt menschliche Bewertung)
-- Toolkit muss `cantTell` / `untested` je Kriterium ausweisen
-- **Audit-Subagent** erzeugt nur *Entwurf* – Mensch muss prüfen/unterschreiben
+### 3.1 WCAG-EM conformance
+- **Tool-only audit is not WCAG-EM conformant** (EM requires human evaluation)
+- The toolkit must show `cantTell` / `untested` per criterion
+- **Audit subagent** generates only a *draft* — a human must review/sign
 
-### 3.2 Repräsentativität von Tests
-| Aspekt | Grenze |
+### 3.2 Representativeness of tests
+| Aspect | Limit |
 |--------|--------|
-| **Eine behinderte Person ≠ alle** | W3C WAI: Verschiedene Behinderungen einbeziehen |
-| **Testumgebung ≠ Produktion** | Echte Daten, echtes Netz, echte Last |
-| **Komponenten-Test ≠ User Journey** | WCAG-EM verlangt Prozesse als Prüfeinheit |
-| **Snapshot ≠ Live-Verhalten** | Dynamische Inhalte, Personalisierung |
+| **one disabled person ≠ everybody** | W3C WAI: include different disabilities |
+| **test environment ≠ production** | real data, real network, real load |
+| **component test ≠ user journey** | WCAG-EM requires processes as the unit of evaluation |
+| **snapshot ≠ live behavior** | dynamic content, personalisation |
 
-### 3.3 Rechtliche Grenzen
-- **Skill ist keine Rechtsberatung** (jede Antwort mit Disclaimer)
-- **Gesetze veralten** – Stand-Datum Pflicht
-- **Bundesrecht ≠ Kantonsrecht** – Kantonale Adapter nötig
-- **W013 Weisung** – Volltext nicht verifiziert (nur Präsentation)
+### 3.3 Legal limits
+- **The skill is not legal advice** (every answer carries a disclaimer)
+- **Laws become outdated** — date of status mandatory
+- **Federal law ≠ cantonal law** — cantonal adapters required
+- **W013 directive** — full text not verified (presentation only)
 
 ---
 
-## 4. Ethische Grenzen
+## 4. Ethical limits
 
-| Prinzip | Grenze | Toolkit-Umsetzung |
+| Principle | Limit | Toolkit implementation |
 |---------|--------|-------------------|
-| **Nothing About Us Without Us** | Keine Tests *über* Betroffene ohne Betroffene | Bezahlte Expert*innen, keine Probanden |
-| **Faire Vergütung** | Keine Gutscheine, keine „Aufwandsentschädigung“ | Stundenhonorar, Spesen, Steuerklärung |
-| **Eigene Hilfsmittel** | Persönliche SR-Einstellungen nicht nachbaubar | BYO-AT bei manuellen Tests |
-| **Flexibilität** | Termine an Energie/Sorgearbeit anpassen | Async-Optionen, Zeitfenster |
-| **Datenschutz** | Medizinische Daten, PII in Tests | Testdaten, Anonymisierung, Consent |
+| **Nothing About Us Without Us** | no tests *about* disabled people without them | paid experts, not subjects |
+| **Fair compensation** | no vouchers, no “expense allowance” | hourly rate, travel expenses, tax forms |
+| **Own assistive technology** | personal SR settings cannot be replicated | BYO-AT in manual tests |
+| **Flexibility** | schedule around energy/care work | async options, time windows |
+| **Data protection** | medical data, PII in tests | test data, anonymisation, consent |
 
 ---
 
-## 5. Awareness-Botschaften (für `advising-a11y-obligations`)
+## 5. Awareness messages (for `advising-a11y-obligations`)
 
-### 5.1 Statistische Limits
-> **„Grüne Tests heißen nicht barrierefrei. Je nach Studie finden automatische Tools 40 bis 71 % der Fehler, aber nur in etwa einem Drittel der AA-Kriterien.“**
-> *Quellen: GOV.UK 2017, Deque 2023, DWP 2022*
+### 5.1 Statistical limits
+> **“Green tests do not mean accessible. Depending on the study, automated tools find 40 to 71% of errors, but only in about a third of the AA criteria.”**
+> *Sources: GOV.UK 2017, Deque 2023, DWP 2022*
 
-### 5.2 Ethische Beteiligung
-> **„Bezahlt mindestens eine Person, die selbst auf einen Screenreader angewiesen ist, und bezahlt sie fair.“**
-> *Quellen: W3C WAI, Scope*
+### 5.2 Ethical participation
+> **“Pay at least one person who relies on a screenreader themselves, and pay them fairly.”**
+> *Sources: W3C WAI, Scope*
 
-### 5.3 Repräsentativität
-> **„Eine Person spricht nicht für alle. Beteiligt Menschen mit verschiedenen Behinderungen.“**
-> *Quelle: W3C WAI*
+### 5.3 Representativeness
+> **“One person does not speak for everybody. Involve people with different disabilities.”**
+> *Source: W3C WAI*
 
-### 5.4 Tool-Limitationen
-> **„Bestanden heißt nicht konform. Ein bestandener ACT-Test bedeutet nur, dass keine Verstöße gefunden wurden. Das Kriterium kann trotzdem verletzt sein.“**
-> *Quelle: W3C ACT Rules*
+### 5.4 Tool limitations
+> **“Passed does not mean conformant. A passed ACT test only means no violations were found. The criterion may still be violated.”**
+> *Source: W3C ACT Rules*
 
-### 5.5 Rechtliche Klarstellung
-> **„Dieses Toolkit ersetzt keine Rechtsberatung. Alle Angaben mit Stand-Datum. Verbindlich sind die jeweils geltenden Gesetzestexte.“**
+### 5.5 Legal clarification
+> **“This toolkit does not replace legal advice. All statements carry a date of status. The legal texts in force are binding.”**
 
 ---
 
-## 6. Bekannte Lücken im Toolkit (Stand 12/2026)
+## 6. Known gaps in the toolkit (as of 12/2026)
 
-| Lücke | Priorität | Geplante Lösung |
+| Gap | Priority | Planned solution |
 |-------|-----------|-----------------|
-| PDF/UA (PAC) Integration | P1 | `scripts/check-pdf.ts` + EARL Extension |
-| Kantonale Gesetze (ZH, BE, VD, GE, TI) | P1 | `cantonal-law-lookup` Package |
-| Mobile SR (TalkBack, VO iOS) | P2 | Cloud-Device-Farm (BrowserStack/SauceLabs) |
-| JAWS Automatisierung | P3 | Nicht via Guidepup – manuell |
-| Kognitive Barrieren (Plain Language) | P2 | Separate Skill / Manual Review |
-| W013 Volltext verifizieren | P1 | Fedlex-Lookup + PDF-Download |
-| HERMES / Beschaffung prüfen | P2 | BIT-intern klären |
+| PDF/UA (PAC) integration | P1 | `scripts/check-pdf.ts` + EARL extension |
+| Cantonal laws (ZH, BE, VD, GE, TI) | P1 | `cantonal-law-lookup` package |
+| Mobile SR (TalkBack, VO iOS) | P2 | cloud device farm (BrowserStack/SauceLabs) |
+| JAWS automation | P3 | not via Guidepup — manual |
+| Cognitive barriers (plain language) | P2 | separate skill / manual review |
+| Verify W013 full text | P1 | Fedlex lookup + PDF download |
+| Check HERMES / procurement | P2 | clarify internally at BIT |
 
 ---
 
-## 7. Umgang mit Grenzen im Toolkit
+## 7. Handling limits in the toolkit
 
 ### 7.1 In EARL
 ```json
 {
   "mode": "cantTell",
-  "result": { "outcome": "cantTell", "description": "Automatisch nicht prüfbar: kognitive Verständlichkeit" }
+  "result": { "outcome": "cantTell", "description": "Not automatically checkable: cognitive understandability" }
 }
 ```
 
 ### 7.2 Im Audit-Report
-- Jedes Kriterium mit `coverage: "manual"` oder `"untested"` explizit auflisten
-- Begründung dokumentieren („Kein automatisiertes Testverfahren verfügbar“)
+- List every criterion with `coverage: "manual"` or `"untested"` explicitly
+- Document the justification (“no automated test procedure available”)
 
 ### 7.3 In Skills
-- `advising-a11y-obligations` gibt **immer** Awareness-Botschaften mit aus
-- `explaining-a11y-results` formuliert: „Automatische Tests decken X von 59 Kriterien ab (WCAG 2.2 AA)…“
+- `advising-a11y-obligations` always outputs awareness messages
+- `explaining-a11y-results` phrases: “automatic tests cover X of 59 criteria (WCAG 2.2 AA)…”
 
 ---
 
-## 8. Quellen
+## 8. Sources
 
 - GOV.UK Accessibility Blog, 24.02.2017
 - Deque Automated Accessibility Coverage Report, 2023

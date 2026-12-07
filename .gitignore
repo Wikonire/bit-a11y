@@ -50,3 +50,5 @@ pnpm-debug.log*
 .cache/
 
 test-apps/*
+# Generated audit reports (regenerable)
+packages/a11y-quality/audit-reports/

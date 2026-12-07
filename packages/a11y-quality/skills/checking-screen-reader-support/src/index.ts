@@ -28,13 +28,14 @@ import {
   saveBaseline,
 } from './core/runner.js';
 import { writeFile, ensureDir, resolveOutputPaths } from '@bit-a11y/a11y-quality-shared';
+export { orcaTest } from './orca-test.js';
 
 const SRCheckInputSchema = z.object({
   urls: z.array(z.string().url()).min(1),
   selectors: z.array(z.string()).min(1),
   matrix: z.object({
-    screenreaders: z.array(z.enum(['nvda', 'voiceover'])).optional(),
-    os: z.array(z.enum(['macos-14', 'macos-15', 'windows-2022', 'windows-2025'])).optional(),
+    screenreaders: z.array(z.enum(['nvda', 'voiceover', 'orca'])).optional(),
+    os: z.array(z.enum(['macos-14', 'macos-15', 'windows-2022', 'windows-2025', 'linux'])).optional(),
     browsers: z.array(z.enum(['chrome', 'edge', 'safari', 'firefox'])).optional(),
   }).optional(),
   baselineDir: z.string().optional(),
@@ -48,8 +49,8 @@ const SRConfigSchema = z.object({
   snapshotsDir: z.string().default('sr-snapshots'),
   earlDir: z.string().default('earl-reports'),
   matrix: z.object({
-    screenreaders: z.array(z.enum(['nvda', 'voiceover'])).default(['nvda', 'voiceover']),
-    os: z.array(z.enum(['macos-14', 'macos-15', 'windows-2022', 'windows-2025'])).default(['macos-14', 'macos-15', 'windows-2022', 'windows-2025']),
+    screenreaders: z.array(z.enum(['nvda', 'voiceover', 'orca'])).default(['nvda', 'voiceover']),
+    os: z.array(z.enum(['macos-14', 'macos-15', 'windows-2022', 'windows-2025', 'linux'])).default(['macos-14', 'macos-15', 'windows-2022', 'windows-2025']),
     browsers: z.array(z.enum(['chrome', 'edge', 'safari', 'firefox'])).default(['chrome', 'edge', 'safari', 'firefox']),
   }).optional(),
   tccCheckEnabled: z.boolean().default(true),
@@ -59,7 +60,7 @@ const SRConfigSchema = z.object({
 export class CheckingScreenReaderSupportSkill {
   public readonly name = 'checking-screen-reader-support';
   public readonly version = '0.1.0';
-  public readonly description = 'Runs real screenreader regression tests (NVDA, VoiceOver via Guidepup fixtures). Orca on Linux not supported by Guidepup.';
+  public readonly description = 'Runs real screenreader regression tests (NVDA, VoiceOver via Guidepup fixtures, Orca experimental via own fixture, opt-in).';
 
   private config: SRCheckConfig;
 
@@ -208,7 +209,7 @@ export class CheckingScreenReaderSupportSkill {
   async loadBaselineTool(args: unknown): Promise<CallToolResult> {
     const schema = z.object({
       selector: z.string(),
-      screenreader: z.enum(['nvda', 'voiceover']),
+      screenreader: z.enum(['nvda', 'voiceover', 'orca']),
       version: z.string(),
     });
     const { selector, screenreader, version } = schema.parse(args);
@@ -230,9 +231,9 @@ export class CheckingScreenReaderSupportSkill {
   async saveBaselineTool(args: unknown): Promise<CallToolResult> {
     const schema = z.object({
       selector: z.string(),
-      screenreader: z.enum(['nvda', 'voiceover']),
+      screenreader: z.enum(['nvda', 'voiceover', 'orca']),
       version: z.string(),
-      os: z.enum(['macos-14', 'macos-15', 'windows-2022', 'windows-2025']),
+      os: z.enum(['macos-14', 'macos-15', 'windows-2022', 'windows-2025', 'linux']),
       browser: z.enum(['chrome', 'edge', 'safari', 'firefox']),
       url: z.string(),
       role: z.string(),
@@ -337,7 +338,7 @@ jobs:
     return [
       {
         name: 'run_sr_checks',
-        description: 'Runs real screenreader regression tests (NVDA, VoiceOver via Guidepup fixtures). Orca on Linux not supported by Guidepup.',
+        description: 'Runs real screenreader regression tests (NVDA, VoiceOver via Guidepup fixtures, Orca experimental via own fixture, opt-in).',
         inputSchema: SRCheckInputSchema,
         handler: this.runSrChecksTool.bind(this),
       },
@@ -352,7 +353,7 @@ jobs:
         description: 'Loads a baseline snapshot for an element',
         inputSchema: z.object({
           selector: z.string(),
-          screenreader: z.enum(['nvda', 'voiceover']),
+          screenreader: z.enum(['nvda', 'voiceover', 'orca']),
           version: z.string(),
         }),
         handler: this.loadBaselineTool.bind(this),
@@ -362,9 +363,9 @@ jobs:
         description: 'Saves a baseline snapshot (requires approval)',
         inputSchema: z.object({
           selector: z.string(),
-          screenreader: z.enum(['nvda', 'voiceover']),
+          screenreader: z.enum(['nvda', 'voiceover', 'orca']),
           version: z.string(),
-          os: z.enum(['macos-14', 'macos-15', 'windows-2022', 'windows-2025']),
+          os: z.enum(['macos-14', 'macos-15', 'windows-2022', 'windows-2025', 'linux']),
           browser: z.enum(['chrome', 'edge', 'safari', 'firefox']),
           url: z.string(),
           role: z.string(),

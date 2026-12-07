@@ -6,8 +6,8 @@ import { z } from 'zod';
 import type { SRCheckConfig, SRCheckConfigInput, SRMatrixConfig, ScreenreaderName, OSName, BrowserName } from './types.js';
 
 const SRMatrixConfigSchema = z.object({
-  screenreaders: z.array(z.enum(['nvda', 'voiceover'])).default(['nvda', 'voiceover']),
-  os: z.array(z.enum(['macos-14', 'macos-15', 'windows-2022', 'windows-2025'])).default(['macos-14', 'macos-15', 'windows-2022', 'windows-2025']),
+  screenreaders: z.array(z.enum(['nvda', 'voiceover', 'orca'])).default(['nvda', 'voiceover']),
+  os: z.array(z.enum(['macos-14', 'macos-15', 'windows-2022', 'windows-2025', 'linux'])).default(['macos-14', 'macos-15', 'windows-2022', 'windows-2025']),
   browsers: z.array(z.enum(['chrome', 'edge', 'safari', 'firefox'])).default(['chrome', 'edge', 'safari', 'firefox']),
 });
 
@@ -60,11 +60,13 @@ export function generateMatrixCombinations(matrix: SRMatrixConfig): Array<{ scre
     for (const os of matrix.os) {
       for (const browser of matrix.browsers) {
         // Validate compatibility
-        if (sr === 'voiceover' && (os === 'windows-2022' || os === 'windows-2025')) continue;
-        if (sr === 'nvda' && (os === 'macos-14' || os === 'macos-15')) continue;
+        if (sr === 'voiceover' && (os === 'windows-2022' || os === 'windows-2025' || os === 'linux')) continue;
+        if (sr === 'nvda' && (os === 'macos-14' || os === 'macos-15' || os === 'linux')) continue;
+        if (sr === 'orca' && os !== 'linux') continue;
         if (sr === 'voiceover' && browser === 'edge') continue;
         if (sr === 'voiceover' && browser === 'firefox') continue;
         if (sr === 'nvda' && browser === 'safari') continue;
+        if (sr === 'orca' && (browser !== 'chrome' && browser !== 'firefox')) continue;
 
         combinations.push({ screenreader: sr, os, browser });
       }
@@ -78,6 +80,8 @@ export function getFixtureName(screenreader: ScreenreaderName): string {
   switch (screenreader) {
     case 'voiceover':
       return 'voiceOverTest';
+    case 'orca':
+      return 'orcaTest';
     default:
       return 'nvdaTest';
   }
@@ -89,6 +93,7 @@ export function getOSDisplayName(os: OSName): string {
     'macos-15': 'macOS 15 (Sequoia)',
     'windows-2022': 'Windows Server 2022',
     'windows-2025': 'Windows Server 2025',
+    'linux': 'Linux',
   };
   return map[os];
 }

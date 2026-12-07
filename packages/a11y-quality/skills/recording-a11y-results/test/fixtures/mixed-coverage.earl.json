@@ -1,0 +1,50 @@
+{
+  "@context": "http://www.w3.org/ns/earl#",
+  "@type": "Report",
+  "assertions": [
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:11111111-1111-4111-8111-111111111111",
+      "subject": { "@type": "TestSubject", "title": "Page: /fixture", "url": "https://example.ch/" },
+      "test": { "@type": "TestCriterion", "title": "1.3.1", "wcagCriterion": "1.3.1" },
+      "result": { "@type": "Result", "outcome": "passed", "description": "ok", "pointer": "document" },
+      "mode": "automatic",
+      "testedBy": { "@type": "Agent", "name": "axe-core", "type": "Software", "version": "4.10.0" },
+      "date": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:22222222-2222-4222-8222-222222222222",
+      "subject": { "@type": "TestSubject", "title": "Page: /fixture", "url": "https://example.ch/" },
+      "test": { "@type": "TestCriterion", "title": "1.3.1", "wcagCriterion": "1.3.1" },
+      "result": { "@type": "Result", "outcome": "passed", "description": "ok", "pointer": "#submit" },
+      "mode": "screenreader",
+      "testedBy": { "@type": "Agent", "name": "nvda", "type": "Software", "version": "2025.1" },
+      "date": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:33333333-3333-4333-8333-333333333333",
+      "subject": { "@type": "TestSubject", "title": "Page: /fixture", "url": "https://example.ch/" },
+      "test": { "@type": "TestCriterion", "title": "1.3.1", "wcagCriterion": "1.3.1" },
+      "result": { "@type": "Result", "outcome": "passed", "description": "ok", "pointer": "document" },
+      "mode": "manual",
+      "testedBy": { "@type": "Agent", "name": "manual-check", "type": "Human", "version": "1.0.0" },
+      "date": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "@context": "http://www.w3.org/ns/earl#",
+      "@type": "Assertion",
+      "assertionId": "urn:uuid:44444444-4444-4444-8444-444444444444",
+      "subject": { "@type": "TestSubject", "title": "Page: /fixture", "url": "https://example.ch/" },
+      "test": { "@type": "TestCriterion", "title": "1.4.3", "wcagCriterion": "1.4.3" },
+      "result": { "@type": "Result", "outcome": "failed", "description": "low contrast", "pointer": "#submit" },
+      "mode": "automatic",
+      "testedBy": { "@type": "Agent", "name": "axe-core", "type": "Software", "version": "4.10.0" },
+      "date": "2026-12-07T00:00:00.000Z"
+    }
+  ]
+}

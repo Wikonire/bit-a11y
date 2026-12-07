@@ -77,7 +77,7 @@ Applicable laws by organization type:
 - **Kanton**: Kantonale Behindertengleichstellungsgesetze
 - **Gemeinde**: Kantonale Gesetze
 - **Öffentlich**: BehiG Art. 13, Beschaffungsrecht
-- **Privat**: Nur bei öffentlichen Aufträgen
+- **Private**: only for public contracts
 
 ## Payment Policy (Ethically Binding)
 

@@ -12,7 +12,8 @@ import type {
   DoDChecklist,
   TierCoverage,
 } from './types.js';
-import { getTierCoverage, getCriterion } from './wcag-mapping.js';
+import { getTierCoverage, getCriterion, getPersonaCriteria } from './wcag-mapping.js';
+import { DEFAULT_PERSONAS, DEFAULT_WCAG_LEVEL } from './types.js';
 
 interface ACDefinition {
   id: string;
@@ -123,7 +124,8 @@ export const AC_DEFINITIONS: ACDefinition[] = [
 ];
 
 export async function extendStory(input: StoryInput): Promise<ExtendedStory> {
-  const { personas = [], wcagLevel = '2.2 AA' } = input;
+  const { personas = DEFAULT_PERSONAS, wcagLevel = DEFAULT_WCAG_LEVEL } = input;
+  const appliedInput: StoryInput = { ...input, personas, wcagLevel };
 
   // Select ACs based on personas and wcagLevel
   const selectedACs = selectACs(personas, wcagLevel);
@@ -165,7 +167,7 @@ export async function extendStory(input: StoryInput): Promise<ExtendedStory> {
   };
 
   return {
-    story: input,
+    story: appliedInput,
     accessibilityACs,
     wcagMapping,
     threeTierPlan,
@@ -176,26 +178,15 @@ export async function extendStory(input: StoryInput): Promise<ExtendedStory> {
 function selectACs(personas: string[], wcagLevel: string): ACDefinition[] {
   const personaCriteria = getPersonaCriteria(personas);
   return AC_DEFINITIONS.filter(def => {
-    // Filter by WCAG level (2.1 AA vs 2.2 AA)
-    if (wcagLevel === '2.1 AA') {
-      // All current ACs are valid for 2.1 AA
+    // Filter by WCAG level (eCH-0059 V3 / WCAG 2.2 AA)
+    if (wcagLevel === 'ech0059-v3') {
+      // All current ACs are valid for eCH-0059 V3 (WCAG 2.1 AA)
     }
     // Match persona needs
     return def.wcagCriteria.some(c => personaCriteria.includes(c)) || personas.length === 0;
   });
 }
 
-function getPersonaCriteria(personas: string[]): string[] {
-  const personaMap: Record<string, string[]> = {
-    screen_reader_user: ['1.1.1', '1.3.1', '2.4.1', '2.4.3', '2.4.4', '2.4.6', '3.3.1', '3.3.2', '4.1.2', '4.1.3'],
-    keyboard_only_user: ['2.1.1', '2.1.2', '2.4.1', '2.4.3', '2.4.7'],
-    low_vision_user: ['1.4.3', '1.4.4', '1.4.10', '1.4.11', '2.4.7'],
-    cognitive_disability_user: ['3.2.1', '3.2.2', '3.3.1', '3.3.2', '3.3.3', '3.3.4'],
-    motor_impairment_user: ['2.1.1', '2.1.2', '2.5.1', '2.5.2', '2.5.7', '2.5.8'],
-    deaf_hoh_user: ['1.2.1', '1.2.2', '1.2.4', '1.2.5']
-  };
-  return personas.flatMap(p => personaMap[p] ?? []);
-}
 
 function computeTierCoverage(criteria: string[]): TierCoverage {
   const coverage = criteria.map(getTierCoverage);

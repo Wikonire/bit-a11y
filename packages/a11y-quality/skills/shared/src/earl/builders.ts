@@ -11,6 +11,7 @@ import type {
   EARLResult,
   EARLAgent,
   EARLOutcome,
+  TestCoverageType,
   TestRun,
 } from './types.js';
 import { randomUUID } from 'crypto';
@@ -261,17 +262,22 @@ export function createCoverageMatrix(
     });
   });
 
-  const entries = wcagBaseline.map((criterion) => ({
-    wcagCriterion: criterion,
-    title: criterion,
-    level: 'AA' as const,
-    coverage: testedCriteria.has(criterion) ? ('automatic' as const) : ('untested' as const),
-    automaticTools: testedCriteria.has(criterion) ? ['axe-core'] : undefined,
-  }));
+  const entries = wcagBaseline.map((criterion) => {
+    const testTypes = testedCriteria.has(criterion) ? ['automatic' as TestCoverageType] : [];
+    return {
+      wcagCriterion: criterion,
+      title: criterion,
+      level: 'AA' as const,
+      testTypes,
+      automaticTools: testedCriteria.has(criterion) ? ['axe-core'] : undefined,
+    };
+  });
 
   const byCoverage = entries.reduce(
     (acc, entry) => {
-      acc[entry.coverage] = (acc[entry.coverage] || 0) + 1;
+      for (const type of entry.testTypes) {
+        acc[type] = (acc[type] || 0) + 1;
+      }
       return acc;
     },
     {} as Record<string, number>
@@ -280,7 +286,9 @@ export function createCoverageMatrix(
   const byLevel = entries.reduce(
     (acc, entry) => {
       const levelObj = acc[entry.level] ?? (acc[entry.level] = {} as Record<string, number>);
-      levelObj[entry.coverage] = (levelObj[entry.coverage] || 0) + 1;
+      for (const type of entry.testTypes) {
+        levelObj[type] = (levelObj[type] || 0) + 1;
+      }
       return acc;
     },
     {} as Record<string, Record<string, number>>

@@ -89,7 +89,7 @@ export class AccessibleStoryWriter {
 export const skillDefinition = {
   name: 'accessible-story-writer',
   version: '0.1.0',
-  description: 'Embed accessibility into user stories from the start (shift-left). Extends, reviews, fixes, and validates stories for WCAG 2.2 AA compliance with Three-Tier test coverage.',
+  description: 'Embed accessibility into user stories from the start (shift-left). Extends, reviews, fixes, and validates stories for the eCH-0059 V3 profile (default) or WCAG 2.2 AA with Three-Tier test coverage.',
   tools: [
     {
       name: 'extend_story',
@@ -100,10 +100,10 @@ export const skillDefinition = {
           story: { type: 'string', description: 'Raw story markdown/text' },
           personas: { 
             type: 'array', 
-            items: { type: 'string', enum: ['screen_reader_user', 'keyboard_only_user', 'low_vision_user', 'cognitive_disability_user', 'motor_impairment_user', 'deaf_hoh_user'] },
-            description: 'Target disability personas'
+            items: { type: 'string', enum: ['screen_reader_navigation', 'keyboard_navigation', 'zoom_reflow', 'high_contrast', 'reduced_motion', 'voice_control', 'switch_control', 'cognitive_load', 'captions_transcripts', 'color_independent'] },
+            description: 'Target Bedarfsgruppen (bedarfsorientiert, nicht nach Behinderung; Default: alle 10 Gruppen)'
           },
-          wcagLevel: { type: 'string', enum: ['2.1 AA', '2.2 AA'], default: '2.2 AA' },
+          wcagLevel: { type: 'string', enum: ['ech0059-v3', 'wcag22-aa'], default: 'ech0059-v3' },
           projectContext: { type: 'string', description: 'e.g., BIT/FOITT, Oblique components' },
           existingACs: { type: 'array', description: 'Existing acceptance criteria' }
         },
@@ -118,7 +118,7 @@ export const skillDefinition = {
         properties: {
           story: { type: 'string' },
           personas: { type: 'array', items: { type: 'string' } },
-          wcagLevel: { type: 'string', enum: ['2.1 AA', '2.2 AA'] },
+          wcagLevel: { type: 'string', enum: ['ech0059-v3', 'wcag22-aa'] },
           projectContext: { type: 'string' },
           existingACs: { type: 'array' }
         },
@@ -133,7 +133,7 @@ export const skillDefinition = {
         properties: {
           story: { type: 'string' },
           personas: { type: 'array', items: { type: 'string' } },
-          wcagLevel: { type: 'string', enum: ['2.1 AA', '2.2 AA'] },
+          wcagLevel: { type: 'string', enum: ['ech0059-v3', 'wcag22-aa'] },
           projectContext: { type: 'string' },
           existingACs: { type: 'array' }
         },

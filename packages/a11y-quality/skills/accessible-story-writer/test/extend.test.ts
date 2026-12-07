@@ -9,8 +9,8 @@ import { StoryInput } from '../src/types.js';
 describe('extendStory', () => {
   const baseInput: StoryInput = {
     story: `# Story: Contact Form\n**As a** user\n**I want** to submit a contact form\n**So that** I can request support\n\n## Acceptance Criteria\n- Form has name, email, subject, message fields\n- Submit button sends data\n- Success message shown`,
-    personas: ['screen_reader_user', 'keyboard_only_user'],
-    wcagLevel: '2.2 AA',
+    personas: ['screen_reader_navigation', 'keyboard_navigation'],
+    wcagLevel: 'wcag22-aa',
     projectContext: 'BIT/FOITT, Oblique components'
   };
 
@@ -96,7 +96,7 @@ describe('extendStory', () => {
   it('should handle keyboard-only persona', async () => {
     const input: StoryInput = {
       ...baseInput,
-      personas: ['keyboard_only_user']
+      personas: ['keyboard_navigation']
     };
     
     const result = await extendStory(input);
@@ -109,7 +109,7 @@ describe('extendStory', () => {
   it('should handle low vision persona', async () => {
     const input: StoryInput = {
       ...baseInput,
-      personas: ['low_vision_user']
+      personas: ['zoom_reflow']
     };
     
     const result = await extendStory(input);

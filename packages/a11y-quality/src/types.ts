@@ -25,6 +25,8 @@ import type {
   TestCoverageType,
   CoverageEntry,
   CoverageMatrix,
+  DiffChange,
+  DiffResult,
 } from '@bit-a11y/a11y-quality-shared';
 
 // Re-export for consumers of this package
@@ -46,6 +48,8 @@ export type {
   TestCoverageType,
   CoverageEntry,
   CoverageMatrix,
+  DiffChange,
+  DiffResult,
 };
 
 export interface ACTRule {
@@ -75,28 +79,7 @@ export interface SuppressionEntry {
   reviewDate?: string;
 }
 
-// ============================================
-// Diff & Comparison Types
-// ============================================
-
-export interface DiffResult {
-  runId1: string;
-  runId2: string;
-  comparedAt: string;
-  newFailures: EARLAssertion[];
-  fixedFailures: EARLAssertion[];
-  newPasses: EARLAssertion[];
-  regressions: EARLAssertion[];
-  flaky: EARLAssertion[];                  // Changed outcome between runs
-  summary: {
-    totalBefore: number;
-    totalAfter: number;
-    passedBefore: number;
-    passedAfter: number;
-    failedBefore: number;
-    failedAfter: number;
-  };
-}
+// Diff & Comparison Types (moved to @bit-a11y/a11y-quality-shared, re-exported here)
 
 // ============================================
 // Fact-Check Types

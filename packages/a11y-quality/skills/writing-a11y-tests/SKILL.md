@@ -192,20 +192,20 @@ test.describe('Newsletter Signup Journey', () => {
 
 ---
 
-## Abhängigkeiten
+## Dependencies
 
 | Package | Zweck |
 |---------|-------|
 | `@playwright/test` | Test-Framework |
 | `@axe-core/playwright` | axe-core Integration |
-| `@guidepup/virtual-screen-reader` | VSR für Unit-Tests |
+| `@guidepup/virtual-screen-reader` | VSR for unit tests |
 | `@bit-a11y/a11y-quality` | EARL Recording, WCAG Criteria |
 
 ---
 
 ## Referenzen
 
-- [WCAG Map](../references/wcag-map.md) – Kriterien zu Tools Mapping
+- [WCAG Map](../references/wcag-map.md) – criteria to tools mapping
 - [Methodology](../references/methodology.md) – Drei-Ebenen-Modell, EARL, Fact-Check
 - [Limits](../references/limits.md) – Statistische Grenzen, VSR Limitationen
 
@@ -213,8 +213,8 @@ test.describe('Newsletter Signup Journey', () => {
 
 ## Grenzen (wichtig!)
 
-> **Virtual Screen Reader ist eine Simulation.** Es gibt keine Spezifikation für Screenreader-Ausgaben. VSR nur als schneller Unit-Test nutzen, **nie als Nachweis für echte Screenreader**.
+> **Virtual screen reader is a simulation.** There is no specification for screenreader output. Use VSR only as a fast unit test, **never as proof for real screenreaders**.
 
-> **ARIA-Snapshots frieren Fehler ein.** Ersten Snapshot erst nach manueller Prüfung freigeben.
+> **ARIA snapshots freeze errors in.** Release the first snapshot only after manual review.
 
-> **Bestanden ≠ Konform.** Ein bestandener ACT-Test bedeutet nur, dass keine Verstöße gefunden wurden. Das Kriterium kann trotzdem verletzt sein.
+> **Passed ≠ conformant.** A passed ACT test only means no violations were found. The criterion may still be violated.

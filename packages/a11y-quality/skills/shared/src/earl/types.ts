@@ -31,6 +31,8 @@ export interface EARLTestCriterion {
   description?: string;
   wcagCriterion?: string;                 // e.g., "1.4.3"
   actRule?: string;                       // e.g., "axe-core:color-contrast"
+  /** e.g., 'ech0059-v3' | 'wcag22-aa'. Part of the diff comparison key. */
+  profile?: string;
 }
 
 export interface EARLResult {
@@ -40,6 +42,8 @@ export interface EARLResult {
   pointer?: string;                       // CSS/XPath selector
   info?: string[];
   confidence?: number;                    // 0-1
+  /** Not part of the comparison key. Compared as an attribute. */
+  severity?: 'critical' | 'high' | 'medium' | 'low' | 'info';
 }
 
 export interface EARLAgent {
@@ -95,7 +99,10 @@ export interface CoverageEntry {
   wcagCriterion: string;                   // e.g., "1.4.3"
   title: string;
   level: 'A' | 'AA' | 'AAA';
-  coverage: TestCoverageType;
+  /** All applicable test types for this criterion. Union, no ranking. */
+  testTypes: TestCoverageType[];
+  /** EARL assertion IDs supporting this coverage. */
+  evidence?: string[];
   automaticTools?: string[];               // e.g., ["axe-core", "playwright"]
   screenreaderCombos?: ScreenreaderConfig[];
   manualScriptId?: string;
@@ -105,7 +112,38 @@ export interface CoverageEntry {
 export interface CoverageMatrix {
   generatedAt: string;
   totalCriteria: number;
+  // Count of criteria where testTypes includes the type (sums can exceed totalCriteria)
   byCoverage: Record<TestCoverageType, number>;
   byLevel: Record<'A' | 'AA' | 'AAA', Record<TestCoverageType, number>>;
   entries: CoverageEntry[];
+}
+export interface DiffChange {
+  /** Deterministic key of the finding (tool|rule|criterion|location|profile). */
+  key: string;
+  before: EARLAssertion;
+  after: EARLAssertion;
+  /** What changed: severity, or other attributes with identical outcome. */
+  change: 'severity' | 'attributes';
+}
+
+export interface DiffResult {
+  runId1: string;
+  runId2: string;
+  comparedAt: string;
+  newFailures: EARLAssertion[];
+  fixedFailures: EARLAssertion[];
+  newPasses: EARLAssertion[];
+  regressions: EARLAssertion[];
+  flaky: EARLAssertion[];                  // Outcome changed in an undefined way
+  /** Same key, same outcome, different severity or attributes. */
+  changed: DiffChange[];
+  summary: {
+    totalBefore: number;
+    totalAfter: number;
+    passedBefore: number;
+    passedAfter: number;
+    failedBefore: number;
+    failedAfter: number;
+    changed: number;
+  };
 }

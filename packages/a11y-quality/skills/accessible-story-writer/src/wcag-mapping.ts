@@ -258,14 +258,21 @@ export function filterByPrinciple(principle: WCAGCriterionRef['principle']): WCA
   return WCAG_CRITERIA.filter(c => c.principle === principle);
 }
 
+// Bedarfsgruppen -> WCAG-Kriterien.
+// Bedarfsorientiert, nicht nach Behinderung (SKILL_CAPABILITY_CARDS.md, B2-Regel).
+// Projektentscheidung; kein Standard. Unbekannte Gruppen liefern keine Kriterien.
 export function getPersonaCriteria(personas: string[]): string[] {
   const personaMap: Record<string, string[]> = {
-    screen_reader_user: ['1.1.1', '1.3.1', '2.4.1', '2.4.3', '2.4.4', '2.4.6', '3.3.1', '3.3.2', '4.1.2', '4.1.3'],
-    keyboard_only_user: ['2.1.1', '2.1.2', '2.4.1', '2.4.3', '2.4.7'],
-    low_vision_user: ['1.4.3', '1.4.4', '1.4.10', '1.4.11', '2.4.7'],
-    cognitive_disability_user: ['3.2.1', '3.2.2', '3.3.1', '3.3.2', '3.3.3', '3.3.4'],
-    motor_impairment_user: ['2.1.1', '2.1.2', '2.5.1', '2.5.2', '2.5.7', '2.5.8'],
-    deaf_hoh_user: ['1.2.1', '1.2.2', '1.2.4', '1.2.5']
+    screen_reader_navigation: ['1.1.1', '1.3.1', '2.4.1', '2.4.3', '2.4.4', '2.4.6', '3.3.1', '3.3.2', '4.1.2', '4.1.3'],
+    keyboard_navigation: ['2.1.1', '2.1.2', '2.4.1', '2.4.3', '2.4.7'],
+    zoom_reflow: ['1.4.4', '1.4.10', '1.4.12', '2.4.3', '2.4.7'],
+    high_contrast: ['1.4.3', '1.4.11'],
+    reduced_motion: ['2.2.2', '2.3.3'],
+    voice_control: ['2.1.1', '2.5.3', '4.1.2'],
+    switch_control: ['2.1.1', '2.1.2', '2.1.4', '2.4.3'],
+    cognitive_load: ['3.2.1', '3.2.2', '3.3.1', '3.3.2', '3.3.3', '3.3.4'],
+    captions_transcripts: ['1.2.1', '1.2.2', '1.2.4', '1.2.5'],
+    color_independent: ['1.4.1'],
   };
   return personas.flatMap(p => personaMap[p] ?? []);
 }

@@ -106,7 +106,7 @@ spokenPhraseLog:
 ```typescript
 interface SRCheckInput {
   urls: string[];                    // Zu testende URLs
-  selectors: string[];               // Zu prüfende Elemente
+  selectors: string[];               // elements to check
   matrix?: SRMatrixConfig;           // Optional: custom matrix
   baselineDir?: string;              // Baseline-Verzeichnis
 }
@@ -126,7 +126,7 @@ interface SRMatrixConfig {
 |-------|--------|
 | `sr-results/<sr>-<os>-<browser>-<timestamp>.json` | Rohes `spokenPhraseLog` + Metadaten |
 | `sr-snapshots/<selector>-<sr>-<version>.yml` | Baseline Snapshots |
-| `sr-diff-<timestamp>.md` | Diff-Report (neue/geänderte/entfernte Ansagen) |
+| `sr-diff-<timestamp>.md` | Diff report (new/changed/removed announcements) |
 | `earl-reports/earl-sr-<runId>.json` | EARL Report mit `mode: "screenreader"` |
 | `apg-support-check-<timestamp>.json` | APG Support Table Abgleich |
 
@@ -142,7 +142,7 @@ interface SRMatrixConfig {
 ### 🔴 Regression: button.primary
 **Baseline:** "Absenden, Button"
 **Current:**  "Button, Absenden"
-**Change:**   Wortreihenfolge geändert
+**Change:**   word order changed
 **Impact:**   Rolle/Name/Zustand identisch – **OK** (nur Formulierung)
 
 ### 🟢 Fixed: nav.main a[href="/login"]
@@ -152,19 +152,19 @@ interface SRMatrixConfig {
 **Status:**   Erwartete Änderung nach APG Pattern
 
 ### 🟡 New: dialog.confirm
-**Element:**  Neuer Bestätigungsdialog
+**Element:**  New confirmation dialog
 **Spoken:**   "Bestätigen, Dialog, Schließen Button, Bestätigen Button"
 **Status:**   Neu – Baseline erstellen nach Review
 ```
 
 ---
 
-## Abhängigkeiten
+## Dependencies
 
 | Package | Zweck |
 |---------|-------|
 | `@guidepup/playwright` | `voiceOverTest`, `nvdaTest` fixtures |
-| `@guidepup/setup` | GitHub Action für CI-Setup |
+| `@guidepup/setup` | GitHub Action for CI setup |
 | `playwright` | Browser-Automatisierung |
 | `@bit-a11y/a11y-quality` | EARL, WCAG Criteria, APG Tables |
 
@@ -209,10 +209,10 @@ jobs:
 
 ## TCC/SIP auf macOS (Wichtig!)
 
-> Guidepup benötigt Zugriff auf macOS Datenschutzdatenbank (TCC).
-> Bei SIP (System Integrity Protection) kann Automatisierung unzuverlässig werden.
-> **CI-Check:** `guidepup/setup-action` warnt, wenn TCC nicht konfigurierbar.
-> **Workaround:** `tccutil reset ScreenCapture` in CI, oder dedizierte macOS-Runner mit vorbereitetem Profil.
+> Guidepup needs access to the macOS privacy database (TCC).
+> With SIP (system integrity protection) automation may become unreliable.
+> **CI check:** `guidepup/setup-action` warns when TCC cannot be configured.
+> **Workaround:** `tccutil reset ScreenCapture` in CI, or dedicated macOS runners with a prepared profile.
 
 ---
 
@@ -230,6 +230,6 @@ jobs:
 
 > **Nur NVDA + VoiceOver (macOS).** JAWS, TalkBack, VoiceOver iOS **nicht** automatisierbar – erfordern manuelle Tests.
 
-> **Kein exakter Wortlaut normativ.** APG Support Tables schreiben bewusst keine exakte Formulierung vor. Prüfen: **Rolle, Name, Zustand**.
+> **No exact wording is normative.** APG support tables deliberately do not mandate exact phrasing. Check: **role, name, state**.
 
-> **SR-Versionen ändern Ansagen.** Ein Versionswechsel kann Snapshot ändern ohne Code-Änderung. **Version in Metadaten speichern**, Baseline erst nach Review freigeben.
+> **SR versions change announcements.** A version change can change the snapshot without code changes. **Store the version in the metadata**, release the baseline only after review.

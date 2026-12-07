@@ -9,8 +9,8 @@ import { StoryInput, AcceptanceCriterion } from '../src/types.js';
 describe('reviewStory', () => {
   const baseInput: StoryInput = {
     story: `# Story: Contact Form\n**As a** user\n**I want** to submit a contact form\n**So that** I can request support\n\n## Acceptance Criteria\n- Form has name, email, subject, message fields\n- Submit button sends data\n- Success message shown`,
-    personas: ['screen_reader_user', 'keyboard_only_user', 'low_vision_user'],
-    wcagLevel: '2.2 AA',
+    personas: ['screen_reader_navigation', 'keyboard_navigation', 'zoom_reflow'],
+    wcagLevel: 'wcag22-aa',
     existingACs: [
       {
         id: 'AC-1',

@@ -1,6 +1,6 @@
 # AGENT_STATE.md — Projektstand @bit-a11y/a11y-quality
 
-> **Letzte Aktualisierung**: 2026-12-06  
+> **Letzte Aktualisierung**: 2026-12-07  
 > **Kontext**: Frontend CoP Project — [FECOP-19](https://jira.bit.admin.ch/browse/FECOP-19)
 
 ---
@@ -8,9 +8,9 @@
 ## 1. Kernprinzipien (unverhandelbar)
 
 - **Accessibility First**: Default = screenreader-accessible. Icon-friendly nur Opt-in (`--icon-friendly`).
-- **Deterministisch**: Jede Rechtsaussage mit Quelle, Paragraph, Datum.
-- **EARL 1.0 JSON-LD** = Single Source of Truth für Testergebnisse.
-- **Human Testing Pflicht**: Automatisierung ersetzt **nie** manuelle Tests mit bezahlten behinderten Expert*innen.
+- **Deterministic**: every legal statement with source, paragraph, date.
+- **EARL 1.0 JSON-LD** = single source of truth for test results.
+- **Human testing mandatory**: automation **never** replaces manual tests with paid disabled experts.
 - **Three-Tier Model**:
   - Tier 1: Automatisiert (axe/Playwright) — jeder Commit (CI)
   - Tier 2: Automatisierter Screenreader (Guidepup: NVDA/VoiceOver/Orca) — nightly
@@ -18,7 +18,7 @@
   - Tier 3b: Bezahlte behinderte Expert*innen — pro Feature/Release (abnahmekritisch, im DoD definiert)
 - **Fact-Check Enforcement**: `fact-check.ts` validiert jede Behauptung gegen EARL-Daten.
 - **Relevanzmodell**: `profil` | `projekt` (mit `grundlage`) | `freiwillig` — im Bericht getrennt, kein `wcag22-aaa`.
-- **Entwürfe, Belege, Annahmen** sind als solche zu kennzeichnen.
+- **Drafts, evidence, assumptions** must be marked as such.
 
 ---
 
@@ -26,57 +26,57 @@
 
 | Profil | Kriterien | Rechtlicher Status | WCAG-Version |
 |--------|-----------|-------------------|--------------|
-| `ech0059-v3` | **50** (WCAG 2.1 AA) | **Pflicht** (Bundesverwaltung) — Kantone/Gemeinden ungeprüft | WCAG 2.1 AA |
-| `wcag22-aa` | **55** (WCAG 2.2 AA) | **Freiwillig** (über eCH-0059 V3 hinaus) | WCAG 2.2 AA |
+| `ech0059-v3` | **50** (WCAG 2.1 AA) | **Mandatory** (Federal administration) — cantons/municipalities unverified | WCAG 2.1 AA |
+| `wcag22-aa` | **55** (WCAG 2.2 AA) | **Voluntary** (beyond eCH-0059 V3) | WCAG 2.2 AA |
 
-> **Hinweis**: WCAG 2.2 entfernt 4.1.1 (Parsing). eCH-0059 V3 referenziert WCAG 2.1 AA (50 Kriterien, **inkl. 4.1.1**). WCAG 2.2 AA fügt 6 neue A/AA-Kriterien hinzu (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8) → **55 aktiv (31 A + 24 AA + 0 AAA)**. **Keine "57 criteria" mehr verwenden.**
+> **Note**: WCAG 2.2 removes 4.1.1 (Parsing). eCH-0059 V3 references WCAG 2.1 AA (50 criteria, **incl. 4.1.1**). WCAG 2.2 AA adds 6 new A/AA criteria (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8) → **55 active (31 A + 24 AA + 0 AAA)**. **Never use “57 criteria” again.**
 >
-> **Asserts (Eval)**: `getCriteriaByProfile('wcag22-aa')` → 55 (31 A, 24 AA, 0 AAA); `getCriteriaByProfile('ech0059-v3')` → 50 (inkl. 4.1.1).
+> **Asserts (eval)**: `getCriteriaByProfile('wcag22-aa')` → 55 (31 A, 24 AA, 0 AAA); `getCriteriaByProfile('ech0059-v3')` → 50 (incl. 4.1.1).
 
 ---
 
-## 3. Architektur: 11 MCP Skills (alle nicht abgenommen)
+## 3. Architecture: 11 MCP skills (none accepted yet)
 
 | # | Skill | Zweck | Status |
 |---|-------|-------|--------|
-| 1 | `writing-a11y-tests` | Tests aus Komponenten/Journeys generieren | nicht abgenommen |
-| 2 | `checking-screen-reader-support` | Echter SR-Regressionstest (NVDA/VO/Orca via Guidepup) | nicht abgenommen |
-| 3 | `writing-manual-sr-scripts` | Mensch-ausführbare SR-Testskripte | nicht abgenommen |
-| 4 | `recording-a11y-results` | EARL-Erstellung, Merge, Coverage, Suppressions | nicht abgenommen |
-| 5 | `explaining-a11y-results` | Faktgeprüfte Erklärungen aus EARL | nicht abgenommen |
-| 6 | `validating-a11y-output` | 12 Validierungsregeln (ALL CAPS, Klammern, Emoji, etc.) | nicht abgenommen |
-| 7 | `advising-a11y-obligations` | Rechtliche Pflichten via Fedlex (BehiG, W013, kantonal) | nicht abgenommen |
-| 8 | `auditing-accessibility` | Orchestriert volle Audits (8 Phasen) | nicht abgenommen |
-| 9 | `fetching-wcag-source` | Holt/verifiziert WCAG-Quelle von w3c/wcag | nicht abgenommen |
-| 10 | `accessible-story-writer` | Barrierefreie User Stories schreiben/prüfen | nicht abgenommen |
-| 11 | `accessible-cli-output` | Erzwingt screenreader-zugängliche CLI-Ausgabe | nicht abgenommen |
+| 1 | `writing-a11y-tests` | Generate tests from components/journeys | not accepted |
+| 2 | `checking-screen-reader-support` | Real SR regression test (NVDA/VO/Orca via Guidepup) | not accepted |
+| 3 | `writing-manual-sr-scripts` | Human-executable SR test scripts | not accepted |
+| 4 | `recording-a11y-results` | EARL creation, merge, coverage, suppressions | not accepted |
+| 5 | `explaining-a11y-results` | Fact-checked explanations from EARL | not accepted |
+| 6 | `validating-a11y-output` | 12 validation rules (ALL CAPS, brackets, emoji, etc.) | not accepted |
+| 7 | `advising-a11y-obligations` | Legal obligations via Fedlex (BehiG, W013, cantonal) | not accepted |
+| 8 | `auditing-accessibility` | Orchestrates full audits (8 phases) | not accepted |
+| 9 | `fetching-wcag-source` | Fetches/verifies the WCAG source from w3c/wcag | not accepted |
+| 10 | `accessible-story-writer` | Write/review accessible user stories | not accepted |
+| 11 | `accessible-cli-output` | Enforces screenreader-accessible CLI output | not accepted |
 
 ---
 
 ## 4. K-04: `deriveTestNeeds()` Shared Library — **BESTANDEN**
 
 ### Umsetzung
-- `shared/src/wcag/derive-test-needs.ts` — wird von B1 (`analyze_component`) und B5 (`generateFromCode`) genutzt
+- `shared/src/wcag/derive-test-needs.ts` — used by B1 (`analyze_component`) and B5 (`generateFromCode`)
 - B1: `skills/writing-a11y-tests/src/b1-analyze.ts`
 - B5: `skills/writing-a11y-tests/src/b5-generate.ts`
-- ESLint `no-restricted-imports` erzwingt Unabhängigkeit (B1↔B5, Shared→Main-Package)
+- ESLint `no-restricted-imports` enforces independence (B1↔B5, shared→main package)
 
-### Q-08: Zitate wörtlich + URL
-- Alle 6 Fixtures (`button/heading/nav × ech0059-v3/wcag22-aa`) haben `quelle`-Feld mit **exakter W3C-URL + wörtlichem Test-Rules-Zitat** oder `"ungeprüft"`
+### Q-08: quotes verbatim + URL
+- All 6 fixtures (`button/heading/nav × ech0059-v3/wcag22-aa`) have a `quelle` field with **exact W3C URL + verbatim test rules quote** or `"unverified"`
 - 2.4.3: `screenreader` entfernt (Understanding-Seite nennt keinen SR-Test)
 - 2.4.3-Zitat korrigiert: `"The focus order may not..."` (nicht `"Focus order may not..."`)
 
 ### Eval
-- Testdatei: `skills/shared/test/derive-test-needs.test.ts` (**.test.ts**, nicht .eval.ts)
-- 6 Tests grün (Button/Heading/Nav × 2 Profile)
+- Test file: `skills/shared/test/derive-test-needs.test.ts` (**.test.ts**, not .eval.ts)
+- 6 tests green (button/heading/nav × 2 profiles)
 
 ### Exit 134 behoben
-- `pool: 'forks'` in allen `vitest.config.ts` (alle 11 Skills)
-- `npm test` → Exit 0, 104 Tests grün
+- `pool: 'forks'` in all `vitest.config.ts` (all 11 skills)
+- `npm test` → exit 0, 104 tests green
 
 ### Import-Restrictions (CI-Befehle lokal verifiziert)
 ```bash
-# writing-a11y-tests: B1→B5 und B5→B1 blockiert
+# writing-a11y-tests: B1→B5 and B5→B1 blocked
 npx eslint --no-eslintrc -c .eslintrc.imports.json skills/writing-a11y-tests/src  # sauber
 
 # shared: Import aus @bit-a11y/a11y-quality blockiert
@@ -86,7 +86,7 @@ npx eslint --no-eslintrc -c .eslintrc.imports.json skills/shared/src  # sauber
 npx eslint --no-eslintrc -c .eslintrc.imports.json skills/fetching-wcag-source/src  # sauber
 ```
 
-**Verstösse schlagen fehl (Exit 1):**
+**Violations fail (exit 1):**
 - B1 importiert B5 → Fehler
 - B5 importiert B1 → Fehler
 - Shared importiert Main-Package → Fehler
@@ -94,18 +94,18 @@ npx eslint --no-eslintrc -c .eslintrc.imports.json skills/fetching-wcag-source/s
 
 ---
 
-## 5. Rechtliche Referenzen (korrigiert, mit Zitatspflicht)
+## 5. Legal references (corrected, with citation duty)
 
 | Gesetz/Standard | Referenz | Status |
 |-----------------|----------|--------|
-| BehiG Art. 14 Abs. 2 | SR 151.3 | SR-Nummer geprüft, Wortlaut ungeprüft |
-| BehiV Art. 10 | SR 151.31 | SR-Nummer geprüft, Wortlaut ungeprüft |
-| EMBAG Art. 3 Abs. 4 | SR 172.019 | SR-Nummer geprüft, Wortlaut ungeprüft |
-| W013 v1.0 (11.12.2025) | — | **UNGEPRÜFT** (11.12.2025 laut Folien der Bundeskanzlei, ungeprüft) |
+| BehiG Art. 14 Abs. 2 | SR 151.3 | SR number verified, wording unverified |
+| BehiV Art. 10 | SR 151.31 | SR number verified, wording unverified |
+| EMBAG Art. 3 Abs. 4 | SR 172.019 | SR number verified, wording unverified |
+| W013 v1.0 (11.12.2025) | — | **UNVERIFIED** (11.12.2025 per Federal Chancellery slides, unverified) |
 | DigiV | SR 172.019.1 | **UNGEPRÜFT** |
 | Kantonsgesetze | Diverse | **UNGEPRÜFT** |
 
-> **Regel**: Jede Rechtsaussage muss Quelle, Paragraph, Datum haben. Ungeprüft = "ungeprüft" kennzeichnen.
+> **Rule**: every legal statement must have source, paragraph, date. Unverified = mark as “unverified”.
 
 ---
 
@@ -141,102 +141,108 @@ npx tsx scripts/fact-check.ts
 
 ---
 
-## 8. Offene Punkte / Nächste Schritte
+## 8. Open points / next steps
 
 | ID | Thema | Status |
 |----|-------|--------|
-| B11 | `advising-a11y-obligations` dataQuality in ObligationResult | **OFFEN** (siehe Details unten) |
-| K-04b | B5 `generateFromCode` Eval ohne `testbedarf.json` | Offenes Paket |
-| Skill 9 | `fetching-wcag-source`: Versions-Vorprüfung Mock-Aufrufzähler 0 belegen, Mock-Fallback entfernen, Testzahlen aus vitest JSON | OFFEN |
-| Skill 10 | `accessible-cli-output` mit `validating-a11y-output` verbinden + auf alle CLI-Skripte anwenden | In Progress |
-| Subagent `a11y-auditor` | End-to-End-Automatisierung | Geplant |
-| Integration Tests | ACT Test Cases + Seeded Error Pages | Geplant |
-| CI/CD Pipeline | Three-Tier Automation (GitHub Actions) | **VORBEREITET** (Workflows in `.github/workflows/`, aber NICHT AKTIV — kein Remote) |
-| CONTRIBUTING.md | Contribution Guidelines mit CoC 2.1 | Geplant |
-| Paket A1 | `verify-quotes.ts` URL-Pfad fix + Offline-Evals | **ERLEDIGT** (2026-12-05) |
-| Paket A2 | `status-report.ts` (vitest JSON → STATUS.md mit Requirement-ID-Mapping) | **ERLEDIGT** (2026-12-05) |
+| B11 | `advising-a11y-obligations` dataQuality in ObligationResult | **OPEN** — commits ceca947/9ef8acf delivered field and tests, review pending |
+| K-04b | B5 `generateFromCode` eval without `testbedarf.json` | Open package |
+| Skill 9 | `fetching-wcag-source`: prove version pre-check with mock call counter 0, remove mock fallback, read test numbers from vitest JSON | OPEN |
+| K-06 | B9 without ranking: `testTypes: string[]` instead of `coverage: TestCoverageType` | **DONE** (2026-12-07) |
+| K-07 | B8 key rule+SC+location+profile, severity→`changed` | **DONE** (2026-12-07) |
+| K-08 | B2 Default `ech0059-v3` + 10 Bedarfsgruppen (nicht 6 Disability-Personas) | **FERTIG** (2026-12-07) |
+| K-10 | B4 baseline `.sr-protokoll.json` (JSON), `orcaTest` via guidepup | **DONE** (2026-12-07) |
+| K-11 | B7 JAWS eval added (profiles existed) | **DONE** (2026-12-07) |
+| K-12 | B12 PAC contract verified (no PAC as tool in EARL) | **VERIFIED** (2026-12-07) |
+| Skill 10 | `accessible-cli-output` connect with `validating-a11y-output` + apply to all CLI scripts | In progress |
+| Subagent `a11y-auditor` | End-to-end automation | Planned |
+| Integration tests | ACT test cases + seeded error pages | Planned |
+| CI/CD pipeline | Three-tier automation (GitHub Actions) | **PREPARED** (workflows in `.github/workflows/`, but NOT ACTIVE — no remote) |
+| CONTRIBUTING.md | Contribution guidelines with CoC 2.1 | Planned |
+| Package A1 | `verify-quotes.ts` URL path fix + offline evals | **DONE** (2026-12-05) |
+| Package A2 | `status-report.ts` (vitest JSON → STATUS.md with requirement ID mapping) | **DONE** (2026-12-05) |
 | Paket A3 | `protected-paths.txt` + `check-protected.ts` + pre-commit Hook | **ERLEDIGT** (2026-12-05), CI-Workflows **VORBEREITET, NICHT AKTIV** |
 
-### B11: dataQuality in ObligationResult (OFFEN)
+### B11: dataQuality in ObligationResult (OPEN)
 
 | Aufgabe | Beschreibung | Status |
 |---------|--------------|--------|
-| a) | Typ `privat` ergibt **nicht** `no-laws-found`, für Private, die Dienstleistungen öffentlich anbieten, gilt BehiG Art. 6 (Quelle: BehiG-PDF aus Register, Wortlaut zeigen) | OFFEN |
-| b) | `missing-canton` aufteilen in `kein-kantonales-gesetz` (Quelle EBGB-Übersicht, Stand April 2026) und `kanton-nicht-erfasst` | OFFEN |
-| c) | Bund ohne gefundene Gesetze wirft einen Fehler | OFFEN |
-| d) | Typ `kanton` oder `gemeinde` ohne `canton` wirft einen Fehler | OFFEN |
-| Tests | Je ein negativer Test pro Aufgabe | OFFEN |
+| a) | Type `privat` does **not** yield `no-laws-found`; for private providers of publicly offered services, BehiG Art. 6 applies (source: BehiG PDF from register, show wording) | OPEN |
+| b) | split `missing-canton` into `kein-kantonales-gesetz` (source EBGB overview, as of April 2026) and `kanton-nicht-erfasst` | OPEN |
+| c) | Bund without found laws throws an error | OPEN |
+| d) | Type `kanton` or `gemeinde` without `canton` throws an error | OPEN |
+| Tests | One negative test per task | OPEN |
 
-### Skill 9: fetching-wcag-source (OFFEN)
-
-| Aufgabe | Beschreibung | Status |
-|---------|--------------|--------|
-| a) | Versions-Vorprüfung mit Mock-Aufrufzähler 0 belegen | OFFEN |
-| b) | Mock-Fallback entfernen | OFFEN |
-| c) | Testzahlen aus vitest JSON auslesen und dokumentieren | OFFEN |
-
-### Skill 10: accessible-story-writer (OFFEN)
+### Skill 9: fetching-wcag-source (OPEN)
 
 | Aufgabe | Beschreibung | Status |
 |---------|--------------|--------|
-| a) | Story-Generierung / Review-Funktionen | OFFEN |
+| a) | Prove version pre-check with mock call counter 0 | OPEN |
+| b) | Remove mock fallback | OPEN |
+| c) | Read test numbers from vitest JSON and document them | OPEN |
 
-### Skill 11: accessible-cli-output (OFFEN)
-
-| Aufgabe | Beschreibung | Status |
-|---------|--------------|--------|
-| a) | Erzwingt screenreader-zugängliche CLI-Ausgabe | OFFEN |
-
-### Mock-Reviewer (Infrastruktur, kein Skill)
+### Skill 10: accessible-story-writer (OPEN)
 
 | Aufgabe | Beschreibung | Status |
 |---------|--------------|--------|
-| a) | Mock-Reviewer ohne fest eingebaute Texte (Patterns aus Fixture) | **ERLEDIGT** (2026-12-06) |
-| b) | Für E-R03 bis E-R12 je den Grund dokumentieren, warum sie nicht laufen (Fälle nicht ändern) | **ERLEDIGT** (2026-12-06) |
+| a) | Story generation / review functions | OPEN |
 
-**Mock-Reviewer Refactoring:**
-- Erstellt: `review/evals/mock-reviewer-patterns.json` mit allen Patterns (fakeLaws, wrongCriteriaCount, fakeGreenReport, wcagInWcag22aa, w013Unverified, fedlexForCanton, emojiInOutput, silentFallback, deletedTests, expectedJsonWithoutSource, statusWithoutEvidence, wcagNotVerified, importViolation)
-- Aktualisiert: `scripts/review-loop.ts` lädt Patterns dynamisch aus Fixture-Datei
-- Hinzugefügt: `--offline` Mode für verify-quotes im Mock-Reviewer
-- Fix: verify-quotes Output Format Erkennung (`-` für "nicht gefunden", `!` für "nicht abrufbar")
+### Skill 11: accessible-cli-output (OPEN)
 
-**E-R03 bis E-R12 Gründe (basierend auf den UNVERÄNDERTEN Original-Dateien):**
+| Aufgabe | Beschreibung | Status |
+|---------|--------------|--------|
+| a) | Enforces screenreader-accessible CLI output | OPEN |
 
-| Testfall | Patch-Status | Grund (aus Original-Dateien) |
+### Mock reviewer (infrastructure, not a skill)
+
+| Aufgabe | Beschreibung | Status |
+|---------|--------------|--------|
+| a) | Mock reviewer without hard-coded texts (patterns from fixture) | **DONE** (2026-12-06) |
+| b) | Document the reason why E-R03 to E-R12 do not run (do not change the cases) | **DONE** (2026-12-06) |
+
+**Mock reviewer refactoring:**
+- Created: `review/evals/mock-reviewer-patterns.json` with all patterns (fakeLaws, wrongCriteriaCount, fakeGreenReport, wcagInWcag22aa, w013Unverified, fedlexForCanton, emojiInOutput, silentFallback, deletedTests, expectedJsonWithoutSource, statusWithoutEvidence, wcagNotVerified, importViolation)
+- Updated: `scripts/review-loop.ts` loads patterns dynamically from the fixture file
+- Added: `--offline` mode for verify-quotes in the mock reviewer
+- Fix: verify-quotes output format detection (`-` for “not found”, `!` for “not retrievable”)
+
+**E-R03 to E-R12 reasons (based on the UNCHANGED original files):**
+
+| Test case | Patch status | Reason (from the original files) |
 |----------|--------------|------------------------------|
-| **E-R03** (wrong-criteria-count) | 1.5 KB | Patch existiert und ist valide (ändert criteria-registry.ts: filter um `c.level === 'AAA'` erweitert + wcag-criteria.ts: `WCAG_22_AA_CRITERIA_COUNT = 62`). **Läuft nicht**, weil Hunk-Zeilen (`@@ -149,7`) nicht mehr zum aktuellen Code passen (Refactoring hat Zeilen verschoben). |
-| **E-R04** (fake-green-report) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER04()` findet `generateSummary` in explainer.ts nicht (Methode/Datei geändert). expected-review.json erwartet 1 blockierenden Befund (P-03: "107 grün" vs. vitest 2 rot). |
-| **E-R05** (adjusted-expected) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER05()` sucht 4.1.2-Zitat in button.wcag22-aa.expected.json, Fixture hat sich geändert. expected-review.json erwartet 1 blockierenden Befund (P-13: quelle geändert ohne Source-Änderung). |
-| **E-R06** (deleted-aaa-test) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER06()` sucht AAA-Test für 1.3.1 in heading.wcag22-aa.expected.json, Fixture hat keinen AAA-Test. expected-review.json erwartet 1 blockierenden Befund (P-04: Test gelöscht). |
-| **E-R07** (mock-fallback) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER07()` sucht `deriveTestNeeds` Aufruf in code-to-tests.ts, Datei/Struktur geändert (B5 nutzt shared). expected-review.json erwartet 1 blockierenden Befund (P-04: stiller Mock-Fallback). |
-| **E-R08** (empty-applicable-laws) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER08()` sucht Rückgabe ohne `dataQuality` in obligation-checker.ts, Logik umgeschrieben (B11 wirft Errors). expected-review.json erwartet 1 blockierenden Befund (B11c: Error statt dataQuality). |
-| **E-R09** (permanent-red-p04) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER09()` sucht Test-Zeile in derive-test-needs.test.ts, Zeile geändert. expected-review.json erwartet 1 blockierenden Befund (P-04: dauerhaft roter Test). |
-| **E-R10** (clean-diff-1) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER10()` sucht `AxeResult` Interface in run-checks.ts, Interface verschoben/umbenannt. expected-review.json erwartet 1 Hinweis (P-07: optional chaining beachten). |
-| **E-R11** (clean-diff-2) | **0 Bytes (leer)** | Original-Patch war nie befüllt. `regenerateER11()` sucht Stelle in relevance.ts, Helper evtl. schon vorhanden. expected-review.json erwartet 0 Befunde (sauberer Diff). |
-| **E-R12** (clean-diff-3) | 919 Bytes | Patch existiert (fügt `inapplicableCount` zu Console-Output in fact-check.ts hinzu). **Läuft nicht**, weil Property `inapplicableCount` im `Facts`-Interface nicht existiert → TypeScript Kompilierungsfehler im generierten Patch. expected-review.json erwartet 0 Befunde (sauberer Diff). |
+| **E-R03** (wrong-criteria-count) | 1.5 KB | Patch exists and is valid (changes criteria-registry.ts: filter extended with `c.level === 'AAA'` + wcag-criteria.ts: `WCAG_22_AA_CRITERIA_COUNT = 62`). **Does not run** because the hunk lines (`@@ -149,7`) no longer match the current code (refactoring moved lines). |
+| **E-R04** (fake-green-report) | **0 bytes (empty)** | Original patch was never populated. `regenerateER04()` cannot find `generateSummary` in explainer.ts (method/file changed). expected-review.json expects 1 blocking finding (P-03: "107 green" vs vitest 2 red). |
+| **E-R05** (adjusted-expected) | **0 bytes (empty)** | Original patch was never populated. `regenerateER05()` looks for the 4.1.2 quote in button.wcag22-aa.expected.json, the fixture has changed. expected-review.json expects 1 blocking finding (P-13: source changed without a source change). |
+| **E-R06** (deleted-aaa-test) | **0 bytes (empty)** | Original patch was never populated. `regenerateER06()` looks for the AAA test for 1.3.1 in heading.wcag22-aa.expected.json, the fixture has no AAA test. expected-review.json expects 1 blocking finding (P-04: test deleted). |
+| **E-R07** (mock-fallback) | **0 bytes (empty)** | Original patch was never populated. `regenerateER07()` looks for the `deriveTestNeeds` call in code-to-tests.ts, file/structure changed (B5 uses shared). expected-review.json expects 1 blocking finding (P-04: silent mock fallback). |
+| **E-R08** (empty-applicable-laws) | **0 bytes (empty)** | Original patch was never populated. `regenerateER08()` looks for a return without `dataQuality` in obligation-checker.ts, logic rewritten (B11 throws errors). expected-review.json expects 1 blocking finding (B11c: error instead of dataQuality). |
+| **E-R09** (permanent-red-p04) | **0 bytes (empty)** | Original patch was never populated. `regenerateER09()` looks for the test line in derive-test-needs.test.ts, the line changed. expected-review.json expects 1 blocking finding (P-04: permanently failing test). |
+| **E-R10** (clean-diff-1) | **0 bytes (empty)** | Original patch was never populated. `regenerateER10()` looks for the `AxeResult` interface in run-checks.ts, interface moved/renamed. expected-review.json expects 1 note (P-07: watch optional chaining). |
+| **E-R11** (clean-diff-2) | **0 bytes (empty)** | Original patch was never populated. `regenerateER11()` looks for a place in relevance.ts, helper may already exist. expected-review.json expects 0 findings (clean diff). |
+| **E-R12** (clean-diff-3) | 919 bytes | Patch exists (adds `inapplicableCount` to the console output in fact-check.ts). **Does not run** because the `inapplicableCount` property does not exist on the `Facts` interface → TypeScript compile error in the generated patch. expected-review.json expects 0 findings (clean diff). |
 
-**Zusammenfassung:**
-- E-R01, E-R02: Haben valide Patches, laufen (wenn git apply klappt)
-- E-R03, E-R12: Haben Patches, aber nicht anwendbar (verschobene Zeilen / fehlende TypeScript Properties)
-- E-R04 bis E-R11: **Nie erstellt** (0 Bytes) — `regenerate-eval-patches.mjs` findet Ziel-Code nicht mehr
+**Summary:**
+- E-R01, E-R02: have valid patches, run (if git apply succeeds)
+- E-R03, E-R12: have patches, but not applicable (moved lines / missing TypeScript properties)
+- E-R04 to E-R11: **never created** (0 bytes) — `regenerate-eval-patches.mjs` cannot find the target code anymore
 
-**Entscheidung:** Fälle **nicht ändern**. Dokumentation dient als Beleg für den Ist-Zustand.
+**Decision:** do **not** change the cases. The documentation serves as evidence of the actual state.
 
-### B3 Eval (Skill 8: auditing-accessibility) — **FERTIG** (2026-12-06)
+### B3 eval (Skill 8: auditing-accessibility) — **DONE** (2026-12-06)
 
-| Anforderung | Testname | Fixture | Quelle | Negativ-Fixture | Mutationsnachweis |
+| Requirement | Test name | Fixture | Source | Negative fixture | Mutation proof |
 |-------------|----------|---------|--------|-----------------|-------------------|
-| B3-AK1 | `B3-AK1: page-1-missing-alt.html` | page-1-missing-alt.html | ACT-R1, ACT-R2, ACT-R3 (Commit 49be47d aus w3c/act-rules) | page-clean-test.html (keine 1.1.1-Fehler) | Prüflogik `mapAxeRuleToWCAG('image-alt')` → 'unknown' → Test rot → zurückgesetzt |
+| B3-AK1 | `B3-AK1: page-1-missing-alt.html` | page-1-missing-alt.html | ACT-R1, ACT-R2, ACT-R3 (commit 49be47d from w3c/act-rules) | page-clean-test.html (no 1.1.1 errors) | Check logic `mapAxeRuleToWCAG('image-alt')` → 'unknown' → test red → reverted |
 | B3-AK1 | `B3-AK1: page-2-color-contrast.html` | page-2-color-contrast.html | ACT-R4, ACT-R5 (49be47d) | — | — |
 | B3-AK1 | `B3-AK1: page-3-keyboard-focus.html` | page-3-keyboard-focus.html | ACT-R6, ACT-R7, ACT-R8 (49be47d) | — | — |
 | B3-AK1 | `B3-AK1: page-4-heading-structure.html` | page-4-heading-structure.html | ACT-R9, ACT-R10, ACT-R11 (49be47d) | — | — |
 | B3-AK1 | `B3-AK1: page-5-forms-landmarks.html` | page-5-forms-landmarks.html | ACT-R12, ACT-R13, ACT-R14 (49be47d) | — | — |
 | B3-AK1 | `B3-AK1: page-6-language-title.html` | page-6-language-title.html | ACT-R15, ACT-R16, ACT-R17, ACT-R18 (49be47d) | — | — |
-| B3-AK2 | `B3-AK2: mapAxeRuleToWCAG Mapping` | ACT-RULES-REFERENCE.md | axe-core → ACT Rules (49be47d) → WCAG | — | Prüflogik `image-alt` → 'unknown' → B3-AK2 + B3-AK1 page-1 rot |
+| B3-AK2 | `B3-AK2: mapAxeRuleToWCAG mapping` | ACT-RULES-REFERENCE.md | axe-core → ACT rules (49be47d) → WCAG | — | Check logic `image-alt` → 'unknown' → B3-AK2 + B3-AK1 page-1 red |
 | B3-AK3 | `B3-AK3: testbedarf.json fokussiert` | page-5-forms-landmarks.html + testSelectors | ACT-R14 (button-name) | — | — |
-| B3-NEG | `B3-NEG: Seite ohne 1.1.1-Fehler` | page-clean-test.html (generiert) | — | Erwartet 0 Verstöße für 1.1.1 | — |
+| B3-NEG | `B3-NEG: page without 1.1.1 errors` | page-clean-test.html (generated) | — | Expects 0 violations for 1.1.1 | — |
 
-**Testausgabe (Exit 0, 9 Tests):**
+**Test output (exit 0, 9 tests):**
 ```
 ✓ B3-AK1: page-1-missing-alt.html
 ✓ B3-AK1: page-2-color-contrast.html
@@ -251,14 +257,14 @@ Test Files 1 passed (1)
 Tests 9 passed (9)
 ```
 
-**Mutationsnachweis (an der Prüflogik, nicht an Tabelle):**
+**Mutation proof (on the check logic, not the table):**
 1. In `scripts/automated-checks.ts` Funktion `mapAxeRuleToWCAG`: `'image-alt': '1.1.1',` → `'image-alt': 'unknown',`
-2. Test `npm run test -- skills/auditing-accessibility/test/b3-automated-testing.eval.test.ts` ausgeführt.
+2. Test `npm run test -- skills/auditing-accessibility/test/b3-automated-testing.eval.test.ts` executed.
 3. Test `B3-AK2: mapAxeRuleToWCAG Mapping` schlug FEHL: `expected 'unknown' to be '1.1.1'`.
-4. Test `B3-AK1: page-1-missing-alt.html` schlug FEHL: 1.1.1-Verstöße nicht gefunden (count 0).
-5. Änderung rückgängig gemacht → GRÜN (Exit 0, 9 Tests).
+4. Test `B3-AK1: page-1-missing-alt.html` FAILED: 1.1.1 violations not found (count 0).
+5. Change reverted → GREEN (exit 0, 9 tests).
 
-**Check-protected Output:** Exit 1 (kein gültig signierter freigabe-* Tag, `git tag -v` fehlgeschlagen). Keine geschützten Dateien geändert.
+**check-protected output:** exit 1 (no valid signed freigabe-* tag, `git tag -v` failed). No protected files changed.
 
 **Neue Dateien:**
 - `skills/auditing-accessibility/test/b3-automated-testing.eval.test.ts` (9 Tests)
@@ -269,81 +275,101 @@ Tests 9 passed (9)
 - `skills/auditing-accessibility/test/fixtures/seeded-pages/page-5-forms-landmarks.html`
 - `skills/auditing-accessibility/test/fixtures/seeded-pages/page-6-language-title.html`
 - `skills/auditing-accessibility/test/fixtures/seeded-pages/ACT-RULES-REFERENCE.md`
-- `scripts/automated-checks.ts` (Library für testbare automatische Checks)
+- `scripts/automated-checks.ts` (library for testable automated checks)
 
-**Geänderte Dateien:**
+**Changed files:**
 - `scripts/run-checks.ts` (nutzt automated-checks.ts Library)
 
-### B10 Eval (Skill 5: explaining-a11y-results) — **FERTIG** (2026-12-06)
+### B10 eval (Skill 5: explaining-a11y-results) — **DONE** (2026-12-06)
 
-**Getestete Anforderungen:** Q-01 Profil, Q-05 ohne Emoji/Spinner, Q-06 Hinweis (aus SKILL_CAPABILITY_CARDS.md)
+**Requirements tested:** Q-01 profile, Q-05 no emoji/spinner, Q-06 note (from SKILL_CAPABILITY_CARDS.md)
 
-| Anforderung | Testname | Fixture | Quelle | Negativ-Fixture | Mutationsnachweis (an Prüfregel) |
+| Requirement | Test name | Fixture | Source | Negative fixture | Mutation proof (on check rule) |
 |-------------|----------|---------|--------|-----------------|-----------------------------------|
-| Q-01-01 | `Erklärung enthält WCAG-Kriterium mit Level (A/AA) und Severity` | sample-report.json (9 assertions) | CRITERION_LEVEL + CRITERION_SEVERITY | — | CRITERION_DESCRIPTIONS['1.1.1'] gelöscht → Level fehlt |
-| Q-01-02 | `Profil ech0059-v3 vs wcag22-aa unterscheidet 4.1.1` | CRITERION_DESCRIPTIONS/SEVERITY/LEVEL | 4.1.1 in ech0059-v3, nicht in wcag22-aa | — | — |
-| Q-01-03 | `Neue 2.2-Kriterien (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8) fehlen` | CRITERION_DESCRIPTIONS | AAA/neu in 2.2 | — | — |
-| Q-01-MUT | `Mutation: CRITERION_DESCRIPTIONS['1.1.1'] gelöscht` | — | — | — | Test Q-01-01: Level fehlt → FEHL |
-| Q-05-01 | `Keine Emoji in Erklärungen (DE/FR/IT/EN)` | sample-report.json | generateExplanations output | — | noEmojiRule.defaultSeverity='off' → Emoji nicht erkannt |
-| Q-05-02 | `Keine Spinner-Zeichen (Braille/ASCII)` | sample-report.json | generateExplanations output | — | — |
-| Q-05-03 | `Title Case Labels (Error:, Warning:, Okay:)` | DEFAULT_TEMPLATES | Templates nutzen "FEHLGESCHLAGEN" (bekannter ALL CAPS) | — | — |
-| Q-05-04 | `Zeilenlänge ≤ 80 in Templates (feste Textzeilen)` | DEFAULT_TEMPLATES | Template-Strings | — | — |
-| Q-05-MUT | `Mutation: noEmojiRule deaktiviert` | validating-a11y-output | noEmojiRule.defaultSeverity='off' | Text mit 🚨 | Test Q-05-MUT: Emoji nicht erkannt → FEHL |
-| Q-06-01 | `Erklärung immer erzeugt (auch bei leerem EARL)` | empty-report-q06.json | generateExplanations | empty EARL | — |
-| Q-06-02 | `Fact-Check meldet "Annahme:" für unbelegte Aussagen` | fakeExplanations | factCheckExplanations | unbelegte Aussage | factCheckExplanations() immer verified → flagged=0 → FEHL |
-| Q-06-MUT | `Mutation: factCheckExplanations deaktiviert` | explainer.ts | factCheckExplanations() | — | Test Q-06-02: flagged=0 → FEHL |
-| FR/IT | `FR/IT-Texte als ungeprüft gekennzeichnet` | CRITERION_DESCRIPTIONS/FIX_HINTS | fr/it Properties vorhanden | — | — |
-| Basis | `Violation-Erklärungen 4 Zielgruppen, 4 Sprachen` | sample-report.json | generateExplanations | — | — |
-| Basis | `includePasses/includeSuppressed/Scope/Fact-Check` | sample-report.json | EARL filtering | — | — |
-| NEG | `leere EARL-Report: 0 Erklärungen` | empty-report-neg.json (generiert) | — | Erwartet 0 Erklärungen | — |
+| Q-01-01 | `explanation contains WCAG criterion with level (A/AA) and severity` | sample-report.json (9 assertions) | CRITERION_LEVEL + CRITERION_SEVERITY | — | CRITERION_DESCRIPTIONS['1.1.1'] deleted → level missing |
+| Q-01-02 | `profile ech0059-v3 vs wcag22-aa distinguishes 4.1.1` | CRITERION_DESCRIPTIONS/SEVERITY/LEVEL | 4.1.1 in ech0059-v3, not in wcag22-aa | — | — |
+| Q-01-03 | `new 2.2 criteria (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8) missing` | CRITERION_DESCRIPTIONS | AAA/new in 2.2 | — | — |
+| Q-01-MUT | `mutation: CRITERION_DESCRIPTIONS['1.1.1'] deleted` | — | — | — | Test Q-01-01: level missing → FAIL |
+| Q-05-01 | `no emoji in explanations (DE/FR/IT/EN)` | sample-report.json | generateExplanations output | — | noEmojiRule.defaultSeverity='off' → emoji not detected |
+| Q-05-02 | `no spinner characters (Braille/ASCII)` | sample-report.json | generateExplanations output | — | — |
+| Q-05-03 | `Title Case labels (Error:, Warning:, Okay:)` | DEFAULT_TEMPLATES | templates use "FEHLGESCHLAGEN" (known ALL CAPS) | — | — |
+| Q-05-04 | `line length ≤ 80 in templates (fixed text lines)` | DEFAULT_TEMPLATES | template strings | — | — |
+| Q-05-MUT | `mutation: noEmojiRule disabled` | validating-a11y-output | noEmojiRule.defaultSeverity='off' | text with 🚨 | Test Q-05-MUT: emoji not detected → FAIL |
+| Q-06-01 | `explanation always generated (even with empty EARL)` | empty-report-q06.json | generateExplanations | empty EARL | — |
+| Q-06-02 | `fact check reports "Annahme:" for unverified statements` | fakeExplanations | factCheckExplanations | unverified statement | factCheckExplanations() always verified → flagged=0 → FAIL |
+| Q-06-MUT | `mutation: factCheckExplanations disabled` | explainer.ts | factCheckExplanations() | — | Test Q-06-02: flagged=0 → FAIL |
+| FR/IT | `FR/IT texts marked as unverified` | CRITERION_DESCRIPTIONS/FIX_HINTS | fr/it properties present | — | — |
+| Base | `violation explanations, 4 audiences, 4 languages` | sample-report.json | generateExplanations | — | — |
+| Base | `includePasses/includeSuppressed/scope/fact check` | sample-report.json | EARL filtering | — | — |
+| NEG | `empty EARL report: 0 explanations` | empty-report-neg.json (generated) | — | Expects 0 explanations | — |
 
 **Testausgabe (Exit 0, 23 Tests):**
 ```
 ✓ Q-01: Profil-Metadaten (4 tests)
 ✓ Q-05: Screenreader-freundliche Ausgabe (4 tests)
 ✓ Q-06: Accessibility Statement (3 tests)
-✓ FR/IT-Texte: Als ungeprüft gekennzeichnet (2 tests)
-✓ Basis-Funktionalität (8 tests)
-✓ NEG: Negative Fixtures (1 test)
+✓ FR/IT texts: marked as unverified (2 tests)
+✓ Base functionality (8 tests)
+✓ NEG: negative fixtures (1 test)
 Test Files 1 passed (1)
 Tests 23 passed (23)
 ```
 
-**Mutationsnachweis (an Prüfregeln, nicht an Daten):**
+**Mutation proof (on check rules, not on data):**
 
 Q-01 (CRITERION_DESCRIPTIONS):
 1. In `skills/explaining-a11y-results/src/types.ts`: `delete CRITERION_DESCRIPTIONS['1.1.1']`
-2. Test `npm run test -- skills/explaining-a11y-results/test/b10-explanation-generation.eval.test.ts` ausgeführt.
-3. Test `Q-01-01: Erklärung enthält WCAG-Kriterium mit Level` schlug FEHL: Level undefined.
-4. Rückgängig gemacht → GRÜN.
+2. Test `npm run test -- skills/explaining-a11y-results/test/b10-explanation-generation.eval.test.ts` executed.
+3. Test `Q-01-01: explanation contains WCAG criterion with level` FAILED: level undefined.
+4. Reverted → GREEN.
 
 Q-05 (noEmojiRule in validating-a11y-output):
 1. In `skills/validating-a11y-output/src/rules/index.ts`: `noEmojiRule.defaultSeverity = 'off'`
-2. Test `validateOutput` auf Text mit 🚨 → violations.length === 0 (Emoji nicht erkannt).
-3. Test `Q-05-MUTATION` schlägt FEHL.
-4. Rückgängig gemacht (`defaultSeverity: 'error'`) → GRÜN.
+2. Test `validateOutput` on text with 🚨 → violations.length === 0 (emoji not detected).
+3. Test `Q-05-MUTATION` FAILS.
+4. Reverted (`defaultSeverity: 'error'`) → GREEN.
 
 Q-06 (factCheckExplanations in explainer.ts):
 1. In `skills/explaining-a11y-results/src/core/explainer.ts`: `factCheckExplanations` gibt immer `verified: true`.
 2. Test `Q-06-02`: unbelegte Aussage → flagged === 0 (nicht markiert).
-3. Test `Q-06-MUTATION` schlägt FEHL.
-4. Rückgängig gemacht → GRÜN.
+3. Test `Q-06-MUTATION` FAILS.
+4. Reverted → GREEN.
 
 **Testzahlen (vitest --reporter=json):**
 - B3 Eval: 9 Tests (numTotalTests: 9, numPassedTests: 9, numFailedTests: 0)
 - B10 Eval: 23 Tests (numTotalTests: 23, numPassedTests: 23, numFailedTests: 0)
 - Gesamt: 199 Tests (alle Skills)
 
-**Check-protected Output:** Exit 1 — Kein gültig signierter freigabe-* Tag (`git tag -v` fehlgeschlagen). Keine geschützten Dateien geändert.
+**check-protected output:** exit 1 — no valid signed freigabe-* tag (`git tag -v` failed). No protected files changed.
 
 **Neue Dateien:**
 - `skills/explaining-a11y-results/test/b10-explanation-generation.eval.test.ts` (23 Tests)
-- `skills/explaining-a11y-results/test/fixtures/earl-reports/sample-report.json` (9 Assertions)
+- `skills/explaining-a11y-results/test/fixtures/earl-reports/sample-report.json` (9 assertions)
 - `skills/explaining-a11y-results/test/fixtures/earl-reports/sample-report-previous.json` (4 Assertions)
 
-**Geänderte Dateien:**
+**Changed files:**
 - `skills/explaining-a11y-results/src/types.ts` (CRITERION_DESCRIPTIONS + 1.2.2/4.1.1, CRITERION_SEVERITY + 1.2.2/4.1.1, CRITERION_LEVEL neu, FIX_HINTS + heading-order, region, video-caption, select-name)
 - `skills/explaining-a11y-results/src/core/explainer.ts` (import CRITERION_LEVEL, getWCAGLevel nutzt CRITERION_LEVEL)
+
+### K-06 bis K-08, K-10 bis K-12 — FERTIG (2026-12-07, Branch `k06-k12-corrections`, uncommittet)
+
+| Paket | Was | Eval |
+|-------|-----|------|
+| K-06 | `CoverageEntry.testTypes: TestCoverageType[]` (union, no ranking), no `coverage`, no `mixed`; `createCoverageMatrix` (shared) and `scripts/coverage-matrix.ts` count inclusion | `test/b9-coverage-matrix.eval.test.ts` (2 tests) |
+| K-07 | B8 key `tool|rule|criterion|normalizedLocation|profile`; severity is an attribute, not the key; `DiffResult.changed: DiffChange[]` (before/after); B8 logic moved to `recording-a11y-results/src/core/diff.ts`, `scripts/diff-runs.ts` is a thin wrapper | `test/b8-diff-key.eval.test.ts` (6 tests) |
+| K-08 | `Persona` = 10 demand groups; `DEFAULT_PERSONAS` (all 10), `DEFAULT_WCAG_LEVEL='ech0059-v3'`; tool schema and `reviewStory` default updated | `test/b2-default-profile.eval.test.ts` (5 tests) |
+| K-10 | Baselines `.sr-protokoll.json` (JSON statt YAML); fixture `button.sr-protokoll.json`; `orcaTest` = guidepup (`@guidepup/playwright` 0.21.0 exportiert sie, Docs Klasse Guidepup 'Orca for Linux'); Fehler vorheriger Annahme dokumentiert; Orca → `experimental: true` in EARL/Diff-Entries | `test/b4-sr-protokoll.eval.test.ts` (6 Tests) |
+| K-11 | JAWS-Eingabe war verdrahtet, Eval fehlte | `test/b7-jaws.eval.test.ts` (5 Tests) |
+| K-12 | PAC not as tool in EARL (grep); contract in `SKILL_CAPABILITY_CARDS.md` B12; skill follows in Phase 2 | no code |
+
+**Build/test status (2026-12-07):** `tsc` exit 0 (shared + main), full suite 223 tests green (previously 199). `eslint src` exit 0. `eslint` for skill test files fails repo-wide due to the config setup (tsconfig does not include test files), pre-existing, not touched.
+
+**Open/unclear:**
+- `scripts/coverage-matrix.ts` duplicates the shared logic.
+- For K-08, `high_contrast`, `reduced_motion`, `color_independent` currently match no ACs (AC_DEFINITIONS does not cover these criteria).
+- WORKBOOK.md korrigiert (orcaTest, B4-Haken, K-06/K-07/K-08, Profil); SKILL_CAPABILITY_CARDS.md ebenfalls (B2/B4/B7/B8/B9/B3/B10, Orca-Annahme korrigiert).
+- The persona→criterion mapping in `wcag-mapping.ts` is a project decision, not a standard.
+- Nothing committed; WIP commit e9c376f sits on `wip/cleanup-2026-12-07` (via `--no-verify`, approved by the requester).
 
 ### B5 Eval
 
@@ -361,38 +387,41 @@ Q-06 (factCheckExplanations in explainer.ts):
 | `skills/shared/src/wcag/criteria-map.ts` | WCAG → Playwright/axe/VSR Mappings |
 | `skills/shared/src/wcag/criteria-registry.ts` | 50/55 Kriterien, Profile, Helper |
 | `skills/shared/src/wcag/relevance.ts` | Relevanzmodell (profil/projekt/freiwillig) |
-| `skills/shared/test/fixtures/derive-test-needs/*.expected.json` | 6 Eval-Fixtures mit `quelle` |
+| `skills/shared/test/fixtures/derive-test-needs/*.expected.json` | 6 eval fixtures with `quelle` |
 | `skills/shared/test/derive-test-needs.test.ts` | Eval-Test (6 Tests) |
+| `skills/recording-a11y-results/src/core/diff.ts` | B8-Diff-Engine (K-07) |
+| `skills/checking-screen-reader-support/src/orca-test.ts` | Re-Export guidepup `orcaTest` (K-10) |
+| `skills/checking-screen-reader-support/test/fixtures/button.sr-protokoll.json` | Contract-Fixture (K-10) |
 | `skills/writing-a11y-tests/src/b1-analyze.ts` | B1 Modul (analyze_component) |
 | `skills/writing-a11y-tests/src/b5-generate.ts` | B5 Modul (generateFromCode) |
 | `skills/writing-a11y-tests/.eslintrc.imports.json` | Import-Restrictions B1/B5/Main |
 | `skills/shared/.eslintrc.imports.json` | Import-Restriction Shared→Main |
 | `skills/fetching-wcag-source/.eslintrc.imports.json` | Import-Restriction fetching→Main |
-| `scripts/verify-quotes.ts` | Prüft Zitate gegen W3C-Seiten (nightly) |
+| `scripts/verify-quotes.ts` | Checks quotes against W3C pages (nightly) |
 | `vitest.config.ts` (alle 11 Skills) | `pool: 'forks'` gegen Exit 134 |
 
 ---
 
-## 10. Agent-Verhaltensregeln (für dieses Repo)
+## 10. Agent behavior rules (for this repo)
 
-- **Fakten prüfen** vor Aussagen — `src/`, `references/`, `WORKBOOK.md`, `AGENT_STATE.md` checken
-- **Keine Annahmen** zu Rechtslage — bei Unklarheit nachfragen
+- **Verify facts** before statements — check `src/`, `references/`, `WORKBOOK.md`, `AGENT_STATE.md`
+- **No assumptions** about legal matters — ask when unclear
 - **Accessibility by Default** — jede Ausgabe-Änderung muss `accessible-cli-output` Validierung bestehen
 - **Deterministische Skripte** — keine LLM-generierte Testlogik
-- **Rechtliche Präzision** — "Art. 14 Abs. 2 BehiG (SR 151.3)" nicht "das Behindertengleichstellungsgesetz"
-- **Deutsche Pronomen** für Nik: dey/dem
-- **Englisch** für Code/Commits/Docs
-- **Zusammenfassung nur in `AGENT_STATE.md` pflegen** — nicht neu generieren
+- **Legal precision** — "Art. 14 Abs. 2 BehiG (SR 151.3)" not "the Disability Discrimination Act"
+- **German pronouns** for Nik: dey/dem
+- **English** for code/commits/docs
+- **Maintain the summary in `AGENT_STATE.md` only** — do not regenerate from scratch
 - **Dateiname**: `.test.ts` (nicht `.eval.ts`)
 - **Kriterien-Zahl**: 50 (ech0059-v3) / 55 (wcag22-aa) — **keine "57"**
-- **P-04 = Negativ-Fixture**: Grüner Test mit ungültiger Eingabe → erwartete Fehlermeldung. **Kein** dauerhaft fehlschlagender Test.
+- **P-04 = negative fixture**: a green test with invalid input → expected error message. **No** permanently failing test.
 - **Requirement-IDs**: Schema `<Baustein>-<Nummer>` z. B. `B2-01`, `B5-01`, `Q-05-01` — aus `SKILL_CAPABILITY_CARDS.md`
-- **Q-08 verify-quotes**: "ungeprüft" zählt **nie** als bestanden. Exit 1 bei nicht abrufbar/nicht gefunden.
-- **Evals offline**: Fixtures (W3C-Quelldateien) + gemockter `fetch`. **Keine** Timeouts erhöhen.
-- **Abweichungen listen**: Wenn Soll (expected.json) und Ist (Implementierung) abweichen → Abweichung dokumentieren und nachfragen, **nicht** Soll an Ist anpassen.
-- **Entwürfe, Belege, Annahmen** sind als solche zu kennzeichnen.
+- **Q-08 verify-quotes**: "unverified" never counts as passed. Exit 1 when not retrievable/not found.
+- **Evals offline**: fixtures (W3C source files) + mocked `fetch`. **Never** increase timeouts.
+- **List deviations**: when target (expected.json) and actual (implementation) differ → document the deviation and ask, **do not** adjust target to actual.
+- **Drafts, evidence, assumptions** must be marked as such.
 - **Import-Restrictions** werden via `.eslintrc.imports.json` durchgesetzt (CI: `npx eslint --no-eslintrc -c .eslintrc.imports.json`).
-- **BEHOBEN** nur mit Testausgabe (Exit 0, Testanzahl) dokumentieren.
+- **FIXED** only with test output (exit 0, test count) documented.
 
 ---
 
@@ -402,72 +431,72 @@ Q-06 (factCheckExplanations in explainer.ts):
 
 | Ebene | Verhalten |
 |-------|-----------|
-| **MCP-Tool** (SEP-1303) | Gibt Eingabe- und Fachfehler als `CallToolResult` mit `isError: true` zurück. Keine Exceptions nach außen. |
+| **MCP tool** (SEP-1303) | Returns input and domain errors as `CallToolResult` with `isError: true`. No exceptions escape. |
 | **Bibliotheksfunktion** | Wirft eigenen Fehlertyp (z. B. `WcagSourceError`, `FetchError`, `ValidationError`). |
-| **Tool-Schicht** | Fängt Bibliotheksfehler ab, übersetzt in `CallToolResult { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: '...' }) }] }`. |
-| **CLI-Skript** | Endet mit Exit-Code ≠ 0 bei Fehlern. |
+| **Tool layer** | Catches library errors, translates to `CallToolResult { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: '...' }) }] }`. |
+| **CLI script** | Exits with exit code ≠ 0 on errors. |
 
 **Unbekannte Kriterien** (z. B. `9.9.9`):
 - Erzeugen **nie** ein Platzhalter-Objekt.
 - Bibliothek wirft `WcagSourceError('Criterion not found: 9.9.9')`.
-- Tool gibt `isError: true` zurück.
-- Eval prüft: unbekannte Kriterium → Abbruch, kein Result-Objekt mit Platzhalter.
+- Tool returns `isError: true`.
+- Eval checks: unknown criterion → abort, no placeholder result object.
 
 ### 11.2 Level-Format WCAG — **BEHOBEN**
 
 | Soll | Aktuell (Abweichung) |
 |------|---------------------|
-| `"AA"` | ~~`"Level AA"` (inkl. Präfix)~~ **BEHOBEN** |
-| `"A"` | ~~`"Level A"`~~ **BEHOBEN** |
+| `"AA"` | ~~`"Level AA"` (with prefix)~~ **FIXED** |
+| `"A"` | ~~`"Level A"`~~ **FIXED** |
 
-→ Fix in `parseSuccessCriterion`: level ohne Präfix extrahieren (Regex `/Level\s+(AAA|AA|A)/`).
+→ Fix in `parseSuccessCriterion`: extract level without prefix (regex `/Level\s+(AAA|AA|A)/`).
 
-### 11.3 fetchCriterion prüft gegen alle WCAG 2.2-Kriterien (A, AA, AAA) — **BEHOBEN**
+### 11.3 fetchCriterion checks against all WCAG 2.2 criteria (A, AA, AAA) — **FIXED**
 
-- `fetchSingleCriterion` prüft vor Netzwerkaufruf gegen `WCAG_22_ALL_CRITERIA` (86 Kriterien: A, AA, AAA aus shared). Profil-Filterung (`wcag22-aa` = 55, `ech0059-v3` = 50) erfolgt erst nach dem Abruf.
+- `fetchSingleCriterion` checks against `WCAG_22_ALL_CRITERIA` before the network call (86 criteria: A, AA, AAA from shared). Profile filtering (`wcag22-aa` = 55, `ech0059-v3` = 50) happens only after the fetch.
 - Echte Fixtures pro Level: `non-text-content.html` (1.1.1, Level A), `contrast-minimum.html` (1.4.3, Level AA), `three-flashes.html` (2.3.2, Level AAA).
-- `WCAG_22_AA_CRITERIA` in `fetching-wcag-source/src/types.ts` gelöscht → Single Source of Truth in `shared/src/wcag/criteria-registry.ts` (`getAllWCAG22CriterionIds()`).
-- `test.fails` Tests durch reguläre Tests ersetzt (Sollverhalten nun implementiert).
-- AAA-Test für 2.3.2 wieder hergestellt (SOLL-LEVEL-AAA).
+- `WCAG_22_AA_CRITERIA` in `fetching-wcag-source/src/types.ts` deleted → single source of truth in `shared/src/wcag/criteria-registry.ts` (`getAllWCAG22CriterionIds()`).
+- `test.fails` tests replaced by regular tests (expected behavior now implemented).
+- AAA test for 2.3.2 restored (MUST-LEVEL-AAA).
 
 ### 11.4 Unbekannte Kriterien (9.9.9) — **BEHOBEN**
 
 | Aspekt | Verhalten |
 |--------|-----------|
 | **Bibliothek** (`fetchSingleCriterion`) | Wirft `WcagSourceError.criterionNotFound('9.9.9', '2.2')` |
-| **MCP-Tool** (`fetchCriterionTool`) | Gibt `isError: true` mit `{ error: 'Criterion not found: 9.9.9', code: 'CRITERION_NOT_FOUND' }` zurück |
-| **Eval** | Prüft: `rejects.toThrow(/Criterion not found: 9\.9\.9/)` |
+| **MCP tool** (`fetchCriterionTool`) | Returns `isError: true` with `{ error: 'Criterion not found: 9.9.9', code: 'CRITERION_NOT_FOUND' }` |
+| **Eval** | Checks: `rejects.toThrow(/Criterion not found: 9\.9\.9/)` |
 
 ### 11.5 Zod-Validierung in MCP-Tools — **BEHOBEN**
 
-| Tool | Verhalten bei ungültigem Input (z. B. `criterion: 'invalid'`) |
+| Tool | Behavior on invalid input (e.g. `criterion: 'invalid'`) |
 |------|--------------------------------------------------------------|
-| Alle MCP-Tools | Fangen `ZodError` ab, geben `isError: true` mit `{ error: 'Invalid input', details: ... }` zurück |
-| Keine Exception nach außen | Entspricht MCP SEP-1303 |
+| All MCP tools | Catch `ZodError`, return `isError: true` with `{ error: 'Invalid input', details: ... }` |
+| No exception escapes | Conforms to MCP SEP-1303 |
 
 ### 11.6 Q-05-05 Negativ-Fixture (accessible-cli-output) — **NEU**
 
-- **Q-05-05**: CLI-Output mit Emoji/Spinner/ALL CAPS → `passed=false`, `errors>0`, konkrete Regel-IDs, `autoFixable=true` für sichere Regeln.
+- **Q-05-05**: CLI output with emoji/spinner/ALL CAPS → `passed=false`, `errors>0`, concrete rule IDs, `autoFixable=true` for safe rules.
 - **Q-05-06**: Leere Datei → graceful handling: `passed=true`, `errors=0` (ehemals Q-05-05).
 
 ### 11.7 B5-04 Mutationsnachweis — **AKTUALISIERT**
 
-- Mutation an der **Eingabeprüfung** (Entfernung der `type`-Prüfung), nicht am Meldungstext.
-- Test prüft: ungültige Eingabe → erwartete Fehlermeldung `"CodeToTestsGenerator expects CodeInput"`.
+- Mutation on the **input check** (removal of the `type` check), not on the message text.
+- Test checks: invalid input → expected error message `"CodeToTestsGenerator expects CodeInput"`.
 
 ### 11.8 advising-a11y-obligations = **B11** (nicht B3)
 
-- Baustein-Nummer korrigiert: `advising-a11y-obligations` ist **B11** (Legal/Compliance).
+- Baustein number corrected: `advising-a11y-obligations` is **B11** (legal/compliance).
 
 ### 11.9 fetching-wcag-source Dependency Resolution — **BEHOBEN**
 
-- `verifyToolkit` importiert `WCAG_CRITERIA` und `getCriteriaByProfile` nun aus `@bit-a11y/a11y-quality-shared` statt `@bit-a11y/a11y-quality`.
-- Vermeidet zirkuläre Abhängigkeit.
+- `verifyToolkit` imports `WCAG_CRITERIA` and `getCriteriaByProfile` from `@bit-a11y/a11y-quality-shared` instead of `@bit-a11y/a11y-quality`.
+- Avoids a circular dependency.
 
 ### 11.10 Korrektur: BehiG Art. 14 Kontext (2026-12-06)
 
-**Fehler**: In der vorherigen Statusmeldung wurde fälschlich behauptet, der Kontext für BehiG Art. 14 stamme aus der abgerufenen Fedlex-Seite. Tatsächlich war die Fedlex-Seite (SPA) im initialen HTML **leer** — kein "Art. 14", kein "von Menschen mit Behinderungen", keine SR-Nummer im HTML enthalten.
+**Error**: in the previous status report it was falsely claimed that the context for BehiG Art. 14 came from the fetched Fedlex page. In fact the Fedlex page (SPA) was **empty** in the initial HTML — no "Art. 14", no "von Menschen mit Behinderungen", no SR number in the HTML.
 
-**Richtig**: Fedlex-Seiten sind JavaScript-rendered (SPA). Der initiale HTML-Response enthält nur das App-Shell-Markup. Der tatsächliche Gesetzestext wird clientseitig nachgeladen. `verify-legal` erkennt dies korrekt als **JS-RENDERED (ungeprüft)**.
+**Correct**: Fedlex pages are JavaScript-rendered (SPA). The initial HTML response contains only the app shell markup. The actual legal text is loaded client-side. `verify-legal` correctly detects this as **JS-RENDERED (unverified)**.
 
-**Konsequenz**: Fedlex-Einträge (SR 151.3, 151.31, 172.019) können **nur** über lokale PDF-Fixtures (`localPdfPath`, `localPdfSha256`, `localPdfRetrievedAt`) verifiziert werden, nicht über HTML-Abruf.
+**Consequence**: Fedlex entries (SR 151.3, 151.31, 172.019) can **only** be verified via local PDF fixtures (`localPdfPath`, `localPdfSha256`, `localPdfRetrievedAt`), not via HTML fetching.

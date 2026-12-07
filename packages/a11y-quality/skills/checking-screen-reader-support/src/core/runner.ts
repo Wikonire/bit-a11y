@@ -25,8 +25,15 @@ import {
 } from '../config.js';
 import { writeFile, ensureDir } from '@bit-a11y/a11y-quality-shared';
 import { randomUUID } from 'crypto';
-import * as yaml from 'yaml';
 import path from 'path';
+
+/**
+ * Baseline file name slug for a selector.
+ * Format: <slug>-<sr>-<version>.sr-protokoll.json (contract format, not YAML).
+ */
+export function baselineName(selector: string): string {
+  return selector.replace(/[^a-zA-Z0-9]/g, '-').replace(/^-+|-+$/g, '');
+}
 
 /**
  * Guidepup fixture types (simplified for compilation)
@@ -84,6 +91,7 @@ export async function runSRCheck(
       spokenPhraseLog: spokenPhrases.map((p: string) => ({ phrase: p })),
       timestamp: new Date().toISOString(),
       commit: await getCurrentCommit(),
+      experimental: screenreader === 'orca',
     };
   } finally {
     await fixture.stop();
@@ -101,6 +109,7 @@ export async function generateDiffReport(
   const entries: SRDiffEntry[] = [];
 
   for (const result of results) {
+    const experimental = result.experimental ?? (result.screenreader === 'orca');
     const baseline = await loadBaseline(result, config, projectRoot);
 
     if (!baseline) {
@@ -112,6 +121,7 @@ export async function generateDiffReport(
         os: result.os,
         browser: result.browser,
         current: result.spokenPhraseLog,
+        experimental,
         changeDescription: 'New element - no baseline exists',
         impact: 'unknown',
         status: 'needs-review',
@@ -134,6 +144,7 @@ export async function generateDiffReport(
         changeDescription: 'No changes',
         impact: 'formulation',
         status: 'ok',
+        experimental,
       });
     } else {
       const semanticChange = isSemanticChange(baseline, result);
@@ -149,6 +160,7 @@ export async function generateDiffReport(
         changeDescription: diff.description,
         impact: semanticChange ? 'semantic' : 'formulation',
         status: semanticChange ? 'needs-review' : 'expected',
+        experimental,
       });
     }
   }
@@ -222,12 +234,12 @@ export async function loadBaseline(
 ): Promise<SRSnapshot | null> {
   const fs = await import('fs/promises');
 
-  const fileName = `${result.selector.replace(/[^a-zA-Z0-9]/g, '-')}-${result.screenreader}-${result.version}.yml`;
+  const fileName = `${baselineName(result.selector)}-${result.screenreader}-${result.version}.sr-protokoll.json`;
   const filePath = path.join(projectRoot, config.baselineDir, fileName);
 
   try {
     const content = await fs.readFile(filePath, 'utf-8');
-    return yaml.parse(content) as SRSnapshot;
+    return JSON.parse(content) as SRSnapshot;
   } catch {
     return null;
   }
@@ -260,10 +272,10 @@ export async function saveBaseline(
     spokenPhraseLog: result.spokenPhraseLog,
   };
 
-  const fileName = `${result.selector.replace(/[^a-zA-Z0-9]/g, '-')}-${result.screenreader}-${result.version}.yml`;
+  const fileName = `${baselineName(result.selector)}-${result.screenreader}-${result.version}.sr-protokoll.json`;
   const filePath = path.join(projectRoot, config.baselineDir, fileName);
 
-  await fs.writeFile(filePath, yaml.stringify(snapshot), 'utf-8');
+  await fs.writeFile(filePath, JSON.stringify(snapshot, null, 2), 'utf-8');
 }
 
 /**
@@ -298,6 +310,7 @@ export function generateEARLReport(results: SRTestResult[]): any {
       name: r.screenreader,
       type: 'Software' as const,
       version: r.version,
+      ...(r.screenreader === 'orca' ? { experimental: true } : {}),
     },
     date: r.timestamp,
   }));

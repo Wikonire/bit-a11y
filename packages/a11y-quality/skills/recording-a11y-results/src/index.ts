@@ -26,6 +26,14 @@ import {
   listEARLReports,
   generateCoverageMatrix,
 } from './core/recorder.js';
+export {
+  diffReports,
+  writeDiffOutput,
+  loadReport,
+  assertionKey,
+  normalizeLocation,
+} from './core/diff.js';
+export type { DiffChange, DiffResult } from '@bit-a11y/a11y-quality-shared';
 import { validateRecordingInput, validateSuppressionEntry, validateMergeOptions } from './config.js';
 
 const RecordingInputSchema = z.object({

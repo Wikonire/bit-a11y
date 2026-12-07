@@ -2,8 +2,8 @@
  * Type definitions for checking-screen-reader-support skill
  */
 
-export type ScreenreaderName = 'nvda' | 'voiceover';
-export type OSName = 'macos-14' | 'macos-15' | 'windows-2022' | 'windows-2025';
+export type ScreenreaderName = 'nvda' | 'voiceover' | 'orca';
+export type OSName = 'macos-14' | 'macos-15' | 'windows-2022' | 'windows-2025' | 'linux';
 export type BrowserName = 'chrome' | 'edge' | 'safari' | 'firefox';
 
 export interface SRMatrixConfig {
@@ -47,6 +47,8 @@ export interface SRTestResult {
   spokenPhraseLog: SpokenPhraseEntry[];
   timestamp: string;
   commit: string;
+  /** Always true for Orca results (experimental, opt-in). */
+  experimental?: boolean;
 }
 
 export interface SRSnapshot {
@@ -76,6 +78,8 @@ export interface SRDiffEntry {
   changeDescription?: string;
   impact?: 'semantic' | 'formulation' | 'unknown';
   status?: 'ok' | 'needs-review' | 'expected';
+  /** Always true for Orca results (experimental, opt-in). */
+  experimental?: boolean;
 }
 
 export interface SRDiffReport {

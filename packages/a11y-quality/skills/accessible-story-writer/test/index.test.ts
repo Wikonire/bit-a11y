@@ -12,8 +12,8 @@ describe('AccessibleStoryWriter Integration', () => {
   
   const testStory: StoryInput = {
     story: `# Story: User Registration\n**As a** new user\n**I want** to register an account\n**So that** I can access the service\n\n## Acceptance Criteria\n- Registration form with email, password, confirm password\n- Submit button creates account\n- Success redirects to dashboard`,
-    personas: ['screen_reader_user', 'keyboard_only_user', 'low_vision_user'],
-    wcagLevel: '2.2 AA',
+    personas: ['screen_reader_navigation', 'keyboard_navigation', 'zoom_reflow'],
+    wcagLevel: 'wcag22-aa',
     projectContext: 'BIT/FOITT, Oblique components'
   };
 
@@ -82,8 +82,8 @@ describe('Oblique-specific story', () => {
   
   const obliqueStory: StoryInput = {
     story: `# Story: Tax Calculator with Oblique\n**As a** keyboard-only user\n**I want** to calculate tax using ob-stepper and ob-input\n**So that** I can complete my tax return\n\n## Acceptance Criteria\n- ob-stepper shows 3 steps\n- Each step has ob-input with labels\n- ob-button for Next/Previous\n- ob-alert shows summary on completion`,
-    personas: ['keyboard_only_user', 'screen_reader_user'],
-    wcagLevel: '2.2 AA',
+    personas: ['keyboard_navigation', 'screen_reader_navigation'],
+    wcagLevel: 'wcag22-aa',
     projectContext: 'BIT/FOITT, Oblique components'
   };
 

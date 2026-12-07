@@ -9,8 +9,8 @@ import { StoryInput } from '../src/types.js';
 describe('validateStory', () => {
   const baseInput: StoryInput = {
     story: `# Story: Contact Form\n**As a** user with screen reader\n**I want** to submit a contact form\n**So that** I can request support independently\n\n## Acceptance Criteria\n- AC-A11y-1: All inputs have programmatically associated labels\n- AC-A11y-3: Error messages announced via aria-live\n- AC-A11y-4: Visible focus indicator 3px solid #005ea5\n- AC-A11y-6: Form works at 200% zoom, no horizontal scroll`,
-    personas: ['screen_reader_user', 'keyboard_only_user'],
-    wcagLevel: '2.2 AA',
+    personas: ['screen_reader_navigation', 'keyboard_navigation'],
+    wcagLevel: 'wcag22-aa',
     existingACs: [
       { id: 'AC-A11y-1', text: 'All inputs have programmatically associated labels', wcagCriteria: ['1.3.1', '3.3.2'] },
       { id: 'AC-A11y-3', text: 'Error messages announced via aria-live', wcagCriteria: ['3.3.1', '4.1.3'] },

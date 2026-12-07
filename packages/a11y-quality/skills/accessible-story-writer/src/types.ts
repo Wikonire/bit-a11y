@@ -3,15 +3,38 @@
  * Type definitions for story accessibility processing
  */
 
-export type Persona = 
-  | 'screen_reader_user'
-  | 'keyboard_only_user'
-  | 'low_vision_user'
-  | 'cognitive_disability_user'
-  | 'motor_impairment_user'
-  | 'deaf_hoh_user';
+// Bedarfsgruppen (bedarfsorientiert), keine Personas nach Behinderung.
+// Mapping zu WCAG-Kriterien in wcag-mapping.ts (Projektentscheidung, kein Standard).
+export type Persona =
+  | 'screen_reader_navigation'
+  | 'keyboard_navigation'
+  | 'zoom_reflow'
+  | 'high_contrast'
+  | 'reduced_motion'
+  | 'voice_control'
+  | 'switch_control'
+  | 'cognitive_load'
+  | 'captions_transcripts'
+  | 'color_independent';
 
-export type WCAGLevel = '2.1 AA' | '2.2 AA';
+/** Default: all 10 Bedarfsgruppen (B2). */
+export const DEFAULT_PERSONAS: Persona[] = [
+  'screen_reader_navigation',
+  'keyboard_navigation',
+  'zoom_reflow',
+  'high_contrast',
+  'reduced_motion',
+  'voice_control',
+  'switch_control',
+  'cognitive_load',
+  'captions_transcripts',
+  'color_independent',
+];
+
+export type WCAGLevel = 'ech0059-v3' | 'wcag22-aa';
+
+/** Default profile (K-08): eCH-0059 V3, rechtlich massgebend für Bund. */
+export const DEFAULT_WCAG_LEVEL: WCAGLevel = 'ech0059-v3';
 export type Severity = 'critical' | 'high' | 'medium' | 'low';
 export type ValidationStatus = 'pass' | 'fail' | 'partial';
 export type DoDStatus = 'pass' | 'fail' | 'partial';

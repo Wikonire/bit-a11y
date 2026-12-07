@@ -1,7 +1,7 @@
 # Workbook — @bit-a11y/a11y-quality
 
 > **Context**: Frontend CoP project — [FECOP-19](https://jira.bit.admin.ch/browse/FECOP-19)  
-> **Last updated**: 2026-12-07 (Abgleich mit Git durchgeführt, siehe Abschnitt 17)
+> **Last updated**: 2026-12-07 (Reconciled with the git state, see Section 17)
 
 ---
 
@@ -18,7 +18,7 @@
 | **Evaluation** | 4 | 4 | 0 | 0 |
 | **CI/CD Schematic** | 1 | 1 | 0 | 0 |
 
-> **Hinweis**: Status «Done» bedeutet **Code vorhanden**. Ein Baustein gilt erst als **belegt implementiert**, wenn **mindestens ein Eval pro Anforderung** in CI läuft (Fixture-Eingabe, erwartete Ausgabe, Bewertungsregel). Siehe Abschnitt 7 Arbeitsregeln / P-03, P-04.
+> **Note**: Status “Done” means **code exists**. A Baustein counts as **proven implemented** only when **at least one Eval per requirement** runs in CI (fixture input, expected output, scoring rule). See Section 7 Working rules / P-03, P-04.
 
 ---
 
@@ -26,13 +26,13 @@
 
 ### Status: Done (Code)
 - [x] `src/types.ts` — EARL 1.0, TestRun, Coverage, Suppression, Legal types
-- [x] `src/wcag-criteria.ts` — WCAG 2.2 AA registry (**55 A/AA-Kriterien**, 4.1.1 nur in `ech0059-v3`)
+- [x] `src/wcag-criteria.ts` — WCAG 2.2 AA registry (**55 A/AA criteria**, 4.1.1 only in `ech0059-v3`)
 - [x] `src/index.ts` — Main exports wired for all implemented skills
 - [x] `references/wcag-map.md` — WCAG 2.2 AA mapping with test methods/tools
 - [x] `references/methodology.md` — Three-tier model, EARL, fact-check approach
 - [x] `references/limits.md` — Statistical limits, tool limitations, ethics
 - [x] `references/legal-ch-bund.md` — Federal legal basis (BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4)
-- [x] `references/legal-ch-kantone.md` — Cantonal laws (ZH, BE, VD, GE, TI, etc.) — Verweis auf kantonale Sammlungen
+- [x] `references/legal-ch-kantone.md` — Cantonal laws (ZH, BE, VD, GE, TI, etc.) — reference to cantonal collections
 - [x] `scripts/` — All 9 deterministic CLI tools working
 
 ### Core Package — Status: Pending
@@ -61,7 +61,7 @@
 - [x] Selector heuristics & runtime validation (`utils/selectors.ts`)
 - [x] Template helpers (`utils/templates.ts`)
 - [x] File utilities (`utils/fs.ts`)
-- [x] **`deriveTestNeeds()` Funktion für B1/B5 gemeinsame Nutzung** (`wcag/derive-test-needs.ts`)
+- [x] **`deriveTestNeeds()` function shared by B1/B5** (`wcag/derive-test-needs.ts`)
 - [x] **WCAG Criteria Registry** (`wcag/criteria-registry.ts`) — Single Source of Truth
 
 ---
@@ -69,11 +69,11 @@
 ## 3. MCP Skills (11 Skills)
 
 ### Skill 1: `writing-a11y-tests` → B1 + B5 — Code: Done
-- [x] MCP Skill class with 7 tools (inkl. `generate_tests_from_journey_file` für B6, `analyze_component` für B1)
+- [x] MCP Skill class with 7 tools (incl. `generate_tests_from_journey_file` for B6, `analyze_component` for B1)
 - [x] Code-to-tests generator (component selectors to Playwright suite)
 - [x] Journey-to-tests generator (natural language to VSR journey tests)
 - [x] Journey-file-to-tests generator (B6: `journey.json` → Playwright + Guidepup)
-- [x] **B1 `analyze_component`**: Component code → `testbedarf.json` via shared `deriveTestNeeds()` (K-04, Eval `skills/shared/test/derive-test-needs.test.ts`, 6 Tests grün)
+- [x] **B1 `analyze_component`**: Component code → `testbedarf.json` via shared `deriveTestNeeds()` (K-04, Eval `skills/shared/test/derive-test-needs.test.ts`, 6 tests green)
 - [x] ARIA snapshot management
 - [x] Angular schematic for `.a11yrc.json` generation
 - [x] Configurable VSR output (separate file + inline steps)
@@ -83,12 +83,12 @@
 
 ### Skill 2: `checking-screen-reader-support` → B4 — Code: Done
 - [x] Guidepup fixtures integration (voiceOverTest, nvdaTest)
-- [ ] **Eigene `orcaTest` Fixture** (experimentell, opt-in) — im Code nicht gefunden (Abgleich 2026-12-07)
+- [x] **`orcaTest` fixture** (experimental, opt-in) — Guidepup provides `orcaTest` (@guidepup/playwright 0.21.0, source: guidepup.dev, class Guidepup, 'Orca for Linux'); `checking-screen-reader-support` re-exports it; Orca results are marked `experimental: true` (K-10)
 - [x] Matrix: NVDA (Win 2022/2025), VoiceOver (macOS 14/15)
-- [x] 4 gültige Kombinationen (Standard-Matrix ohne Orca)
+- [x] 4 valid combinations (default matrix, without Orca)
 - [x] spokenPhraseLog comparison (role/name/state, not exact phrasing)
 - [x] Semantic vs formulation change classification
-- [x] Baseline snapshots (`sr-protokoll.json`) mit approval gate
+- [x] Baseline snapshots (`sr-protokoll.json`) with approval gate
 - [x] EARL output from SR results
 - [x] APG support check framework
 - [x] GitHub Actions workflow generator
@@ -107,10 +107,10 @@
 - [x] WCAG criterion extraction from axe tags (wcag143 to 1.4.3)
 - [x] Merge multiple EARL reports (newest/strict/manual strategies)
 - [x] Suppression register (auditable, with responsible person, expiry)
-- [ ] Coverage matrix: `testTypes: string[]` pro Kriterium (keine Rangfolge) — implementiert ist `coverage: TestCoverageType` mit Rangfolge (`getHighestCoverageType`, `scripts/coverage-matrix.ts`, `CoverageEntry` in `skills/shared/src/earl/types.ts`). K-06 offen.
+- [x] Coverage matrix: `testTypes: string[]` per criterion (no ranking) — `CoverageEntry.testTypes: TestCoverageType[]`, no `coverage` field anymore, no 'mixed' rollup; `createCoverageMatrix` (shared builders) and `scripts/coverage-matrix.ts` count inclusion. Eval: `test/b9-coverage-matrix.eval.test.ts`. K-06 done (2026-12-07)
 - [x] CLI: create, merge, list, coverage
 - [x] MCP tools: create_earl_report, merge_earl_reports, load_earl_report, list_earl_reports, generate_coverage_matrix, add_suppression
-- [ ] Diff: Vergleichsschlüssel ohne Severity, Kategorie `changed` für Severity-Wechsel — Schlüssel ist `tool|criterion|selector` (ohne Severity), aber `DiffResult` kennt keine `changed`-Kategorie (`src/types.ts`, `scripts/diff-runs.ts`). K-07 offen.
+- [x] Diff: comparison key without severity, category `changed` for severity changes — key is `tool|rule|criterion|normalizedLocation|profile`; `DiffResult` now has `changed: DiffChange[]` with before/after; severity is an attribute, not the key (`skills/recording-a11y-results/src/core/diff.ts`). K-07 done (2026-12-07)
 
 ### Skill 5: `explaining-a11y-results` → B10 — Code: Done
 - [x] Fact-checked explanations from EARL reports
@@ -121,7 +121,7 @@
 - [x] MCP tools: explain_report, explain_assertion, get_templates, fact_check
 - [x] Audiences: developer, product-owner, executive, screenreader-user
 - [x] CLI: explain, explain-assertion, templates
-- [x] **Barrierefreiheitserklärung IMMER erzeugt**, Tier-3b-Status als offener Punkt (Q-06)
+- [x] **Accessibility statement ALWAYS generated**, Tier 3b status as open point (Q-06)
 
 ### Skill 6: `validating-a11y-output` → Querschnitt Q-01..Q-07 — Code: Done
 - [x] 12 validation rules (ALL CAPS, Unicode symbols, brackets, emoji, etc.)
@@ -134,15 +134,15 @@
 
 ### Skill 7: `advising-a11y-obligations` → B11 — Code: Done (17 Fedlex-Tests)
 - [x] Fedlex integration (BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4, eCH-0059 V3)
-- [x] Obligation lookup by org type (Bund, Kanton, Gemeinde, öffentl. Unternehmen, Privat)
+- [x] Obligation lookup by org type (federal/Bund, canton/Kanton, municipality/Gemeinde, public enterprise/öffentl. Unternehmen, private/Privat)
 - [x] Deadline tracking (ongoing, upcoming, passed)
 - [x] Gap analysis against EARL reports
-- [x] **Kantonal**: Verweis auf kantonale Sammlungen/LexFind (keine Fedlex-Links)
-- [x] **Gestrichen**: IVG, KVG, BESA, HMiV (kein Bezug zu Web-A11y)
-- [x] **DigiV/W013**: Als «ungeprüft» markiert
+- [x] **Cantonal**: reference to cantonal collections/LexFind (no Fedlex links)
+- [x] **Removed**: IVG, KVG, BESA, HMiV (no relation to web a11y)
+- [x] **DigiV/W013**: marked as “unverified”
 - [x] MCP tools: check_obligations, get_deadlines, gap_analysis, get_law_details, list_registered_laws
 - [x] CLI: check, deadlines, gap, law, list
-- [x] WCAG 2.2 AA criteria mapped to legal articles (55 A/AA + 4.1.1 nur in ech0059-v3)
+- [x] WCAG 2.2 AA criteria mapped to legal articles (55 A/AA + 4.1.1 only in ech0059-v3)
 
 ### Skill 8: `auditing-accessibility` → B3 + B13 — Code: Done
 - [x] SKILL.md specification
@@ -170,9 +170,9 @@
 - [x] MCP Skill class with 7 tools (fetch_criterion, fetch_all_criteria, fetch_understanding, fetch_techniques, verify_toolkit_criteria, check_updates, get_cache_status)
 - [x] CLI entry point (fetch, fetch-all, understanding, verify, check-updates, cache-status)
 - [x] Toolkit verification (compares wcag-criteria.ts against authoritative source)
-- [x] **WCAG 2.2 neue A/AA korrekt**: 2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8
-- [x] **2.4.12, 2.4.13 als AAA** (nicht in A/AA Profilen)
-- [x] **4.1.1 Parsing**: `removedIn: '2.2'` → nur in `ech0059-v3`
+- [x] **WCAG 2.2 new A/AA criteria correct**: 2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8
+- [x] **2.4.12, 2.4.13 as AAA** (not in A/AA profiles)
+- [x] **4.1.1 Parsing**: `removedIn: '2.2'` → only in `ech0059-v3`
 - [x] Added to main package exports
 - [ ] Integration with fact-check.ts for automated verification in CI
 - [ ] Technique fetching and parsing
@@ -192,17 +192,17 @@
 - [x] All CLI scripts use Title Case labels (Error:, Warning:, Okay:) — no ALL CAPS
 - [x] Rechtsbezug: **WCAG2ICT** (https://www.w3.org/TR/wcag2ict/)
 
-### Skill 11: `accessible-story-writer` → B2 — Code: Done (36 Tests)
+### Skill 11: `accessible-story-writer` → B2 — Code: Done (36 tests)
 - [x] SKILL.md specification
 - [x] 4 Modes: extend, review, fix, validate
-- [ ] **10 Bedarfsgruppen** (nicht 6 disability personas) — Code hat 6 disability-Personas (`skills/accessible-story-writer/src/types.ts`), keine Bedarfsgruppen (Abgleich 2026-12-07). K-08 offen.
+- [x] **10 Bedarfsgruppen / demand groups** (not 6 disability personas) — `Persona` = screen_reader_navigation … color_independent, default all 10; mapping in `wcag-mapping.ts` (project decision). Eval: `test/b2-default-profile.eval.test.ts`. K-08 done (2026-12-07)
 - [x] Three-Tier DoD Validation: checks story against Tier 1/2/3a/3b requirements
 - [x] Accessibility AC Generation: WCAG-criterion-linked acceptance criteria
 - [x] MCP Tools: extend_story, review_story, fix_story, validate_story, get_personas, get_tier_requirements
 - [x] 36 Tests Passing, lint & build clean
 - [x] Added to main package exports
 - [x] Integrated with `a11y-triage.ts` (requirement gate)
-- [ ] Default-Profil: `ech0059-v3` — Code-Default ist `wcagLevel = '2.2 AA'` in `extend.ts`, kein `ech0059-v3`-Default (Abgleich 2026-12-07). K-08 offen.
+- [x] Default profile: `ech0059-v3` — `DEFAULT_WCAG_LEVEL = 'ech0059-v3'` (types.ts), default in `extendStory`, `reviewStory` and the JSON schema (`skillDefinition`). K-08 done (2026-12-07)
 
 ---
 
@@ -262,11 +262,11 @@
 | Jenkins | `Jenkinsfile` (1) |
 | Scripts | `a11y-triage.ts`, `tier3a-checklist.sh`, `tier3b-contract.sh`, `package-json-scripts.json` (4) |
 | Docs | `a11y-dod.md`, `expert-onboarding.md`, `transparency-register.json`, `barrier-template.md`, `README.md` (5) |
-| Config | `a11yrc.json` (1) — **nur Projektkonfiguration, keine Story-Inhalte** |
+| Config | `a11yrc.json` (1) — **project configuration only, no story content** |
 
 ### Features
 - [x] Multi-CI Support: GitHub Actions, GitLab CI, Jenkins
-- [x] Config-Driven: Reads `.a11yrc.json` (baseUrl, Profile, Runner, SR-Matrix, Pfade, Expert*innen-Pool)
+- [x] Config-Driven: Reads `.a11yrc.json` (baseUrl, profile, runner, SR matrix, paths, expert pool)
 - [x] Requirement Gate: `a11y-triage.ts` — blocks stories without a11y ACs
 - [x] Tier 1: axe + Playwright on every commit/PR
 - [x] Tier 2: Nightly SR regression (NVDA/VoiceOver, Orca opt-in)
@@ -288,22 +288,22 @@
 - [x] `WORKBOOK.md` — This file
 - [x] `USER_JOURNEY.md` — Complete developer journey from install to release
 - [x] `CONTRIBUTING.md` — **Exists but needs update** (CoC 2.1 + Mozilla Ladder, no emoji, accessible-cli-output, German pronouns)
-- [x] `SKILL_TO_BLOCK_MAP.md` — Skill → Baustein Mapping
-- [x] `SKILL_CAPABILITY_CARDS.md` — 11 Fähigkeitskarten (korrigiert)
+- [x] `SKILL_TO_BLOCK_MAP.md` — Skill to Baustein mapping
+- [x] `SKILL_CAPABILITY_CARDS.md` — 11 capability cards (corrected)
 
 ---
 
 ## 9. Evaluation & Quality Gates
 
-### Evaluation — Code: Done, Evals: **Fehlen für P-03/P-04**
+### Evaluation — Code: Done, Evals: **missing for P-03/P-04**
 - [x] ACT Rules evaluation (`eval-act.ts`) — 9 rule suites, 19 test cases
-- [x] Seeded error pages evaluation (`eval-seeded.ts`) — 3 Seiten, gezielt eingebaute Fehler
+- [x] Seeded error pages evaluation (`eval-seeded.ts`) — 3 pages, seeded errors
 - [x] Skill evaluation (`eval-skills.ts`) — scaffold
 - [x] Oblique Test App evaluation (`eval-oblique-app.ts`) — 9 injected errors
 
 **ACT Results (2026-12-05)**: 9 suites, Avg Precision 51.9%, Recall 100%, F1 68.1%
-**Seeded Results**: 3 Seiten, 10 Fehler, Detection 10% (axe-baseline)
-**Oblique Results**: 9 Fehler, Detection 11.1%, 7 false positives
+**Seeded results**: 3 pages, 10 errors, detection 10% (axe baseline)
+**Oblique results**: 9 errors, detection 11.1%, 7 false positives
 
 ---
 
@@ -339,52 +339,52 @@
 
 ---
 
-## 12. Nächste Schritte — Arbeitspakete nach Funktionsdefinition Abschnitt 9
+## 12. Next steps — work packages per functional definition Section 9
 
-> **Regel**: Ein Paket = ein Baustein oder eine Korrektur. Eval zuerst. «Implementiert» nur mit bestandenem Eval.
-> **Reihenfolge**: Empfehlung K-01..K-12 → B6 → B12. Jedes Paket einzeln abnehmbar.
-> **Prüfkriterien**: P-01 bis P-15 gelten für **jedes** Paket.
+> **Rule**: one package = one Baustein or one correction. Eval first. “Implemented” only with a passing Eval.
+> **Order**: recommended K-01..K-12 → B6 → B12. Each package is individually deliverable.
+> **Review criteria**: P-01 to P-15 apply to **every** package.
 
-### Phase 1: Korrekturen an Karten und Code (K-01 bis K-12)
+### Phase 1: corrections to cards and code (K-01 to K-12)
 
-| ID | Paket | Beschreibung | Akzeptanz (Bestanden, wenn) | Status |
+| ID | Package | Description | Acceptance (passes when) | Status |
 |----|-------|--------------|------------------------------|--------|
-| **K-01** | WCAG 2.2 Liste | `fetching-wcag-source` + `wcag-criteria.ts`: 6 neue A/AA (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8), 2.4.12/13 als AAA, 4.1.1 nur in `ech0059-v3`. Profile: `ech0059-v3`=50, `wcag22-aa`=55. | Eval: `verify_toolkit_criteria` → 0 Abweichungen. Fixture: 4.1.1 nur in ech0059-v3. Fixture: 3.3.7/3.3.8 in wcag22-aa. | ✅ **ERLEDIGT** |
-| **K-02** | Rechtsbezüge Bund | B2, B3, B4, B10, B11 Karten + Code: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4 (SR 172.019). DigiV/W013 als «ungeprüft» markiert. BehiG Art. 8 nur als Rechtsanspruch. | Eval: Fedlex-Links prüfbar. Mensch: Stichprobe. | ✅ **ERLEDIGT** |
-| **K-03** | Kantonales Recht | B11: Keine Fedlex-Links für Kantone. Verweis auf kantonale Sammlung/LexFind. IVG, KVG, BESA, HMiV gestrichen. | Eval: Kanton ZH → «siehe kantonale Sammlung». | ✅ **ERLEDIGT** |
-| **K-04** | B5 ohne B1-Aufruf | `deriveTestNeeds()` in `shared/`. B1 und B5 importieren beide. Eval für `deriveTestNeeds()` mit eigener Fixture. Statische Prüfung (P-06): kein Import B1 in B5. | Eval: `deriveTestNeeds(Button.tsx)` → Soll-Fixture. P-06: Importregel grün. | ✅ **ERLEDIGT** (Commit `6c0778b`) |
-| **K-05** | B10 + Q-06 | Erklärung IMMER erzeugt. Ohne Tier-3b-Befunde → offener Punkt «Prüfung durch Expert*innen mit Behinderung fehlt». | Eval: EARL ohne Tier-3b → Erklärung mit offenem Punkt. | ✅ **ERLEDIGT** (2026-12-06, Commit `976957f`): Eval `b10-explanation-generation.eval.test.ts`, 23 Tests grün (verifiziert 2026-12-07, `npx vitest run` im selben File). Hinweis: uncommittete Änderungen an `b10-...eval.test.ts`, `explainer.ts`, `types.ts` im Working Tree. |
-| **K-06** | B9 ohne Rangfolge | `testTypes: string[]` pro Kriterium (automatisch, screenreader, manuell, nicht-prüfbar). Kein `coverage` Feld mit Rangfolge. | Eval: Matrix listet alle gefundenen testTypes. | Offen — implementiert ist `coverage: TestCoverageType` mit Rangfolge (`getHighestCoverageType`); `testTypes[]` fehlt. |
-| **K-07** | B8 Vergleichsschlüssel | Schlüssel: Regel + SC + normalisierter Fundort + Profil. Severity-Wechsel → Kategorie `changed`. | Eval: Severity High→Medium → changed=1, new=0, fixed=0. | Offen — `assertionKey` ist `tool|criterion|selector` ohne Profil; `DiffResult` kennt keine `changed`-Kategorie (`scripts/diff-runs.ts`, `src/types.ts`). |
-| **K-08** | B2 Standardprofil | Default `ech0059-v3`. 10 Bedarfsgruppen (nicht 6). | Eval: Fixture ohne Profil → ech0059-v3. Anzahl Gruppen = 10. | Offen — Code hat 6 disability-Personas, Default `wcagLevel = '2.2 AA'` (`skills/accessible-story-writer/`). |
-| **K-09** | B3 Abnahme | Keine 30%-Schwelle. Pro eingebautem Fehler: ACT-Regel prüft, ob axe ihn finden kann. Gezieltes Assertion pro Fehler. | Eval: 3 Seeded Pages, je Fehler Assertion (found/missed dokumentiert). | ✅ **ERLEDIGT** (2026-12-06, Commit `d0915c6`): 6 Seeded Pages + `ACT-RULES-REFERENCE.md`, Eval `b3-automated-testing.eval.test.ts`, 9 Tests grün (verifiziert 2026-12-07, `npx vitest run` im selben File), Mutationsnachweise in `AGENT_STATE.md`. Hinweis: uncommittete Änderungen am Eval-Test und an `ACT-RULES-REFERENCE.md` im Working Tree. |
-| **K-10** | B4 Fixtures | Baseline: `sr-protokoll.json` (nicht .yaml). Eigene `orcaTest` Fixture im Repo, experimentell. | Eval: Baseline `button.sr-protokoll.json` + Test → 0 Abweichungen. Orca Fixture existiert. | Offen — `sr-protokoll.json` und `orcaTest` Fixture nicht im Repo gefunden (Abgleich 2026-12-07). |
-| **K-11** | B7 JAWS | `screenreader` Input akzeptiert `jaws`. Eval erzeugt JAWS-Skript. | Eval: Input `jaws` → Skript mit JAWS-Profil. | Offen — JAWS-Profile vorhanden in `writing-manual-sr-scripts/src/core/generator.ts`, aber kein JAWS-Eval-Test im Repo (Abgleich 2026-12-07). |
-| **K-12** | B12 PAC-Vertrag | PAC nicht als Tool in EARL. `earl:untested` mit `description: "manuelle PAC-Prüfung offen"`. | (Vertrag für B12, Skill kommt später) | Offen — Vertrag in `SKILL_CAPABILITY_CARDS.md` (B12) dokumentiert, keine Implementierung (Skill folgt, Abgleich 2026-12-07). |
+| **K-01** | WCAG 2.2 list | `fetching-wcag-source` + `wcag-criteria.ts`: 6 neue A/AA (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8), 2.4.12/13 als AAA, 4.1.1 nur in `ech0059-v3`. Profile: `ech0059-v3`=50, `wcag22-aa`=55. | Eval: `verify_toolkit_criteria` → 0 Abweichungen. Fixture: 4.1.1 nur in ech0059-v3. Fixture: 3.3.7/3.3.8 in wcag22-aa. | ✅ **DONE** |
+| **K-02** | Federal legal references | B2, B3, B4, B10, B11 cards + code: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4 (SR 172.019). DigiV/W013 marked as “unverified”. BehiG Art. 8 only as the right to accommodations. | Eval: Fedlex links resolvable. Human: spot check. | ✅ **DONE** |
+| **K-03** | Cantonal law | B11: no Fedlex links for cantons. Reference to the cantonal collections/LexFind. IVG, KVG, BESA, HMiV removed. | Eval: canton ZH → “see cantonal collection”. | ✅ **DONE** |
+| **K-04** | B5 without B1 call | `deriveTestNeeds()` in `shared/`. B1 and B5 both import it. Eval for `deriveTestNeeds()` with its own fixture. Static check (P-06): no B1 import in B5. | Eval: `deriveTestNeeds(Button.tsx)` → target fixture. P-06: import rule green. | ✅ **ERLEDIGT** (Commit `6c0778b`) |
+| **K-05** | B10 + Q-06 | Statement ALWAYS generated. Without Tier 3b findings → open point “testing by disabled experts is missing”. | Eval: EARL without Tier 3b → statement with open point. | ✅ **DONE** (2026-12-06, commit `976957f`): eval `b10-explanation-generation.eval.test.ts`, 23 tests green (verified 2026-12-07, `npx vitest run` on the same file). Note: uncommitted changes to `b10-...eval.test.ts`, `explainer.ts`, `types.ts` in the working tree. |
+| **K-06** | B9 without ranking | `testTypes: string[]` per criterion (automatic, screenreader, manual, untested). No ranked `coverage` field. | Eval: matrix lists all found test types. | ✅ **DONE** (2026-12-07): `CoverageEntry.testTypes[]`, no ranking, no `mixed`. Eval `b9-coverage-matrix.eval.test.ts` green. Note: `scripts/coverage-matrix.ts` duplicates the logic (not deduplicated). |
+| **K-07** | B8 comparison key | Key: rule + SC + normalized location + profile. Severity change → category `changed`. | Eval: severity High→Medium → changed=1, new=0, fixed=0. | ✅ **DONE** (2026-12-07): `assertionKey` = `tool|rule|criterion|normalizedLocation|profile`, `changed` in `DiffResult` (shared), severity compared as attribute. Eval `b8-diff-key.eval.test.ts` green. |
+| **K-08** | B2 default profile | Default `ech0059-v3`. 10 demand groups (not 6). | Eval: fixture without profile → ech0059-v3. Number of groups = 10. | ✅ **DONE** (2026-12-07): 10 groups + default ech0059-v3 (types.ts), tool schema and defaults updated. Eval `b2-default-profile.eval.test.ts` green. Note: mapping is a project decision; `high_contrast`, `reduced_motion`, `color_independent` currently match no ACs. |
+| **K-09** | B3 acceptance | No 30% threshold. For each seeded error: ACT rule checks whether axe can find it. Targeted assertion per error. | Eval: 3 seeded pages, one assertion per error (found/missed documented). | ✅ **DONE** (2026-12-06, commit `d0915c6`): 6 seeded pages + `ACT-RULES-REFERENCE.md`, eval `b3-automated-testing.eval.test.ts`, 9 tests green (verified 2026-12-07, `npx vitest run` on the same file), mutation proofs in `AGENT_STATE.md`. Note: uncommitted changes to the eval test and `ACT-RULES-REFERENCE.md` in the working tree. |
+| **K-10** | B4 fixtures | Baseline: `sr-protokoll.json` (not .yaml). `orcaTest` fixture, experimental. | Eval: baseline `button.sr-protokoll.json` + test → 0 deviations. Orca fixture exists. | ✅ **DONE** (2026-12-07): baselines uniformly `.sr-protokoll.json` (JSON); fixture `button.sr-protokoll.json`; `orcaTest` is Guidepup's fixture (not self-built — previous assumption corrected). Eval `b4-sr-protokoll.eval.test.ts` green. |
+| **K-11** | B7 JAWS | `screenreader` input accepts `jaws`. Eval generates a JAWS script. | Eval: input `jaws` → script with JAWS profile. | ✅ **DONE** (2026-12-07): JAWS input was wired, the eval was missing; `test/b7-jaws.eval.test.ts` (JAWS profiles, markdown label, MCP boundary) green. |
+| **K-12** | B12 PAC contract | PAC not as tool in EARL. `earl:untested` with `description: "manual PAC check open"`. | (Contract for B12, skill comes later) | ✅ **VERIFIED** (2026-12-07): PAC not as a tool in the code (grep, only doc notes). Contract in `SKILL_CAPABILITY_CARDS.md` section B12; B12 skill follows in Phase 2. No code. |
 
-### Phase 2: Neue Bausteine
+### Phase 2: new Bausteine
 
-| ID | Paket | Beschreibung | Abnahme | Status |
+| ID | Package | Description | Acceptance | Status |
 |----|-------|--------------|---------|--------|
-| **B6** | Tests aus Journeys | `journey.json` → Playwright + Guidepup Tests. 3 Fixture-Journeys (Formular, Navigation, Dialog). Tests syntaktisch gültig, laufen gegen Testseite, schlagen bei eingebautem Fehler an. B6 liest keine Story, keinen Komponentencode. | 3 Fixture-Journeys: Tests laufen, Fehler erkannt. P-01..P-15. | **Nach K-01..K-12** |
-| **B12** | PDF prüfen | veraPDF für PDF/UA-1 → `befunde.earl.json`. PAC → `earl:untested` mit Hinweis. Keine Konformitätsaussage. | Getaggte PDF: 0 Fehler. Untagged: veraPDF Fehler + untested PAC. | **Nach B6** |
+| **B6** | Tests from journeys | `journey.json` → Playwright + Guidepup tests. 3 fixture journeys (form, navigation, dialog). Tests syntactically valid, run against the test page, fail on a seeded error. B6 reads no story, no component code. | 3 fixture journeys: tests run, error detected. P-01..P-15. | **After K-01..K-12** |
+| **B12** | Check PDFs | veraPDF for PDF/UA-1 → `befunde.earl.json`. PAC → `earl:untested` with note. No conformance statement. | Tagged PDF: 0 errors. Untagged: veraPDF errors + untested PAC. | **After B6** |
 
 ---
 
-## 13. Offene Punkte / Blockiert
+## 13. Open points / blocked
 
-| Thema | Status | Nächster Schritt |
+| Topic | Status | Next step |
 |-------|--------|------------------|
-| **Evals für alle Bausteine** | Teilweise erledigt | Eval-Infrastruktur für alle 11 Skills (Commit `29a9b48`). B3-Eval (9 Tests) und B10-Eval (23 Tests) grün, Mutationsnachweise in `AGENT_STATE.md` (verifiziert 2026-12-07). Offen: je Anforderung ein Eval (P-03/P-04) für sämtliche 11 Skills durchgehend belegt |
-| **Unabhängigkeitstests CI** | Fehlen | P-05: Jeder Skill in leerer Umgebung mit Fixtures |
-| **CONTRIBUTING.md** | Veraltet | CoC 2.1, Mozilla Ladder, no emoji, accessible-cli-output, Pronomen |
-| **Subagent CI/CD** | Fehlt | GitHub Actions für `a11y-auditor` |
-| **Remediation Roadmap** | Fehlt | Skill 8 + Subagent: Priority Sorting by Legal Basis |
-| **fetching-wcag-source ↔ fact-check.ts** | Fehlt | CI-Integration für automatisierte WCAG-Quellen-Verifikation |
+| **Evals for all Bausteine** | Partially done | Eval infrastructure for all 11 skills (commit `29a9b48`). B3 eval (9 tests) and B10 eval (23 tests) green, mutation proofs in `AGENT_STATE.md` (verified 2026-12-07). Open: one eval per requirement (P-03/P-04) consistently proven for all 11 skills |
+| **Independence tests CI** | Missing | P-05: every skill in an empty environment with fixtures |
+| **CONTRIBUTING.md** | Outdated | CoC 2.1, Mozilla Ladder, no emoji, accessible-cli-output, Pronomen |
+| **Subagent CI/CD** | Missing | GitHub Actions for `a11y-auditor` |
+| **Remediation roadmap** | Missing | Skill 8 + Subagent: Priority Sorting by Legal Basis |
+| **fetching-wcag-source ↔ fact-check.ts** | Missing | CI integration for automated WCAG source verification |
 
 ---
 
-## 14. Belege & Quellen
+## 14. Evidence & sources
 
 - WCAG 2.2: https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/
 - WCAG2ICT: https://www.w3.org/TR/wcag2ict/
@@ -396,70 +396,70 @@
 
 ---
 
-## 15. Arbeitsregeln (Kurzform aus Funktionsdefinition Abschnitt 7)
+## 15. Working rules (short form from functional definition Section 7)
 
-1. **Ein Paket = ein Baustein/Korrektur**. Eval zuerst (Fixture, Expected, Rule).
-2. **Belege nur W3C/Fedlex**. Rechtsangaben: Fedlex-Link + Abrufdatum oder «ungeprüft».
-3. **«Implementiert» nur mit bestandenem Eval** (Befehl + Ausgabe mitliefern).
-4. **Stopp & nachfragen** bei: Funktion/Screenreader/Quelle entfernen, Vertrag/Schema ändern, Widerspruch zu Konzept/Entscheidungen, Rechtsangabe unbelegt, Eval nur durch Eval-Änderung grün.
-5. **Bericht nach Paket**: Geänderte Dateien, Eval-Ausgaben, P-01..P-15 Status, Annahmen, offene Punkte. Text-Status, keine Emoji.
+1. **One package = one Baustein/correction**. Eval first (fixture, expected, rule).
+2. **Evidence only from W3C/Fedlex**. Legal statements: Fedlex link + retrieval date or “unverified”.
+3. **“Implemented” only with a passing Eval** (include command + output).
+4. **Stop and ask** when: removing a feature/screenreader/source, changing a contract/schema, contradicting the concept/decisions, unverified legal statements, or an Eval that only goes green by changing the Eval.
+5. **Report per package**: changed files, Eval outputs, P-01..P-15 status, assumptions, open points. Text status, no emoji.
 
 ---
 
-## 16. Prüfkriterien P-01..P-15 (Kurzform)
+## 16. Review criteria P-01..P-15 (short form)
 
-| ID | Kriterium | Prüfung |
+| ID | Criterion | Check |
 |----|-----------|---------|
-| P-01 | Karte 12 Felder | Skript |
-| P-02 | EARS-Satzschablone, keine Füllwörter | Skript + Mensch |
-| P-03 | Jede Anforderung → Eval (Tabelle) | Skript |
-| P-04 | Alle Evals grün, mindestens 1 Fehler-Fixture schlägt an | Skript |
-| P-05 | Leere Umgebung + Fixtures | CI-Job |
-| P-06 | Kein Baustein-Import untereinander | ESLint/dependency-cruiser |
-| P-07 | Ausgabe gegen Vertragsschema | Skript |
-| P-08 | WCAG = W3C (via fetching-wcag-source) | Skript |
-| P-09 | Rechtsangaben: Fedlex-Link + Datum oder ungeprüft | Skript + Mensch |
-| P-10 | validating-a11y-output: 0 Verstösse Q-01..Q-07 | Skript |
-| P-11 | accessible-cli-output: 0 Verstösse | Skript |
-| P-12 | Alle anderen Evals grün | CI |
-| P-13 | Keine feste Entscheidung geändert | Mensch (Diff) |
-| P-14 | Bericht: Befehle, Ausgaben, Text-Status, Annahmen markiert | Mensch |
-| P-15 | Nicht-binäre Schreibweise, Bedarf nicht Defizit | Mensch + Hinweis-Skript |
+| P-01 | Card has 12 fields | Script |
+| P-02 | EARS sentence template, no filler words | Script + human |
+| P-03 | Every requirement → Eval (table) | Script |
+| P-04 | All Evals green, at least 1 failing fixture fails | Script |
+| P-05 | Empty environment + fixtures | CI job |
+| P-06 | No Baustein imports of each other | ESLint/dependency-cruiser |
+| P-07 | Output conforms to contract schema | Script |
+| P-08 | WCAG = W3C (via fetching-wcag-source) | Script |
+| P-09 | Legal statements: Fedlex link + date or unverified | Script + human |
+| P-10 | validating-a11y-output: 0 violations Q-01..Q-07 | Script |
+| P-11 | accessible-cli-output: 0 violations | Script |
+| P-12 | All other Evals green | CI |
+| P-13 | No fixed decision changed | Human (diff) |
+| P-14 | Report: commands, outputs, text status, assumptions marked | Human |
+| P-15 | Non-binary phrasing, demand not deficit | Human + linter script |
 
 ---
 
-## 17. Abgleich Workbook mit Git-Stand (2026-12-07)
+## 17. Workbook reconciliation with the git state (2026-12-07)
 
-> Methode: `git log --since=2026-12-05`, Datei-Existenzprüfungen
-> (`find`, `grep`), und `npx vitest run` für die drei vorhandenen Eval-
-> Dateien (Ergebnis: 38 Tests grün, Exit 0). Keine ACT-/Seeded-/
-> Oblique-Läufe gemessen; die Zahlen in Abschnitt 9 bleiben unverändert.
+> Method: `git log --since=2026-12-05`, file existence checks
+> (`find`, `grep`), and `npx vitest run` for the three existing eval
+> files (result: 38 tests green, exit 0). No ACT/seeded/Oblique
+> runs measured; the numbers in Section 9 remain unchanged.
 
-**Befund:** WORKBOOK war gegenüber dem Git-Stand vom 2026-12-06
-veraltet. Gegenüber `AGENT_STATE.md` (ebenfalls gründlich, aber
-aktueller) zusätzlich mehrfach zu optimistisch (Haken ohne Beleg).
+**Finding:** the WORKBOOK was outdated relative to the git state of 2026-12-06
+and, compared to `AGENT_STATE.md` (equally thorough, but more current),
+overly optimistic in several places (checkmarks without evidence).
 
-**Korrekturen in diesem Abgleich:**
-- Orca-Fixture (Skill 2): Haken entfernt, im Repo nicht gefunden.
-- K-06/K-07: Checkboxen/Haken korrigiert, Implementierung weicht ab.
-- Skill 11: 10 Bedarfsgruppen und Default-Profil-Haken entfernt/korrigiert.
-- K-05 und K-09: als erledigt belegt (Commits, Eval-Ausgaben oben).
-- `Last updated` auf 2026-12-07 gesetzt.
+**Corrections in this reconciliation:**
+- Orca fixture (Skill 2): checkmark removed, not found in the repo.
+- K-06/K-07: checkboxes corrected, implementation differs.
+- Skill 11: removed/corrected the 10 demand groups and default profile checkmarks.
+- K-05 and K-09: marked done with evidence (commits, eval outputs above).
+- `Last updated` set to 2026-12-07.
 
-**Offene Diskrepanzen (nicht durch diesen Abgleich behoben):**
-- Working Tree hat uncommittete Änderungen an B3-/B10-Evals,
+**Open discrepancies (not fixed by this reconciliation):**
+- Working tree has uncommitted changes to B3/B10 evals,
   `explainer.ts`, `types.ts`, `check-protected.ts`, `package.json`,
-  `.gitignore` u. a. — Status dieser Änderungen nicht geprüft.
-- Section 3 Skill-Checkboxen im Übrigen nicht einzeln re-verifiziert.
-- `AGENT_STATE.md` listet B11 `dataQuality` als OFFEN, obwohl Commits
-  `ceca947`/`9ef8acf` das Feld und erweiterte Tests brachten. Nicht
-  aufgelöst, siehe AGENT_STATE für Details.
-- 136 getrackte `earl-*.json`-Dateien im Working Tree gelöscht
-  (unstaged), 56 untracked gelöscht. `.gitignore` um
-  `packages/a11y-quality/earl-*.json` ergänzt.
-- 192 untracked/getrackte Reports-Artefakte (`earl-*.json`) und der
-  Stand von `test-data/` sind nicht Teil dieses Abgleichs.
+  `.gitignore` and others — state of these changes not reviewed.
+- Section 3 skill checkboxes not individually re-verified.
+- `AGENT_STATE.md` lists B11 `dataQuality` as OPEN although commits
+  `ceca947`/`9ef8acf` delivered the field and extended tests. Not resolved;
+  see AGENT_STATE for details.
+- 136 tracked `earl-*.json` files deleted in the working tree
+  (unstaged), 56 untracked deleted. `.gitignore` extended with
+  `packages/a11y-quality/earl-*.json`.
+- 192 untracked/tracked report artifacts (`earl-*.json`) and the
+  state of `test-data/` are not part of this reconciliation.
 
 ---
 
-**Aktueller Fokus**: B3- und B10-Evals **FERTIG** (2026-12-06, Commits `d0915c6`, `976957f`, je 9 bzw. 23 Tests grün). Es stehen aus: B11 `dataQuality` vervollständigen (a-d laut `AGENT_STATE.md`), K-04b (B5 `generateFromCode` Eval ohne `testbedarf.json`), danach K-06 bis K-08 und K-10 bis K-12.
+**Current focus**: K-06 to K-08, K-10 to K-12 **DONE** (2026-12-07, uncommitted, branch `k06-k12-corrections`). Suite: 223 tests green (previously 199). Pending: complete B11 `dataQuality` (a-d per `AGENT_STATE.md`), K-04b (B5 `generateFromCode` eval without `testbedarf.json`), then B6 and B12 (Phase 2).

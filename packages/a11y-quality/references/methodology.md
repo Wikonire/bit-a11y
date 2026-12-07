@@ -83,7 +83,7 @@ Each of the **58 WCAG 2.2 AA criteria** (50 from 2.1 + 8 new in 2.2) is assigned
 
 ---
 
-## 5. Datenflüsse
+## 5. Data flows
 
 ```
 ┌─────────────┐     ┌─────────────┐     ┌─────────────┐

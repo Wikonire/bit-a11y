@@ -10,4 +10,12 @@ export {
   generateCoverageMatrix,
 } from './recorder.js';
 
+export {
+  diffReports,
+  writeDiffOutput,
+  loadReport,
+  assertionKey,
+  normalizeLocation,
+} from './diff.js';
+
 export { } from './cli.js';

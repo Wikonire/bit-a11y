@@ -1,29 +1,29 @@
-# ACT Rules Reference für Seeded Pages
+# ACT rules reference for seeded pages
 
 > Quelle: W3C ACT Rules (https://github.com/w3c/act-rules) — Commit-SHA: `1255390731136befaf5935642af5e53d778739df` (w3c/act-rules, main branch, Stand 2026-12-07)
-> Jede erwartete Verletzung hat eine ACT-Regel-Referenz. **Nie axe-Ausgabe als Sollwert speichern.**
-> Hinweis: Die Commit-SHA `49be47d` gehört zu `w3c/wcag`, nicht zu `w3c/act-rules`.
+> Every expected violation has an ACT rule reference. **Never store axe output as the target value.**
+> Note: the commit SHA `49be47d` belongs to `w3c/wcag`, not `w3c/act-rules`.
 
 ---
 
 ## Page 1: Missing Alt Text (page-1-missing-alt.html)
 
-| WCAG | ACT-Regel | Erwartete Verletzung (axe-core) | Begründung |
+| WCAG | ACT rule | Expected violation (axe-core) | Rationale |
 |------|-----------|--------------------------------|------------|
-| 1.1.1 | ACT-R1 (Image with no alt attribute) | 1 Verstoß: `<img src="chart.png">` ohne alt | ACT-R1 prüft img-Elemente ohne alt-Attribut |
-| 1.1.1 | ACT-R2 (Image with empty alt attribute) | 0 Verstöße: `<img src="logo.png" alt="">` | axe-core 4.14 meldet leere alt bei nicht-dekorativen Bildern nicht (Limitierung) |
-| 1.1.1 | ACT-R3 (Image alt text not descriptive) | 0 Verstöße: `<img src="diagram.png" alt="Diagramm">` | axe-core 4.14 prüft nicht auf beschreibende Qualität des alt-Texts |
+| 1.1.1 | ACT-R1 (Image with no alt attribute) | 1 violation: `<img src="chart.png">` without alt | ACT-R1 checks img elements without alt attribute |
+| 1.1.1 | ACT-R2 (Image with empty alt attribute) | 0 violations: `<img src="logo.png" alt="">` | axe-core 4.14 does not report empty alt on non-decorative images (limitation) |
+| 1.1.1 | ACT-R3 (Image alt text not descriptive) | 0 violations: `<img src="diagram.png" alt="diagram">` | axe-core 4.14 does not check the descriptive quality of alt text |
 
-**Hinweis**: axe-core findet nur das Bild ohne alt-Attribut (chart.png). Die anderen beiden Bilder haben alt-Attribute (leer bzw. "Diagramm") und werden nicht als Verstoß gemeldet.
+**Note**: axe-core finds only the image without alt attribute (chart.png). The other two images have alt attributes (empty or “diagram”) and are not reported as violations.
 
 ---
 
 ## Page 2: Color Contrast (page-2-color-contrast.html)
 
-| WCAG | ACT-Regel | Erwartete Verletzung (axe-core) | Begründung |
+| WCAG | ACT rule | Expected violation (axe-core) | Rationale |
 |------|-----------|--------------------------------|------------|
-| 1.4.3 | ACT-R4 (Text contrast) | 3 Verstöße: .low-contrast Text, .low-contrast-link Link, .button-low Button | ACT-R4 prüft Textkontrast ≥ 4.5:1 (AA) für normalen Text |
-| 1.4.3 | ACT-R5 (Placeholder contrast) | 0 Verstöße | axe-core 4.14 prüft Placeholder-Kontrast nicht standardmäßig |
+| 1.4.3 | ACT-R4 (Text contrast) | 3 violations: .low-contrast text, .low-contrast-link link, .button-low button | ACT-R4 checks text contrast ≥ 4.5:1 (AA) for normal text |
+| 1.4.3 | ACT-R5 (Placeholder contrast) | 0 violations | axe-core 4.14 does not check placeholder contrast by default |
 
 **Bekannte axe-Abweichung**: axe-core `color-contrast` Regel kann False Positives bei Gradienten oder Pseudoklassen melden.
 
@@ -31,52 +31,52 @@
 
 ## Page 3: Keyboard Focus (page-3-keyboard-focus.html)
 
-| WCAG | ACT-Regel | Erwartete Verletzung (axe-core) | Begründung |
+| WCAG | ACT rule | Expected violation (axe-core) | Rationale |
 |------|-----------|--------------------------------|------------|
-| 2.1.1 | ACT-R6 (Keyboard focus indicator) | 0 Verstöße | Die Seite hat sichtbare Fokus-Indikatoren (kein Verstoß) |
-| 2.4.7 | ACT-R7 (Focus visible) | 0 Verstöße | Die Seite hat sichtbare Fokus-Indikatoren (kein Verstoß) |
-| 2.4.1 | ACT-R8 (Bypass blocks) | 0 Verstöße | Skip-Link ist vorhanden und funktional |
+| 2.1.1 | ACT-R6 (Keyboard focus indicator) | 0 violations | The page has visible focus indicators (no violation) |
+| 2.4.7 | ACT-R7 (Focus visible) | 0 violations | The page has visible focus indicators (no violation) |
+| 2.4.1 | ACT-R8 (Bypass blocks) | 0 violations | Skip link is present and functional |
 
-**Hinweis**: Diese Seite ist für Fokus-Navigation korrekt implementiert — axe-core meldet zu Recht 0 Verstöße.
+**Note**: this page is correctly implemented for focus navigation — axe-core rightly reports 0 violations.
 
 ---
 
 ## Page 4: Heading Structure (page-4-heading-structure.html)
 
-| WCAG | ACT-Regel | Erwartete Verletzung (axe-core) | Begründung |
+| WCAG | ACT rule | Expected violation (axe-core) | Rationale |
 |------|-----------|--------------------------------|------------|
-| 1.3.1 | ACT-R9 (Heading order) | 0 Verstöße | Überschriften-Hierarchie ist logisch (h1 → h2 → h3) |
-| 1.3.1 | ACT-R10 (Role heading) | 0 Verstöße | Keine ARIA-heading ohne entsprechendes h-Tag |
-| 1.3.1 | ACT-R11 (Section heading) | 0 Verstöße | Sections haben korrekte Heading-Level |
+| 1.3.1 | ACT-R9 (Heading order) | 0 violations | Heading hierarchy is logical (h1 → h2 → h3) |
+| 1.3.1 | ACT-R10 (Role heading) | 0 violations | No ARIA heading without a corresponding h-tag |
+| 1.3.1 | ACT-R11 (Section heading) | 0 violations | Sections have correct heading levels |
 
-**Hinweis**: Diese Seite hat korrekte Überschriften-Struktur — axe-core meldet zu Recht 0 Verstöße.
+**Note**: this page has a correct heading structure — axe-core rightly reports 0 violations.
 
 ---
 
 ## Page 5: Forms and Landmarks (page-5-forms-landmarks.html)
 
-| WCAG | ACT-Regel | Erwartete Verletzung (axe-core) | Begründung |
+| WCAG | ACT rule | Expected violation (axe-core) | Rationale |
 |------|-----------|--------------------------------|------------|
-| 1.3.1 | ACT-R12 (Landmark regions) | 0 Verstöße | Landmarks (main, nav, aside, footer) sind vorhanden |
-| 3.3.2 | ACT-R13 (Form field label) | 0 Verstöße | E-Mail-Feld hat Label via `<label>` |
-| 4.1.2 | ACT-R14 (Name role value) | 1 Verstoß: `<select name="land">` ohne accessible name | ACT-R14 prüft name/role/value für UI-Komponenten — select fehlt Label |
+| 1.3.1 | ACT-R12 (Landmark regions) | 0 violations | Landmarks (main, nav, aside, footer) are present |
+| 3.3.2 | ACT-R13 (Form field label) | 0 violations | Email field has label via `<label>` |
+| 4.1.2 | ACT-R14 (Name role value) | 1 violation: `<select name="land">` without accessible name | ACT-R14 checks name/role/value for UI components — select is missing its label |
 
 ---
 
 ## Page 6: Language and Title (page-6-language-title.html)
 
-| WCAG | ACT-Regel | Erwartete Verletzung (axe-core) | Begründung |
+| WCAG | ACT rule | Expected violation (axe-core) | Rationale |
 |------|-----------|--------------------------------|------------|
-| 3.1.1 | ACT-R15 (Page language) | 1 Verstoß: html-Element ohne lang-Attribut | ACT-R15 prüft Seiten-Hauptsprache |
-| 3.1.1 | ACT-R16 (Part language) | 0 Verstöße | blockquote hat lang-Attribut für fremdsprachigen Inhalt |
-| 2.4.2 | ACT-R17 (Page titled) | 1 Verstoß: title-Element leer | ACT-R17 prüft aussagekräftigen Seitentitel |
-| 1.4.10 | ACT-R18 (Reflow viewport) | 1 Verstoß: `user-scalable=no` in viewport meta | ACT-R18 prüft Zoom-Fähigkeit bis 200% |
+| 3.1.1 | ACT-R15 (Page language) | 1 violation: html element without lang attribute | ACT-R15 checks the main page language |
+| 3.1.1 | ACT-R16 (Part language) | 0 violations | blockquote has lang attribute for foreign-language content |
+| 2.4.2 | ACT-R17 (Page titled) | 1 violation: title element empty | ACT-R17 checks for a meaningful page title |
+| 1.4.10 | ACT-R18 (Reflow viewport) | 1 violation: `user-scalable=no` in viewport meta | ACT-R18 checks zoom capability up to 200% |
 
 ---
 
-## Zusammenfassung erwarteter Verstöße pro Seite (axe-core 4.14)
+## Summary of expected violations per page (axe-core 4.14)
 
-| Seite | WCAG-Kriterien | Erwartete Verstöße gesamt |
+| Page | WCAG criteria | Expected violations total |
 |-------|----------------|---------------------------|
 | 1 | 1.1.1 | 1 |
 | 2 | 1.4.3 | 3 |
@@ -85,7 +85,7 @@
 | 5 | 1.3.1, 3.3.2, 4.1.2 | 1 |
 | 6 | 3.1.1, 2.4.2, 1.4.10 | 3 |
 
-**Gesamt**: 8 erwartete Verstöße über 6 Seiten, 6 verschiedene WCAG-Kriterien (1.1.1, 1.4.3, 1.4.10, 2.4.2, 3.1.1, 4.1.2).
+**Total**: 8 expected violations across 6 pages, 6 different WCAG criteria (1.1.1, 1.4.3, 1.4.10, 2.4.2, 3.1.1, 4.1.2).
 
 ---
 
@@ -113,6 +113,6 @@
 
 ## Nutzung in Tests
 
-Tests lesen diese Referenz **nicht** zur Laufzeit ein. Die erwarteten Werte sind **hardcoded** im Testfile mit Verweis auf diese Datei (Commit-SHA). Das garantiert Determinismus.
+Tests do **not** read this reference at runtime. The expected values are **hardcoded** in the test file with a reference to this file (commit SHA). This guarantees determinism.
 
 Änderungen an ACT-Regeln → neue Commit-SHA → Test aktualisieren → Mutationsnachweis wiederholen.

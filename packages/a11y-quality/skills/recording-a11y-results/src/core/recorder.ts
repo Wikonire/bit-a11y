@@ -617,23 +617,16 @@ export async function generateCoverageMatrix(options: {
   // Build detailed matrix
   const matrix = wcagBaseline.map(criterion => {
     const data = coverageSummary.byCriterion[criterion] ?? { automatic: 0, manual: 0, screenreader: 0 };
-    const hasAuto = data.automatic > 0;
-    const hasManual = data.manual > 0;
-    const hasSR = data.screenreader > 0;
-
-    let coverageType: 'automatic' | 'manual' | 'screenreader' | 'mixed' | 'untested';
-    if (hasAuto && hasManual && hasSR) coverageType = 'mixed';
-    else if (hasAuto && hasManual) coverageType = 'mixed';
-    else if (hasAuto && hasSR) coverageType = 'mixed';
-    else if (hasManual && hasSR) coverageType = 'mixed';
-    else if (hasAuto) coverageType = 'automatic';
-    else if (hasManual) coverageType = 'manual';
-    else if (hasSR) coverageType = 'screenreader';
-    else coverageType = 'untested';
+    // List all applicable test types. No ranking, no mixed rollup.
+    const testTypes: Array<'automatic' | 'manual' | 'screenreader' | 'untested'> = [];
+    if (data.automatic > 0) testTypes.push('automatic');
+    if (data.manual > 0) testTypes.push('manual');
+    if (data.screenreader > 0) testTypes.push('screenreader');
+    if (testTypes.length === 0) testTypes.push('untested');
 
     return {
       criterion,
-      coverageType,
+      testTypes,
       automatic: data.automatic,
       manual: data.manual,
       screenreader: data.screenreader,

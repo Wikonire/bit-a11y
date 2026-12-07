@@ -1,0 +1,21 @@
+{
+  "screenreader": "nvda",
+  "version": "2025.1",
+  "os": "windows-2025",
+  "browser": "chrome",
+  "commit": "fixture",
+  "element": {
+    "selector": "#submit",
+    "role": "button",
+    "name": "Submit",
+    "state": "enabled"
+  },
+  "spokenPhraseLog": [
+    {
+      "phrase": "Submit, button",
+      "role": "button",
+      "name": "Submit",
+      "state": "enabled"
+    }
+  ]
+}
