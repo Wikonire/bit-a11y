@@ -144,3 +144,63 @@ Report: report.html
     expect(schemas.length).toBeGreaterThan(0);
   });
 });
+describe('accessible-cli-output icon mode', () => {
+  const finding: Finding = {
+    rule: 'color-contrast',
+    wcag: '1.4.3',
+    level: 'AA',
+    element: '#submit',
+    url: 'https://example.ch',
+    severity: 'critical',
+  };
+
+  const progress: ProgressInfo = {
+    current: 3,
+    total: 12,
+    url: 'https://example.ch/kontakt',
+  };
+
+  const summary: SummaryInfo = {
+    total: 12,
+    critical: 3,
+    high: 4,
+    medium: 3,
+    low: 2,
+    info: 0,
+    reportPath: 'report.html',
+  };
+
+  it('leaves output unchanged by default', () => {
+    expect(formatFinding(finding).lines[0]).not.toContain('[Fail]');
+    expect(formatProgress(progress).lines[0]).not.toContain('[Step]');
+    expect(formatSummary(summary).lines[0]).not.toMatch(/^\[/);
+  });
+
+  it('formatFinding prefixes [Fail] for critical and high', () => {
+    expect(formatFinding(finding, { iconMode: 'text' }).lines[0]).toMatch(/^\[Fail\] Error:/);
+    expect(formatFinding({ ...finding, severity: 'high' }, { iconMode: 'text' }).lines[0]).toMatch(/^\[Fail\]/);
+  });
+
+  it('formatFinding prefixes [Warn] for medium and low', () => {
+    expect(formatFinding({ ...finding, severity: 'medium' }, { iconMode: 'text' }).lines[0]).toMatch(/^\[Warn\] Warning:/);
+    expect(formatFinding({ ...finding, severity: 'low' }, { iconMode: 'text' }).lines[0]).toMatch(/^\[Warn\]/);
+  });
+
+  it('formatFinding prefixes [Info] for info', () => {
+    expect(formatFinding({ ...finding, severity: 'info' }, { iconMode: 'text' }).lines[0]).toMatch(/^\[Info\] Info:/);
+  });
+
+  it('formatProgress prefixes [Step]', () => {
+    expect(formatProgress(progress, { iconMode: 'text' }).lines[0]).toMatch(/^\[Step\] Check page 3 of 12:/);
+  });
+
+  it('formatSummary prefixes [Fail] when critical or high is > 0', () => {
+    expect(formatSummary(summary, { iconMode: 'text' }).lines[0]).toMatch(/^\[Fail\]/);
+    expect(formatSummary({ ...summary, critical: 0, high: 0 }, { iconMode: 'text' }).lines[0]).toMatch(/^\[Pass\]/);
+  });
+
+  it('formatSummary prefixes [Pass] when no critical and no high', () => {
+    const line = formatSummary({ ...summary, critical: 0, high: 0 }, { iconMode: 'text' }).lines[0];
+    expect(line).toMatch(/^\[Pass\] Result: 12 violations/);
+  });
+});

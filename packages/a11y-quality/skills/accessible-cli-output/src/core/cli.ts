@@ -5,7 +5,16 @@
 
 import { Command } from 'commander';
 import { createAccessibleCLIOutputSkill } from '../index.js';
+import { isTTY } from '../types.js';
 import type { Finding, ProgressInfo, SummaryInfo } from '../types.js';
+
+function iconConfig(enabled: boolean) {
+  if (!enabled) return undefined;
+  if (!isTTY()) {
+    console.warn('Warning: icon mode only makes sense in an interactive terminal');
+  }
+  return { iconMode: 'text' as const };
+}
 
 const program = new Command();
 
@@ -54,6 +63,7 @@ program
   .requiredOption('--severity <level>', 'Severity', 'critical')
   .option('--message <msg>', 'Additional message')
   .option('--next-step <step>', 'Next step for remediation')
+  .option('--icon-friendly', 'Enable icon-friendly output (text icons like [Pass], [Fail])', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -68,7 +78,7 @@ program
       nextStep: options.nextStep,
     };
 
-    const result = await skill.formatFindingTool({ finding });
+    const result = await skill.formatFindingTool({ finding, config: iconConfig(options.iconFriendly) });
     const content = result.content[0];
     if (content && 'text' in content) {
       const data = JSON.parse(content.text);
@@ -85,6 +95,7 @@ program
   .requiredOption('--total <n>', 'Total steps', '10')
   .requiredOption('--url <url>', 'Current URL')
   .option('--label <label>', 'Optional label')
+  .option('--icon-friendly', 'Enable icon-friendly output (text icons like [Pass], [Fail])', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -95,7 +106,7 @@ program
       label: options.label,
     };
 
-    const result = await skill.formatProgressTool({ progress });
+    const result = await skill.formatProgressTool({ progress, config: iconConfig(options.iconFriendly) });
     const content = result.content[0];
     if (content && 'text' in content) {
       const data = JSON.parse(content.text);
@@ -115,6 +126,7 @@ program
   .requiredOption('--low <n>', 'Low count', '0')
   .option('--info <n>', 'Info count', '0')
   .option('--report <path>', 'Report file path')
+  .option('--icon-friendly', 'Enable icon-friendly output (text icons like [Pass], [Fail])', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -128,7 +140,7 @@ program
       reportPath: options.report,
     };
 
-    const result = await skill.formatSummaryTool({ summary });
+    const result = await skill.formatSummaryTool({ summary, config: iconConfig(options.iconFriendly) });
     const content = result.content[0];
     if (content && 'text' in content) {
       const data = JSON.parse(content.text);

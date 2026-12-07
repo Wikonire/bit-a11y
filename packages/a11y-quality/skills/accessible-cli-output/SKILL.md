@@ -122,6 +122,10 @@ npx tsx accessible-cli-output format-summary \
   --total 12 --critical 3 --high 4 --medium 3 --low 2 \
   --report report.html
 
+# Opt-in icon-friendly output (text icons like [Pass], [Fail])
+npx tsx accessible-cli-output format-summary --total 0 --critical 0 \
+  --high 0 --medium 0 --low 0 --icon-friendly
+
 # Generate JSON report
 npx tsx accessible-cli-output json --input findings.json --output report.json
 
@@ -155,6 +159,8 @@ interface AccessibleCLIConfig {
   screenReaderMode: boolean;
   // Force text-only even if TTY
   forceTextOnly: boolean;
+  // Opt-in for deterministic text icons like [Pass], [Fail] (default: 'none')
+  iconMode: 'none' | 'text';
   // Prefix labels (can be localized) — Title Case, not ALL CAPS (prevents SR spelling)
   labels: {
     error: 'Error:';

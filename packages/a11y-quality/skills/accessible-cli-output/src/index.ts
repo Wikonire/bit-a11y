@@ -63,6 +63,7 @@ const SummarySchema = z.object({
 const ConfigSchema = z.object({
   screenReaderMode: z.boolean().optional(),
   forceTextOnly: z.boolean().optional(),
+  iconMode: z.enum(['none', 'text']).optional(),
   labels: z.object({
     error: z.string(),
     warning: z.string(),

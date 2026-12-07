@@ -11,6 +11,7 @@ import type {
   FormattedOutput,
   ValidationResult,
   ValidationViolation,
+  Severity,
   JSONReport,
   HTMLReportOptions,
 } from '../types.js';
@@ -222,6 +223,19 @@ function interpolate(template: string, values: Record<string, string | number>):
 // Finding Formatter
 // ============================================
 
+function iconPrefixForSeverity(severity: Severity): string {
+  switch (severity) {
+    case 'critical':
+    case 'high':
+      return '[Fail] ';
+    case 'medium':
+    case 'low':
+      return '[Warn] ';
+    default:
+      return '[Info] ';
+  }
+}
+
 export function formatFinding(finding: Finding, config?: Partial<AccessibleCLIConfig>): FormattedOutput {
   const cfg = resolveConfig(config);
   const useColor = shouldUseColor(cfg) && !shouldForceTextOnly(cfg);
@@ -242,6 +256,10 @@ export function formatFinding(finding: Finding, config?: Partial<AccessibleCLICo
   }
 
   let line = parts.join(', ');
+
+  if (cfg.iconMode === 'text') {
+    line = `${iconPrefixForSeverity(finding.severity)}${line}`;
+  }
 
   if (useColor) {
     line = colorizeSeverity(line, finding.severity, true);
@@ -283,7 +301,7 @@ export function formatProgress(progress: ProgressInfo, config?: Partial<Accessib
   };
 
   const line = interpolate(cfg.progressTemplate, values);
-  return { lines: [line] };
+  return { lines: [cfg.iconMode === 'text' ? `[Step] ${line}` : line] };
 }
 
 // ============================================
@@ -305,6 +323,10 @@ export function formatSummary(summary: SummaryInfo, config?: Partial<AccessibleC
   };
 
   let line = interpolate(cfg.summaryTemplate, values);
+
+  if (cfg.iconMode === 'text') {
+    line = `${summary.critical + summary.high > 0 ? '[Fail]' : '[Pass]'} ${line}`;
+  }
 
   if (useColor && summary.critical > 0) {
     line = colorizeSeverity(line, 'critical', true);

@@ -10,6 +10,8 @@
 export interface AccessibleCLIConfig {
   screenReaderMode: boolean;
   forceTextOnly: boolean;
+  // Opt-in for deterministic text icons like [Pass], [Fail] (default: 'none')
+  iconMode: 'none' | 'text';
   labels: {
     error: string;
     warning: string;
@@ -168,6 +170,7 @@ export interface GenerateHTMLReportInput {
 export const DEFAULT_CONFIG: AccessibleCLIConfig = {
   screenReaderMode: false,
   forceTextOnly: false,
+  iconMode: 'none',
   labels: {
     error: 'Error:',
     warning: 'Warning:',
