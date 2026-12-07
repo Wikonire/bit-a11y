@@ -165,7 +165,7 @@ npx accessible-cli-output env-color-prefs
 | `src/wcag-criteria.ts` | 58 criteria (57 active, 4.1.1 removed in 2.2) |
 | `skills/shared/src/wcag/axe-tags.ts` | WCAG → axe-core tag mapping |
 | `skills/shared/src/earl/builders.ts` | EARL 1.0 JSON-LD builders |
-| `scripts/fact-check.ts` | Validates all claims against EARL |
+| `scripts/cli/fact-check.ts` | Validates all claims against EARL |
 | `references/legal-ch-bund.md` | Federal law mappings with citations |
 | `WORKBOOK.md` | Project status, priorities, decisions |
 

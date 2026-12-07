@@ -15,8 +15,8 @@ import { fileURLToPath } from 'url';
 const ACT_COMMIT_SHA = '1255390731136befaf5935642af5e53d778739df';
 const ACT_REPO = 'w3c/act-rules';
 
-import { runAxeOnFixture, closeBrowser } from '../../../scripts/axe-runner.js';
-import { mapAxeRuleToWCAG } from '../../../scripts/automated-checks.js';
+import { runAxeOnFixture, closeBrowser } from '../../../scripts/cli/axe-runner.js';
+import { mapAxeRuleToWCAG } from '../../../scripts/cli/automated-checks.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = join(__filename, '..');
@@ -171,7 +171,7 @@ describe(`B3: automated-testing — Seeded Pages mit ACT-Regel-Referenz (Commit 
 /*
 MUTATIONSNACHWEIS (an der Prüflogik, nicht an einer Tabelle):
 
-1. In scripts/automated-checks.ts die Prüflogik für 'image-alt' in mapAxeRuleToWCAG ändern:
+1. In scripts/cli/automated-checks.ts die Prüflogik für 'image-alt' in mapAxeRuleToWCAG ändern:
    - Ändere: 'image-alt': '1.1.1',
    - Zu: 'image-alt': 'unknown',  // Bricht die Zuordnung zur ACT-R1
 

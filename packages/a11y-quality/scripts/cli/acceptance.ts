@@ -1,0 +1,66 @@
+// packages/a11y-quality/scripts/cli/acceptance.ts
+// Usage (in the folder packages/a11y-quality): npm run acceptance -- <skill>
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// This file is in packages/a11y-quality/scripts, ROOT is packages/a11y-quality
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const REPORT = join(ROOT, 'vitest-skill.json');
+const results: { name: string; code: number }[] = [];
+
+function run(name: string, args: string[]): void {
+  const r = spawnSync('npx', args, { cwd: ROOT, encoding: 'utf-8', maxBuffer: 20 * 1024 * 1024 });
+  const code = r.status ?? 1;
+  console.log(`=== ${name} (exit ${code}) ===`);
+  if (r.stdout) console.log(r.stdout);
+  if (r.stderr) console.log(r.stderr);
+  if (r.error) console.log(`Start error: ${r.error.message}`);
+  results.push({ name, code });
+}
+
+const skill = process.argv[2];
+if (!skill) {
+  console.log('Usage: npm run acceptance -- <skill>');
+  process.exit(1);
+}
+const skillDir = join(ROOT, 'skills', skill);
+if (!existsSync(skillDir)) {
+  console.log(`Skill not found: ${skillDir}`);
+  process.exit(1);
+}
+
+// 1. Tests, delete old results first
+rmSync(REPORT, { force: true });
+run('vitest', ['vitest', 'run', '--reporter=json', `--outputFile=${REPORT}`, `skills/${skill}/test`]);
+
+console.log('=== vitest results ===');
+if (!existsSync(REPORT)) {
+  console.log('no results');
+  results.push({ name: 'vitest-results', code: 1 });
+} else {
+  const data = JSON.parse(readFileSync(REPORT, 'utf-8'));
+  console.log(`Tests total: ${data.numTotalTests}`);
+  console.log(`passed: ${data.numPassedTests}`);
+  console.log(`failed: ${data.numFailedTests}`);
+  for (const file of data.testResults ?? []) {
+    for (const a of file.assertionResults ?? []) {
+      console.log(`${a.status}: ${a.fullName}`);
+      for (const msg of a.failureMessages ?? []) console.log(`  ${msg.split('\n')[0]}`);
+    }
+  }
+  if (!data.numTotalTests) results.push({ name: 'vitest-count-zero', code: 1 });
+}
+
+// 2. Protection and legal
+run('check-protected', ['tsx', 'scripts/ci/check-protected.ts']);
+run('verify-legal', ['tsx', 'scripts/ci/verify-legal.ts']);
+
+// 3. Lint
+run('lint-src', ['eslint', `skills/${skill}/src`, '--ext', '.ts']);
+run('lint-test', ['eslint', `skills/${skill}/test`, '--ext', '.ts']);
+
+console.log('=== EXIT CODES ===');
+for (const r of results) console.log(`${r.name}: ${r.code}`);
+process.exit(results.some((r) => r.code !== 0) ? 1 : 0);

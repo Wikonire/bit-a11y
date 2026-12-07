@@ -44,7 +44,7 @@ This Definition of Done (DoD) enforces the **Three-Tier Accessibility Testing Mo
 ```bash
 npm run a11y:tier1
 # or
-npx tsx packages/a11y-quality/scripts/run-checks.ts --url http://localhost:4200/a11y-test --output earl-tier1.json
+npx tsx packages/a11y-quality/scripts/cli/run-checks.ts --url http://localhost:4200/a11y-test --output earl-tier1.json
 ```
 
 ---

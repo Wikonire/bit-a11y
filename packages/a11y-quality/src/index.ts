@@ -289,14 +289,14 @@ const { files: journeyFiles } = await skill.generateFromJourney({
 await skill.writeTestFiles(journeyFiles);
 
 // Scripts are run via tsx directly:
-// npx tsx scripts/run-checks.ts --url https://example.ch
-// npx tsx scripts/record-earl.ts create-sample
-// npx tsx scripts/fact-check.ts --explanation explanation.md --earl earl-report.json
-// npx tsx scripts/coverage-matrix.ts
-// npx tsx scripts/diff-runs.ts baseline.json current.json
-// npx tsx scripts/suppression-register.ts list
-// npx tsx scripts/eval-act.ts
-// npx tsx scripts/eval-seeded.ts
+// npx tsx scripts/cli/run-checks.ts --url https://example.ch
+// npx tsx scripts/cli/record-earl.ts create-sample
+// npx tsx scripts/cli/fact-check.ts --explanation explanation.md --earl earl-report.json
+// npx tsx scripts/cli/coverage-matrix.ts
+// npx tsx scripts/cli/diff-runs.ts baseline.json current.json
+// npx tsx scripts/cli/suppression-register.ts list
+// npx tsx scripts/eval/eval-act.ts
+// npx tsx scripts/eval/eval-seeded.ts
 
 // 1. Generate coverage matrix from EARL reports (WCAG 2.2 AA baseline = 59 criteria)
 const reports = loadEARLReports('earl-reports/');

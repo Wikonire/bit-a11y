@@ -86,7 +86,7 @@ jobs:
       - name: Generate HTML Reports
         if: always()
         run: |
-          npx tsx packages/a11y-quality/scripts/record-earl.ts report \
+          npx tsx packages/a11y-quality/scripts/cli/record-earl.ts report \
             --input earl-tier3a.json \
             --output-dir reports/tier3a/${{ env.FEATURE_NAME }} \
             --format html,json

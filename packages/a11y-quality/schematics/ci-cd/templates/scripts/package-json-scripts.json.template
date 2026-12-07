@@ -1,8 +1,8 @@
 {
   "scripts": {
-    "a11y:tier1": "tsx packages/a11y-quality/scripts/run-checks.ts --config .a11yrc.json --suite tier1 --output earl-tier1.json --tags wcag2aa,wcag21aa --browsers <%= playwrightBrowsers.join(',') %> --fail-on <%= tier1FailOn.join(',') %>",
-    "a11y:tier1:report": "tsx packages/a11y-quality/scripts/record-earl.ts report --input earl-tier1.json --output-dir reports/tier1 --format html,json",
-    "a11y:tier1:factcheck": "tsx packages/a11y-quality/scripts/fact-check.ts --earl earl-tier1.json --fail-on <%= tier1FailOn.join(',') %>",
+    "a11y:tier1": "tsx packages/a11y-quality/scripts/cli/run-checks.ts --config .a11yrc.json --suite tier1 --output earl-tier1.json --tags wcag2aa,wcag21aa --browsers <%= playwrightBrowsers.join(',') %> --fail-on <%= tier1FailOn.join(',') %>",
+    "a11y:tier1:report": "tsx packages/a11y-quality/scripts/cli/record-earl.ts report --input earl-tier1.json --output-dir reports/tier1 --format html,json",
+    "a11y:tier1:factcheck": "tsx packages/a11y-quality/scripts/cli/fact-check.ts --earl earl-tier1.json --fail-on <%= tier1FailOn.join(',') %>",
     "a11y:tier2:nvda": "tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts run --sr nvda --browser chrome --config .a11yrc.json --suite tier2 --output earl-tier2-nvda.json",
     "a11y:tier2:voiceover": "tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts run --sr voiceover --browser safari --config .a11yrc.json --suite tier2 --output earl-tier2-voiceover.json",
     "a11y:tier2:orca": "tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts run --sr orca --browser firefox --config .a11yrc.json --suite tier2 --output earl-tier2-orca.json",

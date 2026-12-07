@@ -10,7 +10,7 @@
 ### 1.1 Deterministic Scripts, Explanatory Skills
 - **Scripts** (`scripts/`): Count, compare, write results. No LLM involvement.
 - **Skills** (`skills/`): Explain, advise, generate tests. Read **only** EARL data.
-- **Fact-Check** (`scripts/fact-check.ts`): Validates every skill output against EARL.
+- **Fact-Check** (`scripts/cli/fact-check.ts`): Validates every skill output against EARL.
 
 ### 1.2 Unified Data Format: EARL 1.0 JSON-LD
 - All test paths (automated, manual, screen reader) write to the **same format**.

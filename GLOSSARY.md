@@ -13,7 +13,7 @@ Abbreviation for **Accessibility**. "a11y" = a + 11 letters + y.
 
 ### ACT Rules
 **Accessibility Conformance Testing Rules** – W3C standard for automated accessibility testing. Each rule tests a specific WCAG criterion with defined test cases (HTML + expected result).  
-→ Used in: `scripts/eval-act.ts`, `references/methodology.md`
+→ Used in: `scripts/eval/eval-act.ts`, `references/methodology.md`
 
 ### ARIA
 **Accessible Rich Internet Applications** – W3C specification for semantic attributes (`role`, `aria-*`) that provide screen readers with information about UI components.
@@ -28,7 +28,7 @@ Serialized representation of a document's **Accessibility Tree** (from Playwrigh
 
 ### Axe-core
 JavaScript library (Deque) for automated accessibility testing. Runs in browsers and Node.js. Returns violations with WCAG mapping.  
-→ Used in: `scripts/run-checks.ts`, `skills/writing-a11y-tests/src/templates/test-template.ts`
+→ Used in: `scripts/cli/run-checks.ts`, `skills/writing-a11y-tests/src/templates/test-template.ts`
 
 ---
 
@@ -36,7 +36,7 @@ JavaScript library (Deque) for automated accessibility testing. Runs in browsers
 
 ### Baseline
 Reference point for comparisons:
-- **EARL Baseline**: Previous test run against which new runs are diffed (`scripts/diff-runs.ts`)
+- **EARL Baseline**: Previous test run against which new runs are diffed (`scripts/cli/diff-runs.ts`)
 - **ARIA Snapshot Baseline**: Expected accessibility tree for regression tests
 - **WCAG Baseline**: Set of criteria to test (here: WCAG 2.2 AA = 58 criteria)
 
@@ -67,7 +67,7 @@ Code of Conduct for contributions. Combined with Mozilla Enforcement Ladder for 
 
 ### Coverage Matrix
 Table: WCAG criterion → Coverage type (`automatic` | `manual` | `screenreader` | `untested`). Generated from EARL reports.  
-→ `scripts/coverage-matrix.ts`, `references/methodology.md`
+→ `scripts/cli/coverage-matrix.ts`, `references/methodology.md`
 
 ### CRPD
 **Convention on the Rights of Persons with Disabilities** – UN Convention on the Rights of Persons with Disabilities (UN CRPD).  
@@ -83,7 +83,7 @@ Committee recommendation of the CRPD Committee on **violence against persons wit
 
 ### Diff-Runs
 Comparison of two EARL test runs (Baseline vs. Current). Categorizes: new failures, fixed failures, new passes, regressions, flaky tests.  
-→ `scripts/diff-runs.ts`
+→ `scripts/cli/diff-runs.ts`
 
 ---
 
@@ -91,7 +91,7 @@ Comparison of two EARL test runs (Baseline vs. Current). Categorizes: new failur
 
 ### EARL 1.0
 **Evaluation and Report Language** – W3C standard (JSON-LD) for machine-readable test reports. **Single Source of Truth** in this toolkit. Contains: Assertions (subject, test criterion, result, mode, tested by, date), tool versions, commit hash.  
-→ `packages/a11y-quality/src/types.ts`, `skills/shared/src/earl/builders.ts`, `scripts/record-earl.ts`
+→ `packages/a11y-quality/src/types.ts`, `skills/shared/src/earl/builders.ts`, `scripts/cli/record-earl.ts`
 
 ### EMBAG
 **Federal Act on the Use of Electronic Means for the Performance of Official Tasks** (SR 170.1). Art. 3 requires accessibility for government websites.  
@@ -107,7 +107,7 @@ Swiss e-government standard: **Accessible Web Applications**. References WCAG 2.
 
 ### Eval / Evaluation
 Automated assessment of skills against **ACT Test Cases** and **Seeded Error Pages** (intentionally broken HTML pages). Metrics: Precision, Recall, F1, False Positives/Negatives.  
-→ `scripts/eval-act.ts`, `scripts/eval-seeded.ts`, `eval-results/`
+→ `scripts/eval/eval-act.ts`, `scripts/eval/eval-seeded.ts`, Evidence: `packages/a11y-quality/references/eval-baseline/` (eval-results/ is runtime output and gitignored)
 
 ---
 
@@ -220,7 +220,7 @@ Structured representation of a user journey after NLP parsing: Name, Description
 
 ### Quality Gate (Ratchet)
 CI check: **Only new violations block** (Ratchet mode). Existing violations are documented but don't break the build.  
-→ `scripts/run-checks.ts`, Config `ci.failOnNewViolations`
+→ `scripts/cli/run-checks.ts`, Config `ci.failOnNewViolations`
 
 ---
 
@@ -245,7 +245,7 @@ See **AT**. Main tools: NVDA, VoiceOver, JAWS, TalkBack.
 
 ### Seeded Error Pages
 Intentionally broken HTML test pages with known violations. Serve as ground truth for skill evaluation.  
-→ `scripts/eval-seeded.ts`
+→ `scripts/eval/eval-seeded.ts`
 
 ### Selector Validation
 Two-stage: **Heuristic** (pattern matching against best practices) + **Runtime Check** (Playwright `page.locator(selector).count()` on live page).  
@@ -260,7 +260,7 @@ Markdown specification per skill (mandatory): Purpose, Input/Output Schemas, Too
 
 ### Suppression Register
 Documentation of knowingly accepted violations (False Positives, known Limitations, temporary exceptions). Fields: ID, Rule, Tool, Selector, Justification, Responsible Person, Created, Expires, Status.  
-→ `scripts/suppression-register.ts`
+→ `scripts/cli/suppression-register.ts`
 
 ---
 

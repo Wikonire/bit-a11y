@@ -40,7 +40,7 @@ automated_a11y:
     - npm ci
     - npm run build
     - |
-      npx tsx scripts/run-checks.ts \
+      npx tsx scripts/cli/run-checks.ts \
         --url ${A11Y_TEST_URL:-"http://localhost:3000"} \
         --tools axe-core,vsr \
         --output earl-reports/automated-earl.json \
@@ -93,7 +93,7 @@ automated_a11y:
       npx serve -s dist -l 3000 &
       sleep 5
     - |
-      npx tsx scripts/run-checks.ts \
+      npx tsx scripts/cli/run-checks.ts \
         --screenreader $SCREENREADER \
         --url http://localhost:3000 \
         --output earl-reports/sr-$SCREENREADER-$OS_TYPE-$BROWSER.json \
@@ -147,7 +147,7 @@ manual_a11y:
   script:
     - npm ci
     - |
-      npx tsx scripts/a11y-auditor.ts manual-scripts \
+      npx tsx scripts/cli/a11y-auditor.ts manual-scripts \
         --url ${A11Y_TEST_URL:-"http://localhost:3000"} \
         --output manual-sr-scripts/ \
         --testers '<%= JSONstringify(tiers.manual.testers) %>'
@@ -205,7 +205,7 @@ a11y_summary:
   script:
     - npm ci
     - |
-      npx tsx scripts/a11y-auditor.ts aggregate \
+      npx tsx scripts/cli/a11y-auditor.ts aggregate \
         --input . \
         --output a11y-summary.json
   artifacts:

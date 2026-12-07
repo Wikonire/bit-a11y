@@ -272,7 +272,7 @@ export class AuditOrchestrator {
             }
           }
 
-          // Note: Actual test execution (axe-core + VSR) happens via CLI: npx tsx scripts/run-checks.ts
+          // Note: Actual test execution (axe-core + VSR) happens via CLI: npx tsx scripts/cli/run-checks.ts
           // The generated test files are written to tests/a11y/ and can be executed in CI
           // For now, we record that tests were generated and need to be executed
           run.metadata = run.metadata || {};
@@ -312,7 +312,7 @@ export class AuditOrchestrator {
           run.metadata.srMatrixCombinations = checkingSRSkill.getMatrixCombinations();
           
           // Note: Actual SR execution requires Playwright test context with Guidepup fixtures
-          // This runs in CI nightly via: npx tsx scripts/run-checks.ts --screenreader nvda|voiceover
+          // This runs in CI nightly via: npx tsx scripts/cli/run-checks.ts --screenreader nvda|voiceover
           run.metadata.srExecutionPending = true;
         });
       } else {

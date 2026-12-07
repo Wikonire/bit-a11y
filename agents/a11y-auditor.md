@@ -82,7 +82,7 @@ End-to-end accessibility audit automation agent. Uses all 10 MCP skills to run c
 - Output: `tests/a11y/*.spec.ts`, `snapshots/*.aria.yml`
 
 ### 3. Automated Test Execution (Tier 1)
-- Run axe-core + Playwright checks via `scripts/run-checks.ts`
+- Run axe-core + Playwright checks via `scripts/cli/run-checks.ts`
 - Run VSR checks (Guidepup virtual screen reader)
 - Record results to EARL via `recording-a11y-results`
 - CI: Runs on every commit
@@ -265,7 +265,7 @@ await writeTestFiles(generatedTests);
 
 // 4. Execute in CI (if ciMode)
 if (input.execution?.ciMode) {
-  // Run: npx tsx scripts/run-checks.ts --url <url> --mode automatic
+  // Run: npx tsx scripts/cli/run-checks.ts --url <url> --mode automatic
   // Results recorded to EARL automatically
 }
 ```
@@ -286,8 +286,8 @@ const srConfig = {
 };
 
 // 3. In CI nightly: execute with Guidepup fixtures
-// npx tsx scripts/run-checks.ts --url <url> --screenreader nvda
-// npx tsx scripts/run-checks.ts --url <url> --screenreader voiceover
+// npx tsx scripts/cli/run-checks.ts --url <url> --screenreader nvda
+// npx tsx scripts/cli/run-checks.ts --url <url> --screenreader voiceover
 ```
 
 ### Phase 4: Manual Testing (Tier 3)
@@ -385,10 +385,10 @@ jobs:
       - run: npm ci
       - name: Run Automated Tests (Tier 1)
         run: |
-          npx tsx scripts/run-checks.ts --url ${{ vars.TARGET_URL }} --mode automatic
+          npx tsx scripts/cli/run-checks.ts --url ${{ vars.TARGET_URL }} --mode automatic
       - name: Validate Output
         run: |
-          npx tsx scripts/fact-check.ts --explanation explanation.md --earl earl-report.json
+          npx tsx scripts/cli/fact-check.ts --explanation explanation.md --earl earl-report.json
       - name: Upload EARL Report
         uses: actions/upload-artifact@v4
         with:
@@ -419,7 +419,7 @@ jobs:
         uses: guidepup/setup-action@v1
       - name: Run SR Tests (Tier 2)
         run: |
-          npx tsx scripts/run-checks.ts --url ${{ vars.TARGET_URL }} --screenreader ${{ matrix.sr }}
+          npx tsx scripts/cli/run-checks.ts --url ${{ vars.TARGET_URL }} --screenreader ${{ matrix.sr }}
 
   manual:
     if: inputs.tier == 'manual' || inputs.tier == 'all'
@@ -434,7 +434,7 @@ jobs:
         # Manual process - experts upload results
       - name: Merge Manual Results
         run: |
-          npx tsx scripts/record-earl.ts merge manual-results/
+          npx tsx scripts/cli/record-earl.ts merge manual-results/
 ```
 
 ---

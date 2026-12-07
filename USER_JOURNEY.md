@@ -119,7 +119,7 @@ npx tsx scripts/a11y-triage.ts story.md
 ```bash
 npm run a11y:tier1
 # or
-npx tsx packages/a11y-quality/scripts/run-checks.ts \
+npx tsx packages/a11y-quality/scripts/cli/run-checks.ts \
   --url http://localhost:4200/a11y-test \
   --output earl-tier1.json
 ```
@@ -245,14 +245,14 @@ npm run a11y:tier3b -- --feature "contact-form" --release "v2.1.0"
 
 **Fact-check everything:**
 ```bash
-npx tsx packages/a11y-quality/scripts/fact-check.ts --earl earl-tier1.json
+npx tsx packages/a11y-quality/scripts/cli/fact-check.ts --earl earl-tier1.json
 ```
 - Validates ALL claims against EARL data
 - Flags uncheckable claims (hallucination detection)
 
 **Generate reports:**
 ```bash
-npx tsx packages/a11y-quality/scripts/record-earl.ts report \
+npx tsx packages/a11y-quality/scripts/cli/record-earl.ts report \
   --input earl-tier1.json --output-dir reports/tier1 --format html,json
 ```
 
@@ -356,7 +356,7 @@ npm run a11y:tier3b -- --feature "X" --release "vZ"
 npx accessible-cli-output validate --file output.log
 
 # Fact-check any explanation
-npx tsx packages/a11y-quality/scripts/fact-check.ts --earl earl-*.json
+npx tsx packages/a11y-quality/scripts/cli/fact-check.ts --earl earl-*.json
 ```
 
 ---

@@ -63,7 +63,7 @@ jobs:
 
       - name: Run automated accessibility tests
         run: |
-          npx tsx scripts/run-checks.ts \
+          npx tsx scripts/cli/run-checks.ts \
             --url ${{ secrets.A11Y_TEST_URL || 'http://localhost:3000' }} \
             --tools axe-core,vsr \
             --output earl-reports/automated-earl.json \
@@ -153,7 +153,7 @@ jobs:
 
       - name: Run screen reader regression tests
         run: |
-          npx tsx scripts/run-checks.ts \
+          npx tsx scripts/cli/run-checks.ts \
             --screenreader ${{ matrix.screenreader }} \
             --url http://localhost:3000 \
             --output earl-reports/sr-${{ matrix.screenreader }}-${{ matrix.os }}-${{ matrix.browser }}.json \
@@ -207,7 +207,7 @@ jobs:
 
       - name: Generate manual test scripts
         run: |
-          npx tsx scripts/a11y-auditor.ts manual-scripts \
+          npx tsx scripts/cli/a11y-auditor.ts manual-scripts \
             --url ${{ secrets.A11Y_TEST_URL || 'http://localhost:3000' }} \
             --output manual-sr-scripts/ \
             --testers '<%= JSONstringify(tiers.manual.testers) %>'
@@ -268,7 +268,7 @@ jobs:
 
       - name: Generate aggregated report
         run: |
-          npx tsx scripts/a11y-auditor.ts aggregate \
+          npx tsx scripts/cli/a11y-auditor.ts aggregate \
             --input all-artifacts \
             --output a11y-summary.json
 

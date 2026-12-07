@@ -11,9 +11,9 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PACKAGE_ROOT = join(__dirname, '..', '..');
-const REGISTER_FILE = join(PACKAGE_ROOT, 'scripts/legal-register.json');
+const REGISTER_FILE = join(PACKAGE_ROOT, 'scripts/cli/legal-register.json');
 const FIXTURES_DIR = join(PACKAGE_ROOT, 'skills/advising-a11y-obligations/test/fixtures/fedlex');
-const VERIFY_LEGAL_SCRIPT = join(PACKAGE_ROOT, 'scripts/verify-legal.ts');
+const VERIFY_LEGAL_SCRIPT = join(PACKAGE_ROOT, 'scripts/ci/verify-legal.ts');
 
 interface LegalRegisterEntry {
   srNumber: string;

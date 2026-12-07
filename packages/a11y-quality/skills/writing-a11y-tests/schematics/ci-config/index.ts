@@ -141,7 +141,7 @@ function generateJenkinsfile(options: Required<CiConfigSchematicOptions>): strin
     lines.push(`                    def failOnNew = ${tiers.automated.failOnNewViolations}`);
     lines.push(`                    def failOnAny = ${tiers.automated.failOnViolations}`);
     lines.push('                    sh """');
-    lines.push('                        npx tsx scripts/run-checks.ts \\');
+    lines.push('                        npx tsx scripts/cli/run-checks.ts \\');
     lines.push('                            --url ${A11Y_TEST_URL} \\');
     lines.push('                            --tools axe-core,vsr \\');
     lines.push('                            --output earl-reports/automated-earl.json \\');
@@ -195,7 +195,7 @@ function generateJenkinsfile(options: Required<CiConfigSchematicOptions>): strin
       lines.push('                        ${setupScript}');
       lines.push('                        npx serve -s dist -l 3000 &');
       lines.push('                        sleep 5');
-      lines.push('                        npx tsx scripts/run-checks.ts \\');
+      lines.push('                        npx tsx scripts/cli/run-checks.ts \\');
       lines.push(`                            --screenreader ${m.screenreader} \\`);
       lines.push('                            --url http://localhost:3000 \\');
       lines.push(`                            --output earl-reports/sr-${m.screenreader}-${m.os}-${m.browser}.json \\`);
@@ -254,7 +254,7 @@ function generateJenkinsfile(options: Required<CiConfigSchematicOptions>): strin
     lines.push(`                    def devicePolicy = '${devicePolicy}'`);
     lines.push(`                    def flexibleScheduling = ${flexibleScheduling}`);
     lines.push('                    sh """');
-    lines.push('                        npx tsx scripts/a11y-auditor.ts manual-scripts \\');
+    lines.push('                        npx tsx scripts/cli/a11y-auditor.ts manual-scripts \\');
     lines.push('                            --url ${A11Y_TEST_URL} \\');
     lines.push('                            --output manual-sr-scripts/ \\');
     lines.push('                            --testers ${testersJson}');
@@ -312,7 +312,7 @@ function generateJenkinsfile(options: Required<CiConfigSchematicOptions>): strin
   }
   lines.push("                    // Download artifacts from all previous stages");
   lines.push("                    sh 'npm ci'");
-  lines.push("                    sh 'npx tsx scripts/a11y-auditor.ts aggregate --input . --output a11y-summary.json'");
+  lines.push("                    sh 'npx tsx scripts/cli/a11y-auditor.ts aggregate --input . --output a11y-summary.json'");
   lines.push('                }');
   lines.push('            }');
   lines.push('            post {');

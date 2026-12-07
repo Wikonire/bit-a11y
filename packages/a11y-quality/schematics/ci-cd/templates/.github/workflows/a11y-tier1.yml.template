@@ -56,7 +56,7 @@ jobs:
       - name: Run Tier 1 Accessibility Checks
         id: tier1-checks
         run: |
-          npx tsx packages/a11y-quality/scripts/run-checks.ts \
+          npx tsx packages/a11y-quality/scripts/cli/run-checks.ts \
             --config ${{ env.A11Y_CONFIG }} \
             --suite tier1 \
             --output earl-tier1.json \
@@ -75,7 +75,7 @@ jobs:
       - name: Generate HTML Reports
         if: always()
         run: |
-          npx tsx packages/a11y-quality/scripts/record-earl.ts report \
+          npx tsx packages/a11y-quality/scripts/cli/record-earl.ts report \
             --input earl-tier1.json \
             --output-dir reports/tier1 \
             --format html,json
@@ -91,7 +91,7 @@ jobs:
       - name: Fact-check Results
         if: always()
         run: |
-          npx tsx packages/a11y-quality/scripts/fact-check.ts \
+          npx tsx packages/a11y-quality/scripts/cli/fact-check.ts \
             --earl earl-tier1.json \
             --fail-on ${{ env.TIER1_FAIL_ON }}
 

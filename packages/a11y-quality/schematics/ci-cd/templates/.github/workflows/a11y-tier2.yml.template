@@ -114,7 +114,7 @@ jobs:
       - name: Generate HTML Report
         if: always()
         run: |
-          npx tsx packages/a11y-quality/scripts/record-earl.ts report \
+          npx tsx packages/a11y-quality/scripts/cli/record-earl.ts report \
             --input earl-tier2-${{ matrix.sr }}.json \
             --output-dir reports/tier2/${{ matrix.sr }} \
             --format html,json

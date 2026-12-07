@@ -107,7 +107,7 @@
 - [x] WCAG criterion extraction from axe tags (wcag143 to 1.4.3)
 - [x] Merge multiple EARL reports (newest/strict/manual strategies)
 - [x] Suppression register (auditable, with responsible person, expiry)
-- [x] Coverage matrix: `testTypes: string[]` per criterion (no ranking) — `CoverageEntry.testTypes: TestCoverageType[]`, no `coverage` field anymore, no 'mixed' rollup; `createCoverageMatrix` (shared builders) and `scripts/coverage-matrix.ts` count inclusion. Eval: `test/b9-coverage-matrix.eval.test.ts`. K-06 done (2026-12-07)
+- [x] Coverage matrix: `testTypes: string[]` per criterion (no ranking) — `CoverageEntry.testTypes: TestCoverageType[]`, no `coverage` field anymore, no 'mixed' rollup; `createCoverageMatrix` (shared builders) and `scripts/cli/coverage-matrix.ts` count inclusion. Eval: `test/b9-coverage-matrix.eval.test.ts`. K-06 done (2026-12-07)
 - [x] CLI: create, merge, list, coverage
 - [x] MCP tools: create_earl_report, merge_earl_reports, load_earl_report, list_earl_reports, generate_coverage_matrix, add_suppression
 - [x] Diff: comparison key without severity, category `changed` for severity changes — key is `tool|rule|criterion|normalizedLocation|profile`; `DiffResult` now has `changed: DiffChange[]` with before/after; severity is an attribute, not the key (`skills/recording-a11y-results/src/core/diff.ts`). K-07 done (2026-12-07)
@@ -208,7 +208,7 @@
 
 ## 4. Subagent: `a11y-auditor` — Code: Done
 - [x] Specification (`agents/a11y-auditor.md`)
-- [x] CLI implementation (`scripts/a11y-auditor.ts`) with 4 commands (run, status, report, init)
+- [x] CLI implementation (`scripts/cli/a11y-auditor.ts`) with 4 commands (run, status, report, init)
 - [x] Integrates all 10 skills
 - [x] Three-tier workflow: Automated (Tier 1), Screen Reader (Tier 2), Manual (Tier 3)
 - [x] Legal obligation detection via advising-a11y-obligations
@@ -301,9 +301,9 @@
 - [x] Skill evaluation (`eval-skills.ts`) — scaffold
 - [x] Oblique Test App evaluation (`eval-oblique-app.ts`) — 9 injected errors
 
-**ACT Results (2026-12-05)**: 9 suites, Avg Precision 51.9%, Recall 100%, F1 68.1%
-**Seeded results**: 3 pages, 10 errors, detection 10% (axe baseline)
-**Oblique results**: 9 errors, detection 11.1%, 7 false positives
+**ACT Results (2026-12-07, reproducible via `npm run eval:act`)**: 9 suites, Avg Precision 51.9%, Recall 100%, F1 68.1% — Evidence: `packages/a11y-quality/references/eval-baseline/act-eval.json`
+**Seeded results**: 3 pages, 10 errors, detection 10% (axe baseline) — Evidence: `packages/a11y-quality/references/eval-baseline/seeded-eval.json`
+**Oblique results**: 9 errors, detection 11.1%, 7 false positives — Evidence: `packages/a11y-quality/references/eval-baseline/oblique-app-eval.json`
 
 ---
 
@@ -354,7 +354,7 @@
 | **K-03** | Cantonal law | B11: no Fedlex links for cantons. Reference to the cantonal collections/LexFind. IVG, KVG, BESA, HMiV removed. | Eval: canton ZH → “see cantonal collection”. | ✅ **DONE** |
 | **K-04** | B5 without B1 call | `deriveTestNeeds()` in `shared/`. B1 and B5 both import it. Eval for `deriveTestNeeds()` with its own fixture. Static check (P-06): no B1 import in B5. | Eval: `deriveTestNeeds(Button.tsx)` → target fixture. P-06: import rule green. | ✅ **ERLEDIGT** (Commit `6c0778b`) |
 | **K-05** | B10 + Q-06 | Statement ALWAYS generated. Without Tier 3b findings → open point “testing by disabled experts is missing”. | Eval: EARL without Tier 3b → statement with open point. | ✅ **DONE** (2026-12-06, commit `976957f`): eval `b10-explanation-generation.eval.test.ts`, 23 tests green (verified 2026-12-07, `npx vitest run` on the same file). Note: uncommitted changes to `b10-...eval.test.ts`, `explainer.ts`, `types.ts` in the working tree. |
-| **K-06** | B9 without ranking | `testTypes: string[]` per criterion (automatic, screenreader, manual, untested). No ranked `coverage` field. | Eval: matrix lists all found test types. | ✅ **DONE** (2026-12-07): `CoverageEntry.testTypes[]`, no ranking, no `mixed`. Eval `b9-coverage-matrix.eval.test.ts` green. Note: `scripts/coverage-matrix.ts` duplicates the logic (not deduplicated). |
+| **K-06** | B9 without ranking | `testTypes: string[]` per criterion (automatic, screenreader, manual, untested). No ranked `coverage` field. | Eval: matrix lists all found test types. | ✅ **DONE** (2026-12-07): `CoverageEntry.testTypes[]`, no ranking, no `mixed`. Eval `b9-coverage-matrix.eval.test.ts` green. Note: `scripts/cli/coverage-matrix.ts` duplicates the logic (not deduplicated). |
 | **K-07** | B8 comparison key | Key: rule + SC + normalized location + profile. Severity change → category `changed`. | Eval: severity High→Medium → changed=1, new=0, fixed=0. | ✅ **DONE** (2026-12-07): `assertionKey` = `tool|rule|criterion|normalizedLocation|profile`, `changed` in `DiffResult` (shared), severity compared as attribute. Eval `b8-diff-key.eval.test.ts` green. |
 | **K-08** | B2 default profile | Default `ech0059-v3`. 10 demand groups (not 6). | Eval: fixture without profile → ech0059-v3. Number of groups = 10. | ✅ **DONE** (2026-12-07): 10 groups + default ech0059-v3 (types.ts), tool schema and defaults updated. Eval `b2-default-profile.eval.test.ts` green. Note: mapping is a project decision; `high_contrast`, `reduced_motion`, `color_independent` currently match no ACs. |
 | **K-09** | B3 acceptance | No 30% threshold. For each seeded error: ACT rule checks whether axe can find it. Targeted assertion per error. | Eval: 3 seeded pages, one assertion per error (found/missed documented). | ✅ **DONE** (2026-12-06, commit `d0915c6`): 6 seeded pages + `ACT-RULES-REFERENCE.md`, eval `b3-automated-testing.eval.test.ts`, 9 tests green (verified 2026-12-07, `npx vitest run` on the same file), mutation proofs in `AGENT_STATE.md`. Note: uncommitted changes to the eval test and `ACT-RULES-REFERENCE.md` in the working tree. |

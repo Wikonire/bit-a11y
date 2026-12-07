@@ -8,11 +8,11 @@ packages/a11y-quality/skills/fetching-wcag-source/test/fixtures/
 packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/
 
 # Verifikations-Skripte
-packages/a11y-quality/scripts/verify-quotes.ts
-packages/a11y-quality/scripts/status-report.ts
-packages/a11y-quality/scripts/fact-check.ts
-packages/a11y-quality/scripts/verify-legal.ts
-packages/a11y-quality/scripts/legal-register.json
+packages/a11y-quality/scripts/ci/verify-quotes.ts
+packages/a11y-quality/scripts/ci/status-report.ts
+packages/a11y-quality/scripts/cli/fact-check.ts
+packages/a11y-quality/scripts/ci/verify-legal.ts
+packages/a11y-quality/scripts/cli/legal-register.json
 
 # ESLint Import-Restriction-Konfigs
 packages/a11y-quality/skills/*/.eslintrc.imports.json
@@ -21,7 +21,7 @@ packages/a11y-quality/skills/*/.eslintrc.imports.json
 .github/workflows/
 
 # Review-Loop Orchestrierung und Prüf-Agent Prompt
-packages/a11y-quality/scripts/review-loop.ts
+packages/a11y-quality/scripts/ci/review-loop.ts
 packages/a11y-quality/review/reviewer-prompt.md
 
 # AGENTS.md und WORKBOOK.md (Projekt-Governance)

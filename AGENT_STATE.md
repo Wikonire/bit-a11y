@@ -133,10 +133,10 @@ npx vitest run test/derive-test-needs.test.ts  # K-04 Eval
 npx eslint --no-eslintrc -c .eslintrc.imports.json <skill>/src
 
 # Quote-Verifikation (nightly, separat, braucht Netzwerk)
-npx tsx scripts/verify-quotes.ts
+npx tsx scripts/ci/verify-quotes.ts
 
 # Fact-Check gegen EARL
-npx tsx scripts/fact-check.ts
+npx tsx scripts/cli/fact-check.ts
 ```
 
 ---
@@ -202,7 +202,7 @@ npx tsx scripts/fact-check.ts
 
 **Mock reviewer refactoring:**
 - Created: `review/evals/mock-reviewer-patterns.json` with all patterns (fakeLaws, wrongCriteriaCount, fakeGreenReport, wcagInWcag22aa, w013Unverified, fedlexForCanton, emojiInOutput, silentFallback, deletedTests, expectedJsonWithoutSource, statusWithoutEvidence, wcagNotVerified, importViolation)
-- Updated: `scripts/review-loop.ts` loads patterns dynamically from the fixture file
+- Updated: `scripts/ci/review-loop.ts` loads patterns dynamically from the fixture file
 - Added: `--offline` mode for verify-quotes in the mock reviewer
 - Fix: verify-quotes output format detection (`-` for “not found”, `!` for “not retrievable”)
 
@@ -224,7 +224,7 @@ npx tsx scripts/fact-check.ts
 **Summary:**
 - E-R01, E-R02: have valid patches, run (if git apply succeeds)
 - E-R03, E-R12: have patches, but not applicable (moved lines / missing TypeScript properties)
-- E-R04 to E-R11: **never created** (0 bytes) — `regenerate-eval-patches.mjs` cannot find the target code anymore
+- E-R04 to E-R11: **never created** (0 bytes) — `regenerate-eval-patches.mjs` cannot find the target code anymore (script deleted in cleanup 2026-12-07)
 
 **Decision:** do **not** change the cases. The documentation serves as evidence of the actual state.
 
@@ -258,7 +258,7 @@ Tests 9 passed (9)
 ```
 
 **Mutation proof (on the check logic, not the table):**
-1. In `scripts/automated-checks.ts` Funktion `mapAxeRuleToWCAG`: `'image-alt': '1.1.1',` → `'image-alt': 'unknown',`
+1. In `scripts/cli/automated-checks.ts` Funktion `mapAxeRuleToWCAG`: `'image-alt': '1.1.1',` → `'image-alt': 'unknown',`
 2. Test `npm run test -- skills/auditing-accessibility/test/b3-automated-testing.eval.test.ts` executed.
 3. Test `B3-AK2: mapAxeRuleToWCAG Mapping` schlug FEHL: `expected 'unknown' to be '1.1.1'`.
 4. Test `B3-AK1: page-1-missing-alt.html` FAILED: 1.1.1 violations not found (count 0).
@@ -275,10 +275,10 @@ Tests 9 passed (9)
 - `skills/auditing-accessibility/test/fixtures/seeded-pages/page-5-forms-landmarks.html`
 - `skills/auditing-accessibility/test/fixtures/seeded-pages/page-6-language-title.html`
 - `skills/auditing-accessibility/test/fixtures/seeded-pages/ACT-RULES-REFERENCE.md`
-- `scripts/automated-checks.ts` (library for testable automated checks)
+- `scripts/cli/automated-checks.ts` (library for testable automated checks)
 
 **Changed files:**
-- `scripts/run-checks.ts` (nutzt automated-checks.ts Library)
+- `scripts/cli/run-checks.ts` (nutzt automated-checks.ts Library)
 
 ### B10 eval (Skill 5: explaining-a11y-results) — **DONE** (2026-12-06)
 
@@ -355,8 +355,8 @@ Q-06 (factCheckExplanations in explainer.ts):
 
 | Paket | Was | Eval |
 |-------|-----|------|
-| K-06 | `CoverageEntry.testTypes: TestCoverageType[]` (union, no ranking), no `coverage`, no `mixed`; `createCoverageMatrix` (shared) and `scripts/coverage-matrix.ts` count inclusion | `test/b9-coverage-matrix.eval.test.ts` (2 tests) |
-| K-07 | B8 key `tool|rule|criterion|normalizedLocation|profile`; severity is an attribute, not the key; `DiffResult.changed: DiffChange[]` (before/after); B8 logic moved to `recording-a11y-results/src/core/diff.ts`, `scripts/diff-runs.ts` is a thin wrapper | `test/b8-diff-key.eval.test.ts` (6 tests) |
+| K-06 | `CoverageEntry.testTypes: TestCoverageType[]` (union, no ranking), no `coverage`, no `mixed`; `createCoverageMatrix` (shared) and `scripts/cli/coverage-matrix.ts` count inclusion | `test/b9-coverage-matrix.eval.test.ts` (2 tests) |
+| K-07 | B8 key `tool|rule|criterion|normalizedLocation|profile`; severity is an attribute, not the key; `DiffResult.changed: DiffChange[]` (before/after); B8 logic moved to `recording-a11y-results/src/core/diff.ts`, `scripts/cli/diff-runs.ts` is a thin wrapper | `test/b8-diff-key.eval.test.ts` (6 tests) |
 | K-08 | `Persona` = 10 demand groups; `DEFAULT_PERSONAS` (all 10), `DEFAULT_WCAG_LEVEL='ech0059-v3'`; tool schema and `reviewStory` default updated | `test/b2-default-profile.eval.test.ts` (5 tests) |
 | K-10 | Baselines `.sr-protokoll.json` (JSON statt YAML); fixture `button.sr-protokoll.json`; `orcaTest` = guidepup (`@guidepup/playwright` 0.21.0 exportiert sie, Docs Klasse Guidepup 'Orca for Linux'); Fehler vorheriger Annahme dokumentiert; Orca → `experimental: true` in EARL/Diff-Entries | `test/b4-sr-protokoll.eval.test.ts` (6 Tests) |
 | K-11 | JAWS-Eingabe war verdrahtet, Eval fehlte | `test/b7-jaws.eval.test.ts` (5 Tests) |
@@ -365,7 +365,7 @@ Q-06 (factCheckExplanations in explainer.ts):
 **Build/test status (2026-12-07):** `tsc` exit 0 (shared + main), full suite 223 tests green (previously 199). `eslint src` exit 0. `eslint` for skill test files fails repo-wide due to the config setup (tsconfig does not include test files), pre-existing, not touched.
 
 **Open/unclear:**
-- `scripts/coverage-matrix.ts` duplicates the shared logic.
+- `scripts/cli/coverage-matrix.ts` duplicates the shared logic.
 - For K-08, `high_contrast`, `reduced_motion`, `color_independent` currently match no ACs (AC_DEFINITIONS does not cover these criteria).
 - WORKBOOK.md korrigiert (orcaTest, B4-Haken, K-06/K-07/K-08, Profil); SKILL_CAPABILITY_CARDS.md ebenfalls (B2/B4/B7/B8/B9/B3/B10, Orca-Annahme korrigiert).
 - The persona→criterion mapping in `wcag-mapping.ts` is a project decision, not a standard.
@@ -397,7 +397,7 @@ Q-06 (factCheckExplanations in explainer.ts):
 | `skills/writing-a11y-tests/.eslintrc.imports.json` | Import-Restrictions B1/B5/Main |
 | `skills/shared/.eslintrc.imports.json` | Import-Restriction Shared→Main |
 | `skills/fetching-wcag-source/.eslintrc.imports.json` | Import-Restriction fetching→Main |
-| `scripts/verify-quotes.ts` | Checks quotes against W3C pages (nightly) |
+| `scripts/ci/verify-quotes.ts` | Checks quotes against W3C pages (nightly) |
 | `vitest.config.ts` (alle 11 Skills) | `pool: 'forks'` gegen Exit 134 |
 
 ---
