@@ -7,9 +7,8 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { chromium, type Browser, type Page } from 'playwright';
+import { chromium, type Page } from 'playwright';
 import type { AxeResults } from 'axe-core';
-import { EARLAssertion, EARLOutcome } from '../../src/types.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -83,7 +82,7 @@ async function runAxeOnHTMLFile(page: Page, htmlFilePath: string): Promise<AxeRe
 
   // Run axe directly in the page context
   const results = await page.evaluate(() => {
-    // @ts-ignore - axe is injected globally
+    // @ts-expect-error - axe is injected globally
     return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2aa', 'wcag21aa', 'wcag2aaa', 'best-practice'] } });
   });
 
@@ -134,8 +133,8 @@ function matchInjectedToViolations(
       // Match by selector pattern (more flexible)
       const selectorMatch = violation.nodes.some(node =>
         node.target.some(t => {
-          const cleanSelector = error.selector.replace(/[\[\]'"\s:]/g, '');
-          return t.includes(cleanSelector) || cleanSelector.includes(t.replace(/[\[\]'"\s:]/g, ''));
+          const cleanSelector = error.selector.replace(/[[\]'"\s:]/g, '');
+          return t.includes(cleanSelector) || cleanSelector.includes(t.replace(/[[\]'"\s:]/g, ''));
         })
       );
 
@@ -246,7 +245,6 @@ Usage:
 
 Options:
   --seeded-dir <dir>  Seeded pages directory (default: evals/seeded-pages/)
-  --output-dir <dir>  Output directory (default: eval-results/)
   --help, -h          Show this help
 `);
     return;

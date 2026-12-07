@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * verify-legal.ts — Prüft, dass jede Rechtsgrundlage in src und Fixtures
- * URL und Nummer aus einer Registerdatei mit Quellen hat.
- * Ruft jede URL ab und prüft, dass Systematiknummer, Artikel UND Titel auf der Seite stehen.
- * PDFs: Text extrahieren und prüfen. Lokale PDF-Fixtures (URL, Abrufdatum, sha256) unterstützt.
- * Schreibt das Register NIEMALS selbst — gibt nur Vorschläge aus.
- * Exit 1 wenn eine Rechtsgrundlage ohne Quelle gefunden wird oder Verifikation fehlschlägt.
+ * verify-legal.ts — Checks that every legal foundation in src and fixtures
+ * has URL and number from a register file with sources.
+ * Fetches every URL and checks that system number, article AND title are on the page.
+ * PDFs: extract text and check. Local PDF fixtures (URL, retrieval date, sha256) supported.
+ * NEVER writes the register itself - only emits suggestions.
+ * Exit 1 when a legal foundation without source is found or verification fails.
  * Proxy-Support via http_proxy/https_proxy Umgebungsvariablen (undici.ProxyAgent).
  * VERIFIED nur wenn Nummer UND Artikel UND Titel gefunden.
- * PROXY-LIMITED zählt als ungeprüft. JS-gerenderte Seiten = ungeprüft.
+ * PROXY-LIMITED counts as unverified. JS-rendered pages = unverified.
  */
 
 import { readFileSync, readdirSync, existsSync } from 'fs';
@@ -80,16 +80,16 @@ function setupProxy(): void {
     try {
       const agent = new ProxyAgent(proxyUrl);
       setGlobalDispatcher(agent);
-      console.log(`Proxy konfiguriert: ${proxyUrl}`);
+      console.log(`Proxy configured: ${proxyUrl}`);
     } catch (e) {
-      console.warn(`WARN: Proxy-Konfiguration fehlgeschlagen: ${e instanceof Error ? e.message : String(e)}`);
+      console.warn(`WARN: Proxy configuration failed: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 }
 
 function loadLegalRegister(): LegalRegisterEntry[] {
   if (!existsSync(LEGAL_REGISTER_FILE)) {
-    console.error(`Registerdatei nicht gefunden: ${LEGAL_REGISTER_FILE}`);
+    console.error(`Register file not found: ${LEGAL_REGISTER_FILE}`);
     process.exit(1);
   }
   return JSON.parse(readFileSync(LEGAL_REGISTER_FILE, 'utf-8'));
@@ -99,7 +99,7 @@ function loadLocalPdfFixture(entry: LegalRegisterEntry): string | null {
   if (!entry.localPdfPath) return null;
   const fixturePath = join(PDF_FIXTURES_DIR, entry.localPdfPath);
   if (!existsSync(fixturePath)) {
-    console.warn(`WARN: Lokaler PDF-Fixture nicht gefunden: ${fixturePath}`);
+    console.warn(`WARN: Local PDF fixture not found: ${fixturePath}`);
     return null;
   }
   // Verify sha256 if provided
@@ -107,7 +107,7 @@ function loadLocalPdfFixture(entry: LegalRegisterEntry): string | null {
     const buffer = readFileSync(fixturePath);
     const hash = createHash('sha256').update(buffer).digest('hex');
     if (hash !== entry.localPdfSha256) {
-      console.warn(`WARN: SHA256 mismatch für ${entry.localPdfPath}: expected ${entry.localPdfSha256}, got ${hash}`);
+      console.warn(`WARN: SHA256 mismatch for ${entry.localPdfPath}: expected ${entry.localPdfSha256}, got ${hash}`);
       return null;
     }
   }
@@ -221,9 +221,9 @@ async function verifyEntry(entry: LegalRegisterEntry): Promise<VerificationResul
       reason: 'PDF-Fetch durch Corporate Proxy blockiert (bekannte Limitation)',
       details: [
         `Domain wird vom Proxy blockiert: ${new URL(entry.url).hostname}`,
-        'Manuelle Prüfung erforderlich: PDF herunterladen und als lokalen Fixture ablegen (URL, Abrufdatum, sha256 im Register)',
-        `Erwarteter Artikel: ${articleInfo?.full || 'n/a'}`,
-        `Erwarteter Titel-Abkürzung: ${titleAbbr || 'n/a'}`
+        'Manual check required: download the PDF and store it as a local fixture (URL, retrieval date, sha256 in the register)',
+        `Expected article: ${articleInfo?.full || 'n/a'}`,
+        `Expected title abbreviation: ${titleAbbr || 'n/a'}`
       ],
       matches: [],
       proxyLimitation: true,
@@ -235,12 +235,12 @@ async function verifyEntry(entry: LegalRegisterEntry): Promise<VerificationResul
   if (jsRendered && !usedLocalFixture) {
     return {
       verified: false,
-      reason: 'JS-gerenderte Seite - HTML-Shell enthält Inhalt nicht (ungeprüft)',
+      reason: 'JS-rendered page - HTML shell does not contain the content (unverified)',
       details: [
         `Domain ist JS-gerendert: ${new URL(entry.url).hostname}`,
-        'Manuelle Prüfung erforderlich: Inhalt im Browser prüfen oder PDF-Fixture ablegen',
-        `Erwarteter Artikel: ${articleInfo?.full || 'n/a'}`,
-        `Erwarteter Titel-Abkürzung: ${titleAbbr || 'n/a'}`
+        'Manual check required: check the content in a browser or store a PDF fixture',
+        `Expected article: ${articleInfo?.full || 'n/a'}`,
+        `Expected title abbreviation: ${titleAbbr || 'n/a'}`
       ],
       matches: [],
       proxyLimitation: false,
@@ -255,8 +255,8 @@ async function verifyEntry(entry: LegalRegisterEntry): Promise<VerificationResul
     } catch (e) {
       return {
         verified: false,
-        reason: `Fetch fehlgeschlagen: ${e instanceof Error ? e.message : String(e)}`,
-        details: [`Netzwerkfehler: ${e instanceof Error ? e.message : String(e)}`],
+        reason: `Fetch failed: ${e instanceof Error ? e.message : String(e)}`,
+        details: [`Network error: ${e instanceof Error ? e.message : String(e)}`],
         matches: [],
         proxyLimitation: false,
         jsRendered: false,
@@ -268,8 +268,8 @@ async function verifyEntry(entry: LegalRegisterEntry): Promise<VerificationResul
   if (content.startsWith('[PDF extraction failed')) {
     return {
       verified: false,
-      reason: 'PDF-Extraktion fehlgeschlagen',
-      details: ['PDF-Extraktion fehlgeschlagen, manuelle Prüfung erforderlich'],
+      reason: 'PDF extraction failed',
+      details: ['PDF extraction failed, manual check required'],
       matches: [],
       proxyLimitation: false,
       jsRendered: false,
@@ -325,7 +325,7 @@ async function verifyEntry(entry: LegalRegisterEntry): Promise<VerificationResul
 
   return {
     verified: allFound,
-    reason: allFound ? 'Alle Prüfungen bestanden (Nummer, Artikel, Titel gefunden)' : 'Mindestens eine Prüfung fehlgeschlagen',
+    reason: allFound ? 'All checks passed (number, article, title found)' : 'At least one check failed',
     details: matches.map(m => `${m.found ? 'OK' : 'FEHLEND'}: ${m.type} "${m.expected}"`),
     matches,
     proxyLimitation: false,
@@ -347,13 +347,13 @@ function checkFederalLaws(register: LegalRegisterEntry[]): { missing: string[]; 
     const urlMissing = !entry.url || entry.url === 'null' || entry.url === '';
     
     if (urlMissing && !hasLocalPdf) {
-      missing.push(`${key}: Keine URL im Register`);
+      missing.push(`${key}: No URL in register`);
     } else if (urlMissing && hasLocalPdf) {
       // URL is null but local PDF fixture exists - this is expected for JS-RENDERED Fedlex entries
       // Not an error, just informational
     }
     if (!entry.verified) {
-      unverified.push(`${key}: UNGEPRÜFT (verified: false)`);
+      unverified.push(`${key}: UNVERIFIED (verified: false)`);
     }
   }
 
@@ -371,10 +371,10 @@ function checkCantonalLaws(register: LegalRegisterEntry[]): { missing: string[];
     const urlMissing = !entry.url || entry.url === 'null' || entry.url === '';
     
     if (urlMissing && !hasLocalPdf) {
-      missing.push(`${key}: Keine URL im Register`);
+      missing.push(`${key}: No URL in register`);
     }
     if (!entry.verified) {
-      unverified.push(`${key}: UNGEPRÜFT (verified: false)`);
+      unverified.push(`${key}: UNVERIFIED (verified: false)`);
     }
   }
 
@@ -402,17 +402,17 @@ function checkFixtures(register: LegalRegisterEntry[]): { missing: string[]; unv
       const registerEntry = register.find(e => e.srNumber === srNumber && e.articleNumber === articleNumber);
 
       if (!registerEntry) {
-        missing.push(`${key} (${file}): Kein Eintrag im legal-register.json`);
+        missing.push(`${key} (${file}): No entry in legal-register.json`);
         continue;
       }
 
       const hasLocalPdf = registerEntry.localPdfPath && registerEntry.localPdfPath.trim() !== '';
       if ((!registerEntry.url || registerEntry.url === 'null') && !hasLocalPdf) {
-        missing.push(`${key} (${file}): URL im Register fehlt oder ist null`);
+        missing.push(`${key} (${file}): URL missing in register or null`);
       }
 
       if (!registerEntry.verified) {
-        unverified.push(`${key} (${file}): UNGEPRÜFT im Register`);
+        unverified.push(`${key} (${file}): UNVERIFIED in register`);
       }
 
       if (content.eliId !== null && content.eliId !== registerEntry.url) {
@@ -444,11 +444,11 @@ function checkConfigMappings(register: LegalRegisterEntry[]): { missing: string[
 
       const registerEntry = register.find(e => e.srNumber === srNumber && e.articleNumber === articleNumber);
       if (!registerEntry) {
-        missing.push(`${key}: Kein Eintrag im legal-register.json`);
+        missing.push(`${key}: No entry in legal-register.json`);
       } else if (!registerEntry.url || registerEntry.url === 'null') {
-        missing.push(`${key}: URL im Register fehlt`);
+        missing.push(`${key}: URL missing in register`);
       } else if (!registerEntry.verified) {
-        unverified.push(`${key}: UNGEPRÜFT im Register`);
+        unverified.push(`${key}: UNVERIFIED in register`);
       }
     }
   }
@@ -462,10 +462,10 @@ async function main() {
   const args = process.argv.slice(2);
   const verifyMode = args.includes('--verify');
 
-  console.log('=== Verify Legal: Rechtsgrundlagen auf URL und Nummer prüfen ===\n');
+  console.log('=== Verify Legal: check legal foundations for URL and number ===\n');
 
   const register = loadLegalRegister();
-  console.log(`Register geladen: ${register.length} Einträge\n`);
+  console.log(`Register loaded: ${register.length} entries\n`);
 
   let hasError = false;
 
@@ -477,11 +477,11 @@ async function main() {
     hasError = true;
   }
   if (federal.unverified.length > 0) {
-    console.log('UNGEPRÜFTE Einträge:');
+    console.log('UNVERIFIED entries:');
     for (const u of federal.unverified) console.log(`  - ${u}`);
   }
   if (federal.missing.length === 0 && federal.unverified.length === 0) {
-    console.log('OK: Alle Bundesrecht-Einträge haben URL und sind verifiziert.');
+    console.log('OK: All federal law entries have URL and are verified.');
   }
   console.log('');
 
@@ -493,43 +493,43 @@ async function main() {
     hasError = true;
   }
   if (cantonal.unverified.length > 0) {
-    console.log('UNGEPRÜFTE Einträge:');
+    console.log('UNVERIFIED entries:');
     for (const u of cantonal.unverified) console.log(`  - ${u}`);
   }
   if (cantonal.missing.length === 0 && cantonal.unverified.length === 0) {
-    console.log('OK: Alle Kantonalrecht-Einträge haben URL und sind verifiziert.');
+    console.log('OK: All cantonal law entries have URL and are verified.');
   }
   console.log('');
 
   console.log('--- Fixtures (advising-a11y-obligations) ---');
   const fixtures = checkFixtures(register);
   if (fixtures.missing.length > 0) {
-    console.log('FEHLENDE Register-Einträge:');
+    console.log('MISSING register entries:');
     for (const m of fixtures.missing) console.log(`  - ${m}`);
     hasError = true;
   }
   if (fixtures.unverified.length > 0) {
-    console.log('UNGEPRÜFTE Fixtures:');
+    console.log('UNVERIFIED fixtures:');
     for (const u of fixtures.unverified) console.log(`  - ${u}`);
   }
   if (fixtures.missing.length === 0 && fixtures.unverified.length === 0) {
-    console.log('OK: Alle Fixtures haben Register-Einträge mit URL.');
+    console.log('OK: All fixtures have register entries with URL.');
   }
   console.log('');
 
   console.log('--- Config Mappings (LAW_ARTICLE_MAPPINGS) ---');
   const config = checkConfigMappings(register);
   if (config.missing.length > 0) {
-    console.log('FEHLENDE Register-Einträge:');
+    console.log('MISSING register entries:');
     for (const m of config.missing) console.log(`  - ${m}`);
     hasError = true;
   }
   if (config.unverified.length > 0) {
-    console.log('UNGEPRÜFTE Mappings:');
+    console.log('UNVERIFIED mappings:');
     for (const u of config.unverified) console.log(`  - ${u}`);
   }
   if (config.missing.length === 0 && config.unverified.length === 0) {
-    console.log('OK: Alle Config-Mappings haben Register-Einträge mit URL.');
+    console.log('OK: All config mappings have register entries with URL.');
   }
   console.log('');
 
@@ -546,7 +546,7 @@ async function main() {
       checked++; // Count all register entries
 
       if (entry.source === 'fedlex' && entry.url && entry.url.includes('XXX_XXX_XXX')) {
-        console.log(`  ${key}: Platzhalter-URL - übersprungen (ungeprüft)`);
+        console.log(`  ${key}: Placeholder URL - skipped (unverified)`);
         suggestions.push({ 
           key, 
           result: { 
@@ -564,12 +564,12 @@ async function main() {
       }
 
       if (!entry.url || entry.url === 'null' || entry.url === '') {
-        console.log(`  ${key}: Keine URL (null/leer) - übersprungen (ungeprüft)`);
+        console.log(`  ${key}: No URL (null/empty) - skipped (unverified)`);
         suggestions.push({ 
           key, 
           result: { 
             verified: false, 
-            reason: 'Keine URL im Register', 
+            reason: 'No URL in register', 
             details: [], 
             matches: [], 
             proxyLimitation: false, 
@@ -581,7 +581,7 @@ async function main() {
         continue;
       }
 
-      console.log(`  Prüfe ${key}...`);
+      console.log(`  Checking ${key}...`);
       const result = await verifyEntry(entry);
 
       if (result.verified) {
@@ -594,24 +594,24 @@ async function main() {
         }
         verified++;
       } else if (result.proxyLimitation) {
-        console.log(`    PROXY-LIMITED (zählt als ungeprüft): ${result.reason}`);
+        console.log(`    PROXY-LIMITED (counts as unverified): ${result.reason}`);
         for (const d of result.details) console.log(`      ${d}`);
         unchecked++;
       } else if (result.jsRendered) {
-        console.log(`    JS-RENDERED (ungeprüft): ${result.reason}`);
+        console.log(`    JS-RENDERED (unverified): ${result.reason}`);
         for (const d of result.details) console.log(`      ${d}`);
         unchecked++;
       } else if (result.reason.includes('Platzhalter')) {
-        console.log(`    UNGEPRÜFT (Platzhalter): ${result.reason}`);
+        console.log(`    UNVERIFIED (placeholder): ${result.reason}`);
         unchecked++;
-      } else if (result.reason.includes('Fetch fehlgeschlagen') || result.reason.includes('PDF-Extraktion')) {
-        console.log(`    FEHLGESCHLAGEN: ${result.reason}`);
+      } else if (result.reason.includes('Fetch failed') || result.reason.includes('PDF extraction')) {
+        console.log(`    FAILED: ${result.reason}`);
         for (const d of result.details) console.log(`      ${d}`);
         failed++;
         unchecked++;
       } else if (result.sourceVerifiable) {
         // Source was verifiable (content fetched and checked) but verification failed
-        console.log(`    FEHLGESCHLAGEN: ${result.reason}`);
+        console.log(`    FAILED: ${result.reason}`);
         for (const m of result.matches) {
           console.log(`      ${m.type}: "${m.expected}" -> ${m.found ? 'Gefunden' : 'NICHT GEFUNDEN'}`);
           if (m.context) {
@@ -621,7 +621,7 @@ async function main() {
         failed++;
         unchecked++;
       } else {
-        console.log(`    UNGEPRÜFT: ${result.reason}`);
+        console.log(`    UNVERIFIED: ${result.reason}`);
         for (const m of result.matches) {
           console.log(`      ${m.type}: "${m.expected}" -> ${m.found ? 'Gefunden' : 'NICHT GEFUNDEN'}`);
           if (m.context) {
@@ -635,17 +635,17 @@ async function main() {
     }
 
     console.log('');
-    console.log('=== VORSCHLAG FÜR REGISTER-AKTUALISIERUNG ===');
-    console.log('HINWEIS: verify-legal schreibt das Register NIEMALS selbst.');
-    console.log('Wenden Sie die folgenden Änderungen manuell an:\\n');
+    console.log('=== PROPOSED REGISTER UPDATE ===');
+    console.log('NOTE: verify-legal never writes the register itself.');
+    console.log('Apply the following changes manually:\\n');
 
     for (const s of suggestions) {
       let status: string;
       if (s.result.verified) status = 'VERIFIED';
-      else if (s.result.proxyLimitation) status = 'PROXY-LIMITED (ungeprüft)';
-      else if (s.result.jsRendered) status = 'JS-RENDERED (ungeprüft)';
-      else if (s.result.sourceVerifiable) status = 'FEHLGESCHLAGEN';
-      else status = 'UNGEPRÜFT';
+      else if (s.result.proxyLimitation) status = 'PROXY-LIMITED (unverified)';
+      else if (s.result.jsRendered) status = 'JS-RENDERED (unverified)';
+      else if (s.result.sourceVerifiable) status = 'FAILED';
+      else status = 'UNVERIFIED';
       console.log(`${status} ${s.key}: ${s.result.reason}`);
       for (const m of s.result.matches) {
         console.log(`  - ${m.type}: "${m.expected}" ${m.found ? 'OK' : 'FEHLEND'}`);
@@ -658,7 +658,7 @@ async function main() {
       }
     }
     console.log('');
-    console.log(`Zusammenfassung: geprüft ${checked}, verifiziert ${verified}, ungeprüft ${unchecked}, fehlgeschlagen ${failed}`);
+    console.log(`Summary: checked ${checked}, verified ${verified}, unverified ${unchecked}, failed ${failed}`);
 
     // Exit 1 if any B11-relevant entry is unchecked and not marked as unchecked in output
     // B11 outputs all register entries. If any is not VERIFIED and not explicitly marked as unchecked (PROXY-LIMITED/JS-RENDERED/PLACEHOLDER)
@@ -675,7 +675,7 @@ async function main() {
     // But the spec says "nicht als ungeprüft ausgegeben wird" - so if we output PROXY-LIMITED/JS-RENDERED as unchecked, it's OK.
     // We'll exit 1 only on actual failures (network/extraction) or if there are unchecked entries that we failed to categorize.
     if (failed > 0) {
-      console.log('→ Exit 1: Fehlgeschlagene Prüfungen (Netzwerk/Extraktion)');
+      console.log('→ Exit 1: Failed checks (network/extraction)');
       process.exit(1);
     }
   }
@@ -686,13 +686,13 @@ async function main() {
   } else {
     console.log('→ Exit 0: Alle Rechtsgrundlagen haben URL und Nummer im Register.');
     if (!verifyMode) {
-      console.log('Hinweis: Führen Sie "npx tsx scripts/ci/verify-legal.ts --verify" aus für Live-URL-Prüfung mit PDF-Text-Extraktion.');
+      console.log('Note: run "npx tsx scripts/ci/verify-legal.ts --verify" for live URL verification with PDF text extraction.');
     }
     process.exit(0);
   }
 }
 
 main().catch(err => {
-  console.error('Fehler:', err);
+  console.error('Error:', err);
   process.exit(1);
 });

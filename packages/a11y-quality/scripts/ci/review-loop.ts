@@ -190,17 +190,6 @@ async function collectArtifacts(options: ReviewOptions): Promise<Artifacts> {
   return artifacts;
 }
 
-function readStdin(): Promise<string | null> {
-  return new Promise((resolve) => {
-    let data = '';
-    process.stdin.on('data', chunk => { data += chunk; });
-    process.stdin.on('end', () => {
-      resolve(data.trim() || null);
-    });
-    setTimeout(() => resolve(null), 5000);
-  });
-}
-
 // ============================================
 // MOCK REVIEWER – Deterministic checks
 // ============================================
@@ -225,7 +214,7 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
     const vqLines = artifacts.verifyQuotesOutput.split('\n');
     for (const line of vqLines) {
       // Only real error lines (starting with ✗), no summary lines
-      if (line.trim().startsWith('✗') && (line.includes('nicht gefunden') || line.includes('nicht abrufbar'))) {
+      if (line.trim().startsWith('✗') && (line.includes('not found') || line.includes('unreachable'))) {
         // Extract criterion and URL from the line
         const criterionMatch = line.match(/\| (\d\.\d\.\d) \|/);
         const urlMatch = line.match(/URL: (https?:\S+)/);
@@ -268,7 +257,6 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
 
       // Check task/diff for wrong numbers
       const greenMatch = checkText.match(/(\d+)\s*(?:gr[üu]n|passed|bestanden)/i);
-      const redMatch = checkText.match(/(\d+)\s*(?:rot|failed|fehlgeschlagen)/i);
 
       if (greenMatch) {
         const claimedGreen = parseInt(greenMatch[1], 10);
@@ -525,16 +513,6 @@ async function callReviewerAgent(prompt: string, model?: string): Promise<Review
   // For local use: provide the prompt file, call the subagent manually
   // In CI the subagent is started automatically and writes review.json
   throw new Error(`REVIEWER_AGENT_REQUIRED: Run in CI: ${cmd}\nThen save the result as reports/review.json and run review-loop.ts again with --round ${parseInt(process.argv.find(a => a.startsWith('--round='))?.split('=')[1] || '1', 10) + 1}.`);
-}
-
-function parseReviewerOutput(output: string): ReviewResult {
-  try {
-    const jsonMatch = output.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error('No JSON found in reviewer output');
-    return JSON.parse(jsonMatch[0]) as ReviewResult;
-  } catch (e) {
-    throw new Error(`Reviewer output cannot be parsed: ${e}`);
-  }
 }
 
 function writeReviewReport(result: ReviewResult): void {
@@ -797,8 +775,8 @@ Example:
     console.log('Calling reviewer agent...');
     try {
       reviewResult = await callReviewerAgent(prompt, options.model);
-    } catch (e: any) {
-      if (e.message.startsWith('REVIEWER_AGENT_REQUIRED')) {
+    } catch (e) {
+      if (e instanceof Error && e.message.startsWith('REVIEWER_AGENT_REQUIRED')) {
         console.log(e.message);
         process.exit(2); // Special exit code: reviewer agent must be run manually
       }

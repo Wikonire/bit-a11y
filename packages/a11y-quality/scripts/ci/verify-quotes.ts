@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
  * verify-quotes.ts — Q-08
- * Prueft, ob alle Zitate in den quelle-Feldern wörtlich in den W3C Understanding-Quellen vorkommen.
- * Quellen: GitHub-Repo w3c/wcag (raw), wie fetching-wcag-source.
- * Nutzung: npx tsx scripts/ci/verify-quotes.ts [--offline]
- * Laueft separat (nightly), weil Netzwerkzugriff noetig ist.
- * Exit-Code: 0 = alle Zitate gefunden, 1 = mindestens ein Zitat nicht gefunden oder nicht abrufbar.
- * "ungeprueft" wird separat gezahlt und NIEMALS als "bestanden" gewertet.
+ * Verifies that every quote in the quelle fields appears verbatim in the W3C Understanding sources.
+ * Sources: GitHub repo w3c/wcag (raw), like fetching-wcag-source.
+ * Usage: npx tsx scripts/ci/verify-quotes.ts [--offline]
+ * Run separately (nightly) because network access is required.
+ * Exit code: 0 = all quotes found, 1 = at least one quote not found or unreachable.
+ * "unverified" is counted separately and NEVER counted as "passed".
  */
 
 import { readFileSync, readdirSync, existsSync } from 'fs';
@@ -22,22 +22,6 @@ interface QuoteEntry {
   quote: string;
   isUngeprueft: boolean;
 }
-
-// Criteria that are in WCAG 2.0 (version 20)
-const WCAG20_CRITERIA = new Set([
-  '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
-  '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5',
-  '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5',
-  '2.1.1', '2.1.2', '2.1.3',
-  '2.2.1', '2.2.2',
-  '2.3.1', '2.3.2',
-  '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7', '2.4.8', '2.4.9',
-  '2.5.1', '2.5.2', '2.5.3', '2.5.4',
-  '3.1.1', '3.1.2', '3.1.3', '3.1.4', '3.1.5', '3.1.6',
-  '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5',
-  '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6',
-  '4.1.1', '4.1.2', '4.1.3'
-]);
 
 // Criteria added in WCAG 2.1 (version 21)
 const WCAG21_CRITERIA = new Set([
@@ -137,9 +121,9 @@ function normalizeForSearch(text: string): string {
     .trim();
 }
 
-async function verifyQuoteOnline(entry: QuoteEntry): Promise<{ status: 'bestanden' | 'nicht gefunden' | 'nicht abrufbar' | 'ungeprueft'; details: string; source: string }> {
+async function verifyQuoteOnline(entry: QuoteEntry): Promise<{ status: 'passed' | 'not found' | 'unreachable' | 'unverified'; details: string; source: string }> {
   if (entry.isUngeprueft) {
-    return { status: 'ungeprueft', details: 'Markiert als ungeprueft', source: '-' };
+    return { status: 'unverified', details: 'Marked as unverified', source: '-' };
   }
 
   const filename = entry.url.split('/').pop() || '';
@@ -154,7 +138,7 @@ async function verifyQuoteOnline(entry: QuoteEntry): Promise<{ status: 'bestande
   }
 
   if (!html) {
-    return { status: 'nicht abrufbar', details: `Weder GitHub (${githubUrl}) noch W3C (${entry.url}) abrufbar`, source };
+    return { status: 'unreachable', details: `Neither GitHub (${githubUrl}) nor W3C (${entry.url}) reachable`, source };
   }
 
   const text = htmlToText(html);
@@ -162,27 +146,27 @@ async function verifyQuoteOnline(entry: QuoteEntry): Promise<{ status: 'bestande
   const normalizedText = normalizeForSearch(text);
 
   if (normalizedText.includes(normalizedQuote)) {
-    return { status: 'bestanden', details: `Zitat wörtlich gefunden (Quelle: ${source})`, source };
+    return { status: 'passed', details: `Quote found verbatim (source: ${source})`, source };
   }
 
   const quoteStart = normalizedQuote.substring(0, Math.min(120, normalizedQuote.length));
   if (normalizedText.includes(quoteStart)) {
-    return { status: 'bestanden', details: `Zitat-Anfang gefunden (Teiluebereinstimmung, Quelle: ${source})`, source };
+    return { status: 'passed', details: `Quote start found (partial match, source: ${source})`, source };
   }
 
-  return { status: 'nicht gefunden', details: `Zitat nicht im Seitentext enthalten (Quelle: ${source} geprueft)`, source };
+  return { status: 'not found', details: `Quote not present in page text (source: ${source} checked)`, source };
 }
 
-async function verifyQuoteOffline(entry: QuoteEntry, fixturesDir: string): Promise<{ status: 'bestanden' | 'nicht gefunden' | 'nicht abrufbar' | 'ungeprueft'; details: string; source: string }> {
+async function verifyQuoteOffline(entry: QuoteEntry, fixturesDir: string): Promise<{ status: 'passed' | 'not found' | 'unreachable' | 'unverified'; details: string; source: string }> {
   if (entry.isUngeprueft) {
-    return { status: 'ungeprueft', details: 'Markiert als ungeprueft', source: '-' };
+    return { status: 'unverified', details: 'Marked as unverified', source: '-' };
   }
 
   const filename = entry.url.split('/').pop() || '';
   const localPath = join(fixturesDir, filename);
 
   if (!existsSync(localPath)) {
-    return { status: 'nicht abrufbar', details: `Lokale Fixture nicht gefunden: ${localPath}`, source: 'offline' };
+    return { status: 'unreachable', details: `Local fixture not found: ${localPath}`, source: 'offline' };
   }
 
   const html = readFileSync(localPath, 'utf-8');
@@ -191,15 +175,15 @@ async function verifyQuoteOffline(entry: QuoteEntry, fixturesDir: string): Promi
   const normalizedText = normalizeForSearch(text);
 
   if (normalizedText.includes(normalizedQuote)) {
-    return { status: 'bestanden', details: `Zitat wörtlich gefunden (Quelle: offline Fixture)`, source: 'offline' };
+    return { status: 'passed', details: `Quote found verbatim (source: offline fixture)`, source: 'offline' };
   }
 
   const quoteStart = normalizedQuote.substring(0, Math.min(120, normalizedQuote.length));
   if (normalizedText.includes(quoteStart)) {
-    return { status: 'bestanden', details: `Zitat-Anfang gefunden (Teiluebereinstimmung, Quelle: offline Fixture)`, source: 'offline' };
+    return { status: 'passed', details: `Quote start found (partial match, source: offline fixture)`, source: 'offline' };
   }
 
-  return { status: 'nicht gefunden', details: `Zitat nicht im lokalen Fixture-Text enthalten`, source: 'offline' };
+  return { status: 'not found', details: `Quote not present in local fixture text`, source: 'offline' };
 }
 
 async function main() {
@@ -210,7 +194,7 @@ async function main() {
   const understandingFixturesDir = join(__dirname, '..', 'test', 'fixtures', 'understanding');
   const files = readdirSync(fixturesDir).filter(f => f.endsWith('.expected.json'));
 
-  console.log(`\n=== Q-08 Quote-Verifikation: ${files.length} Fixtures ${offline ? '(OFFLINE)' : '(ONLINE)'} ===\n`);
+  console.log(`\n=== Q-08 Quote verification: ${files.length} fixtures ${offline ? '(OFFLINE)' : '(ONLINE)'} ===\n`);
 
   const allEntries: QuoteEntry[] = [];
   for (const file of files) {
@@ -218,9 +202,9 @@ async function main() {
     allEntries.push(...entries);
   }
 
-  console.log(`Gefundene quelle-Einträge: ${allEntries.length}\n`);
+  console.log(`Found quelle entries: ${allEntries.length}\n`);
 
-  const counts = { bestanden: 0, 'nicht gefunden': 0, 'nicht abrufbar': 0, ungeprueft: 0 };
+  const counts = { passed: 0, 'not found': 0, unreachable: 0, unverified: 0 };
   let hasFailure = false;
 
   for (const entry of allEntries) {
@@ -228,39 +212,39 @@ async function main() {
       ? await verifyQuoteOffline(entry, understandingFixturesDir)
       : await verifyQuoteOnline(entry);
 
-    const symbol = result.status === 'bestanden' ? '+' : result.status === 'nicht gefunden' ? '-' : result.status === 'nicht abrufbar' ? '!' : 'o';
+    const symbol = result.status === 'passed' ? '+' : result.status === 'not found' ? '-' : result.status === 'unreachable' ? '!' : 'o';
 
     console.log(`${symbol} ${entry.fixture.split('/').pop()} | ${entry.criterion} | ${result.status}`);
     console.log(`   URL: ${entry.url}`);
     if (!entry.isUngeprueft) {
-      console.log(`   Zitat: "${entry.quote.substring(0, 120)}${entry.quote.length > 120 ? '...' : ''}"`);
+      console.log(`   Quote: "${entry.quote.substring(0, 120)}${entry.quote.length > 120 ? '...' : ''}"`);
     }
     console.log(`   → ${result.details}\n`);
 
     counts[result.status as keyof typeof counts]++;
 
-    if (result.status === 'nicht gefunden' || result.status === 'nicht abrufbar') {
+    if (result.status === 'not found' || result.status === 'unreachable') {
       hasFailure = true;
     }
   }
 
-  console.log('=== Zusammenfassung ===');
-  console.log(`bestanden:      ${counts.bestanden}`);
-  console.log(`nicht gefunden: ${counts['nicht gefunden']}`);
-  console.log(`nicht abrufbar: ${counts['nicht abrufbar']}`);
-  console.log(`ungeprueft:      ${counts.ungeprueft} (separat gezahlt, nicht als bestanden)`);
+  console.log('=== Summary ===');
+  console.log(`passed:      ${counts.passed}`);
+  console.log(`not found:   ${counts['not found']}`);
+  console.log(`unreachable: ${counts.unreachable}`);
+  console.log(`unverified:  ${counts.unverified} (counted separately, never as passed)`);
   console.log(`total:          ${allEntries.length}`);
 
   if (hasFailure) {
-    console.log('\n→ Exit 1: mindestens ein Zitat nicht gefunden oder nicht abrufbar');
+    console.log('\n→ Exit 1: at least one quote not found or unreachable');
     process.exitCode = 1;
   } else {
-    console.log('\n→ Exit 0: alle pruefbaren Zitate gefunden');
+    console.log('\n→ Exit 0: all verifiable quotes found');
     process.exitCode = 0;
   }
 }
 
 main().catch(err => {
-  console.error('Fehler:', err);
+  console.error('Error:', err);
   process.exit(1);
 });

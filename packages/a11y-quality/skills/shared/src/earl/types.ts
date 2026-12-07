@@ -68,7 +68,7 @@ export interface EARLReport {
 export type TestMode = 'automatic' | 'manual' | 'screenreader' | 'semiAuto';
 
 export interface ScreenreaderConfig {
-  name: 'nvda' | 'voiceover' | 'jaws' | 'talkback';
+  name: 'nvda' | 'voiceover' | 'jaws' | 'talkback' | 'orca';
   version: string;
   os: string;
   browser: string;

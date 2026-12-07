@@ -60,10 +60,10 @@ program
     const finding: Finding = {
       rule: options.rule,
       wcag: options.wcag,
-      level: options.level as any,
+      level: options.level as Finding['level'],
       element: options.element,
       url: options.url,
-      severity: options.severity as any,
+      severity: options.severity as Finding['severity'],
       message: options.message,
       nextStep: options.nextStep,
     };

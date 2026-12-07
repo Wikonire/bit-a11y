@@ -4,7 +4,6 @@
  * Uses all 10 MCP skills for complete audit workflow
  */
 
-import { randomUUID } from 'crypto';
 import { writeFile, readFile, mkdir } from 'fs/promises';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -13,18 +12,14 @@ import { Command } from 'commander';
 import {
   createAuditingAccessibilitySkill,
   type RunAuditInput,
-  type AuditRun,
-  type AuditStatus,
   type AuditConfig,
-  type OrganizationInfo,
-  type ProjectInfo,
   type TiersConfig,
   type OutputConfig,
+  type GenerateReportInput,
 } from '@bit-a11y/auditing-accessibility';
 
 import {
   createAdvisingA11yObligationsSkill,
-  type ObligationResult,
 } from '@bit-a11y/advising-a11y-obligations';
 
 import {
@@ -48,14 +43,8 @@ import {
 } from '@bit-a11y/validating-a11y-output';
 
 import {
-  createAccessibleCLIOutputSkill,
-} from '@bit-a11y/accessible-cli-output';
-
-import {
   formatProgress,
   formatSummary,
-  generateJSONReport,
-  generateHTMLReport,
 } from '../../skills/accessible-cli-output/src/core/formatter.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -88,15 +77,6 @@ interface AuditorConfig {
   output?: OutputConfig;
 }
 
-interface AuditorState {
-  auditId: string;
-  config: AuditorConfig;
-  auditRun?: AuditRun;
-  obligations?: ObligationResult;
-  startTime: string;
-  phase: string;
-}
-
 const DEFAULT_SELECTORS = [
   'main',
   'nav',
@@ -113,14 +93,6 @@ const DEFAULT_SELECTORS = [
 async function loadConfig(configPath: string): Promise<AuditorConfig> {
   const content = await readFile(configPath, 'utf-8');
   return JSON.parse(content);
-}
-
-async function saveConfig(config: AuditorConfig, outputDir: string): Promise<void> {
-  await mkdir(outputDir, { recursive: true });
-  await writeFile(
-    join(outputDir, 'auditor-config.json'),
-    JSON.stringify(config, null, 2)
-  );
 }
 
 function printProgress(current: number, total: number, message: string): void {
@@ -150,7 +122,6 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
   const writingManualSRSkill = createWritingManualSRScriptsSkill();
   const explainingSkill = createExplainingA11yResultsSkill();
   const validatingSkill = createValidatingA11yOutputSkill();
-  const cliOutputSkill = createAccessibleCLIOutputSkill();
 
   const outputDir = config.execution?.outputDir || DEFAULT_OUTPUT_DIR;
   await mkdir(outputDir, { recursive: true });
@@ -178,7 +149,7 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
       : obligations.content[0]?.text || '{}'
   );
   
-  const requiredCriteria = obligationsData.requiredCriteria?.map((c: any) => c.criterion) || [];
+  const requiredCriteria = obligationsData.requiredCriteria?.map((c: { criterion?: string }) => c.criterion) || [];
   console.log(`   Required WCAG criteria: ${requiredCriteria.length}`);
   console.log(`   Applicable laws: ${obligationsData.applicableLaws?.length || 0}`);
   console.log(`   Deadlines: ${obligationsData.deadlines?.length || 0}`);
@@ -452,10 +423,10 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
   const coverage = auditRunData.coverageMatrix;
   if (coverage) {
     const total = coverage.summary.totalCriteria;
-    const critical = auditRunData.gaps?.filter((g: any) => g.severity === 'critical').length || 0;
-    const high = auditRunData.gaps?.filter((g: any) => g.severity === 'high').length || 0;
-    const medium = auditRunData.gaps?.filter((g: any) => g.severity === 'medium').length || 0;
-    const low = auditRunData.gaps?.filter((g: any) => g.severity === 'low').length || 0;
+    const critical = auditRunData.gaps?.filter((g: { severity?: string }) => g.severity === 'critical').length || 0;
+    const high = auditRunData.gaps?.filter((g: { severity?: string }) => g.severity === 'high').length || 0;
+    const medium = auditRunData.gaps?.filter((g: { severity?: string }) => g.severity === 'medium').length || 0;
+    const low = auditRunData.gaps?.filter((g: { severity?: string }) => g.severity === 'low').length || 0;
     
     printSummary(total, critical, high, medium, low, outputDir);
   }
@@ -546,8 +517,8 @@ program
     
     const report = await auditor.generateReport({
       auditId,
-      type: type as any,
-      format: format as any,
+      type: type as GenerateReportInput['type'],
+      format: format as GenerateReportInput['format'],
     });
     
     if (!report) {

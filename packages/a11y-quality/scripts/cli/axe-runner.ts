@@ -5,14 +5,9 @@
  */
 
 import { chromium } from 'playwright';
-import { injectAxe, getAxeResults, getViolations } from 'axe-playwright';
+import { injectAxe, getAxeResults } from 'axe-playwright';
 import { readFileSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
 import type { AxeResult } from './automated-checks.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = join(__filename, '..');
 
 interface AxeRunnerOptions {
   html: string;

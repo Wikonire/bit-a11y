@@ -105,7 +105,7 @@ describe('verify-legal negative tests', () => {
 
     // Should fail because fixture references SGS 999 which is not in register
     expect(result.exitCode).toBe(1);
-    expect(result.stdout).toContain('FEHLENDE Register-Einträge');
+    expect(result.stdout).toContain('MISSING register entries');
     expect(result.stdout).toContain('SGS 999 Art. 1');
   });
 
@@ -141,7 +141,7 @@ describe('verify-legal negative tests', () => {
     expect(result.exitCode).toBe(0);
   });
 
-  it('fails verification for register entry with invented SR number and real but wrong URL (verifiable source) -> FEHLGESCHLAGEN', async () => {
+  it('fails verification for register entry with invented SR number and real but wrong URL (verifiable source) -> FAILED', async () => {
     // Add an entry with fake SR number but real eCH URL (static HTML, verifiable)
     // Use article number 999 which definitely won't be on the eCH-0059 page
     const testRegister = [...originalRegister];
@@ -160,12 +160,12 @@ describe('verify-legal negative tests', () => {
     // Run with --verify to trigger live verification
     const result = await runVerifyLegal(['--verify']);
 
-    // Should fail verification with FEHLGESCHLAGEN because source is verifiable but content doesn't match
-    // Exit code 1 because FEHLGESCHLAGEN counts as failed
+    // Should fail verification with FAILED because source is verifiable but content doesn't match
+    // Exit code 1 because FAILED counts as failed
     expect(result.exitCode).toBe(1);
     expect(result.stdout).toContain('999.999 Art. 999');
-    // Should be FEHLGESCHLAGEN since eCH is verifiable (static HTML)
-    expect(result.stdout).toContain('FEHLGESCHLAGEN');
+    // Should be FAILED since eCH is verifiable (static HTML)
+    expect(result.stdout).toContain('FAILED');
   });
 
   it('fails verification for register entry with fake canton number and real canton URL (JS-RENDERED = ungeprüft) -> exit 0', async () => {

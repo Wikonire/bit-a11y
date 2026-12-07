@@ -10,11 +10,9 @@ import {
   formatFinding,
   formatProgress,
   formatSummary,
-  formatAllFindings,
   generateJSONReport,
   generateHTMLReport,
   validateOutput,
-  autoFixOutput,
   getOutputSchema,
   getAllOutputSchemas,
   getOutputSchemaList,
@@ -22,21 +20,12 @@ import {
 } from './core/formatter.js';
 
 import {
-  resolveConfig,
   getColorPreferences,
   isTTY,
 } from './types.js';
 
 import type {
-  AccessibleCLIConfig,
-  Finding,
-  ProgressInfo,
-  SummaryInfo,
-  FormattedOutput,
   ValidationResult,
-  JSONReport,
-  HTMLReportOptions,
-  ColorPreferences,
 } from './types.js';
 
 // ============================================

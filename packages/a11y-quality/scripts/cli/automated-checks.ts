@@ -238,21 +238,21 @@ export async function runChecksCore(
   const allToolResults: ToolResult[] = [];
 
   if (mode === 'automatic' || mode === 'semiAuto') {
-    console.log('   Prüfe: axe-core...');
+    console.log('   Checking: axe-core...');
     const axeResult = await core.runAxeChecks(url, tags);
     const axeVersion = toolVersions['axe-core'] || 'unknown';
     allToolResults.push(...core.axeResultToToolResults(axeResult, axeVersion));
-    console.log(`   axe-core: ${axeResult.violations.length} Verstösse, ${axeResult.passes.length} bestanden`);
+    console.log(`   axe-core: ${axeResult.violations.length} violations, ${axeResult.passes.length} passed`);
   }
 
   if (mode === 'automatic') {
-    console.log('   Prüfe: Guidepup VSR...');
+    console.log('   Checking: Guidepup VSR...');
     const vsrResults = await core.runGuidepupVSR(url);
     allToolResults.push(...vsrResults);
   }
 
   if (screenreader) {
-    console.log(`   Prüfe: Guidepup ${screenreader.toUpperCase()}...`);
+    console.log(`   Checking: Guidepup ${screenreader.toUpperCase()}...`);
     const srResults = await core.runGuidepupRealSR(url, screenreader);
     allToolResults.push(...srResults);
   }
@@ -296,17 +296,17 @@ export async function runChecksCore(
   };
 
   const filepath = await recordEARLReport({ run, outputDir });
-  console.log(`Okay: EARL-Bericht geschrieben: ${filepath}`);
+  console.log(`Okay: EARL report written: ${filepath}`);
 
   const violations = allToolResults.filter(r => r.outcome === 'failed').length;
   const passed = allToolResults.filter(r => r.outcome === 'passed').length;
   const cantTell = allToolResults.filter(r => r.outcome === 'cantTell').length;
 
   console.log('');
-  console.log(`Ergebnis: ${violations} Verstösse, ${passed} bestanden, ${cantTell} unklar`);
+  console.log(`Result: ${violations} violations, ${passed} passed, ${cantTell} unclear`);
 
   if (failOnViolations && violations > 0) {
-    console.error(`Fehler: Fail-on-violations aktiv und ${violations} Verstösse gefunden`);
+    console.error(`Error: Fail-on-violations active and ${violations} violations found`);
     process.exit(1);
   }
 

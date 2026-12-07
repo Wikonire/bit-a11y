@@ -11,17 +11,14 @@ import type {
   FormattedOutput,
   ValidationResult,
   ValidationViolation,
-  ValidationRuleId,
   JSONReport,
   HTMLReportOptions,
 } from '../types.js';
 
 import {
-  DEFAULT_CONFIG,
   resolveConfig,
   shouldUseColor,
   shouldForceTextOnly,
-  SEVERITY_LABELS,
 } from '../types.js';
 
 interface JSONSchema7 {
@@ -207,11 +204,6 @@ const SEVERITY_COLORS: Record<string, string> = {
 // Color Helpers
 // ============================================
 
-function colorize(text: string, colorKey: keyof typeof ANSI_COLORS, useColor: boolean): string {
-  if (!useColor) return text;
-  return `${ANSI_COLORS[colorKey]}${text}${ANSI_COLORS.reset}`;
-}
-
 function colorizeSeverity(text: string, severity: string, useColor: boolean): string {
   if (!useColor) return text;
   const color = SEVERITY_COLORS[severity] || ANSI_COLORS.white;
@@ -235,7 +227,6 @@ export function formatFinding(finding: Finding, config?: Partial<AccessibleCLICo
   const useColor = shouldUseColor(cfg) && !shouldForceTextOnly(cfg);
 
   const label = cfg.labels[severityToLabelKey(finding.severity)];
-  const severityLabel = SEVERITY_LABELS[finding.severity];
 
   // Build the accessible line: LABEL: Rule, WCAG, Level, Element, URL
   const parts = [
@@ -446,12 +437,15 @@ const TABLE_PATTERNS = [
 ];
 
 const REDRAW_PATTERNS = [
+  // eslint-disable-next-line no-control-regex -- intentional: matches ANSI escape sequences
   /\x1b\[[0-9;]*[HJK]/,  // Cursor movement (CUU, CUD, CUF, CUB, CHA, etc.)
+  // eslint-disable-next-line no-control-regex -- intentional: matches ANSI escape sequences
   /\x1b\[2J/,             // Clear screen
+  // eslint-disable-next-line no-control-regex -- intentional: matches ANSI escape sequences
   /\x1b\[K/,              // Clear line
 ];
 
-export function validateOutput(text: string, config?: Partial<AccessibleCLIConfig>): ValidationResult {
+export function validateOutput(text: string, _config?: Partial<AccessibleCLIConfig>): ValidationResult {
   const violations: ValidationViolation[] = [];
   const lines = text.split('\n');
 
@@ -515,6 +509,7 @@ export function validateOutput(text: string, config?: Partial<AccessibleCLIConfi
     }
 
     // Rule 4: Color-only meaning (heuristic: colored text without label)
+    // eslint-disable-next-line no-control-regex -- intentional: matches ANSI escape sequences
     if (/\x1b\[[0-9;]*m/.test(line)) {
       const hasLabel = /^(FEHLER|WARNUNG|OK|INFO|KRITISCH|HOCH|MITTEL|NIEDRIG):/i.test(line.trim());
       if (!hasLabel && line.trim().length > 0) {
@@ -608,7 +603,7 @@ export function autoFixOutput(text: string): string {
   result = result.replace(EMOJI_PATTERN, '');
 
   // Replace common spinner chars with static text
-  result = result.replace(/[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏⣾⣽⣻⢿⡿⣟⣯⣷|\\\/]/g, '');
+  result = result.replace(/[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏⣾⣽⣻⢿⡿⣟⣯⣷|\\/]/g, '');
 
   return result;
 }

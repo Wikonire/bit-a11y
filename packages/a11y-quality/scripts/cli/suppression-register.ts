@@ -7,7 +7,8 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { SuppressionEntry, randomUUID } from '../../src/types.js';
+import type { SuppressionEntry} from '../../src/types.js';
+import { randomUUID } from '../../src/types.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -146,7 +147,7 @@ Options:
   }
 
   const command = args[0];
-  const options: any = {};
+  const options: Record<string, string | boolean | undefined> = {};
 
   for (let i = 1; i < args.length; i++) {
     const arg = args[i];
@@ -169,12 +170,12 @@ Options:
         process.exit(1);
       }
       const entry = addSuppression({
-        ruleId: options.ruleid,
-        tool: options.tool,
-        selector: options.selector,
-        justification: options.justification,
-        responsiblePerson: options.owner,
-        expiresInDays: options.expires ? parseInt(options.expires, 10) : 90
+        ruleId: String(options.ruleid),
+        tool: String(options.tool),
+        selector: String(options.selector),
+        justification: String(options.justification),
+        responsiblePerson: String(options.owner),
+        expiresInDays: options.expires ? parseInt(String(options.expires), 10) : 90
       });
       console.log('Okay: Suppression added:');
       console.log(`   ID: ${entry.id}`);
@@ -185,7 +186,7 @@ Options:
     }
 
     case 'list': {
-      const entries = listSuppressions(options.includeexpired);
+      const entries = listSuppressions(Boolean(options.includeexpired));
       if (entries.length === 0) {
         console.log('No active suppressions');
         return;
@@ -228,11 +229,11 @@ Options:
         console.error('Error: --id required for revoke');
         process.exit(1);
       }
-      const ok = revokeSuppression(options.id);
+      const ok = revokeSuppression(String(options.id));
       if (ok) {
-        console.log(`Okay: Suppression ${options.id} revoked`);
+        console.log(`Okay: Suppression ${String(options.id)} revoked`);
       } else {
-        console.error(`Error: Suppression ${options.id} not found`);
+        console.error(`Error: Suppression ${String(options.id)} not found`);
         process.exit(1);
       }
       break;

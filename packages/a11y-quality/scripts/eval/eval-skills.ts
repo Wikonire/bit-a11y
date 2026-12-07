@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { EvalResult } from '../../src/types.js';
+import type { EvalResult } from '../../src/types.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -140,7 +140,6 @@ Usage:
 
 Options:
   --skills-dir <dir>  Skills directory (default: packages/a11y-quality/skills/)
-  --output-dir <dir>  Output directory (default: eval-results/)
   --help, -h          Show this help
 `);
     return;

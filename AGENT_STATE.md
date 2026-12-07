@@ -145,8 +145,8 @@ npx tsx scripts/cli/fact-check.ts
 
 | ID | Thema | Status |
 |----|-------|--------|
-| B11 | `advising-a11y-obligations` dataQuality in ObligationResult | **OPEN** — commits ceca947/9ef8acf delivered field and tests, review pending |
-| K-04b | B5 `generateFromCode` eval without `testbedarf.json` | Open package |
+| B11 | `advising-a11y-obligations` dataQuality in ObligationResult | **DONE** (verified 2026-12-07) — `eval-fixture.test.ts` covers B11a-d incl. `privat-mit-oeffentlicher-aufgabe`, `kein-kantonales-gesetz` / `kanton-nicht-erfasst`, and throws for Bund/canton without matches |
+| K-04b | B5 `generateFromCode` eval without `testbedarf.json` | **DONE** (verified 2026-12-07) — `b5-generate-no-testbedarf.test.ts` (4 tests) passes |
 | Skill 9 | `fetching-wcag-source`: prove version pre-check with mock call counter 0, remove mock fallback, read test numbers from vitest JSON | OPEN |
 | K-06 | B9 without ranking: `testTypes: string[]` instead of `coverage: TestCoverageType` | **DONE** (2026-12-07) |
 | K-07 | B8 key rule+SC+location+profile, severity→`changed` | **DONE** (2026-12-07) |
@@ -163,15 +163,15 @@ npx tsx scripts/cli/fact-check.ts
 | Package A2 | `status-report.ts` (vitest JSON → STATUS.md with requirement ID mapping) | **DONE** (2026-12-05) |
 | Paket A3 | `protected-paths.txt` + `check-protected.ts` + pre-commit Hook | **ERLEDIGT** (2026-12-05), CI-Workflows **VORBEREITET, NICHT AKTIV** |
 
-### B11: dataQuality in ObligationResult (OPEN)
+### B11: dataQuality in ObligationResult (DONE, verified 2026-12-07)
 
 | Aufgabe | Beschreibung | Status |
 |---------|--------------|--------|
-| a) | Type `privat` does **not** yield `no-laws-found`; for private providers of publicly offered services, BehiG Art. 6 applies (source: BehiG PDF from register, show wording) | OPEN |
-| b) | split `missing-canton` into `kein-kantonales-gesetz` (source EBGB overview, as of April 2026) and `kanton-nicht-erfasst` | OPEN |
-| c) | Bund without found laws throws an error | OPEN |
-| d) | Type `kanton` or `gemeinde` without `canton` throws an error | OPEN |
-| Tests | One negative test per task | OPEN |
+| a) | Type `privat` does **not** yield `no-laws-found`; for private providers of publicly offered services, BehiG Art. 6 applies (source: BehiG PDF from register, show wording) | **DONE** — `privat-mit-oeffentlicher-aufgabe`, see eval-fixture.test.ts |
+| b) | split `missing-canton` into `kein-kantonales-gesetz` (source EBGB overview, as of April 2026) and `kanton-nicht-erfasst` | **DONE** — eval-fixture.test.ts |
+| c) | Bund without found laws throws an error | **DONE** — `rejects.toThrow('No applicable federal laws found')` |
+| d) | Type `kanton` or `gemeinde` without `canton` throws an error | **DONE** — eval-fixture.test.ts |
+| Tests | One negative test per task | **DONE** — see eval-fixture.test.ts |
 
 ### Skill 9: fetching-wcag-source (OPEN)
 
@@ -375,7 +375,7 @@ Q-06 (factCheckExplanations in explainer.ts):
 
 | Aufgabe | Beschreibung | Status |
 |---------|--------------|--------|
-| B5 Eval | `generateFromCode` Eval **ohne** `testbedarf.json` zeigen (K-04b) | OFFEN |
+| B5 Eval | `generateFromCode` Eval **ohne** `testbedarf.json` zeigen (K-04b) | **DONE** (verified 2026-12-07) — b5-generate-no-testbedarf.test.ts, 4 tests |
 
 ---
 

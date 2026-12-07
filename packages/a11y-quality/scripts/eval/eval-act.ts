@@ -7,9 +7,9 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { chromium, type Browser, type Page } from 'playwright';
+import { chromium, type Page } from 'playwright';
 import type { AxeResults } from 'axe-core';
-import { EvalResult, EvalDetail, EARLReport, EARLAssertion, EARLOutcome } from '../../src/types.js';
+import type { EvalResult, EvalDetail, EARLOutcome } from '../../src/types.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -80,7 +80,7 @@ async function runAxeOnHTML(page: Page, html: string): Promise<AxeResults> {
 
   // Run axe directly in the page context
   const results = await page.evaluate(() => {
-    // @ts-ignore - axe is injected globally
+    // @ts-expect-error - axe is injected globally
     return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2aa', 'wcag21aa', 'wcag2aaa', 'best-practice'] } });
   });
 
@@ -109,7 +109,6 @@ function evaluateRule(ruleSuite: ACTRuleSuite, toolResults: Map<string, EARLOutc
   let truePositives = 0;
   let falsePositives = 0;
   let falseNegatives = 0;
-  let trueNegatives = 0;
 
   for (const tc of ruleSuite.testCases) {
     const actual = toolResults.get(tc.testCaseId) || 'cantTell';
@@ -121,10 +120,8 @@ function evaluateRule(ruleSuite: ACTRuleSuite, toolResults: Map<string, EARLOutc
       (expected === 'failed' && actual === 'failed');
 
     if (expected === 'passed' && actual === 'passed') truePositives++;
-    else if (expected === 'failed' && actual === 'failed') trueNegatives++;
     else if (expected === 'passed' && actual === 'failed') falseNegatives++;
     else if (expected === 'failed' && actual === 'passed') falsePositives++;
-    else if (expected === 'inapplicable' && actual === 'cantTell') trueNegatives++;
     else if (expected === 'inapplicable' && actual !== 'cantTell') falsePositives++;
 
     details.push({
@@ -209,7 +206,6 @@ Usage:
 
 Options:
   --act-dir <dir>     ACT test cases directory (default: evals/act-cases/)
-  --output-dir <dir>  Output directory (default: eval-results/)
   --help, -h          Show this help
 `);
     return;

@@ -1,39 +1,37 @@
-# Skill → Baustein Mapping
+# Skill to Block Map
 
-| Skill | Covers Bausteine | Notes |
+| Skill | Covers Blocks | Notes |
 |-------|-------------------|----------|
-| `writing-a11y-tests` | **B1**, **B5** | B1: Komponentenanalyse (testbedarf.json). B5: Test-Generierung aus Code. |
-| `checking-screen-reader-support` | **B4** | SR-Regression mit Guidepup (VoiceOver, NVDA, Orca exp.). |
-| `writing-manual-sr-scripts` | **B7** | Manuelle SR-Testskripts aus journey.json / testbedarf.json. |
+| `writing-a11y-tests` | **B1**, **B5** | B1: component analysis (testbedarf.json). B5: test generation from code. |
+| `checking-screen-reader-support` | **B4** | SR regression with Guidepup (VoiceOver, NVDA, Orca exp.). |
+| `writing-manual-sr-scripts` | **B7** | Manual SR test scripts from journey.json / testbedarf.json. |
 | `recording-a11y-results` | **B8**, **B9** | B8: compare runs (diff). B9: coverage matrix. |
-| `explaining-a11y-results` | **B10** | Erklären, Berichte, Barrierefreiheitserklärung. |
-| `validating-a11y-output` | (kein direkter B-Baustein) | Querschnitts-Validierung: Q-01 bis Q-07, Output-Schema. |
+| `explaining-a11y-results` | **B10** | Explanations, reports, accessibility statements (Barrierefreiheitserklärung). |
+| `validating-a11y-output` | (no direct block) | Cross-cutting validation: Q-01 to Q-07, output schema. |
 | `advising-a11y-obligations` | **B11** | Law, ethics, limits with Fedlex evidence. |
 | `auditing-accessibility` | **B3**, **B13** | B3: orchestrate automatic checks. B13: story+component → testplan.json (optional). |
-| `fetching-wcag-source` | (no direct Baustein) | Provides authoritative SC data for Q-01, profiles, versioning. |
-| `accessible-cli-output` | (kein direkter B-Baustein) | Querschnitt: Q-05 Umsetzung (Textlabels, keine Spinner, Summary am Ende). |
-| `accessible-story-writer` | **B2** | Story-Analyse → journey.json (ACs, Journeys, Critical Flows). |
+| `fetching-wcag-source` | (no direct block) | Provides authoritative SC data for Q-01, profiles, versioning. |
+| `accessible-cli-output` | (no direct block) | Cross-cutting: Q-05 implementation (text labels, no spinners, summary at the end). |
+| `accessible-story-writer` | **B2** | Story analysis → journey.json (ACs, journeys, critical flows). |
 
 ---
 
-## Fehlende Bausteine
+## Missing blocks
 
-| Baustein | Status | Vorschlag |
+| Block | Status | Proposal |
 |----------|--------|-----------|
 | **B12** check PDF | Not implemented | New skill `checking-pdf-accessibility` (veraPDF + PAC note) |
 
 ---
 
-## Querschnitts-Skills (keine eigenen Bausteine, aber Q-Anforderungen)
+## Cross-cutting skills (no own blocks, but Q requirements)
 
 | Skill | Satisfies |
 |-------|---------|
-| `validating-a11y-output` | Q-01, Q-03, Q-04, Q-05, Q-07 (Validierung aller Outputs) |
-| `fetching-wcag-source` | Q-01, Q-02 (authoritative SC-Daten, Profile, Versionen) |
+| `validating-a11y-output` | Q-01, Q-03, Q-04, Q-05, Q-07 (validation of all outputs) |
+| `fetching-wcag-source` | Q-01, Q-02 (authoritative SC data, profiles, versions) |
 | `accessible-cli-output` | Q-05 (CLI output rules for all skills) |
 
 ---
 
 ## Next step: fill in capability cards for every skill
-
-For each of the 11 skills: fully fill in the card from Section 2 of the concept doc.

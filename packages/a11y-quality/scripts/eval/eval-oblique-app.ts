@@ -4,7 +4,7 @@
  * Override the target with: --url <url>
  */
 
-import { chromium, type Browser, type Page } from 'playwright';
+import { chromium, type Page } from 'playwright';
 import type { AxeResults } from 'axe-core';
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
@@ -50,7 +50,7 @@ async function runAxeOnPage(page: Page): Promise<AxeResults> {
 
   // Run axe directly in the page context
   const results = await page.evaluate(() => {
-    // @ts-ignore
+    // @ts-expect-error - axe is injected globally
     return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2aa', 'wcag21aa', 'wcag2aaa', 'best-practice'] } });
   });
 
@@ -99,8 +99,8 @@ function matchInjectedToViolations(
 
       const selectorMatch = violation.nodes.some(node =>
         node.target.some(t => {
-          const cleanSelector = error.selector.replace(/[\[\]'":]/g, '');
-          return t.includes(cleanSelector) || cleanSelector.includes(t.replace(/[\[\]'":]/g, ''));
+          const cleanSelector = error.selector.replace(/[[\]'":]/g, '');
+          return t.includes(cleanSelector) || cleanSelector.includes(t.replace(/[[\]'":]/g, ''));
         })
       );
 

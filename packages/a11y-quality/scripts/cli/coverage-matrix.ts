@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { CoverageMatrix, CoverageEntry, WCAGCriterion, TestCoverageType, EARLReport, EARLAssertion } from '../../src/types.js';
+import type { CoverageMatrix, CoverageEntry, WCAGCriterion, TestCoverageType, EARLReport, EARLAssertion, ScreenreaderConfig } from '../../src/types.js';
 import { WCAG_22_AA_BASELINE } from '../../src/wcag-criteria.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -45,8 +45,6 @@ export function generateCoverageMatrix(
   reports: EARLReport[],
   criteria: WCAGCriterion[]
 ): CoverageMatrix {
-  const criterionMap = new Map(criteria.map(c => [c.id, c]));
-
   // Aggregate coverage per criterion
   const coverageMap = new Map<string, { types: Set<TestCoverageType>; tools: Set<string>; srCombos: Set<string>; evidence: string[] }>();
 
@@ -89,7 +87,7 @@ export function generateCoverageMatrix(
       automaticTools: cov ? Array.from(cov.tools).filter(t => ['axe-core', 'playwright', 'guidepup'].some(k => t.includes(k))) : undefined,
       screenreaderCombos: cov && cov.srCombos.size > 0 ? Array.from(cov.srCombos).map(s => {
         const [name, version] = s.split('-');
-        return { name: name as any, version, os: 'unknown', browser: 'chromium' };
+        return { name: name as ScreenreaderConfig['name'], version, os: 'unknown', browser: 'chromium' };
       }) : undefined,
       notes: testTypes.includes('untested') ? 'Not covered in current test runs' : undefined
     });

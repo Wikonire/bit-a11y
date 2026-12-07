@@ -5,12 +5,7 @@
  */
 
 import { readFileSync, writeFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
-import { EARLReport, EARLAssertion, FactCheckResult, FactCheckIssue } from '../../src/types.js';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
+import type { EARLReport, FactCheckResult, FactCheckIssue } from '../../src/types.js';
 
 interface FactCheckOptions {
   explanationFile: string;
@@ -40,7 +35,6 @@ interface ExtractedFacts {
 function extractFactsFromEARL(report: EARLReport): ExtractedFacts {
   const ruleIds = new Set<string>();
   const wcagCriteria = new Set<string>();
-  const numbers = new Map<string, number>();
   let passedCount = 0;
   let failedCount = 0;
   let cantTellCount = 0;
@@ -101,7 +95,6 @@ function extractClaimsFromText(text: string): {
 } {
   const ruleIds = new Set<string>();
   const wcagCriteria = new Set<string>();
-  const numbers = new Map<string, number>();
   const toolVersions: Record<string, string> = {};
   const otherClaims: string[] = [];
 

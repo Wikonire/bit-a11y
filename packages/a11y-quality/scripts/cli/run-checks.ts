@@ -7,7 +7,8 @@
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { formatSummary } from '@bit-a11y/accessible-cli-output';
-import { runChecksCore, RunChecksOptions, automatedChecksCore } from './automated-checks.js';
+import type { RunChecksOptions} from './automated-checks.js';
+import { runChecksCore, automatedChecksCore } from './automated-checks.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -39,15 +40,16 @@ Options:
       case '--url':
         options.url = args[++i];
         break;
-      case '--viewport':
+      case '--viewport': {
         const [w, h] = args[++i].split('x').map(Number);
         options.viewport = { width: w, height: h };
         break;
+      }
       case '--mode':
-        options.mode = args[++i] as any;
+        options.mode = args[++i] as RunChecksOptions['mode'];
         break;
       case '--screenreader':
-        options.screenreader = args[++i] as any;
+        options.screenreader = args[++i] as RunChecksOptions['screenreader'];
         break;
       case '--output-dir':
         options.outputDir = args[++i];

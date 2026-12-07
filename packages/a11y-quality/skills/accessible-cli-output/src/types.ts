@@ -3,8 +3,6 @@
  * Types for accessible CLI output formatting and validation
  */
 
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-
 // ============================================
 // Configuration Types
 // ============================================

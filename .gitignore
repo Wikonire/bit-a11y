@@ -65,3 +65,10 @@ diff-reports/
 
 # Eval outputs (baseline Belege: packages/a11y-quality/references/eval-baseline/)
 eval-results/
+
+# Generated review-loop / hook outputs (regenerable)
+reports/
+packages/a11y-quality/reports/
+
+# Generated status report (npx tsx scripts/ci/status-report.ts)
+packages/a11y-quality/STATUS.md
