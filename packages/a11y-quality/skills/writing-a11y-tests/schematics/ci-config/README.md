@@ -51,7 +51,7 @@ npx -p @bit-a11y/a11y-quality ng generate @bit-a11y/writing-a11y-tests:ci-config
 
 ### Tier 1: Automated (every commit/PR)
 - **Tools**: axe-core + Virtual Screen Reader (VSR)
-- **Coverage**: All 57 WCAG 2.2 AA criteria testable automatically
+- **Coverage**: All 55 WCAG 2.2 AA criteria testable automatically
 - **Duration**: ~5-10 minutes
 - **Fail policy**: Configurable (new violations only by default)
 

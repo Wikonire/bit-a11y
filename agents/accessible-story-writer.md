@@ -209,7 +209,7 @@ npx accessible-story-writer validate --story story.md --dod dod.yaml
 
 ## Deterministic Rules (No LLM)
 
-- WCAG criteria from `@bit-a11y/a11y-quality` registry (57 active criteria)
+- WCAG criteria from `@bit-a11y/a11y-quality` registry (55 active criteria, `wcag22-aa` profile)
 - Three-Tier mapping from project config
 - Oblique patterns from component library analysis
 - Every correction cites: WCAG criterion + Tier impact + Oblique component (if applicable)

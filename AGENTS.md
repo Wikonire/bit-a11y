@@ -1,7 +1,7 @@
 # AGENTS.md — @bit-a11y/a11y-quality
 
 > **Context**: Frontend CoP Project — [FECOP-19](https://jira.bit.admin.ch/browse/FECOP-19)  
-> **Last updated**: 2026-12-05
+> **Last updated**: 2026-12-07
 
 ---
 
@@ -11,7 +11,8 @@
 - **Default = screenreader-accessible**. Icon-friendly only as opt-in (`--icon-friendly`).
 - No Unicode arrows, emoji, or symbols in source code or generated output.
 - Line length ≤ 80 characters. Explicit text labels instead of color/symbols.
-- WCAG 2.2 AA (57 active criteria) is baseline — exceeds eCH-0059 V3 (WCAG 2.1 AA).
+- WCAG 2.2 AA (55 criteria, `wcag22-aa` profile) is baseline — extends
+  eCH-0059 V3 (WCAG 2.1 AA, 50 criteria, `ech0059-v3` profile).
 
 ### Deterministic Only
 - **No LLM hallucinations**. All checks are deterministic scripts.
@@ -65,15 +66,17 @@ packages/
 │   │   ├── advising-a11y-obligations/
 │   │   ├── auditing-accessibility/
 │   │   ├── fetching-wcag-source/
-│   │   └── accessible-cli-output/
-│   ├── scripts/            # 9 CLI tools (run-checks, record-earl, fact-check, etc.)
-│   └── references/         # Legal docs, methodology, limits
+│   │   ├── accessible-cli-output/
+│   │   └── accessible-story-writer/
+│   ├── scripts/            # ci/ (gate), eval/ (evals), cli/ (CLI tools), test/
+│   └── references/         # Legal docs, methodology, limits, eval-baseline/ (Belege)
 ├── fedlex-lookup/          # Fedlex MCP Skill (SRU/REST/SPARQL, 17 tests)
 └── agents/
-    └── a11y-auditor.md     # Subagent spec (pending)
+    ├── a11y-auditor.md             # Subagent spec (pending)
+    └── accessible-story-writer.md  # Subagent spec
 ```
 
-### 10 MCP Skills (9 Done, 1 In Progress)
+### 11 MCP Skills
 
 | # | Skill | Purpose |
 |---|-------|---------|
@@ -87,6 +90,7 @@ packages/
 | 8 | `auditing-accessibility` | Orchestrates full audits (8 phases) |
 | 9 | `fetching-wcag-source` | Fetches/verifies WCAG source from w3c/wcag |
 | 10 | `accessible-cli-output` | Enforces screenreader-accessible CLI output |
+| 11 | `accessible-story-writer` | Story analysis -> journey.json (B2, three-tier DoD) |
 
 ---
 
@@ -162,7 +166,7 @@ npx accessible-cli-output env-color-prefs
 
 | File | Purpose |
 |------|---------|
-| `src/wcag-criteria.ts` | 58 criteria (57 active, 4.1.1 removed in 2.2) |
+| `src/wcag-criteria.ts` | Re-exports `@bit-a11y/a11y-quality-shared` (single source of truth); WCAG 2.2 AA baseline = 55 criteria |
 | `skills/shared/src/wcag/axe-tags.ts` | WCAG → axe-core tag mapping |
 | `skills/shared/src/earl/builders.ts` | EARL 1.0 JSON-LD builders |
 | `scripts/cli/fact-check.ts` | Validates all claims against EARL |
@@ -176,10 +180,10 @@ npx accessible-cli-output env-color-prefs
 | ❌ Don't | ✅ Do |
 |----------|-------|
 | `npm install` | `npm ci` (exact lockfile, native bindings) |
-| Unicode arrows (→, ←, ⚠) | Text labels (`Fehler:`, `Warnung:`, `Okay:`) — Title Case, not ALL CAPS |
+| Unicode arrows (→, ←, ⚠) | Text labels (`Error:`, `Warning:`, `Okay:`) — Title Case, not ALL CAPS |
 | Emoji in output | `--icon-friendly` flag for opt-in |
 | Spinner/Animation | Static progress lines |
-| Tables in terminal | `Label: Wert` per line |
+| Tables in terminal | `Label: Value` per line |
 | Legal statements without citation | Cite source, paragraph, date |
 | `4.1.1` in AA baseline | Respect `removedIn: '2.2'` |
 
@@ -206,7 +210,8 @@ npx accessible-cli-output env-color-prefs
 ```bash
 # Node >= 20
 # npm ci installs exactly from package-lock.json
-# Post-checkout hook installs automatically in monorepo
+# Note: this repo has no post-checkout hook; run npm ci manually
+# after clone/branch switch.
 
 # If build fails (native bindings):
 npm ci
@@ -215,15 +220,21 @@ npm ci
 
 ---
 
-## 9. Quick Reference: WCAG 2.2 AA Baseline
+## 9. Quick Reference: WCAG Baselines
 
 ```
-Perceivable (19):  1.1.1, 1.2.1–5, 1.3.1–6, 1.4.1–5, 1.4.10–13
-Operable (19):     2.1.1–2, 2.1.4, 2.2.1–2, 2.3.1–3, 2.4.1–7, 2.4.11–13, 2.5.1–8
-Understandable (12): 3.1.1–2, 3.2.1–6, 3.3.1–8
-Robust (2):        4.1.2–3
+wcag22-aa (55 criteria, BIT/FOITT baseline)
+Perceivable (20):  1.1.1, 1.2.1–1.2.5, 1.3.1–1.3.5, 1.4.1–1.4.5,
+                   1.4.10–1.4.13
+Operable (20):     2.1.1, 2.1.2, 2.1.4, 2.2.1, 2.2.2, 2.3.1,
+                   2.4.1–2.4.7, 2.4.11, 2.5.1–2.5.4, 2.5.7, 2.5.8
+Understandable (13): 3.1.1, 3.1.2, 3.2.1–3.2.4, 3.2.6,
+                   3.3.1–3.3.4, 3.3.7, 3.3.8
+Robust (2):        4.1.2, 4.1.3
 Removed:           4.1.1 Parsing (obsolete in 2.2)
-Total:             57 active criteria
+
+ech0059-v3 (50 criteria, WCAG 2.1 AA, includes 4.1.1)
+Perceivable (20), Operable (17), Understandable (10), Robust (3)
 ```
 
 ---

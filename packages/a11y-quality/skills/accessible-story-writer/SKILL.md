@@ -212,7 +212,7 @@ interface DoDVerdict {
 
 ## Deterministic Rules (No LLM)
 
-1. **WCAG Registry**: Uses `@bit-a11y/a11y-quality-shared` WCAG criteria (57 active)
+1. **WCAG Registry**: Uses `@bit-a11y/a11y-quality-shared` WCAG criteria (55 active, `wcag22-aa` profile)
 2. **Three-Tier Mapping**: Fixed mapping per WCAG criterion → tier coverage
 3. **Oblique Patterns**: Built-in component accessibility patterns
 3. **Testability Check**: AC must be specific, measurable, automatable where possible
