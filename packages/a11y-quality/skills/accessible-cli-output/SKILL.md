@@ -126,6 +126,10 @@ npx tsx accessible-cli-output format-summary \
 npx tsx accessible-cli-output format-summary --total 0 --critical 0 \
   --high 0 --medium 0 --low 0 --icon-friendly
 
+# Screenreader-friendly output (same as BIT_A11Y_SR_MODE=1)
+npx tsx accessible-cli-output format-summary --total 0 --critical 0 \
+  --high 0 --medium 0 --low 0 --screen-reader
+
 # Generate JSON report
 npx tsx accessible-cli-output json --input findings.json --output report.json
 
@@ -185,7 +189,7 @@ interface AccessibleCLIConfig {
 | `CLICOLOR=0` | Disable color (per clig.dev) |
 | `TERM=dumb` | Disable color/animation |
 | `BIT_A11Y_SR_MODE=1` | Force screenreader mode for this toolkit |
-| `--screen-reader` | CLI flag for same |
+| `--screen-reader` | CLI flag, same effect as `BIT_A11Y_SR_MODE=1` (text-only, no color) |
 | `--no-color` | CLI flag for same |
 
 ---

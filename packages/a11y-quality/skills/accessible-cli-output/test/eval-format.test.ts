@@ -204,3 +204,44 @@ describe('accessible-cli-output icon mode', () => {
     expect(line).toMatch(/^\[Pass\] Result: 12 violations/);
   });
 });
+
+describe('accessible-cli-output screen reader mode', () => {
+  const finding: Finding = {
+    rule: 'color-contrast',
+    wcag: '1.4.3',
+    level: 'AA',
+    element: '#submit',
+    url: 'https://example.ch',
+    severity: 'critical',
+  };
+
+  const summary: SummaryInfo = {
+    total: 12,
+    critical: 3,
+    high: 4,
+    medium: 3,
+    low: 2,
+    info: 0,
+    reportPath: 'report.html',
+  };
+
+  it('screenReaderMode produces the same text as forceTextOnly (no ANSI codes)', () => {
+    const sr = formatFinding(finding, { useColor: true, screenReaderMode: true }).lines[0];
+    const forced = formatFinding(finding, { useColor: true, forceTextOnly: true }).lines[0];
+    expect(sr).toBe(forced);
+    expect(sr.includes('\u001b')).toBe(false);
+  });
+
+  it('screenReaderMode does not add or remove icons (orthogonal to iconMode)', () => {
+    const plain = formatFinding(finding, { screenReaderMode: true }).lines[0];
+    const icons = formatFinding(finding, { screenReaderMode: true, iconMode: 'text' }).lines[0];
+    expect(plain).not.toContain('[Fail]');
+    expect(icons).toMatch(/^\[Fail\]/);
+    expect(icons.includes('\u001b')).toBe(false);
+  });
+
+  it('screenReaderMode on summaries suppresses ANSI color output', () => {
+    const sr = formatSummary(summary, { useColor: true, screenReaderMode: true }).lines[0];
+    expect(sr.includes('\u001b')).toBe(false);
+  });
+});

@@ -8,12 +8,16 @@ import { createAccessibleCLIOutputSkill } from '../index.js';
 import { isTTY } from '../types.js';
 import type { Finding, ProgressInfo, SummaryInfo } from '../types.js';
 
-function iconConfig(enabled: boolean) {
-  if (!enabled) return undefined;
-  if (!isTTY()) {
-    console.warn('Warning: icon mode only makes sense in an interactive terminal');
+function buildConfig(options: { iconFriendly?: boolean; screenReader?: boolean; srMode?: boolean }) {
+  const config: { iconMode?: 'text'; screenReaderMode?: boolean } = {};
+  if (options.iconFriendly) {
+    if (!isTTY()) {
+      console.warn('Warning: icon mode only makes sense in an interactive terminal');
+    }
+    config.iconMode = 'text';
   }
-  return { iconMode: 'text' as const };
+  if (options.screenReader || options.srMode) config.screenReaderMode = true;
+  return Object.keys(config).length > 0 ? config : undefined;
 }
 
 const program = new Command();
@@ -27,7 +31,8 @@ program
   .command('validate')
   .description('Validate CLI output against accessibility rules')
   .option('--file <path>', 'File to validate (default: stdin)')
-  .option('--sr-mode', 'Force screenreader mode', false)
+  .option('--sr-mode', 'Alias for --screen-reader', false)
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -44,7 +49,7 @@ program
       text = Buffer.concat(chunks).toString('utf-8');
     }
 
-    const result = await skill.validateOutputTool({ text, config: { screenReaderMode: options.srMode } });
+    const result = await skill.validateOutputTool({ text, config: buildConfig(options) });
     const content = result.content[0];
     if (content && 'text' in content) {
       const data = JSON.parse(content.text);
@@ -64,6 +69,7 @@ program
   .option('--message <msg>', 'Additional message')
   .option('--next-step <step>', 'Next step for remediation')
   .option('--icon-friendly', 'Enable icon-friendly output (text icons like [Pass], [Fail])', false)
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -78,7 +84,7 @@ program
       nextStep: options.nextStep,
     };
 
-    const result = await skill.formatFindingTool({ finding, config: iconConfig(options.iconFriendly) });
+    const result = await skill.formatFindingTool({ finding, config: buildConfig(options) });
     const content = result.content[0];
     if (content && 'text' in content) {
       const data = JSON.parse(content.text);
@@ -96,6 +102,7 @@ program
   .requiredOption('--url <url>', 'Current URL')
   .option('--label <label>', 'Optional label')
   .option('--icon-friendly', 'Enable icon-friendly output (text icons like [Pass], [Fail])', false)
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -106,7 +113,7 @@ program
       label: options.label,
     };
 
-    const result = await skill.formatProgressTool({ progress, config: iconConfig(options.iconFriendly) });
+    const result = await skill.formatProgressTool({ progress, config: buildConfig(options) });
     const content = result.content[0];
     if (content && 'text' in content) {
       const data = JSON.parse(content.text);
@@ -127,6 +134,7 @@ program
   .option('--info <n>', 'Info count', '0')
   .option('--report <path>', 'Report file path')
   .option('--icon-friendly', 'Enable icon-friendly output (text icons like [Pass], [Fail])', false)
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -140,7 +148,7 @@ program
       reportPath: options.report,
     };
 
-    const result = await skill.formatSummaryTool({ summary, config: iconConfig(options.iconFriendly) });
+    const result = await skill.formatSummaryTool({ summary, config: buildConfig(options) });
     const content = result.content[0];
     if (content && 'text' in content) {
       const data = JSON.parse(content.text);
@@ -157,6 +165,7 @@ program
   .option('--output <file>', 'Output JSON file (default: stdout)')
   .option('--tool <name>', 'Tool name', 'bit-a11y')
   .option('--version <ver>', 'Tool version', '0.1.0')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -192,6 +201,7 @@ program
   .option('--output <file>', 'Output HTML file (default: stdout)')
   .option('--title <title>', 'Report title', 'Accessibility Report')
   .option('--lang <code>', 'Language code', 'de')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -227,6 +237,7 @@ program
 program
   .command('detect-tty')
   .description('Detect TTY and color preferences')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .action(async () => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -240,6 +251,7 @@ program
 program
   .command('env-color-prefs')
   .description('Get environment color preferences')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .action(async () => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -255,6 +267,7 @@ program
   .description('Get JSON Schema for output structures (Recommendation 3: Document output structure)')
   .option('--schema <name>', 'Schema name (finding, progress, summary, jsonReport, validationResult)')
   .option('--list', 'List available schemas')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 

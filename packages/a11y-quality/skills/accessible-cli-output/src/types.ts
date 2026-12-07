@@ -220,7 +220,7 @@ export function shouldUseColor(config: AccessibleCLIConfig): boolean {
 
 export function shouldForceTextOnly(config: AccessibleCLIConfig): boolean {
   const prefs = getColorPreferences();
-  return config.forceTextOnly || prefs.srMode || !isTTY();
+  return config.forceTextOnly || config.screenReaderMode || prefs.srMode || !isTTY();
 }
 
 export function resolveConfig(overrides: Partial<AccessibleCLIConfig> = {}): AccessibleCLIConfig {
