@@ -17,7 +17,7 @@
   "schematics": "./dist/schematics/collection.json",
   "scripts": {
     "build": "tsc && npm run build:schematics",
-    "build:schematics": "tsc -p schematics/tsconfig.json && mkdir -p dist/schematics/config/files dist/schematics/ci-config/files dist/schematics/accessibility-statement/files && cp schematics/config/files/.a11yrc.json.template dist/schematics/config/files/ && cp -r schematics/ci-config/files/* dist/schematics/ci-config/files/ && cp -r schematics/accessibility-statement/files/* dist/schematics/accessibility-statement/files/ && cp schematics/ci-config/schema.json dist/schematics/ci-config/ && cp schematics/config/schema.json dist/schematics/config/ && cp schematics/accessibility-statement/schema.json dist/schematics/accessibility-statement/ && cp schematics/collection.json dist/schematics/",
+    "build:schematics": "tsc -p schematics/tsconfig.json && mkdir -p dist/schematics/config/files dist/schematics/ci-config/files dist/schematics/accessibility-statement/files dist/schematics/guidepup-tests/files && cp schematics/config/files/.a11yrc.json.template dist/schematics/config/files/ && cp -r schematics/ci-config/files/* dist/schematics/ci-config/files/ && cp -r schematics/accessibility-statement/files/* dist/schematics/accessibility-statement/files/ && cp schematics/ci-config/schema.json dist/schematics/ci-config/ && cp schematics/config/schema.json dist/schematics/config/ && cp schematics/accessibility-statement/schema.json dist/schematics/accessibility-statement/ && cp schematics/guidepup-tests/schema.json dist/schematics/guidepup-tests/ && cp schematics/collection.json dist/schematics/",
     "dev": "tsc --watch",
     "test": "vitest run"
   },

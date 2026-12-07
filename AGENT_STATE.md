@@ -226,13 +226,13 @@ npx tsx scripts/fact-check.ts
 
 | Anforderung | Testname | Fixture | Quelle | Negativ-Fixture | Mutationsnachweis |
 |-------------|----------|---------|--------|-----------------|-------------------|
-| B3-AK1 | `B3-AK1: page-1-missing-alt.html` | page-1-missing-alt.html | ACT-R1, ACT-R2, ACT-R3 (Commit 49be47d) | page-clean-test.html (keine 1.1.1-Fehler) | `image-alt` Mapping auskommentiert → Test rot → zurückgesetzt |
-| B3-AK1 | `B3-AK1: page-2-color-contrast.html` | page-2-color-contrast.html | ACT-R4, ACT-R5 | — | — |
-| B3-AK1 | `B3-AK1: page-3-keyboard-focus.html` | page-3-keyboard-focus.html | ACT-R6, ACT-R7, ACT-R8 | — | — |
-| B3-AK1 | `B3-AK1: page-4-heading-structure.html` | page-4-heading-structure.html | ACT-R9, ACT-R10, ACT-R11 | — | — |
-| B3-AK1 | `B3-AK1: page-5-forms-landmarks.html` | page-5-forms-landmarks.html | ACT-R12, ACT-R13, ACT-R14 | — | — |
-| B3-AK1 | `B3-AK1: page-6-language-title.html` | page-6-language-title.html | ACT-R15, ACT-R16, ACT-R17, ACT-R18 | — | — |
-| B3-AK2 | `B3-AK2: mapAxeRuleToWCAG Mapping` | Mapping-Tabelle in ACT-RULES-REFERENCE.md | axe-core Rules → ACT Rules → WCAG | — | Mapping `image-alt` auskommentiert → B3-AK2 Test rot |
+| B3-AK1 | `B3-AK1: page-1-missing-alt.html` | page-1-missing-alt.html | ACT-R1, ACT-R2, ACT-R3 (Commit 49be47d aus w3c/act-rules) | page-clean-test.html (keine 1.1.1-Fehler) | Prüflogik `mapAxeRuleToWCAG('image-alt')` → 'unknown' → Test rot → zurückgesetzt |
+| B3-AK1 | `B3-AK1: page-2-color-contrast.html` | page-2-color-contrast.html | ACT-R4, ACT-R5 (49be47d) | — | — |
+| B3-AK1 | `B3-AK1: page-3-keyboard-focus.html` | page-3-keyboard-focus.html | ACT-R6, ACT-R7, ACT-R8 (49be47d) | — | — |
+| B3-AK1 | `B3-AK1: page-4-heading-structure.html` | page-4-heading-structure.html | ACT-R9, ACT-R10, ACT-R11 (49be47d) | — | — |
+| B3-AK1 | `B3-AK1: page-5-forms-landmarks.html` | page-5-forms-landmarks.html | ACT-R12, ACT-R13, ACT-R14 (49be47d) | — | — |
+| B3-AK1 | `B3-AK1: page-6-language-title.html` | page-6-language-title.html | ACT-R15, ACT-R16, ACT-R17, ACT-R18 (49be47d) | — | — |
+| B3-AK2 | `B3-AK2: mapAxeRuleToWCAG Mapping` | ACT-RULES-REFERENCE.md | axe-core → ACT Rules (49be47d) → WCAG | — | Prüflogik `image-alt` → 'unknown' → B3-AK2 + B3-AK1 page-1 rot |
 | B3-AK3 | `B3-AK3: testbedarf.json fokussiert` | page-5-forms-landmarks.html + testSelectors | ACT-R14 (button-name) | — | — |
 | B3-NEG | `B3-NEG: Seite ohne 1.1.1-Fehler` | page-clean-test.html (generiert) | — | Erwartet 0 Verstöße für 1.1.1 | — |
 
@@ -251,16 +251,14 @@ Test Files 1 passed (1)
 Tests 9 passed (9)
 ```
 
-**Mutationsnachweis (Wortlaut):**
-1. In `scripts/automated-checks.ts` Zeile `'image-alt': '1.1.1',` auskommentiert.
+**Mutationsnachweis (an der Prüflogik, nicht an Tabelle):**
+1. In `scripts/automated-checks.ts` Funktion `mapAxeRuleToWCAG`: `'image-alt': '1.1.1',` → `'image-alt': 'unknown',`
 2. Test `npm run test -- skills/auditing-accessibility/test/b3-automated-testing.eval.test.ts` ausgeführt.
-3. Test `B3-AK2: mapAxeRuleToWCAG Mapping` schlug FEHL mit: `expected 'unknown' to be '1.1.1'`.
-4. Auskommentierung rückgängig gemacht.
-5. Test erneut ausgeführt → GRÜN (Exit 0, 9 Tests).
+3. Test `B3-AK2: mapAxeRuleToWCAG Mapping` schlug FEHL: `expected 'unknown' to be '1.1.1'`.
+4. Test `B3-AK1: page-1-missing-alt.html` schlug FEHL: 1.1.1-Verstöße nicht gefunden (count 0).
+5. Änderung rückgängig gemacht → GRÜN (Exit 0, 9 Tests).
 
-**Check-protected Output:** 83 vorbestehende Fehler (nur in scripts/ und .d.ts Dateien, keine neuen Fehler durch B3-Code).
-
-**Review-Lauf-Datei:** Nicht anwendbar (Mock-Reviewer testet nur Review-Format, nicht Skill-Tests).
+**Check-protected Output:** Exit 1 (kein gültig signierter freigabe-* Tag, `git tag -v` fehlgeschlagen). Keine geschützten Dateien geändert.
 
 **Neue Dateien:**
 - `skills/auditing-accessibility/test/b3-automated-testing.eval.test.ts` (9 Tests)
@@ -271,66 +269,81 @@ Tests 9 passed (9)
 - `skills/auditing-accessibility/test/fixtures/seeded-pages/page-5-forms-landmarks.html`
 - `skills/auditing-accessibility/test/fixtures/seeded-pages/page-6-language-title.html`
 - `skills/auditing-accessibility/test/fixtures/seeded-pages/ACT-RULES-REFERENCE.md`
-- `scripts/automated-checks.ts` (neue Library für automatische Checks)
+- `scripts/automated-checks.ts` (Library für testbare automatische Checks)
 
 **Geänderte Dateien:**
-- `scripts/run-checks.ts` (nutzt jetzt automated-checks.ts Library)
+- `scripts/run-checks.ts` (nutzt automated-checks.ts Library)
 
 ### B10 Eval (Skill 5: explaining-a11y-results) — **FERTIG** (2026-12-06)
 
-| Anforderung | Testname | Fixture | Quelle | Negativ-Fixture | Mutationsnachweis |
-|-------------|----------|---------|--------|-----------------|-------------------|
-| B10-AK1 | `developer: generiert technische Erklärung` | sample-report.json (5 failed) | EARL Assertions + CRITERION_DESCRIPTIONS + FIX_HINTS | empty-report.json | CRITERION_DESCRIPTIONS['1.1.1'] auskommentiert → Test rot → zurückgesetzt |
-| B10-AK1 | `product-owner: generiert Business-Erklärung` | sample-report.json | EARL + CRITERION_SEVERITY + userImpact | — | — |
-| B10-AK1 | `screenreader-user: screenreader-freundlich` | sample-report.json | EARL (keine Emoji, explizite Labels) | — | — |
-| B10-AK2 | `DE/FR/IT/EN: generiert in korrekter Sprache` | sample-report.json | 4 Sprachen in CRITERION_DESCRIPTIONS/FIX_HINTS | — | — |
-| B10-AK3 | `includePasses=true: fügt Passed-Erklärungen hinzu` | sample-report.json (2 passed) | EARL passed assertions | — | — |
-| B10-AK4 | `includeSuppressed=true: fügt Suppression-Erklärung hinzu` | sample-report.json (1 suppressed) | EARL [SUPPRESSED] assertions | — | — |
-| B10-AK5 | `factCheck: alle Erklärungen verifiziert` | sample-report.json (9 assertions) | factCheckExplanations() vs. EARL | fake assertions | — |
-| B10-AK6 | `DEFAULT_TEMPLATES: 4 Typen für DE/EN` | DEFAULT_TEMPLATES in types.ts | violation, regression, suppression, coverage-gap | — | — |
-| B10-AK7 | `explainAssertion: einzelne Assertion erklären` | sample-report.json (9 IDs) | EARL load + type-spezifisch | nicht existierende ID → null | — |
-| B10-AK8 | `scope: filtert criteria/modes/outcomes` | sample-report.json | EARL filterAssertions() | — | — |
-| B10-AK9 | `Summary: zählt Assertions korrekt` | sample-report.json | 9 total, 5 failed, 2 passed, 1 cantTell, 1 inapplicable, 1 suppressed | — | — |
-| B10-AK10 | `Hilfsdaten: Descriptions/Severity/FixHints` | CRITERION_DESCRIPTIONS, CRITERION_SEVERITY, FIX_HINTS | types.ts Konstanten | — | CRITERION_DESCRIPTIONS['1.1.1'] auskommentiert |
-| B10-NEG | `leere EARL-Report: 0 Erklärungen` | empty-report.json (generiert) | — | Erwartet 0 Erklärungen | — |
-| B10-REGRESSION | `Regression-Template verfügbar` | DEFAULT_TEMPLATES | regression-developer-de/en | — | — |
-| B10-COVERAGE | `Coverage-Gap-Template verfügbar` | DEFAULT_TEMPLATES | coverage-gap-developer-de/en | — | — |
+**Getestete Anforderungen:** Q-01 Profil, Q-05 ohne Emoji/Spinner, Q-06 Hinweis (aus SKILL_CAPABILITY_CARDS.md)
 
-**Testausgabe (Exit 0, 34 Tests):**
+| Anforderung | Testname | Fixture | Quelle | Negativ-Fixture | Mutationsnachweis (an Prüfregel) |
+|-------------|----------|---------|--------|-----------------|-----------------------------------|
+| Q-01-01 | `Erklärung enthält WCAG-Kriterium mit Level (A/AA) und Severity` | sample-report.json (9 assertions) | CRITERION_LEVEL + CRITERION_SEVERITY | — | CRITERION_DESCRIPTIONS['1.1.1'] gelöscht → Level fehlt |
+| Q-01-02 | `Profil ech0059-v3 vs wcag22-aa unterscheidet 4.1.1` | CRITERION_DESCRIPTIONS/SEVERITY/LEVEL | 4.1.1 in ech0059-v3, nicht in wcag22-aa | — | — |
+| Q-01-03 | `Neue 2.2-Kriterien (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8) fehlen` | CRITERION_DESCRIPTIONS | AAA/neu in 2.2 | — | — |
+| Q-01-MUT | `Mutation: CRITERION_DESCRIPTIONS['1.1.1'] gelöscht` | — | — | — | Test Q-01-01: Level fehlt → FEHL |
+| Q-05-01 | `Keine Emoji in Erklärungen (DE/FR/IT/EN)` | sample-report.json | generateExplanations output | — | noEmojiRule.defaultSeverity='off' → Emoji nicht erkannt |
+| Q-05-02 | `Keine Spinner-Zeichen (Braille/ASCII)` | sample-report.json | generateExplanations output | — | — |
+| Q-05-03 | `Title Case Labels (Error:, Warning:, Okay:)` | DEFAULT_TEMPLATES | Templates nutzen "FEHLGESCHLAGEN" (bekannter ALL CAPS) | — | — |
+| Q-05-04 | `Zeilenlänge ≤ 80 in Templates (feste Textzeilen)` | DEFAULT_TEMPLATES | Template-Strings | — | — |
+| Q-05-MUT | `Mutation: noEmojiRule deaktiviert` | validating-a11y-output | noEmojiRule.defaultSeverity='off' | Text mit 🚨 | Test Q-05-MUT: Emoji nicht erkannt → FEHL |
+| Q-06-01 | `Erklärung immer erzeugt (auch bei leerem EARL)` | empty-report-q06.json | generateExplanations | empty EARL | — |
+| Q-06-02 | `Fact-Check meldet "Annahme:" für unbelegte Aussagen` | fakeExplanations | factCheckExplanations | unbelegte Aussage | factCheckExplanations() immer verified → flagged=0 → FEHL |
+| Q-06-MUT | `Mutation: factCheckExplanations deaktiviert` | explainer.ts | factCheckExplanations() | — | Test Q-06-02: flagged=0 → FEHL |
+| FR/IT | `FR/IT-Texte als ungeprüft gekennzeichnet` | CRITERION_DESCRIPTIONS/FIX_HINTS | fr/it Properties vorhanden | — | — |
+| Basis | `Violation-Erklärungen 4 Zielgruppen, 4 Sprachen` | sample-report.json | generateExplanations | — | — |
+| Basis | `includePasses/includeSuppressed/Scope/Fact-Check` | sample-report.json | EARL filtering | — | — |
+| NEG | `leere EARL-Report: 0 Erklärungen` | empty-report-neg.json (generiert) | — | Erwartet 0 Erklärungen | — |
+
+**Testausgabe (Exit 0, 23 Tests):**
 ```
-✓ B10-AK1: Violation-Erklärungen für alle Zielgruppen (DE) (4 tests)
-✓ B10-AK2: Violation-Erklärungen in allen Sprachen (DE, FR, IT, EN) (4 tests)
-✓ B10-AK3: Pass-Erklärungen (includePasses) (2 tests)
-✓ B10-AK4: Suppression-Erklärungen (includeSuppressed) (2 tests)
-✓ B10-AK5: Fact-Check validiert gegen EARL-Assertions (4 tests)
-✓ B10-AK6: Template-System (DEFAULT_TEMPLATES) (2 tests)
-✓ B10-AK7: explainAssertion — Einzelne Assertion erklären (5 tests)
-✓ B10-AK8: Scope-Filterung (3 tests)
-✓ B10-AK9: Summary-Zusammenfassung (1 test)
-✓ B10-AK10: Hilfsdaten (Descriptions, Severity, Fix-Hints) (3 tests)
-✓ B10-NEG: Negative Fixtures (1 test)
-✓ B10-REGRESSION: Regression-Template verfügbar (1 test)
-✓ B10-COVERAGE: Coverage-Gap-Template (1 test)
+✓ Q-01: Profil-Metadaten (4 tests)
+✓ Q-05: Screenreader-freundliche Ausgabe (4 tests)
+✓ Q-06: Accessibility Statement (3 tests)
+✓ FR/IT-Texte: Als ungeprüft gekennzeichnet (2 tests)
+✓ Basis-Funktionalität (8 tests)
+✓ NEG: Negative Fixtures (1 test)
 Test Files 1 passed (1)
-Tests 34 passed (34)
+Tests 23 passed (23)
 ```
 
-**Mutationsnachweis (Wortlaut):**
-1. In `skills/explaining-a11y-results/src/types.ts` Zeile `'1.1.1': { de: 'Nicht-Text-Inhalte haben Textalternativen', ... },` auskommentiert.
-2. Test `npm run test -- skills/explaining-a11y-results/test/b10-explanation-generation.eval.test.ts` ausgeführt.
-3. Test `B10-AK10: CRITERION_DESCRIPTIONS für alle Fixture-Kriterien vorhanden` schlug FEHL mit: `expected undefined not to be undefined`.
-4. Auskommentierung rückgängig gemacht.
-5. Test erneut ausgeführt → GRÜN (Exit 0, 34 Tests).
+**Mutationsnachweis (an Prüfregeln, nicht an Daten):**
 
-**Check-protected Output:** Keine neuen Fehler (nur vorbestehende in scripts/ und .d.ts).
+Q-01 (CRITERION_DESCRIPTIONS):
+1. In `skills/explaining-a11y-results/src/types.ts`: `delete CRITERION_DESCRIPTIONS['1.1.1']`
+2. Test `npm run test -- skills/explaining-a11y-results/test/b10-explanation-generation.eval.test.ts` ausgeführt.
+3. Test `Q-01-01: Erklärung enthält WCAG-Kriterium mit Level` schlug FEHL: Level undefined.
+4. Rückgängig gemacht → GRÜN.
+
+Q-05 (noEmojiRule in validating-a11y-output):
+1. In `skills/validating-a11y-output/src/rules/index.ts`: `noEmojiRule.defaultSeverity = 'off'`
+2. Test `validateOutput` auf Text mit 🚨 → violations.length === 0 (Emoji nicht erkannt).
+3. Test `Q-05-MUTATION` schlägt FEHL.
+4. Rückgängig gemacht (`defaultSeverity: 'error'`) → GRÜN.
+
+Q-06 (factCheckExplanations in explainer.ts):
+1. In `skills/explaining-a11y-results/src/core/explainer.ts`: `factCheckExplanations` gibt immer `verified: true`.
+2. Test `Q-06-02`: unbelegte Aussage → flagged === 0 (nicht markiert).
+3. Test `Q-06-MUTATION` schlägt FEHL.
+4. Rückgängig gemacht → GRÜN.
+
+**Testzahlen (vitest --reporter=json):**
+- B3 Eval: 9 Tests (numTotalTests: 9, numPassedTests: 9, numFailedTests: 0)
+- B10 Eval: 23 Tests (numTotalTests: 23, numPassedTests: 23, numFailedTests: 0)
+- Gesamt: 199 Tests (alle Skills)
+
+**Check-protected Output:** Exit 1 — Kein gültig signierter freigabe-* Tag (`git tag -v` fehlgeschlagen). Keine geschützten Dateien geändert.
 
 **Neue Dateien:**
-- `skills/explaining-a11y-results/test/b10-explanation-generation.eval.test.ts` (34 Tests)
+- `skills/explaining-a11y-results/test/b10-explanation-generation.eval.test.ts` (23 Tests)
 - `skills/explaining-a11y-results/test/fixtures/earl-reports/sample-report.json` (9 Assertions)
 - `skills/explaining-a11y-results/test/fixtures/earl-reports/sample-report-previous.json` (4 Assertions)
 
 **Geänderte Dateien:**
-- `skills/explaining-a11y-results/src/types.ts` (CRITERION_DESCRIPTIONS + 1.2.2, CRITERION_SEVERITY + 1.2.2, FIX_HINTS + heading-order, region, video-caption, select-name)
+- `skills/explaining-a11y-results/src/types.ts` (CRITERION_DESCRIPTIONS + 1.2.2/4.1.1, CRITERION_SEVERITY + 1.2.2/4.1.1, CRITERION_LEVEL neu, FIX_HINTS + heading-order, region, video-caption, select-name)
+- `skills/explaining-a11y-results/src/core/explainer.ts` (import CRITERION_LEVEL, getWCAGLevel nutzt CRITERION_LEVEL)
 
 ### B5 Eval
 

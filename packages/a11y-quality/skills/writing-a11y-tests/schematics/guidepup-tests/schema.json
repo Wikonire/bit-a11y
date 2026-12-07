@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "a11y-quality-guidepup-tests",
+  "title": "Guidepup Tests Schematic",
+  "type": "object",
+  "description": "Generates Guidepup test files for real screen readers (NVDA, VoiceOver, Orca) from journey.json",
+  "properties": {
+    "journeyFile": {
+      "type": "string",
+      "description": "Path to journey.json file (B2 contract output)",
+      "default": "journey.json"
+    },
+    "outputDir": {
+      "type": "string",
+      "description": "Output directory for generated tests",
+      "default": "tests/a11y/guidepup"
+    },
+    "screenreaders": {
+      "type": "array",
+      "description": "Screen readers to generate tests for",
+      "items": {
+        "type": "string",
+        "enum": ["nvda", "voiceover", "orca"]
+      },
+      "default": ["nvda", "voiceover"]
+    },
+    "includeOrca": {
+      "type": "boolean",
+      "description": "Include Orca (Linux) tests (experimental)",
+      "default": false
+    },
+    "includeBaselineComparison": {
+      "type": "boolean",
+      "description": "Include baseline comparison test",
+      "default": true
+    },
+    "projectType": {
+      "type": "string",
+      "description": "Project framework type for CI integration",
+      "enum": ["angular", "react", "vue", "vanilla", "svelte"],
+      "default": "vanilla"
+    },
+    "forceOverwrite": {
+      "type": "boolean",
+      "description": "Overwrite existing files if they exist",
+      "default": false
+    },
+    "skipExisting": {
+      "type": "boolean",
+      "description": "Skip generation of files that already exist",
+      "default": false
+    },
+    "wcagLevel": {
+      "type": "string",
+      "description": "WCAG conformance level for axe tags",
+      "enum": ["A", "AA", "AAA"],
+      "default": "AA"
+    },
+    "wcagVersion": {
+      "type": "string",
+      "description": "WCAG version to target",
+      "enum": ["2.1", "2.2"],
+      "default": "2.2"
+    }
+  },
+  "required": ["journeyFile"]
+}

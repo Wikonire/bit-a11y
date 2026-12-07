@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * check-protected.ts — Paket A3
- * Prüft, ob Dateien aus protected-paths.txt seit dem letzten freigabe-* Tag geändert wurden.
- * Exit 1 wenn geschützte Dateien geändert wurden.
+ * Prüft, ob Dateien aus protected-paths.txt seit dem letzten GÜLTIG SIGNIERTEN freigabe-* Tag geändert wurden.
+ * Exit 1 wenn geschützte Dateien geändert wurden ODER kein gültig signierter freigabe-* Tag existiert.
  * Nutzung: npx tsx scripts/check-protected.ts
  */
 
@@ -29,22 +29,41 @@ function findRepoRoot(startDir: string): string {
 
 const REPO_ROOT = findRepoRoot(__dirname);
 
-function getLastFreigabeTag(): string | null {
+function getValidSignedFreigabeTags(): string[] {
   try {
-    const tags = execSync('git tag -l "freigabe-*" --sort=-v:refname', {
+    const tagsOutput = execSync('git tag -l "freigabe-*" --sort=-v:refname', {
       cwd: REPO_ROOT,
       encoding: 'utf-8',
-    }).trim().split('\n');
-    return tags[0] || null;
+    }).trim();
+
+    if (!tagsOutput) return [];
+
+    const tags = tagsOutput.split('\n').filter(t => t.length > 0);
+    const validTags: string[] = [];
+
+    for (const tag of tags) {
+      try {
+        // git tag -v verifies the GPG signature
+        execSync(`git tag -v ${tag}`, {
+          cwd: REPO_ROOT,
+          encoding: 'utf-8',
+          stdio: 'ignore',
+        });
+        validTags.push(tag);
+      } catch {
+        // Tag is not validly signed, skip
+        console.log(`WARN: Tag ${tag} ist nicht gültig signiert (git tag -v fehlgeschlagen).`);
+      }
+    }
+
+    return validTags;
   } catch {
-    return null;
+    return [];
   }
 }
 
-function getChangedFiles(sinceTag: string | null): string[] {
-  const cmd = sinceTag
-    ? `git diff --name-only ${sinceTag}...HEAD`
-    : 'git diff --name-only HEAD'; // Fallback: nur uncommitted changes
+function getChangedFiles(sinceTag: string): string[] {
+  const cmd = `git diff --name-only ${sinceTag}...HEAD`;
   try {
     const output = execSync(cmd, { cwd: REPO_ROOT, encoding: 'utf-8' }).trim();
     return output ? output.split('\n').filter(f => f.length > 0) : [];
@@ -82,13 +101,17 @@ function matchPath(file: string, patterns: string[]): boolean {
 function main() {
   console.log('Protected Paths Check\n');
 
-  const lastTag = getLastFreigabeTag();
-  if (!lastTag) {
-    console.log('Erste Freigabe fehlt: Kein freigabe-* Tag gefunden.');
+  const validTags = getValidSignedFreigabeTags();
+
+  if (validTags.length === 0) {
+    console.log('FEHLER: Kein gültig signierter freigabe-* Tag gefunden (git tag -v).');
+    console.log('        Erstellen Sie einen signierten Tag: git tag -s freigabe-<name> -m "Nachricht"');
     process.exitCode = 1;
     return;
   }
-  console.log(`Letzter freigabe-* Tag: ${lastTag}`);
+
+  const lastTag = validTags[0];
+  console.log(`Letzter gültig signierter freigabe-* Tag: ${lastTag}`);
 
   const changedFiles = getChangedFiles(lastTag);
   console.log(`Geaenderte Dateien seit ${lastTag}: ${changedFiles.length}`);

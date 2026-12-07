@@ -15,6 +15,11 @@
       "description": "Generates ACCESSIBILITY.md for GitHub accessibility statements",
       "factory": "./accessibility-statement/index.js",
       "schema": "./accessibility-statement/schema.json"
+    },
+    "guidepup-tests": {
+      "description": "Generates Guidepup test files for real screen readers (NVDA, VoiceOver, Orca) from journey.json",
+      "factory": "./guidepup-tests/index.js",
+      "schema": "./guidepup-tests/schema.json"
     }
   }
 }

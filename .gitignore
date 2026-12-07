@@ -12,6 +12,12 @@ build/
 # Testing
 coverage/
 .nyc_output/
+vitest-skill.json
+# Default output of record-earl runs started in the package root
+packages/a11y-quality/earl-*.json
+# Timestamped/uuid EARL reports from local runs
+earl-reports/earl-*.json
+packages/a11y-quality/earl-reports/earl-*.json
 
 # IDE
 .idea/

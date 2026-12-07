@@ -23,6 +23,7 @@ import {
   DEFAULT_TEMPLATES,
   CRITERION_DESCRIPTIONS,
   CRITERION_SEVERITY,
+  CRITERION_LEVEL,
   FIX_HINTS,
 } from '../types.js';
 import { validateExplainInput } from '../config.js';
@@ -395,8 +396,8 @@ function getUserImpact(assertion: EARLAssertion, language: Language): string {
 /**
  * Get WCAG level (A/AA/AAA)
  */
-function getWCAGLevel(criterion: string): string {
-  return 'AA';
+function getWCAGLevel(criterion: string): 'A' | 'AA' | 'AAA' {
+  return CRITERION_LEVEL[criterion] ?? 'AA';
 }
 
 /**

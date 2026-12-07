@@ -285,6 +285,7 @@ export const CRITERION_DESCRIPTIONS: Record<string, { de: string; en: string; fr
   '2.4.3': { de: 'Fokus-Reihenfolge ist logisch', en: 'Focus order is logical', fr: 'Ordre de focus logique', it: 'Ordine di focus logico' },
   '2.4.7': { de: 'Fokus sichtbar', en: 'Focus visible', fr: 'Focus visible', it: 'Focus visibile' },
   '3.3.2': { de: 'Labels und Anweisungen bei Eingaben', en: 'Labels or instructions for input', fr: 'Étiquettes ou instructions pour la saisie', it: 'Etichette o istruzioni per input' },
+  '4.1.1': { de: 'Parsing (entfernt in WCAG 2.2)', en: 'Parsing (removed in WCAG 2.2)', fr: 'Analyse (supprimé dans WCAG 2.2)', it: 'Parsing (rimosso in WCAG 2.2)' },
   '4.1.2': { de: 'Name, Rolle, Wert programmatisch ermittelbar', en: 'Name, role, value programmatically determinable', fr: 'Nom, rôle, valeur déterminables programmatiquement', it: 'Nome, ruolo, valore determinabili programmaticamente' },
 };
 
@@ -298,7 +299,22 @@ export const CRITERION_SEVERITY: Record<string, Severity> = {
   '2.4.3': 'high',
   '2.4.7': 'high',
   '3.3.2': 'medium',
+  '4.1.1': 'critical',
   '4.1.2': 'critical',
+};
+
+/** WCAG level mapping by criterion (A/AA/AAA) */
+export const CRITERION_LEVEL: Record<string, 'A' | 'AA' | 'AAA'> = {
+  '1.1.1': 'A',
+  '1.2.2': 'A',
+  '1.3.1': 'A',
+  '1.4.3': 'AA',
+  '2.1.1': 'A',
+  '2.4.3': 'A',
+  '2.4.7': 'AA',
+  '3.3.2': 'A',
+  '4.1.1': 'A',
+  '4.1.2': 'A',
 };
 
 /** Fix hints per rule (axe/ACT) */

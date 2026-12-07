@@ -16,7 +16,8 @@
     "eval:seeded": "tsx scripts/eval-seeded.ts",
     "eval:skills": "tsx scripts/eval-skills.ts",
     "eval:oblique": "tsx scripts/eval-oblique-app.ts",
-    "fact-check": "tsx scripts/fact-check.ts"
+    "fact-check": "tsx scripts/fact-check.ts",
+    "abnahme": "tsx scripts/abnahme.ts"
   },
   "keywords": [
     "accessibility",
@@ -47,8 +48,10 @@
     "@bit-a11y/writing-manual-sr-scripts": "file:skills/writing-manual-sr-scripts",
     "@guidepup/playwright": "^0.21.0",
     "@guidepup/virtual-screen-reader": "^0.33.0",
+    "@types/jsdom": "^30.0.0",
     "axe-core": "^4.8.0",
     "axe-playwright": "^2.2.2",
+    "jsdom": "^31.0.1",
     "playwright": "^1.40.0",
     "zod": "^3.22.4"
   },
