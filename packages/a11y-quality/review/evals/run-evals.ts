@@ -378,13 +378,13 @@ function generateMarkdownReport(results: EvalResult[]): string {
   lines.push('| Test Case | Expected Blocking | Expected Exit | Actual Blocking | Actual Exit | Match |');
   lines.push('|-----------|-------------------|---------------|-----------------|-------------|-------|');
   
-  for (const r of results) {
-    const expBlock = r.expectedReview?.summary?.blocking || 0;
-    const expExit = r.expectedReview?.exitCode || 0;
-    const actBlock = r.actualReview?.summary?.blocking || 0;
-    const actExit = r.actualReview?.exitCode || 0;
-    const match = r.passed ? 'YES' : 'NO';
-    lines.push(`| ${r.caseId} | ${expBlock} | ${expExit} | ${actBlock} | ${actExit} | ${match} |`);
+  for (const result of results) {
+    const expBlock = result.expectedReview?.summary?.blocking || 0;
+    const expExit = result.expectedReview?.exitCode || 0;
+    const actBlock = result.actualReview?.summary?.blocking || 0;
+    const actExit = result.actualReview?.exitCode || 0;
+    const match = result.passed ? 'YES' : 'NO';
+    lines.push(`| ${result.caseId} | ${expBlock} | ${expExit} | ${actBlock} | ${actExit} | ${match} |`);
   }
   
   lines.push('');

@@ -191,7 +191,8 @@ interface AccessibleCLIConfig {
 |----------|--------|
 | `NO_COLOR` | Disable all color (per no-color.org) |
 | `CLICOLOR=0` | Disable color (per clig.dev) |
-| `TERM=dumb` | Disable color/animation |
+| `TERM=dumb` | Disable color/animation (signals basic terminal → tools disable color/animations) |
+| `TERM=vt100` | Alternative to `dumb`; signals basic terminal (no color, no cursor control) |
 | `BIT_A11Y_SR_MODE=1` | Force screenreader mode for this toolkit |
 | `--screen-reader` | CLI flag, same effect as `BIT_A11Y_SR_MODE=1` (text-only, no color) |
 | `--no-color` | CLI flag, same effect as `NO_COLOR=1` (disables color output) |
