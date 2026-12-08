@@ -61,7 +61,7 @@ describe('K-08: default profile ech0059-v3 and 10 Bedarfsgruppen', () => {
   it('legacy disability personas are not exposed anymore', () => {
     const extendTool = skillDefinition.tools.find((t) => t.name === 'extend_story');
     const personasSchema = (extendTool?.inputSchema.properties.personas as { items: { enum: string[] } });
-    for (const legacy of ['screen_reader_user', 'keyboard_only_user', 'low_vision_user', 'deaf_hoh_user']) {
+    for (const legacy of ['screen_reader_user', 'keyboard_only_user', 'low_vision_user', 'cognitive_disability_user', 'motor_impairment_user', 'deaf_hoh_user']) {
       expect(personasSchema.items.enum).not.toContain(legacy);
     }
   });
