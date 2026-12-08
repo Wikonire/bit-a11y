@@ -4,9 +4,9 @@
   "findings": [],
   "summary": {
     "total": 0,
-    "blockierend": 0,
-    "hinweis": 0,
-    "ungeprueft": 0
+    "blocking": 0,
+    "note": 0,
+    "unchecked": 0
   },
   "exitCode": 0
 }

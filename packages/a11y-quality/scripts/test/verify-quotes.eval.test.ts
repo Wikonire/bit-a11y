@@ -1,9 +1,9 @@
 /**
- * Eval: verify-quotes — Offline-Tests mit Fixtures
+ * Eval: verify-quotes — Offline Tests with Fixtures
  *
- * Zwei Fälle:
- * 1. Korrektes Zitat -> "bestanden"
- * 2. Verändertes Zitat (Negativ-Fixture) -> "nicht gefunden"
+ * Two cases:
+ * 1. Correct quote -> "passed"
+ * 2. Modified quote (negative fixture) -> "not found"
  */
 
 import { describe, it, expect } from 'vitest';
@@ -52,14 +52,14 @@ function verifyQuoteInText(quote: string, html: string): boolean {
     return true;
   }
 
-  // Fallback: Teilstring-Suche (erste 120 Zeichen)
+  // Fallback: substring search (first 120 characters)
   const quoteStart = normalizedQuote.substring(0, Math.min(120, normalizedQuote.length));
   return normalizedText.includes(quoteStart);
 }
 
 describe('verify-quotes Eval — Offline Fixture Tests', () => {
-  // Test 1: Korrektes Zitat -> bestanden
-  it('SOLL: Korrektes Zitat aus Understanding-Dokument -> bestanden', () => {
+  // Test 1: Correct quote -> passed
+  it('SHALL: Correct quote from Understanding document -> passed', () => {
     const html = readFileSync(join(FIXTURE_DIR, 'info-and-relationships.html'), 'utf-8');
     const quote = 'Information about content structure is available to more people';
 
@@ -67,7 +67,7 @@ describe('verify-quotes Eval — Offline Fixture Tests', () => {
     expect(result).toBe(true);
   });
 
-  it('SOLL: Korrektes Zitat aus Keyboard-Dokument -> bestanden', () => {
+  it('SHALL: Correct quote from Keyboard document -> passed', () => {
     const html = readFileSync(join(FIXTURE_DIR, 'keyboard.html'), 'utf-8');
     const quote = 'Everything can be done with a keyboard except freehand movements';
 
@@ -75,7 +75,7 @@ describe('verify-quotes Eval — Offline Fixture Tests', () => {
     expect(result).toBe(true);
   });
 
-  it('SOLL: Korrektes Zitat aus Focus Visible-Dokument -> bestanden', () => {
+  it('SHALL: Correct quote from Focus Visible document -> passed', () => {
     const html = readFileSync(join(FIXTURE_DIR, 'focus-visible.html'), 'utf-8');
     const quote = 'Users know which element has keyboard focus';
 
@@ -83,26 +83,26 @@ describe('verify-quotes Eval — Offline Fixture Tests', () => {
     expect(result).toBe(true);
   });
 
-  // Test 2: Verändertes Zitat (Negativ-Fixture) -> nicht gefunden
-  it('SOLL-NEGATIV: Verändertes Zitat (ein Wort geändert) -> nicht gefunden', () => {
+  // Test 2: Modified quote (negative fixture) -> not found
+  it('SHALL-NEGATIVE: Modified quote (one word changed) -> not found', () => {
     const html = readFileSync(join(FIXTURE_DIR, 'info-and-relationships.html'), 'utf-8');
-    // "available" -> "unavailable" (Bedeutungsumkehr)
+    // "available" -> "unavailable" (meaning reversal)
     const quote = 'Information about content structure is unavailable to more people';
 
     const result = verifyQuoteInText(quote, html);
     expect(result).toBe(false);
   });
 
-  it('SOLL-NEGATIV: Verändertes Zitat (Zahl geändert) -> nicht gefunden', () => {
+  it('SHALL-NEGATIVE: Modified quote (number changed) -> not found', () => {
     const html = readFileSync(join(FIXTURE_DIR, 'keyboard.html'), 'utf-8');
-    // "Everything" -> "Nothing" (Bedeutungsumkehr)
+    // "Everything" -> "Nothing" (meaning reversal)
     const quote = 'Nothing can be done with a keyboard except freehand movements';
 
     const result = verifyQuoteInText(quote, html);
     expect(result).toBe(false);
   });
 
-  it('SOLL-NEGATIV: Verändertes Zitat (Wort hinzugefügt) -> nicht gefunden', () => {
+  it('SHALL-NEGATIVE: Modified quote (word added) -> not found', () => {
     const html = readFileSync(join(FIXTURE_DIR, 'focus-visible.html'), 'utf-8');
     // "Users know which element has keyboard focus" -> "Users know exactly which element has keyboard focus"
     const quote = 'Users know exactly which element has keyboard focus';
@@ -111,7 +111,7 @@ describe('verify-quotes Eval — Offline Fixture Tests', () => {
     expect(result).toBe(false);
   });
 
-  it('SOLL-NEGATIV: Komplett falsches Zitat -> nicht gefunden', () => {
+  it('SHALL-NEGATIVE: Completely wrong quote -> not found', () => {
     const html = readFileSync(join(FIXTURE_DIR, 'name-role-value.html'), 'utf-8');
     const quote = 'This quote does not exist in the document at all';
 
@@ -119,20 +119,20 @@ describe('verify-quotes Eval — Offline Fixture Tests', () => {
     expect(result).toBe(false);
   });
 
-  // Test 3: Teilübereinstimmung (erste 120 Zeichen) funktioniert
-  it('SOLL: Teilübereinstimmung (erste 120 Zeichen) -> bestanden', () => {
+  // Test 3: Partial match (first 120 characters) works
+  it('SHALL: Partial match (first 120 characters) -> passed', () => {
     const html = readFileSync(join(FIXTURE_DIR, 'headings-and-labels.html'), 'utf-8');
-    // Längeres Zitat, aber Anfang stimmt
-    const quote = 'A page\'s content is described in headings and labels What to do Provide descriptive headings and labels Why it\'s important People can orient themselves especially those with cognitive or visual disabilities';
+    // Longer quote, but beginning matches
+    const quote = "A page's content is described in headings and labels What to do Provide descriptive headings and labels Why it's important People can orient themselves especially those with cognitive or visual disabilities";
 
     const result = verifyQuoteInText(quote, html);
     expect(result).toBe(true);
   });
 
-  // Test 4: HTML-Entities werden korrekt behandelt
-  it('SOLL: HTML-Entities im Zitat werden aufgelöst -> bestanden', () => {
+  // Test 4: HTML entities handled correctly
+  it('SHALL: HTML entities in quote are resolved -> passed', () => {
     const html = readFileSync(join(FIXTURE_DIR, 'bypass-blocks.html'), 'utf-8');
-    // Das Dokument enthält "Users can more easily navigate by keyboard"
+    // Document contains "Users can more easily navigate by keyboard"
     const quote = 'Users can more easily navigate by keyboard';
 
     const result = verifyQuoteInText(quote, html);
@@ -140,7 +140,7 @@ describe('verify-quotes Eval — Offline Fixture Tests', () => {
   });
 });
 
-// Test für die komplette Script-Logik (Integration)
+// Test for complete script logic (Integration)
 describe('verify-quotes Integration — Temp Fixtures', () => {
   let tempDir: string;
 
@@ -152,8 +152,8 @@ describe('verify-quotes Integration — Temp Fixtures', () => {
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('SOLL: Script mit korrektem Zitat -> Exit 0', async () => {
-    // Erstelle temporäre Fixture-Datei
+  it('SHALL: Script with correct quote -> Exit 0', async () => {
+    // Create temporary fixture file
     const fixtureHtml = `
       <!DOCTYPE html>
       <html><body>
@@ -164,7 +164,7 @@ describe('verify-quotes Integration — Temp Fixtures', () => {
     const fixturePath = join(tempDir, 'test-criterion.html');
     writeFileSync(fixturePath, fixtureHtml);
 
-    // Simuliere verify-quotes Logik
+    // Simulate verify-quotes logic
     const quote = 'This is the goal text for the criterion';
     const html = readFileSync(fixturePath, 'utf-8');
     const result = verifyQuoteInText(quote, html);
@@ -172,7 +172,7 @@ describe('verify-quotes Integration — Temp Fixtures', () => {
     expect(result).toBe(true);
   });
 
-  it('SOLL-NEGATIV: Script mit falschem Zitat -> Exit 1', async () => {
+  it('SHALL-NEGATIVE: Script with wrong quote -> Exit 1', async () => {
     const fixtureHtml = `
       <!DOCTYPE html>
       <html><body>

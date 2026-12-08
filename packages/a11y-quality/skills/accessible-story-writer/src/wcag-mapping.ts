@@ -258,9 +258,9 @@ export function filterByPrinciple(principle: WCAGCriterionRef['principle']): WCA
   return WCAG_CRITERIA.filter(c => c.principle === principle);
 }
 
-// Bedarfsgruppen -> WCAG-Kriterien.
-// Bedarfsorientiert, nicht nach Behinderung (SKILL_CAPABILITY_CARDS.md, B2-Regel).
-// Projektentscheidung; kein Standard. Unbekannte Gruppen liefern keine Kriterien.
+// Demand groups -> WCAG criteria.
+// Need-based, not disability-based (SKILL_CAPABILITY_CARDS.md, B2 rule).
+// Project decision; not a standard. Unknown groups return no criteria.
 export function getPersonaCriteria(personas: string[]): string[] {
   const personaMap: Record<string, string[]> = {
     screen_reader_navigation: ['1.1.1', '1.3.1', '2.4.1', '2.4.3', '2.4.4', '2.4.6', '3.3.1', '3.3.2', '4.1.2', '4.1.3'],

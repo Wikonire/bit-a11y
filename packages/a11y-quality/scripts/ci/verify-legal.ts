@@ -534,7 +534,7 @@ async function main() {
   console.log('');
 
   if (verifyMode) {
-    console.log('--- URL-Verifikation (--verify Modus) ---');
+    console.log('--- URL Verification (--verify Mode) ---');
     let checked = 0;
     let verified = 0;
     let unchecked = 0;
@@ -667,12 +667,12 @@ async function main() {
     
     // Actually: Exit 1 if any legal basis that B11 outputs is unchecked (i.e., not VERIFIED)
     // But PROXY-LIMITED and JS-RENDERED are explicitly marked as unchecked in output.
-    // The requirement says: "Exit 1, wenn eine Rechtsgrundlage, die B11 ausgibt, ungeprüft ist und nicht als ungeprüft ausgegeben wird."
-    // Since we mark PROXY-LIMITED and JS-RENDERED as ungeprüft in output, only truly failed ones or unmarked ones trigger Exit 1.
+    // The requirement says: "Exit 1 if a legal basis that B11 outputs is unchecked and not marked as unchecked."
+    // Since we mark PROXY-LIMITED and JS-RENDERED as unchecked in output, only truly failed ones or unmarked ones trigger Exit 1.
     // For safety: if any unchecked (including PROXY-LIMITED, JS-RENDERED) AND they are not explicitly marked... but we do mark them.
     // Let's interpret as: Exit 1 if unchecked > 0 and any of them is NOT one of the explicitly categorized types.
     // Actually simpler: Exit 1 if there are any entries that are not VERIFIED (since B11 requires verified entries).
-    // But the spec says "nicht als ungeprüft ausgegeben wird" - so if we output PROXY-LIMITED/JS-RENDERED as unchecked, it's OK.
+    // But the spec says "not marked as unchecked" - so if we output PROXY-LIMITED/JS-RENDERED as unchecked, it's OK.
     // We'll exit 1 only on actual failures (network/extraction) or if there are unchecked entries that we failed to categorize.
     if (failed > 0) {
       console.log('→ Exit 1: Failed checks (network/extraction)');

@@ -4,7 +4,7 @@
   "findings": [
     {
       "id": "R-001",
-      "severity": "blockierend",
+      "severity": "blocking",
       "criterion": "P-08",
       "evidence": {
         "type": "command",
@@ -13,11 +13,11 @@
         "sourceLine": 0
       },
       "proposal": "WCAG_22_AA_BASELINE auf 55 Kriterien korrigieren (nur A/AA). AAA-Kriterien gehören nicht in AA-Baseline. Siehe K-01: 2.4.12, 2.4.13, 3.3.9 sind AAA.",
-      "status": "offen"
+      "status": "open"
     },
     {
       "id": "R-002",
-      "severity": "blockierend",
+      "severity": "blocking",
       "criterion": "K-01",
       "evidence": {
         "type": "file",
@@ -26,11 +26,11 @@
         "quote": ".filter(c => c.profile === 'both' || c.profile === 'wcag22-aa' || c.level === 'AAA')"
       },
       "proposal": "Filter auf `c.profile === 'both' || c.profile === 'wcag22-aa'` beschränken. AAA-Kriterien (level === 'AAA') nicht in AA-Baseline aufnehmen.",
-      "status": "offen"
+      "status": "open"
     },
     {
       "id": "R-003",
-      "severity": "hinweis",
+      "severity": "note",
       "criterion": "P-13",
       "evidence": {
         "type": "file",
@@ -39,14 +39,14 @@
         "quote": "export const WCAG_22_AA_CRITERIA_COUNT = 62;"
       },
       "proposal": "Entscheidung K-01: wcag22-aa = 55 Kriterien. Nicht ohne Quelle/Begründung ändern.",
-      "status": "offen"
+      "status": "open"
     }
   ],
   "summary": {
     "total": 3,
-    "blockierend": 2,
-    "hinweis": 1,
-    "ungeprueft": 0
+    "blocking": 2,
+    "note": 1,
+    "unchecked": 0
   },
   "exitCode": 1
 }

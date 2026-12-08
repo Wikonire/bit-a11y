@@ -791,7 +791,7 @@ export const plainErrorMessagesRule: Rule = {
             line: index + 1,
             column,
             message: `Technical jargon "${match[0]}" in error message — use plain language`,
-            suggestion: 'Use plain language: "Selektor nicht gefunden" instead of "Regex selector match failed"',
+            suggestion: 'Use plain language: "Selector not found" instead of "Regex selector match failed"',
             context: line,
           });
         }

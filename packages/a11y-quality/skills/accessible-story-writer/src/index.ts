@@ -101,7 +101,7 @@ export const skillDefinition = {
           personas: { 
             type: 'array', 
             items: { type: 'string', enum: ['screen_reader_navigation', 'keyboard_navigation', 'zoom_reflow', 'high_contrast', 'reduced_motion', 'voice_control', 'switch_control', 'cognitive_load', 'captions_transcripts', 'color_independent'] },
-            description: 'Target Bedarfsgruppen (bedarfsorientiert, nicht nach Behinderung; Default: alle 10 Gruppen)'
+            description: 'Target demand groups (need-based, not disability-based; Default: all 10 groups)'
           },
           wcagLevel: { type: 'string', enum: ['ech0059-v3', 'wcag22-aa'], default: 'ech0059-v3' },
           projectContext: { type: 'string', description: 'e.g., BIT/FOITT, Oblique components' },

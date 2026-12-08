@@ -118,7 +118,7 @@ export interface LegalSource {
   identifier: string;                      // e.g., "BehiG Art. 14 Abs. 2"
   title: string;
   url: string;
-  date: string;                            // Stand-Datum
+  date: string;                            // Retrieval date
   excerpt?: string;
   jurisdiction: 'ch' | 'ch-zh' | 'ch-be' | 'ch-vd' | 'ch-ge' | 'ch-ti' | 'eu' | 'int';
 }

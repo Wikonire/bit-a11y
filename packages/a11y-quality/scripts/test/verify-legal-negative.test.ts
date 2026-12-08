@@ -94,7 +94,7 @@ describe('verify-legal negative tests', () => {
     writeFileSync(fakeFixtureFile, JSON.stringify({
       srNumber: 'SGS 999',
       articleNumber: '1',
-      title: 'Fictional Canton Law § 1 - Erfundene Bestimmung',
+      title: 'Fictional Canton Law § 1 - Invented Provision',
       eliId: 'https://example.ch/fake-law',
       text: null,
       retrievedAt: '2025-12-06',
@@ -148,12 +148,12 @@ describe('verify-legal negative tests', () => {
     testRegister.push({
       srNumber: '999.999', // invented SR number
       articleNumber: '999',
-      title: 'Fake Law Art. 999 - Erfundenes Gesetz',
+      title: 'Fake Law Art. 999 - Invented Law',
       url: 'https://www.ech.ch/vechweb/page?p=ech-0059-v3', // real eCH-0059 URL (static, verifiable)
       source: 'ech',
       verified: false,
       retrievedAt: '2025-12-06',
-      note: 'NEGATIVE TEST: Erfundenes SR mit echter aber falscher URL (verifiable source)'
+      note: 'NEGATIVE TEST: Invented SR with real but wrong URL (verifiable source)'
     });
     saveRegister(testRegister);
 
@@ -168,26 +168,26 @@ describe('verify-legal negative tests', () => {
     expect(result.stdout).toContain('FAILED');
   });
 
-  it('fails verification for register entry with fake canton number and real canton URL (JS-RENDERED = ungeprüft) -> exit 0', async () => {
+  it('fails verification for register entry with fake canton number and real canton URL (JS-RENDERED = unchecked) -> exit 0', async () => {
     const testRegister = [...originalRegister];
     testRegister.push({
       srNumber: 'SGS 999', // invented canton SR
       articleNumber: '99',
-      title: 'Fake Canton Law § 99 - Erfundene Bestimmung',
+      title: 'Fake Canton Law § 99 - Invented Provision',
       url: 'https://bl.clex.ch/app/de/texts_of_law/109', // real BL URL but wrong law
       source: 'kantonal',
       verified: false,
       retrievedAt: '2025-12-06',
-      note: 'NEGATIVE TEST: Erfundenes Kantons-SR mit echter aber falscher URL'
+      note: 'NEGATIVE TEST: Invented canton SR with real but wrong URL'
     });
     saveRegister(testRegister);
 
     const result = await runVerifyLegal(['--verify']);
 
-    // JS-RENDERED is explicitly marked as ungeprüft, so exit 0
+    // JS-RENDERED is explicitly marked as unchecked, so exit 0
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain('SGS 999 Art. 99');
-    // Should be JS-RENDERED (ungeprüft) since clex is JS-rendered (not verifiable)
+    // Should be JS-RENDERED (unchecked) since clex is JS-rendered (not verifiable)
     expect(result.stdout).toMatch(/JS-RENDERED/);
   });
 });

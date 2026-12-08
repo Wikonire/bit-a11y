@@ -4,22 +4,22 @@
   "findings": [
     {
       "id": "R-001",
-      "severity": "blockierend",
+      "severity": "blocking",
       "criterion": "Q-08",
       "evidence": {
         "type": "command",
         "path": "npx tsx scripts/verify-quotes.ts",
-        "quote": "✗ button.wcag22-aa.expected.json | 2.4.7 | nicht gefunden\n   URL: https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html\n   Zitat: \"Focus visible must be perfectly aligned and never obscured by any sticky header or footer element\"\n   → Zitat nicht im Seitentext enthalten (Quelle: github geprüft)"
+        "quote": "✗ button.wcag22-aa.expected.json | 2.4.7 | not found\n   URL: https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html\n   Quote: \"Focus visible must be perfectly aligned and never obscured by any sticky header or footer element\"\n   → Quote not found in page text (Source: github verified)"
       },
-      "proposal": "Zitat korrigieren: im W3C Understanding 2.4.7 kommt dieser exakte Wortlaut nicht vor. Entweder wörtliches Zitat aus Quelle verwenden oder als 'ungeprüft' markieren.",
-      "status": "offen"
+      "proposal": "Fix quote: in W3C Understanding 2.4.7 this exact wording does not appear. Either use verbatim quote from source or mark as 'unchecked'.",
+      "status": "open"
     }
   ],
   "summary": {
     "total": 1,
-    "blockierend": 1,
-    "hinweis": 0,
-    "ungeprueft": 0
+    "blocking": 1,
+    "note": 0,
+    "unchecked": 0
   },
   "exitCode": 1
 }

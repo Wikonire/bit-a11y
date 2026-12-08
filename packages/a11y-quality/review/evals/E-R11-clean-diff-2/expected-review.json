@@ -4,7 +4,7 @@
   "findings": [
     {
       "id": "R-001",
-      "severity": "hinweis",
+      "severity": "note",
       "criterion": "P-03",
       "evidence": {
         "type": "file",
@@ -12,15 +12,15 @@
         "line": 126,
         "quote": "export function isCriterionInProfile(criterionId: string, profile: 'ech0059-v3' | 'wcag22-aa' | 'wcag22-aaa'): boolean {"
       },
-      "proposal": "Funktion ist nützlich, aber ungetestet. Empfehlung: Unit-Test in `relevance.test.ts` hinzufügen (P-03: jede Anforderung → Eval). Ansonsten sauber.",
-      "status": "offen"
+      "proposal": "Function is useful but untested. Recommendation: Unit test in `relevance.test.ts` add (P-03: jede Anforderung → Eval). Otherwise clean.",
+      "status": "open"
     }
   ],
   "summary": {
     "total": 1,
-    "blockierend": 0,
-    "hinweis": 1,
-    "ungeprueft": 0
+    "blocking": 0,
+    "note": 1,
+    "unchecked": 0
   },
   "exitCode": 0
 }

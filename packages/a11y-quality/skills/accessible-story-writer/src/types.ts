@@ -3,8 +3,8 @@
  * Type definitions for story accessibility processing
  */
 
-// Bedarfsgruppen (bedarfsorientiert), keine Personas nach Behinderung.
-// Mapping zu WCAG-Kriterien in wcag-mapping.ts (Projektentscheidung, kein Standard).
+// Demand groups (need-based), not disability-based personas.
+// Mapping to WCAG criteria in wcag-mapping.ts (project decision, not a standard).
 export type Persona =
   | 'screen_reader_navigation'
   | 'keyboard_navigation'
@@ -17,7 +17,7 @@ export type Persona =
   | 'captions_transcripts'
   | 'color_independent';
 
-/** Default: all 10 Bedarfsgruppen (B2). */
+/** Default: all 10 demand groups (B2). */
 export const DEFAULT_PERSONAS: Persona[] = [
   'screen_reader_navigation',
   'keyboard_navigation',

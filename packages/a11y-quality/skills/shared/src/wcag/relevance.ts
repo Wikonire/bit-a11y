@@ -1,11 +1,11 @@
 /**
  * @bit-a11y/a11y-quality-shared
- * Relevanz-Modell für WCAG-Kriterien (ersetzt drei Profile)
+ * Relevance model for WCAG criteria (replaces three profiles)
  * 
- * Drei Relevanzwerte:
- * - profil: Kriterium gehört zum gewählten Profil (ech0059-v3 | wcag22-aa)
- * - projekt: Für dieses Projekt verpflichtend, erfordert grundlage-Feld
- * - freiwillig: Zusätzliche Prüfung ohne Pflicht
+ * Three relevance values:
+ * - profile: Criterion belongs to selected profile (ech0059-v3 | wcag22-aa)
+ * - project: Mandatory for this project, requires rationale field
+ * - voluntary: Additional testing without obligation
  */
 
 export type Relevance = 'profil' | 'projekt' | 'freiwillig';

@@ -384,13 +384,13 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
     }, '4.1.1 Parsing was removed in WCAG 2.2. It is only in the ech0059-v3 profile (50 criteria).');
   }
 
-  // R-13: DigiV/W013 marked as "ungeprüft"
-  if (checkText.includes('W013') && !checkText.toLowerCase().includes('ungeprüft')) {
+  // R-13: DigiV/W013 marked as "unchecked"
+  if (checkText.includes('W013') && !checkText.toLowerCase().includes('unchecked')) {
     addFinding('note', 'K-02', {
       type: 'file',
       path: 'task.md',
-      quote: 'W013 without "ungeprüft" marking'
-    }, 'Mark W013 v1.0 and DigiV as "ungeprüft" (source: Federal Chancellery slides 11.12.2025).');
+      quote: 'W013 without "unchecked" marking'
+    }, 'Mark W013 v1.0 and DigiV as "unchecked" (source: Federal Chancellery slides 11.12.2025).');
   }
 
   // R-14: No Fedlex links for cantons

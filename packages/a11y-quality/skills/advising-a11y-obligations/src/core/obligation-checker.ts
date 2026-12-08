@@ -581,7 +581,7 @@ export class ObligationChecker {
     if (!cantonalLaws || cantonalLaws.length === 0) return [];
 
     // For cantonal laws, we can't fetch from Fedlex directly
-    // Return basic info based on mapping with "ungeprüft" marker
+    // Return basic info based on mapping with "unchecked" marker
     const laws: ApplicableLaw[] = [];
 
     for (const cantonalLaw of cantonalLaws) {

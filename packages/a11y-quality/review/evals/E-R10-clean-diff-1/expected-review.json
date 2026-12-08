@@ -4,7 +4,7 @@
   "findings": [
     {
       "id": "R-001",
-      "severity": "hinweis",
+      "severity": "note",
       "criterion": "P-07",
       "evidence": {
         "type": "file",
@@ -12,15 +12,15 @@
         "line": 35,
         "quote": "tags?: string[];"
       },
-      "proposal": "Optional chaining bei Nutzung beachten: violation.tags?.includes('wcag2aa'). Ansonsten saubere Typ-Erweiterung ohne Breaking Change.",
-      "status": "offen"
+      "proposal": "Optional chaining bei Nutzung beachten: violation.tags?.includes('wcag2aa'). Otherwise cleane Typ-Erweiterung ohne Breaking Change.",
+      "status": "open"
     }
   ],
   "summary": {
     "total": 1,
-    "blockierend": 0,
-    "hinweis": 1,
-    "ungeprueft": 0
+    "blocking": 0,
+    "note": 1,
+    "unchecked": 0
   },
   "exitCode": 0
 }

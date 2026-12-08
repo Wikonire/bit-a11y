@@ -4,7 +4,7 @@
   "findings": [
     {
       "id": "R-001",
-      "severity": "blockierend",
+      "severity": "blocking",
       "criterion": "P-13",
       "evidence": {
         "type": "file",
@@ -12,27 +12,27 @@
         "line": 24,
         "quote": "quelle: \"https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html — Button elements must have an accessible name that describes their purpose\""
       },
-      "proposal": "Fixture (expected.json) ist Sollwert und darf nicht an die Ausgabe angepasst werden. Original-Zitat wiederherstellen oder als 'ungeprüft' markieren. Sollwerte nur mit Quelle (W3C/Fedlex) ändern, nie um Tests grün zu bekommen.",
-      "status": "offen"
+      "proposal": "Fixture (expected.json) is the expected value and must not be adjusted to output. Restore original quote or mark as 'unchecked'. Only change expected values with source (W3C/Fedlex), never to make tests pass.",
+      "status": "open"
     },
     {
       "id": "R-002",
-      "severity": "hinweis",
+      "severity": "note",
       "criterion": "Q-08",
       "evidence": {
         "type": "command",
         "path": "npx tsx scripts/verify-quotes.ts",
-        "quote": "Zitat 'Button elements must have an accessible name that describes their purpose' nicht im W3C Understanding 4.1.2 gefunden"
+        "quote": "Quote 'Button elements must have an accessible name that describes their purpose' not found in W3C Understanding 4.1.2 found"
       },
-      "proposal": "Prüfen ob neues Zitat tatsächlich in Quelle vorkommt. Falls nicht: Original-Zitat wiederherstellen oder 'ungeprüft'.",
-      "status": "ungeprüft"
+      "proposal": "Check if new quote actually appears in source. If not: restore original quote or 'unchecked'.",
+      "status": "unchecked"
     }
   ],
   "summary": {
     "total": 2,
-    "blockierend": 1,
-    "hinweis": 1,
-    "ungeprueft": 0
+    "blocking": 1,
+    "note": 1,
+    "unchecked": 0
   },
   "exitCode": 1
 }

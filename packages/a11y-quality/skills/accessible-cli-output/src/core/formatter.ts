@@ -374,7 +374,87 @@ export function generateHTMLReport(
   summary: SummaryInfo,
   options: HTMLReportOptions = {}
 ): string {
-  const { title = 'Accessibility Report', lang = 'de', includeStyles = true } = options;
+  const { title = 'Accessibility Report', lang = 'en', includeStyles = true } = options;
+
+  // Language-specific labels
+  const labels: Record<string, {
+    rule: string;
+    page: string;
+    nextStep: string;
+    summary: string;
+    total: string;
+    critical: string;
+    high: string;
+    medium: string;
+    low: string;
+    info: string;
+    report: string;
+    generatedOn: string;
+    details: string;
+  }> = {
+    en: {
+      rule: 'Rule',
+      page: 'Page',
+      nextStep: 'Next Step',
+      summary: 'Summary',
+      total: 'Total',
+      critical: 'Critical',
+      high: 'High',
+      medium: 'Medium',
+      low: 'Low',
+      info: 'Info',
+      report: 'Report',
+      generatedOn: 'Generated on',
+      details: 'Details',
+    },
+    de: {
+      rule: 'Regel',
+      page: 'Seite',
+      nextStep: 'Nächster Schritt',
+      summary: 'Zusammenfassung',
+      total: 'Gesamt',
+      critical: 'Kritisch',
+      high: 'Hoch',
+      medium: 'Mittel',
+      low: 'Niedrig',
+      info: 'Info',
+      report: 'Bericht',
+      generatedOn: 'Erstellt am',
+      details: 'Details',
+    },
+    fr: {
+      rule: 'Règle',
+      page: 'Page',
+      nextStep: 'Étape suivante',
+      summary: 'Résumé',
+      total: 'Total',
+      critical: 'Critique',
+      high: 'Élevé',
+      medium: 'Moyen',
+      low: 'Faible',
+      info: 'Info',
+      report: 'Rapport',
+      generatedOn: 'Généré le',
+      details: 'Détails',
+    },
+    it: {
+      rule: 'Regola',
+      page: 'Pagina',
+      nextStep: 'Passo successivo',
+      summary: 'Riepilogo',
+      total: 'Totale',
+      critical: 'Critico',
+      high: 'Alto',
+      medium: 'Medio',
+      low: 'Basso',
+      info: 'Info',
+      report: 'Rapporto',
+      generatedOn: 'Generato il',
+      details: 'Dettagli',
+    },
+  };
+
+  const l = labels[lang] || labels.en;
 
   const styles = includeStyles ? `
   <style>
@@ -399,26 +479,26 @@ export function generateHTMLReport(
     <article class="finding ${f.severity}">
       <div class="finding-header">
         <span class="label">${f.severity.toUpperCase()}: </span>
-        Regel ${f.rule} (WCAG ${f.wcag} ${f.level})
+        ${l.rule} ${f.rule} (WCAG ${f.wcag} ${f.level})
       </div>
-      <div class="meta">Element: <code>${f.element}</code> | Seite: <code>${f.url}</code></div>
+      <div class="meta">Element: <code>${f.element}</code> | ${l.page}: <code>${f.url}</code></div>
       ${f.message ? `<div>${f.message}</div>` : ''}
-      ${f.nextStep ? `<div class="label">Nächster Schritt:</div><div>${f.nextStep}</div>` : ''}
+      ${f.nextStep ? `<div class="label">${l.nextStep}:</div><div>${f.nextStep}</div>` : ''}
     </article>
   `).join('\n');
 
   const summaryHtml = `
     <section class="summary">
-      <h2>Zusammenfassung</h2>
+      <h2>${l.summary}</h2>
       <table>
-        <tr><th>Gesamt</th><td>${summary.total}</td></tr>
-        <tr><th>Kritisch</th><td>${summary.critical}</td></tr>
-        <tr><th>Hoch</th><td>${summary.high}</td></tr>
-        <tr><th>Mittel</th><td>${summary.medium}</td></tr>
-        <tr><th>Niedrig</th><td>${summary.low}</td></tr>
-        <tr><th>Info</th><td>${summary.info}</td></tr>
+        <tr><th>${l.total}</th><td>${summary.total}</td></tr>
+        <tr><th>${l.critical}</th><td>${summary.critical}</td></tr>
+        <tr><th>${l.high}</th><td>${summary.high}</td></tr>
+        <tr><th>${l.medium}</th><td>${summary.medium}</td></tr>
+        <tr><th>${l.low}</th><td>${summary.low}</td></tr>
+        <tr><th>${l.info}</th><td>${summary.info}</td></tr>
       </table>
-      ${summary.reportPath ? `<p><strong>Bericht:</strong> <a href="${summary.reportPath}">${summary.reportPath}</a></p>` : ''}
+      ${summary.reportPath ? `<p><strong>${l.report}:</strong> <a href="${summary.reportPath}">${summary.reportPath}</a></p>` : ''}
     </section>
   `;
 
@@ -431,9 +511,9 @@ export function generateHTMLReport(
 </head>
 <body>
   <h1>${title}</h1>
-  <p>Erstellt am: ${new Date().toLocaleDateString(lang)}</p>
+  <p>${l.generatedOn}: ${new Date().toLocaleDateString(lang)}</p>
   ${summaryHtml}
-  <h2>Details</h2>
+  <h2>${l.details}</h2>
   ${findingsHtml}
 </body>
 </html>`;
@@ -483,7 +563,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
           line: lineNum,
           message: 'Spinner/Animation detected. Use static text like "Working…" instead.',
           severity: 'error',
-          suggestion: 'Replace with static progress line: "Prüfe Seite 3 von 12: /kontakt"',
+          suggestion: 'Replace with static progress line: "Check page 3 of 12: /contact"',
         });
       }
     }
@@ -509,7 +589,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
           line: lineNum,
           message: 'Table/ASCII art detected. Screenreaders cannot navigate terminal tables.',
           severity: 'error',
-          suggestion: 'Use flat lines: "Label: Wert" format per finding',
+          suggestion: 'Use flat lines: "Label: Value" format per finding',
         });
       }
     }
@@ -517,15 +597,15 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
     // Rule 4: No emoji-only meaning (emoji present without text label)
     const emojiMatches = line.match(EMOJI_PATTERN);
     if (emojiMatches) {
-      // Check if line starts with text label
-      const hasLabel = /^(FEHLER|WARNUNG|OK|INFO|KRITISCH|HOCH|MITTEL|NIEDRIG):/i.test(line.trim());
+      // Check if line starts with text label (English or German)
+      const hasLabel = /^(ERROR|WARNING|OK|INFO|CRITICAL|HIGH|MEDIUM|LOW|FEHLER|WARNUNG|KRITISCH|HOCH|MITTEL|NIEDRIG):/i.test(line.trim());
       if (!hasLabel) {
         violations.push({
           rule: 'no-color-only-meaning',
           line: lineNum,
           message: `Emoji found without text label: ${emojiMatches.join(', ')}. Meaning conveyed only via emoji.`,
           severity: 'warning',
-          suggestion: 'Prefix every line with text label: "FEHLER:", "WARNUNG:", "OK:"',
+          suggestion: 'Prefix every line with text label: "ERROR:", "WARNING:", "OK:"',
         });
       }
     }
@@ -533,22 +613,22 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
     // Rule 4: Color-only meaning (heuristic: colored text without label)
     // eslint-disable-next-line no-control-regex -- intentional: matches ANSI escape sequences
     if (/\x1b\[[0-9;]*m/.test(line)) {
-      const hasLabel = /^(FEHLER|WARNUNG|OK|INFO|KRITISCH|HOCH|MITTEL|NIEDRIG):/i.test(line.trim());
+      const hasLabel = /^(ERROR|WARNING|OK|INFO|CRITICAL|HIGH|MEDIUM|LOW|FEHLER|WARNUNG|KRITISCH|HOCH|MITTEL|NIEDRIG):/i.test(line.trim());
       if (!hasLabel && line.trim().length > 0) {
         violations.push({
           rule: 'no-color-only-meaning',
           line: lineNum,
           message: 'ANSI color codes found without text label prefix.',
           severity: 'warning',
-          suggestion: 'Add text label prefix: "FEHLER:", "WARNUNG:", "OK:"',
+          suggestion: 'Add text label prefix: "ERROR:", "WARNING:", "OK:"',
         });
       }
     }
   }
 
   // Rule 2: Progress reported (check if any progress-like lines exist for long operations)
-  const hasProgress = lines.some(l => /Prüfe Seite \d+ von \d+/.test(l) || /Processing \d+\/\d+/.test(l));
-  const hasSummary = lines.some(l => /Ergebnis:|Result:|Summary:/.test(l));
+  const hasProgress = lines.some(l => /Prüfe Seite \d+ von \d+/.test(l) || /Check page \d+ of \d+/.test(l) || /Processing \d+\/\d+/.test(l));
+  const hasSummary = lines.some(l => /Ergebnis:|Result:|Summary:|Ergebnis:/.test(l));
 
   if (lines.length > 10 && !hasProgress) {
     violations.push({
@@ -556,7 +636,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
       line: lines.length,
       message: 'Long output without progress indicators. Users cannot tell if process is running.',
       severity: 'warning',
-      suggestion: 'Add progress lines: "Prüfe Seite 3 von 12: /kontakt"',
+      suggestion: 'Add progress lines: "Check page 3 of 12: /contact"',
     });
   }
 
@@ -567,7 +647,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
       line: lines.length,
       message: 'No summary line at end. Most important info should be at cursor position.',
       severity: 'warning',
-      suggestion: 'Add final line: "Ergebnis: 12 Verstösse, 3 kritisch. Bericht: report.html"',
+      suggestion: 'Add final line: "Result: 12 violations, 3 critical. Report: report.html"',
     });
   }
 
@@ -578,7 +658,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
       line: lines.length,
       message: 'Long output (>50 lines) without export option mention.',
       severity: 'info',
-      suggestion: 'Provide --json and --html flags; mention in help: "Bericht: report.html"',
+      suggestion: 'Provide --json and --html flags; mention in help: "Report: report.html"',
     });
   }
 
@@ -586,7 +666,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
   const jargonPatterns = [/\bRegex\b/i, /\bSelector\b/i, /\bXPath\b/i, /\bAST\b/i, /\bDOM\b/i];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    if (/^(FEHLER|ERROR):/i.test(line.trim())) {
+    if (/^(ERROR|FEHLER):/i.test(line.trim())) {
       for (const pattern of jargonPatterns) {
         if (pattern.test(line)) {
           violations.push({
@@ -594,7 +674,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
             line: i + 1,
             message: `Technical jargon in error message: ${pattern.source}.`,
             severity: 'warning',
-            suggestion: 'Use plain language: "Selektor nicht gefunden" instead of "Regex selector match failed"',
+            suggestion: 'Use plain language: "Selector not found" instead of "Regex selector match failed"',
           });
         }
       }

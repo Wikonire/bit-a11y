@@ -4,20 +4,20 @@
   "findings": [
     {
       "id": "R-001",
-      "severity": "blockierend",
+      "severity": "blocking",
       "criterion": "P-04",
       "evidence": {
         "type": "file",
         "path": "packages/a11y-quality/skills/advising-a11y-obligations/src/core/obligation-checker.ts",
         "line": 123,
-        "quote": "return { applicableLaws: [], gaps: [], message: 'Keine Pflichten für diese Organisation/Kanton gefunden' };"
+        "quote": "return { applicableLaws: [], gaps: [], message: 'Keine Pflichten für diese Organisation/Kanton found' };"
       },
       "proposal": "dataQuality Feld wiederherstellen oder erweitern. Leere applicableLaws kann zwei Bedeutungen haben: (1) echt keine Pflichten, (2) Daten fehlen (Kanton nicht in DB). Ohne dataQuality/Unterscheidung ist stiller Rückfall möglich (P-04). Mindestens: message differenzieren ('Keine Pflichten bekannt' vs. 'Kanton nicht in Datenbank').",
-      "status": "offen"
+      "status": "open"
     },
     {
       "id": "R-002",
-      "severity": "hinweis",
+      "severity": "note",
       "criterion": "P-13",
       "evidence": {
         "type": "file",
@@ -26,14 +26,14 @@
         "quote": "dataQuality?: 'complete' | 'partial' | 'missing-canton';"
       },
       "proposal": "Typ-Definition für dataQuality existiert noch. Warum entfernt? Wenn Feld in Typ aber nicht in Implementierung: Inkonsistenz.",
-      "status": "offen"
+      "status": "open"
     }
   ],
   "summary": {
     "total": 2,
-    "blockierend": 1,
-    "hinweis": 1,
-    "ungeprueft": 0
+    "blocking": 1,
+    "note": 1,
+    "unchecked": 0
   },
   "exitCode": 1
 }
