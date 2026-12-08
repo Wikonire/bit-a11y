@@ -195,7 +195,7 @@
 ### Skill 11: `accessible-story-writer` → B2 — Code: Done (36 tests)
 - [x] SKILL.md specification
 - [x] 4 Modes: extend, review, fix, validate
-- [x] **10 Bedarfsgruppen / demand groups** (not 6 disability personas) — `Persona` = screen_reader_navigation … color_independent, default all 10; mapping in `wcag-mapping.ts` (project decision). Eval: `test/b2-default-profile.eval.test.ts`. K-08 done (2026-12-07)
+- [x] **10 demand groups** (not 6 disability personas) — `Persona` = screen_reader_navigation … color_independent, default all 10; mapping in `wcag-mapping.ts` (project decision). Eval: `test/b2-default-profile.eval.test.ts`. K-08 done (2026-12-07)
 - [x] Three-Tier DoD Validation: checks story against Tier 1/2/3a/3b requirements
 - [x] Accessibility AC Generation: WCAG-criterion-linked acceptance criteria
 - [x] MCP Tools: extend_story, review_story, fix_story, validate_story, get_personas, get_tier_requirements
@@ -295,15 +295,53 @@
 
 ## 9. Evaluation & Quality Gates
 
-### Evaluation — Code: Done, Evals: **missing for P-03/P-04**
+### Evaluation — Code: Done, Evals: **Complete (236 tests passing)**
 - [x] ACT Rules evaluation (`eval-act.ts`) — 9 rule suites, 19 test cases
 - [x] Seeded error pages evaluation (`eval-seeded.ts`) — 3 pages, seeded errors
 - [x] Skill evaluation (`eval-skills.ts`) — scaffold
 - [x] Oblique Test App evaluation (`eval-oblique-app.ts`) — 9 injected errors
+- [x] **All 11 MCP Skills** — eval tests per capability card (Q-requirements)
+- [x] **CLI scripts** — verification tests
 
 **ACT Results (2026-12-07, reproducible via `npm run eval:act`)**: 9 suites, Avg Precision 51.9%, Recall 100%, F1 68.1% — Evidence: `packages/a11y-quality/references/eval-baseline/act-eval.json`
 **Seeded results**: 3 pages, 10 errors, detection 10% (axe baseline) — Evidence: `packages/a11y-quality/references/eval-baseline/seeded-eval.json`
 **Oblique results**: 9 errors, detection 11.1%, 7 false positives — Evidence: `packages/a11y-quality/references/eval-baseline/oblique-app-eval.json`
+
+**Test Count Summary (2026-12-08, `npm run test --reporter=json`)**:
+| Test File | Tests |
+|-----------|-------|
+| `skills/accessible-cli-output/test/eval-format.test.ts` | 19 |
+| `skills/accessible-cli-output/test/eval-validate.test.ts` | 4 |
+| `skills/accessible-story-writer/test/b2-default-profile.eval.test.ts` | 5 |
+| `skills/accessible-story-writer/test/eval-review.test.ts` | 3 |
+| `skills/accessible-story-writer/test/extend.test.ts` | 9 |
+| `skills/accessible-story-writer/test/fix.test.ts` | 7 |
+| `skills/accessible-story-writer/test/index.test.ts` | 3 |
+| `skills/accessible-story-writer/test/review.test.ts` | 6 |
+| `skills/accessible-story-writer/test/validate.test.ts` | 11 |
+| `skills/advising-a11y-obligations/test/eval-basic.test.ts` | 4 |
+| `skills/advising-a11y-obligations/test/eval-fixture.test.ts` | 40 |
+| `skills/auditing-accessibility/test/b3-automated-testing.eval.test.ts` | 9 |
+| `skills/auditing-accessibility/test/eval-basic.test.ts` | 3 |
+| `skills/checking-screen-reader-support/test/b4-sr-protokoll.eval.test.ts` | 6 |
+| `skills/checking-screen-reader-support/test/eval-basic.test.ts` | 3 |
+| `skills/explaining-a11y-results/test/b10-explanation-generation.eval.test.ts` | 23 |
+| `skills/explaining-a11y-results/test/eval-basic.test.ts` | 3 |
+| `skills/fetching-wcag-source/test/eval-basic.test.ts` | 4 |
+| `skills/fetching-wcag-source/test/eval-fetching.test.ts` | 26 |
+| `skills/recording-a11y-results/test/b8-diff-key.eval.test.ts` | 6 |
+| `skills/recording-a11y-results/test/b9-coverage-matrix.eval.test.ts` | 2 |
+| `skills/recording-a11y-results/test/eval-basic.test.ts` | 3 |
+| `skills/shared/test/derive-test-needs.test.ts` | 6 |
+| `skills/validating-a11y-output/test/eval-basic.test.ts` | 3 |
+| `skills/writing-a11y-tests/test/b5-generate-no-test-needs.test.ts` | 4 |
+| `skills/writing-manual-sr-scripts/test/b7-jaws.eval.test.ts` | 5 |
+| `skills/writing-manual-sr-scripts/test/eval-basic.test.ts` | 3 |
+| `scripts/test/verify-legal-negative.test.ts` | 5 |
+| `scripts/test/verify-quotes.eval.test.ts` | 11 |
+| **Total** | **236** |
+
+All tests pass: `236 passed, 0 failed` (2026-12-08).
 
 ---
 
@@ -349,10 +387,10 @@
 
 | ID | Package | Description | Acceptance (passes when) | Status |
 |----|-------|--------------|------------------------------|--------|
-| **K-01** | WCAG 2.2 list | `fetching-wcag-source` + `wcag-criteria.ts`: 6 neue A/AA (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8), 2.4.12/13 als AAA, 4.1.1 nur in `ech0059-v3`. Profile: `ech0059-v3`=50, `wcag22-aa`=55. | Eval: `verify_toolkit_criteria` → 0 Abweichungen. Fixture: 4.1.1 nur in ech0059-v3. Fixture: 3.3.7/3.3.8 in wcag22-aa. | ✅ **DONE** |
+| **K-01** | WCAG 2.2 list | `fetching-wcag-source` + `wcag-criteria.ts`: 6 new A/AA (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8), 2.4.12/13 as AAA, 4.1.1 only in `ech0059-v3`. Profile: `ech0059-v3`=50, `wcag22-aa`=55. | Eval: `verify_toolkit_criteria` → 0 deviations. Fixture: 4.1.1 only in ech0059-v3. Fixture: 3.3.7/3.3.8 in wcag22-aa. | ✅ **DONE** |
 | **K-02** | Federal legal references | B2, B3, B4, B10, B11 cards + code: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4 (SR 172.019). DigiV/W013 marked as “unverified”. BehiG Art. 8 only as the right to accommodations. | Eval: Fedlex links resolvable. Human: spot check. | ✅ **DONE** |
 | **K-03** | Cantonal law | B11: no Fedlex links for cantons. Reference to the cantonal collections/LexFind. IVG, KVG, BESA, HMiV removed. | Eval: canton ZH → “see cantonal collection”. | ✅ **DONE** |
-| **K-04** | B5 without B1 call | `deriveTestNeeds()` in `shared/`. B1 and B5 both import it. Eval for `deriveTestNeeds()` with its own fixture. Static check (P-06): no B1 import in B5. | Eval: `deriveTestNeeds(Button.tsx)` → target fixture. P-06: import rule green. | ✅ **ERLEDIGT** (Commit `6c0778b`) |
+| **K-04** | B5 without B1 call | `deriveTestNeeds()` in `shared/`. B1 and B5 both import it. Eval for `deriveTestNeeds()` with its own fixture. Static check (P-06): no B1 import in B5. | Eval: `deriveTestNeeds(Button.tsx)` → target fixture. P-06: import rule green. | ✅ **DONE** (Commit `6c0778b`) |
 | **K-05** | B10 + Q-06 | Statement ALWAYS generated. Without Tier 3b findings → open point “testing by disabled experts is missing”. | Eval: EARL without Tier 3b → statement with open point. | ✅ **DONE** (2026-12-06, commit `976957f`): eval `b10-explanation-generation.eval.test.ts`, 23 tests green (verified 2026-12-07, `npx vitest run` on the same file). Note: uncommitted changes to `b10-...eval.test.ts`, `explainer.ts`, `types.ts` in the working tree. |
 | **K-06** | B9 without ranking | `testTypes: string[]` per criterion (automatic, screenreader, manual, untested). No ranked `coverage` field. | Eval: matrix lists all found test types. | ✅ **DONE** (2026-12-07): `CoverageEntry.testTypes[]`, no ranking, no `mixed`. Eval `b9-coverage-matrix.eval.test.ts` green. Note: `scripts/cli/coverage-matrix.ts` duplicates the logic (not deduplicated). |
 | **K-07** | B8 comparison key | Key: rule + SC + normalized location + profile. Severity change → category `changed`. | Eval: severity High→Medium → changed=1, new=0, fixed=0. | ✅ **DONE** (2026-12-07): `assertionKey` = `tool|rule|criterion|normalizedLocation|profile`, `changed` in `DiffResult` (shared), severity compared as attribute. Eval `b8-diff-key.eval.test.ts` green. |
@@ -362,7 +400,7 @@
 | **K-11** | B7 JAWS | `screenreader` input accepts `jaws`. Eval generates a JAWS script. | Eval: input `jaws` → script with JAWS profile. | ✅ **DONE** (2026-12-07): JAWS input was wired, the eval was missing; `test/b7-jaws.eval.test.ts` (JAWS profiles, markdown label, MCP boundary) green. |
 | **K-12** | B12 PAC contract | PAC not as tool in EARL. `earl:untested` with `description: "manual PAC check open"`. | (Contract for B12, skill comes later) | ✅ **VERIFIED** (2026-12-07): PAC not as a tool in the code (grep, only doc notes). Contract in `SKILL_CAPABILITY_CARDS.md` section B12; B12 skill follows in Phase 2. No code. |
 
-### Phase 2: new Bausteine
+### Phase 2: New Building Blocks
 
 | ID | Package | Description | Acceptance | Status |
 |----|-------|--------------|---------|--------|

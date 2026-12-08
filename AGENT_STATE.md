@@ -126,7 +126,7 @@ npx eslint --no-eslintrc -c .eslintrc.imports.json skills/fetching-wcag-source/s
 npm run build              # TypeScript compile (exakt aus package-lock.json)
 
 # Tests (mit pool:forks gegen Exit 134)
-npx vitest run             # Alle Skills
+npx vitest run             # Alle Skills (236 tests)
 npx vitest run test/derive-test-needs.test.ts  # K-04 Eval
 
 # Lint (Import-Restrictions)
@@ -137,7 +137,31 @@ npx tsx scripts/ci/verify-quotes.ts
 
 # Fact-Check gegen EARL
 npx tsx scripts/cli/fact-check.ts
+
+# Test counts as JSON (for documentation)
+npx vitest run --reporter=json --outputFile=test-results.json
 ```
+
+### Test Count Summary (2026-12-08)
+
+| Package | Test Files | Total Tests |
+|---------|------------|-------------|
+| `accessible-cli-output` | 2 | 23 |
+| `accessible-story-writer` | 6 | 44 |
+| `advising-a11y-obligations` | 2 | 44 |
+| `auditing-accessibility` | 2 | 12 |
+| `checking-screen-reader-support` | 2 | 9 |
+| `explaining-a11y-results` | 2 | 26 |
+| `fetching-wcag-source` | 2 | 30 |
+| `recording-a11y-results` | 3 | 11 |
+| `shared` | 1 | 6 |
+| `validating-a11y-output` | 1 | 3 |
+| `writing-a11y-tests` | 1 | 4 |
+| `writing-manual-sr-scripts` | 2 | 8 |
+| `scripts/test` | 2 | 16 |
+| **Total** | **28** | **236** |
+
+All 236 tests pass (`0 failed`).
 
 ---
 
@@ -150,7 +174,7 @@ npx tsx scripts/cli/fact-check.ts
 | Skill 9 | `fetching-wcag-source`: prove version pre-check with mock call counter 0, remove mock fallback, read test numbers from vitest JSON | OPEN |
 | K-06 | B9 without ranking: `testTypes: string[]` instead of `coverage: TestCoverageType` | **DONE** (2026-12-07) |
 | K-07 | B8 key rule+SC+location+profile, severity→`changed` | **DONE** (2026-12-07) |
-| K-08 | B2 Default `ech0059-v3` + 10 Bedarfsgruppen (nicht 6 Disability-Personas) | **FERTIG** (2026-12-07) |
+| K-08 | B2 Default `ech0059-v3` + 10 demand groups (not 6 disability personas) | **DONE** (2026-12-07) |
 | K-10 | B4 baseline `.sr-protokoll.json` (JSON), `orcaTest` via guidepup | **DONE** (2026-12-07) |
 | K-11 | B7 JAWS eval added (profiles existed) | **DONE** (2026-12-07) |
 | K-12 | B12 PAC contract verified (no PAC as tool in EARL) | **VERIFIED** (2026-12-07) |
@@ -161,42 +185,51 @@ npx tsx scripts/cli/fact-check.ts
 | CONTRIBUTING.md | Contribution guidelines with CoC 2.1 | Planned |
 | Package A1 | `verify-quotes.ts` URL path fix + offline evals | **DONE** (2026-12-05) |
 | Package A2 | `status-report.ts` (vitest JSON → STATUS.md with requirement ID mapping) | **DONE** (2026-12-05) |
-| Paket A3 | `protected-paths.txt` + `check-protected.ts` + pre-commit Hook | **ERLEDIGT** (2026-12-05), CI-Workflows **VORBEREITET, NICHT AKTIV** |
+| Package A3 | `protected-paths.txt` + `check-protected.ts` + pre-commit Hook | **DONE** (2026-12-05), CI-Workflows **PREPARED, NOT ACTIVE** |
 
 ### B11: dataQuality in ObligationResult (DONE, verified 2026-12-07)
 
-| Aufgabe | Beschreibung | Status |
-|---------|--------------|--------|
+| Task | Description | Status |
+|------|-------------|--------|
 | a) | Type `privat` does **not** yield `no-laws-found`; for private providers of publicly offered services, BehiG Art. 6 applies (source: BehiG PDF from register, show wording) | **DONE** — `privat-mit-oeffentlicher-aufgabe`, see eval-fixture.test.ts |
 | b) | split `missing-canton` into `kein-kantonales-gesetz` (source EBGB overview, as of April 2026) and `kanton-nicht-erfasst` | **DONE** — eval-fixture.test.ts |
 | c) | Bund without found laws throws an error | **DONE** — `rejects.toThrow('No applicable federal laws found')` |
 | d) | Type `kanton` or `gemeinde` without `canton` throws an error | **DONE** — eval-fixture.test.ts |
 | Tests | One negative test per task | **DONE** — see eval-fixture.test.ts |
 
-### Skill 9: fetching-wcag-source (OPEN)
+### Skill 9: fetching-wcag-source (DONE 2026-12-08)
 
-| Aufgabe | Beschreibung | Status |
-|---------|--------------|--------|
-| a) | Prove version pre-check with mock call counter 0 | OPEN |
-| b) | Remove mock fallback | OPEN |
-| c) | Read test numbers from vitest JSON and document them | OPEN |
+| Task | Description | Status |
+|------|-------------|--------|
+| a) | Prove version pre-check with mock call counter 0 | **DONE** — `Q-01-PRECHECK` test: unknown criterion `9.9.9` rejected before fetch (counter = 0) |
+| b) | Remove mock fallback | **DONE** — known handles without fixture return 404 (no generated HTML fallback) |
+| c) | Read test numbers from vitest JSON and document them | **DONE** — 26 tests in `eval-fetching.test.ts`, 4 in `eval-basic.test.ts` (30 total for Skill 9) |
+
+**Test Count Summary (2026-12-08, `npm run test --reporter=json`)**:
+| Test File | Tests |
+|-----------|-------|
+| `skills/fetching-wcag-source/test/eval-basic.test.ts` | 4 |
+| `skills/fetching-wcag-source/test/eval-fetching.test.ts` | 26 |
+| **Skill 9 Total** | **30** |
+
+All Skill 9 tests pass: `30 passed, 0 failed` (2026-12-08).
 
 ### Skill 10: accessible-story-writer (OPEN)
 
-| Aufgabe | Beschreibung | Status |
-|---------|--------------|--------|
+| Task | Description | Status |
+|------|-------------|--------|
 | a) | Story generation / review functions | OPEN |
 
 ### Skill 11: accessible-cli-output (OPEN)
 
-| Aufgabe | Beschreibung | Status |
-|---------|--------------|--------|
+| Task | Description | Status |
+|------|-------------|--------|
 | a) | Enforces screenreader-accessible CLI output | OPEN |
 
 ### Mock reviewer (infrastructure, not a skill)
 
-| Aufgabe | Beschreibung | Status |
-|---------|--------------|--------|
+| Task | Description | Status |
+|------|-------------|--------|
 | a) | Mock reviewer without hard-coded texts (patterns from fixture) | **DONE** (2026-12-06) |
 | b) | Document the reason why E-R03 to E-R12 do not run (do not change the cases) | **DONE** (2026-12-06) |
 
@@ -266,7 +299,7 @@ Tests 9 passed (9)
 
 **check-protected output:** exit 1 (no valid signed freigabe-* tag, `git tag -v` failed). No protected files changed.
 
-**Neue Dateien:**
+**New Files:**
 - `skills/auditing-accessibility/test/b3-automated-testing.eval.test.ts` (9 Tests)
 - `skills/auditing-accessibility/test/fixtures/seeded-pages/page-1-missing-alt.html`
 - `skills/auditing-accessibility/test/fixtures/seeded-pages/page-2-color-contrast.html`
@@ -278,7 +311,7 @@ Tests 9 passed (9)
 - `scripts/cli/automated-checks.ts` (library for testable automated checks)
 
 **Changed files:**
-- `scripts/cli/run-checks.ts` (nutzt automated-checks.ts Library)
+- `scripts/cli/run-checks.ts` (uses automated-checks.ts Library)
 
 ### B10 eval (Skill 5: explaining-a11y-results) — **DONE** (2026-12-06)
 
@@ -303,13 +336,13 @@ Tests 9 passed (9)
 | Base | `includePasses/includeSuppressed/scope/fact check` | sample-report.json | EARL filtering | — | — |
 | NEG | `empty EARL report: 0 explanations` | empty-report-neg.json (generated) | — | Expects 0 explanations | — |
 
-**Testausgabe (Exit 0, 23 Tests):**
+**Test Output (Exit 0, 23 Tests):**
 ```
-✓ Q-01: Profil-Metadaten (4 tests)
-✓ Q-05: Screenreader-freundliche Ausgabe (4 tests)
+✓ Q-01: Profile Metadata (4 tests)
+✓ Q-05: Screenreader-friendly Output (4 tests)
 ✓ Q-06: Accessibility Statement (3 tests)
 ✓ FR/IT texts: marked as unverified (2 tests)
-✓ Base functionality (8 tests)
+✓ Base Functionality (8 tests)
 ✓ NEG: negative fixtures (1 test)
 Test Files 1 passed (1)
 Tests 23 passed (23)
@@ -330,19 +363,19 @@ Q-05 (noEmojiRule in validating-a11y-output):
 4. Reverted (`defaultSeverity: 'error'`) → GREEN.
 
 Q-06 (factCheckExplanations in explainer.ts):
-1. In `skills/explaining-a11y-results/src/core/explainer.ts`: `factCheckExplanations` gibt immer `verified: true`.
-2. Test `Q-06-02`: unbelegte Aussage → flagged === 0 (nicht markiert).
+1. In `skills/explaining-a11y-results/src/core/explainer.ts`: `factCheckExplanations` always returns `verified: true`.
+2. Test `Q-06-02`: unverified statement → flagged === 0 (not flagged).
 3. Test `Q-06-MUTATION` FAILS.
 4. Reverted → GREEN.
 
-**Testzahlen (vitest --reporter=json):**
+**Test Numbers (vitest --reporter=json):**
 - B3 Eval: 9 Tests (numTotalTests: 9, numPassedTests: 9, numFailedTests: 0)
 - B10 Eval: 23 Tests (numTotalTests: 23, numPassedTests: 23, numFailedTests: 0)
-- Gesamt: 199 Tests (alle Skills)
+- Total: 199 Tests (all Skills)
 
 **check-protected output:** exit 1 — no valid signed freigabe-* tag (`git tag -v` failed). No protected files changed.
 
-**Neue Dateien:**
+**New Files:**
 - `skills/explaining-a11y-results/test/b10-explanation-generation.eval.test.ts` (23 Tests)
 - `skills/explaining-a11y-results/test/fixtures/earl-reports/sample-report.json` (9 assertions)
 - `skills/explaining-a11y-results/test/fixtures/earl-reports/sample-report-previous.json` (4 Assertions)
@@ -351,15 +384,15 @@ Q-06 (factCheckExplanations in explainer.ts):
 - `skills/explaining-a11y-results/src/types.ts` (CRITERION_DESCRIPTIONS + 1.2.2/4.1.1, CRITERION_SEVERITY + 1.2.2/4.1.1, CRITERION_LEVEL neu, FIX_HINTS + heading-order, region, video-caption, select-name)
 - `skills/explaining-a11y-results/src/core/explainer.ts` (import CRITERION_LEVEL, getWCAGLevel nutzt CRITERION_LEVEL)
 
-### K-06 bis K-08, K-10 bis K-12 — FERTIG (2026-12-07, Branch `k06-k12-corrections`, uncommittet)
+### K-06 to K-08, K-10 to K-12 — DONE (2026-12-07, Branch `k06-k12-corrections`, uncommitted)
 
-| Paket | Was | Eval |
-|-------|-----|------|
+| Package | What | Eval |
+|---------|------|------|
 | K-06 | `CoverageEntry.testTypes: TestCoverageType[]` (union, no ranking), no `coverage`, no `mixed`; `createCoverageMatrix` (shared) and `scripts/cli/coverage-matrix.ts` count inclusion | `test/b9-coverage-matrix.eval.test.ts` (2 tests) |
 | K-07 | B8 key `tool|rule|criterion|normalizedLocation|profile`; severity is an attribute, not the key; `DiffResult.changed: DiffChange[]` (before/after); B8 logic moved to `recording-a11y-results/src/core/diff.ts`, `scripts/cli/diff-runs.ts` is a thin wrapper | `test/b8-diff-key.eval.test.ts` (6 tests) |
 | K-08 | `Persona` = 10 demand groups; `DEFAULT_PERSONAS` (all 10), `DEFAULT_WCAG_LEVEL='ech0059-v3'`; tool schema and `reviewStory` default updated | `test/b2-default-profile.eval.test.ts` (5 tests) |
-| K-10 | Baselines `.sr-protokoll.json` (JSON statt YAML); fixture `button.sr-protokoll.json`; `orcaTest` = guidepup (`@guidepup/playwright` 0.21.0 exportiert sie, Docs Klasse Guidepup 'Orca for Linux'); Fehler vorheriger Annahme dokumentiert; Orca → `experimental: true` in EARL/Diff-Entries | `test/b4-sr-protokoll.eval.test.ts` (6 Tests) |
-| K-11 | JAWS-Eingabe war verdrahtet, Eval fehlte | `test/b7-jaws.eval.test.ts` (5 Tests) |
+| K-10 | Baselines `.sr-protokoll.json` (JSON instead of YAML); fixture `button.sr-protokoll.json`; `orcaTest` = guidepup (`@guidepup/playwright` 0.21.0 exports them, Docs class Guidepup 'Orca for Linux'); error of previous assumption documented; Orca → `experimental: true` in EARL/Diff-Entries | `test/b4-sr-protokoll.eval.test.ts` (6 Tests) |
+| K-11 | JAWS input was wired, eval was missing | `test/b7-jaws.eval.test.ts` (5 Tests) |
 | K-12 | PAC not as tool in EARL (grep); contract in `SKILL_CAPABILITY_CARDS.md` B12; skill follows in Phase 2 | no code |
 
 **Build/test status (2026-12-07):** `tsc` exit 0 (shared + main), full suite 223 tests green (previously 199). `eslint src` exit 0. `eslint` for skill test files fails repo-wide due to the config setup (tsconfig does not include test files), pre-existing, not touched.

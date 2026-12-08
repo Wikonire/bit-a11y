@@ -324,6 +324,10 @@ export class WCAGSourceFetcher {
 
       return response;
     } catch (error) {
+      // Don't retry on 404 (permanent error)
+      if (error instanceof Error && error.message.includes('404')) {
+        throw error;
+      }
       if (retries > 0 && error instanceof Error && error.name !== 'AbortError') {
         await new Promise(r => setTimeout(r, FETCH_DEFAULTS.retryDelay));
         return this.fetchWithRetry(url, options, retries - 1);
@@ -354,11 +358,11 @@ export class WCAGSourceFetcher {
         results.push(sc);
         if (cacheStatus === 'hit') cacheStatus = 'miss';
       } catch (error) {
-        if (isWcagSourceError(error)) {
-          // WcagSourceError for unknown criteria - propagate to caller
+        if (isWcagSourceError(error) && error.code === 'CRITERION_NOT_FOUND') {
+          // Version pre-check failed - propagate to caller
           throw error;
         }
-        // Other errors (network, parse) - collect in errors array
+        // Network, parse, cache, rate limit errors - collect in errors array, continue
         errors.push(`Criterion ${criterionNumber}: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     }
@@ -405,6 +409,7 @@ export class WCAGSourceFetcher {
       criteria: filtered,
       count: filtered.length,
       fetchedAt: result.fetchedAt,
+      errors: result.errors,
     };
   }
 
@@ -588,12 +593,9 @@ export class WCAGSourceFetcher {
         html = await response.text();
         await this.cache.writeSc(handle, html);
       } catch (error) {
-        // Network error (not 404) -> FETCH_FAILED
-        if (error instanceof Error && !error.message.includes('404')) {
-          throw WcagSourceError.networkError(`Fetch failed for ${number}: ${error.message}`);
-        }
-        // 404 for known criterion -> CRITERION_NOT_FOUND (shouldn't happen but handle it)
-        throw WcagSourceError.criterionNotFound(number, version);
+        // Any network/fetch error for a known criterion -> FETCH_FAILED
+        // (Version pre-check already passed, so 404 means network/server issue, not "unknown criterion")
+        throw WcagSourceError.networkError(`Fetch failed for ${number}: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     }
 

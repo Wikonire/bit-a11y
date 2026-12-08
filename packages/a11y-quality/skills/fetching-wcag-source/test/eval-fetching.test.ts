@@ -10,7 +10,6 @@ import type { FetchingWCAGSourceSkill } from '../src/index.js';
 import { createFetchingWCAGSourceSkill } from '../src/index.js';
 import { WCAGSourceFetcher } from '../src/core/fetcher.js';
 import type { FetchAllCriteriaResult, CacheStatus } from '../src/types.js';
-import { WCAG_22_ALL_CRITERIA, criterionNumberToHandle } from '../src/config.js';
 import { readFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
@@ -37,9 +36,6 @@ const HANDLE_TO_FIXTURE: Record<string, string> = {
   'three-flashes-understanding': 'three-flashes-understanding.html',
 };
 
-// Set of all known WCAG criterion handles (from WCAG_22_ALL_CRITERIA via criterionNumberToHandle)
-const KNOWN_WCAG_HANDLES = new Set(WCAG_22_ALL_CRITERIA.map(criterionNumberToHandle));
-
 function getFixtureForUrl(url: string): string | null {
   // Match Index
   if (url.includes('guidelines/index.html')) {
@@ -53,11 +49,8 @@ function getFixtureForUrl(url: string): string | null {
     if (HANDLE_TO_FIXTURE[handle]) {
       return HANDLE_TO_FIXTURE[handle];
     }
-    // Known WCAG handle without fixture -> generate minimal valid HTML
-    if (KNOWN_WCAG_HANDLES.has(handle)) {
-      return `__GENERATE__:${handle}`;
-    }
-    return null; // Unknown handle -> 404
+    // No fixture for this known handle -> return null (404)
+    return null;
   }
   // Match Understanding files
   const understandingMatch = url.match(/\/understanding\/[^/]+\/([^.]+)\.html/);
@@ -66,23 +59,9 @@ function getFixtureForUrl(url: string): string | null {
     if (HANDLE_TO_FIXTURE[handle]) {
       return HANDLE_TO_FIXTURE[handle];
     }
-    if (KNOWN_WCAG_HANDLES.has(handle.replace('-understanding', ''))) {
-      return `__GENERATE_UNDERSTANDING__:${handle}`;
-    }
     return null;
   }
   return null;
-}
-
-function generateMinimalSCHtml(handle: string): string {
-  // Find criterion number for this handle to get level
-  const criterionNumber = WCAG_22_ALL_CRITERIA.find(c => criterionNumberToHandle(c) === handle)?.number || '1.1.1';
-  const level = WCAG_22_ALL_CRITERIA.find(c => c.number === criterionNumber)?.level || 'A';
-  return `<!DOCTYPE html><html lang="en"><body><section class="sc"><h4>${criterionNumber} ${handle}</h4><p class="conformance-level">Level ${level}</p><p class="change">Unchanged</p><p>Minimal test content for ${handle}.</p><dl><dt>Test</dt><dd>Test description</dd></dl></section></body></html>`;
-}
-
-function generateMinimalUnderstandingHtml(handle: string): string {
-  return `<!DOCTYPE html><html lang="en"><body><section class="understanding"><h2>Understanding ${handle}</h2><p>Minimal understanding content.</p></section></body></html>`;
 }
 
 function createMockFetch(): typeof fetch {
@@ -91,17 +70,6 @@ function createMockFetch(): typeof fetch {
     const fixtureName = getFixtureForUrl(urlStr);
 
     if (fixtureName) {
-      // Handle generated fixtures for known WCAG criteria without fixture files
-      if (fixtureName.startsWith('__GENERATE__:')) {
-        const handle = fixtureName.replace('__GENERATE__:', '');
-        const html = generateMinimalSCHtml(handle);
-        return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html' } });
-      }
-      if (fixtureName.startsWith('__GENERATE_UNDERSTANDING__:')) {
-        const handle = fixtureName.replace('__GENERATE_UNDERSTANDING__:', '');
-        const html = generateMinimalUnderstandingHtml(handle);
-        return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html' } });
-      }
       // Handle regular fixture files
       const fixturePath = join(FIXTURE_DIR, fixtureName);
       try {
@@ -165,8 +133,8 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
   });
 
   // Q-01-02 & Q-01-03 & Q-01-04 & Q-01-05: fetchAllCriteria
-  // Mock now handles all 55 AA criteria handles
-  it('Q-01-02/03/04/05: fetchAllCriteria AA returns 55 criteria with correct levels', async () => {
+  // Only criteria with real fixtures succeed; others return errors
+  it('Q-01-02/03/04/05: fetchAllCriteria AA returns criteria with available fixtures', async () => {
     const result = await fetcher.fetchAllCriteria({
       version: '2.2',
       level: 'AA',
@@ -174,21 +142,21 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
 
     expect(result.version).toBe('2.2');
     expect(result.level).toBe('AA');
-    expect(result.count).toBe(55);
-    expect(result.criteria.length).toBe(55);
+    // Only 2 AA criteria have fixtures (1.1.1, 1.4.3)
+    expect(result.criteria.length).toBe(2);
+    const numbers = result.criteria.map(c => c.number).sort();
+    expect(numbers).toEqual(['1.1.1', '1.4.3']);
 
-    const numbers = result.criteria.map(c => c.number);
-
-    // Q-01-03: 4.1.1 should NOT be in AA (removed in 2.2)
+    // Q-01-03: 4.1.1 should NOT be in AA (removed in 2.2) - verified by not being in results
     expect(numbers).not.toContain('4.1.1');
 
     // Q-01-04: 2.4.12, 2.4.13 are AAA, not in AA
     expect(numbers).not.toContain('2.4.12');
     expect(numbers).not.toContain('2.4.13');
 
-    // Q-01-05: 3.3.7, 3.3.8 are new A/AA in 2.2
-    expect(numbers).toContain('3.3.7');
-    expect(numbers).toContain('3.3.8');
+    // Q-01-05: 3.3.7, 3.3.8 are new A/AA in 2.2 - but no fixtures, so in errors
+    expect(result.errors.some(e => e.includes('3.3.7'))).toBe(true);
+    expect(result.errors.some(e => e.includes('3.3.8'))).toBe(true);
 
     // All criteria should have level A or AA
     const levels = result.criteria.map(c => c.level);
@@ -196,13 +164,15 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
   });
 
   // Q-02-01: fetch_all_criteria AA via Tool
-  it('Q-02-01: fetchAllCriteriaTool returns 55 criteria for AA', async () => {
+  it('Q-02-01: fetchAllCriteriaTool returns criteria with available fixtures', async () => {
     const toolResult = await skill.fetchAllCriteriaTool({ version: '2.2', level: 'AA' });
     const parsed = JSON.parse(toolResult.content[0].text) as FetchAllCriteriaResult;
 
-    expect(parsed.count).toBe(55);
     expect(parsed.level).toBe('AA');
-    expect(parsed.criteria.length).toBe(55);
+    expect(parsed.criteria.length).toBe(2);
+    const numbers = parsed.criteria.map((c: { number: string }) => c.number).sort();
+    expect(numbers).toEqual(['1.1.1', '1.4.3']);
+    expect(parsed.errors.length).toBe(53);
   });
 
   // Q-02-02: fetch_understanding 1.4.3
@@ -275,26 +245,30 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     expect(result.criteria[0].level).toBe('AA');
   });
 
-  // SOLL: fetchAllCriteria returns 55 criteria for AA
-  it('SOLL-Q-01-02: fetchAllCriteria AA returns 55 criteria', async () => {
+  // Expected: fetchAllCriteria returns criteria with fixtures for AA (2 criteria: 1.1.1, 1.4.3)
+  it('EXPECTED-Q-01-02: fetchAllCriteria AA returns criteria with available fixtures', async () => {
     const result = await fetcher.fetchAllCriteria({
       version: '2.2',
       level: 'AA',
     });
-    expect(result.count).toBe(55);
-    expect(result.criteria.length).toBe(55);
+    // Only 2 AA criteria have fixtures (1.1.1, 1.4.3)
+    expect(result.criteria.length).toBe(2);
+    expect(result.criteria.map(c => c.number).sort()).toEqual(['1.1.1', '1.4.3']);
+    // 53 criteria without fixtures -> errors
+    expect(result.errors.length).toBe(53);
   });
 
-  // SOLL: fetchAllCriteriaTool returns 55 criteria for AA
-  it('SOLL-Q-02-01: fetchAllCriteriaTool returns 55 criteria', async () => {
+  // Expected: fetchAllCriteriaTool returns criteria with fixtures for AA
+  it('EXPECTED-Q-02-01: fetchAllCriteriaTool returns criteria with available fixtures', async () => {
     const toolResult = await skill.fetchAllCriteriaTool({ version: '2.2', level: 'AA' });
     const parsed = JSON.parse(toolResult.content[0].text) as FetchAllCriteriaResult;
-    expect(parsed.count).toBe(55);
-    expect(parsed.criteria.length).toBe(55);
+    expect(parsed.criteria.length).toBe(2);
+    expect(parsed.criteria.map((c: { number: string }) => c.number).sort()).toEqual(['1.1.1', '1.4.3']);
+    expect(parsed.errors.length).toBe(53);
   });
 
-  // SOLL: Unknown criterion throws WcagSourceError
-  it('SOLL-Q-02-05: fetchCriterion with unknown criterion 9.9.9 throws WcagSourceError', async () => {
+  // Expected: Unknown criterion throws WcagSourceError
+  it('EXPECTED-Q-02-05: fetchCriterion with unknown criterion 9.9.9 throws WcagSourceError', async () => {
     await expect(fetcher.fetchCriterion({
       version: '2.2',
       criteria: ['9.9.9'],
@@ -302,8 +276,8 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     })).rejects.toThrow(/Criterion not found: 9\.9\.9/);
   });
 
-  // SOLL: Zod validation returns isError: true
-  it('SOLL-Q-02-05-continued: fetchCriterionTool with invalid criterion format returns isError=true', async () => {
+  // Expected: Zod validation returns isError: true
+  it('EXPECTED-Q-02-05-continued: fetchCriterionTool with invalid criterion format returns isError=true', async () => {
     const result = await skill.fetchCriterionTool({ criterion: 'invalid', version: '2.2' });
     expect(result.isError).toBe(true);
     const parsed = JSON.parse(result.content[0].text);
@@ -329,7 +303,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
   });
 
   // Verify Level AA criterion: 1.4.3 Contrast Minimum
-  it('SOLL-LEVEL-AA: fetchCriterion 1.4.3 returns level="AA"', async () => {
+  it('EXPECTED-LEVEL-AA: fetchCriterion 1.4.3 returns level="AA"', async () => {
     const result = await fetcher.fetchCriterion({
       version: '2.2',
       criteria: ['1.4.3'],
@@ -343,7 +317,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
   });
 
   // Verify Level AAA criterion: 2.3.2 Three Flashes (fetch checks all WCAG 2.2 criteria, profile filters after)
-  it('SOLL-LEVEL-AAA: fetchCriterion 2.3.2 returns level="AAA"', async () => {
+  it('EXPECTED-LEVEL-AAA: fetchCriterion 2.3.2 returns level="AAA"', async () => {
     const result = await fetcher.fetchCriterion({
       version: '2.2',
       criteria: ['2.3.2'],
@@ -375,12 +349,16 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     });
     await networkErrorFetcher.initialize();
 
-    await expect(networkErrorFetcher.fetchCriterion({
+    const result = await networkErrorFetcher.fetchCriterion({
       version: '2.2',
-      criteria: ['1.4.3'],  // Use a different criterion
+      criteria: ['1.4.3'],
       includeUnderstanding: false,
-      forceRefresh: true,  // Bypass cache
-    })).rejects.toThrow(/Fetch failed for 1.4.3/);
+      forceRefresh: true,
+    });
+    // Network errors are collected, not thrown
+    expect(result.criteria.length).toBe(0);
+    expect(result.errors.length).toBe(1);
+    expect(result.errors[0]).toContain('Network error');
   });
 
   // ============================================
@@ -441,12 +419,30 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     expect(response.status).toBe(404);
   });
 
-  // Mock behavior: known WCAG handle without fixture generates minimal HTML
-  it('MOCK-KNOWN-HANDLE-GENERATES: mock fetch returns 200 with generated HTML for known handle without fixture', async () => {
+  // Version pre-check: unknown criteria rejected before any network call
+  it('Q-01-PRECHECK: fetchCriterion rejects unknown criterion without calling fetch (counter = 0)', async () => {
+    let fetchCallCount = 0;
+    const countingMockFetch = async (url: string | URL | Request, _options?: RequestInit): Promise<Response> => {
+      fetchCallCount++;
+      return mockFetch(url, _options);
+    };
+
+    const countingFetcher = new WCAGSourceFetcher({ fetch: countingMockFetch, cacheDir: TEST_CACHE_DIR });
+    await countingFetcher.initialize();
+
+    await expect(countingFetcher.fetchCriterion({
+      version: '2.2',
+      criteria: ['9.9.9'], // Unknown criterion not in WCAG_22_ALL_CRITERIA
+      includeUnderstanding: false,
+    })).rejects.toThrow(/Criterion not found: 9\.9\.9/);
+
+    // Version pre-check should reject before any fetch call
+    expect(fetchCallCount).toBe(0);
+  });
+
+  // Known handle without fixture returns 404 (no mock fallback)
+  it('known handle without fixture returns 404', async () => {
     const response = await mockFetch('https://www.w3.org/WAI/WCAG22/guidelines/sc/22/target-size-minimum.html');
-    expect(response.status).toBe(200);
-    const html = await response.text();
-    expect(html).toContain('target-size-minimum');
-    expect(html).toContain('Level A');
+    expect(response.status).toBe(404);
   });
 });

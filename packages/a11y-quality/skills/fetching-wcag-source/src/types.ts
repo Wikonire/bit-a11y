@@ -166,6 +166,7 @@ export interface FetchAllCriteriaResult {
   criteria: WCAGSuccessCriterion[];
   count: number;
   fetchedAt: string;
+  errors: string[];
 }
 
 export interface FetchUnderstandingInput {
