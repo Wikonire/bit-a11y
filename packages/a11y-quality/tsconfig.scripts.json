@@ -4,6 +4,6 @@
     "outDir": "./dist/scripts",
     "rootDir": "./scripts"
   },
-  "include": ["scripts/**/*"],
+  "include": ["scripts/**/*", "review/evals/**/*"],
   "exclude": ["node_modules", "dist", "**/*.test.ts"]
 }
