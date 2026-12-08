@@ -499,7 +499,9 @@ export function getDeadlinesForOrg(
 ): DeadlineMapping[] {
   return DEADLINE_MAPPINGS.filter(mapping => {
     if (!mapping.appliesTo.includes(orgType)) return false;
-    if (!includeUpcoming && mapping.status === 'upcoming') return false;
+    // status is 'fixed' | 'relative-to-project-start', no 'upcoming' in type
+    // The includeUpcoming parameter is kept for API compatibility but has no effect with current type
+    if (!includeUpcoming && mapping.status === 'relative-to-project-start') return false;
     return true;
   });
 }
@@ -538,6 +540,7 @@ export const PROJECT_PROFILE_MAP: Record<ProjectScope, 'ech0059-v3' | 'wcag22-aa
   mobile: 'ech0059-v3',
   document: 'ech0059-v3',
   kiosk: 'ech0059-v3',
+  mixed: 'ech0059-v3',
 };
 
 // ============================================

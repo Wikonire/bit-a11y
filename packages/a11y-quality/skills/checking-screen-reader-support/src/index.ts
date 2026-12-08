@@ -395,6 +395,9 @@ export function createCheckingScreenReaderSupportSkill(config?: Partial<SRCheckC
   return new CheckingScreenReaderSupportSkill(config);
 }
 
+// Export Zod schemas for MCP server
+export { SRCheckInputSchema };
+
 export * from './types.js';
 export * from './config.js';
 export * from './core/index.js';

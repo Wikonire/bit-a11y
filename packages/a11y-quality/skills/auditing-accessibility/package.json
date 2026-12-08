@@ -20,7 +20,8 @@
     "lint": "eslint src --ext .ts"
   },
   "bin": {
-    "auditing-accessibility": "dist/core/cli.js"
+    "auditing-accessibility": "dist/core/cli.js",
+    "auditing-accessibility-mcp": "dist/mcp-server.js"
   },
   "keywords": [
     "accessibility",
@@ -34,22 +35,23 @@
   "author": "BIT/FOITT Frontend CoP",
   "license": "MIT",
   "dependencies": {
-    "zod": "^3.22.4",
-    "commander": "^12.0.0",
     "@bit-a11y/a11y-quality-shared": "file:../shared",
-    "@bit-a11y/writing-a11y-tests": "file:../writing-a11y-tests",
+    "@bit-a11y/advising-a11y-obligations": "file:../advising-a11y-obligations",
     "@bit-a11y/checking-screen-reader-support": "file:../checking-screen-reader-support",
-    "@bit-a11y/writing-manual-sr-scripts": "file:../writing-manual-sr-scripts",
-    "@bit-a11y/recording-a11y-results": "file:../recording-a11y-results",
     "@bit-a11y/explaining-a11y-results": "file:../explaining-a11y-results",
+    "@bit-a11y/recording-a11y-results": "file:../recording-a11y-results",
     "@bit-a11y/validating-a11y-output": "file:../validating-a11y-output",
-    "@bit-a11y/advising-a11y-obligations": "file:../advising-a11y-obligations"
+    "@bit-a11y/writing-a11y-tests": "file:../writing-a11y-tests",
+    "@bit-a11y/writing-manual-sr-scripts": "file:../writing-manual-sr-scripts",
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "commander": "^12.0.0",
+    "zod": "^3.22.4"
   },
   "devDependencies": {
-    "typescript": "^5.3.0",
+    "@types/node": "^20.10.0",
     "tsx": "^4.7.0",
-    "vitest": "^1.0.0",
-    "@types/node": "^20.10.0"
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0"
   },
   "engines": {
     "node": ">=20.0.0"

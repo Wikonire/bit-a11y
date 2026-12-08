@@ -372,3 +372,12 @@ export type {
   Gap,
   Recommendation,
 } from './types.js';
+
+// Export Zod schemas for MCP server
+export {
+  ObligationCheckInputSchema,
+  DeadlinesInputSchema,
+  GapAnalysisInputSchema,
+  LawDetailsInputSchema,
+  ListLawsInputSchema,
+};

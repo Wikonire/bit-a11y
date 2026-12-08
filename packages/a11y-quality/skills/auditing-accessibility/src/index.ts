@@ -421,3 +421,14 @@ export type {
   AuditOutput,
   AuditConfig,
 } from './types.js';
+
+// Export Zod schemas for MCP server
+export {
+  RunAuditInputSchema,
+  GetAuditStatusInputSchema,
+  GetAuditResultsInputSchema,
+  GetGapsInputSchema,
+  GenerateReportInputSchema,
+  ListAuditsInputSchema,
+  CancelAuditInputSchema,
+};

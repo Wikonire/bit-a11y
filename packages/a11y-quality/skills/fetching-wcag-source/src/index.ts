@@ -544,3 +544,14 @@ export type {
   CheckUpdatesInputMCP,
   GetCacheStatusInputMCP,
 } from './types.js';
+
+// Export Zod schemas for MCP server
+export {
+  FetchCriterionInputSchema,
+  FetchAllCriteriaInputSchema,
+  FetchUnderstandingInputSchema,
+  FetchTechniquesInputSchema,
+  VerifyToolkitInputSchema,
+  CheckUpdatesInputSchema,
+  GetCacheStatusInputSchema,
+};

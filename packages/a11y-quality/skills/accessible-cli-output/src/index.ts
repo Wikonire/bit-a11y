@@ -337,3 +337,17 @@ export type {
   HTMLReportOptions,
   ColorPreferences,
 } from './types.js';
+
+// Export Zod schemas for MCP server
+export {
+  FindingSchema,
+  ProgressSchema,
+  SummarySchema,
+  ConfigSchema,
+  ValidateOutputInputSchema,
+  FormatFindingInputSchema,
+  FormatProgressInputSchema,
+  FormatSummaryInputSchema,
+  GenerateJSONReportInputSchema,
+  GenerateHTMLReportInputSchema,
+};

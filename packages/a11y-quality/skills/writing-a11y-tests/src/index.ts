@@ -585,6 +585,16 @@ export function createWritingA11yTestsSkill(config?: Partial<WritingTestsSkillCo
   return new WritingA11yTestsSkill(config);
 }
 
+// Export Zod schemas for MCP server
+export {
+  SkillConfigSchema,
+  CodeInputSchema,
+  JourneyInputSchema,
+  JourneyFileInputSchema,
+  GenerationInputSchema,
+  AnalyzeComponentInputSchema,
+};
+
 // Re-export types and utilities
 export * from './types.js';
 export * from './config.js';

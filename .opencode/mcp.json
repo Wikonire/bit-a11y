@@ -1,0 +1,59 @@
+{
+  "mcpServers": {
+    "advising-a11y-obligations": {
+      "command": "npx",
+      "args": ["-y", "@bit-a11y/advising-a11y-obligations@0.1.0", "advising-a11y-obligations-mcp"],
+      "description": "Checks accessibility legal obligations using Swiss Federal Law (Fedlex) — BehiG, EMBAG, DigiV, W013, cantonal laws"
+    },
+    "auditing-accessibility": {
+      "command": "npx",
+      "args": ["-y", "@bit-a11y/auditing-accessibility@0.1.0", "auditing-accessibility-mcp"],
+      "description": "Orchestrates full accessibility audits using all a11y skills — 8 phases from scope to reporting"
+    },
+    "checking-screen-reader-support": {
+      "command": "npx",
+      "args": ["-y", "@bit-a11y/checking-screen-reader-support@0.1.0", "checking-screen-reader-support-mcp"],
+      "description": "Real screenreader regression testing (NVDA, VoiceOver via Guidepup fixtures, Orca experimental)"
+    },
+    "explaining-a11y-results": {
+      "command": "npx",
+      "args": ["-y", "@bit-a11y/explaining-a11y-results@0.1.0", "explaining-a11y-results-mcp"],
+      "description": "Generates fact-checked explanations from EARL accessibility test results for developers, POs, executives, screenreader users"
+    },
+    "fetching-wcag-source": {
+      "command": "npx",
+      "args": ["-y", "@bit-a11y/fetching-wcag-source@0.1.0", "fetching-wcag-source-mcp"],
+      "description": "Fetches and verifies WCAG source documents from W3C GitHub — criteria, understanding docs, techniques"
+    },
+    "recording-a11y-results": {
+      "command": "npx",
+      "args": ["-y", "@bit-a11y/recording-a11y-results@0.1.0", "recording-a11y-results-mcp"],
+      "description": "Records and aggregates accessibility test results into EARL 1.0 JSON-LD — merge, coverage, suppressions"
+    },
+    "validating-a11y-output": {
+      "command": "npx",
+      "args": ["-y", "@bit-a11y/validating-a11y-output@0.1.0", "validating-a11y-output-mcp"],
+      "description": "Validates accessibility of code, documentation, and CLI output — 12 validation rules"
+    },
+    "writing-a11y-tests": {
+      "command": "npx",
+      "args": ["-y", "@bit-a11y/writing-a11y-tests@0.1.0", "writing-a11y-tests-mcp"],
+      "description": "Generates accessibility tests from component code, user journeys, or journey.json — Playwright + Guidepup + snapshots"
+    },
+    "writing-manual-sr-scripts": {
+      "command": "npx",
+      "args": ["-y", "@bit-a11y/writing-manual-sr-scripts@0.1.0", "writing-manual-sr-scripts-mcp"],
+      "description": "Generates human-executable manual screenreader test scripts for paid expert testers (Tier 3b)"
+    },
+    "accessible-cli-output": {
+      "command": "npx",
+      "args": ["-y", "@bit-a11y/accessible-cli-output@0.1.0", "accessible-cli-output-mcp"],
+      "description": "Formats and validates screenreader-accessible CLI output — linear, flat text stream, no Unicode/emoji"
+    },
+    "accessible-story-writer": {
+      "command": "npx",
+      "args": ["-y", "@bit-a11y/accessible-story-writer@0.1.0", "accessible-story-writer-mcp"],
+      "description": "Extends, reviews, fixes, and validates user stories for WCAG 2.2 AA with Three-Tier test coverage (shift-left)"
+    }
+  }
+}

@@ -21,6 +21,9 @@
     "dev": "tsc --watch",
     "test": "vitest run"
   },
+  "bin": {
+    "writing-a11y-tests-mcp": "dist/mcp-server.js"
+  },
   "dependencies": {
     "@angular-devkit/core": "^22.3.0",
     "@angular-devkit/schematics": "^22.3.0",
