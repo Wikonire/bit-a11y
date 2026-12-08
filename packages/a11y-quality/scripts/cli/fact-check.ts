@@ -6,6 +6,7 @@
 
 import { readFileSync, writeFileSync } from 'fs';
 import type { EARLReport, FactCheckResult, FactCheckIssue } from '../../src/types.js';
+import { printError, printOkay, printWarning } from './accessible-output.js';
 
 interface FactCheckOptions {
   explanationFile: string;
@@ -241,7 +242,7 @@ export async function factCheck(options: FactCheckOptions): Promise<FactCheckRes
   // Output
   if (outputFile) {
     writeFileSync(outputFile, JSON.stringify(result, null, 2), 'utf-8');
-    console.log(`Fact-check result written to ${outputFile}`);
+    printOkay(`Fact-check result written to ${outputFile}`);
   }
 
   // Console output - use accessible-cli-output formatting
@@ -257,17 +258,17 @@ export async function factCheck(options: FactCheckOptions): Promise<FactCheckRes
   console.log(`   - Tool versions: ${Object.keys(claims.toolVersions).length}`);
 
   if (issues.length === 0) {
-    console.log('\nOkay: All claims verified against EARL data');
+    printOkay('All claims verified against EARL data');
   } else {
     const errors = issues.filter(i => i.severity === 'error');
     const warnings = issues.filter(i => i.severity === 'warning');
 
     if (errors.length > 0) {
-      console.log(`\nError: ${errors.length} ERROR(S):`);
+      printError(`${errors.length} ERROR(S):`);
       errors.forEach(e => console.log(`   - ${e.message}`));
     }
     if (warnings.length > 0) {
-      console.log(`\nWarning: ${warnings.length} WARNING(S):`);
+      printWarning(`${warnings.length} WARNING(S):`);
       warnings.forEach(w => console.log(`   - ${w.message}`));
     }
   }
@@ -323,7 +324,7 @@ Options:
   }
 
   if (!options.explanationFile || !options.earlFile) {
-    console.error('Error: --explanation and --earl are required');
+    printError('--explanation and --earl are required');
     process.exit(1);
   }
 

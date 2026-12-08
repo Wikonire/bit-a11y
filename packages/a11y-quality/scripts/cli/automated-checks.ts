@@ -8,6 +8,7 @@ import { execSync } from 'child_process';
 import { randomUUID } from 'crypto';
 import type { TestRun, ToolResult, TestMode } from '../../src/types.js';
 import { recordEARLReport, createAssertionsFromToolResults } from './record-earl.js';
+import { printOkay, printError } from './accessible-output.js';
 
 export interface RunChecksOptions {
   url: string;
@@ -296,7 +297,7 @@ export async function runChecksCore(
   };
 
   const filepath = await recordEARLReport({ run, outputDir });
-  console.log(`Okay: EARL report written: ${filepath}`);
+  printOkay(`EARL report written: ${filepath}`);
 
   const violations = allToolResults.filter(r => r.outcome === 'failed').length;
   const passed = allToolResults.filter(r => r.outcome === 'passed').length;
@@ -306,7 +307,7 @@ export async function runChecksCore(
   console.log(`Result: ${violations} violations, ${passed} passed, ${cantTell} unclear`);
 
   if (failOnViolations && violations > 0) {
-    console.error(`Error: Fail-on-violations active and ${violations} violations found`);
+    printError(`Fail-on-violations active and ${violations} violations found`);
     process.exit(1);
   }
 

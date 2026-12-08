@@ -9,6 +9,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import type { CoverageMatrix, CoverageEntry, WCAGCriterion, TestCoverageType, EARLReport, EARLAssertion, ScreenreaderConfig } from '../../src/types.js';
 import { WCAG_22_AA_BASELINE } from '../../src/wcag-criteria.js';
+import { printOkay } from './accessible-output.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -205,7 +206,7 @@ Options:
   const matrix = generateCoverageMatrix(reports, criteria);
   const files = writeCoverageOutputs(matrix, outputDir);
 
-  console.log('\nOkay: Coverage matrix generated:');
+  printOkay('Coverage matrix generated:');
   files.forEach(f => console.log(`   ${f}`));
 
   console.log('\nSummary:');

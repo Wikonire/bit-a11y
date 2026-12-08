@@ -11,6 +11,7 @@ import {
   diffReports,
   writeDiffOutput,
 } from '../../skills/recording-a11y-results/src/core/diff.js';
+import { printOkay, printWarning } from './accessible-output.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
@@ -57,7 +58,7 @@ Options:
   const diff = diffReports(report1, report2);
   const filepath = writeDiffOutput(diff, outputDir);
 
-  console.log(`\nOkay: Diff written to: ${filepath}`);
+  printOkay(`Diff written to: ${filepath}`);
   console.log(`\nSummary:`);
   console.log(`   Total assertions: ${diff.summary.totalBefore} to ${diff.summary.totalAfter}`);
   console.log(`   Passed: ${diff.summary.passedBefore} to ${diff.summary.passedAfter}`);
@@ -71,7 +72,7 @@ Options:
   console.log(`Changed: ${diff.changed.length}`);
 
   if (diff.regressions.length > 0) {
-    console.log(`\nWarning: REGRESSIONS DETECTED:`);
+    printWarning('Regressions detected:');
     for (const r of diff.regressions.slice(0, 5)) {
       const criterion = r.test.wcagCriterion || r.test.actRule;
       const selector = r.result.pointer || 'document';

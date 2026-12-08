@@ -9,6 +9,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import type { SuppressionEntry} from '../../src/types.js';
 import { randomUUID } from '../../src/types.js';
+import { printError, printOkay, printWarning } from './accessible-output.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -166,7 +167,7 @@ Options:
   switch (command) {
     case 'add': {
       if (!options.ruleid || !options.tool || !options.selector || !options.justification || !options.owner) {
-        console.error('Error: Missing required options for add: --rule-id, --tool, --selector, --justification, --owner');
+        printError('Missing required options for add: --rule-id, --tool, --selector, --justification, --owner');
         process.exit(1);
       }
       const entry = addSuppression({
@@ -177,7 +178,7 @@ Options:
         responsiblePerson: String(options.owner),
         expiresInDays: options.expires ? parseInt(String(options.expires), 10) : 90
       });
-      console.log('Okay: Suppression added:');
+      printOkay('Suppression added:');
       console.log(`   ID: ${entry.id}`);
       console.log(`   Rule: ${entry.ruleId} (${entry.tool})`);
       console.log(`   Selector: ${entry.selector}`);
@@ -188,7 +189,7 @@ Options:
     case 'list': {
       const entries = listSuppressions(Boolean(options.includeexpired));
       if (entries.length === 0) {
-        console.log('No active suppressions');
+        printOkay('No active suppressions');
         return;
       }
       console.log(`\nActive Suppressions (${entries.length}):\n`);
@@ -207,33 +208,33 @@ Options:
     case 'check-expired': {
       const { expired, expiringSoon } = checkExpired();
       if (expired.length > 0) {
-        console.log(`Error: ${expired.length} expired suppression(s):`);
+        printError(`${expired.length} expired suppression(s):`);
         for (const e of expired) {
           console.log(`   - ${e.id.slice(0, 8)}... ${e.ruleId} (${e.tool}) - expired ${e.expiresAt}`);
         }
       }
       if (expiringSoon.length > 0) {
-        console.log(`Warning: ${expiringSoon.length} expiring within 14 days:`);
+        printWarning(`${expiringSoon.length} expiring within 14 days:`);
         for (const e of expiringSoon) {
           console.log(`   - ${e.id.slice(0, 8)}... ${e.ruleId} (${e.tool}) - expires ${e.expiresAt}`);
         }
       }
       if (expired.length === 0 && expiringSoon.length === 0) {
-        console.log('Okay: No expired or soon-to-expire suppressions');
+        printOkay('No expired or soon-to-expire suppressions');
       }
       break;
     }
 
     case 'revoke': {
       if (!options.id) {
-        console.error('Error: --id required for revoke');
+        printError('--id required for revoke');
         process.exit(1);
       }
       const ok = revokeSuppression(String(options.id));
       if (ok) {
-        console.log(`Okay: Suppression ${String(options.id)} revoked`);
+        printOkay(`Suppression ${String(options.id)} revoked`);
       } else {
-        console.error(`Error: Suppression ${String(options.id)} not found`);
+        printError(`Suppression ${String(options.id)} not found`);
         process.exit(1);
       }
       break;
@@ -242,12 +243,12 @@ Options:
     case 'export-csv': {
       const path = args[1] || join(PROJECT_ROOT, 'suppression-register', `suppressions-${new Date().toISOString().split('T')[0]}.csv`);
       exportToCsv(path);
-      console.log(`Okay: Exported to ${path}`);
+      printOkay(`Exported to ${path}`);
       break;
     }
 
     default:
-      console.error(`Unknown command: ${command}`);
+      printError(`Unknown command: ${command}`);
       process.exit(1);
   }
 }

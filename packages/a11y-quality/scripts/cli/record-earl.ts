@@ -18,6 +18,7 @@ import type {
   TestRun,
 } from '../../src/types.js';
 import { randomUUID } from 'crypto';
+import { printError, printOkay } from './accessible-output.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -265,7 +266,7 @@ async function main() {
   if (command === 'validate') {
     const filepath = args[1];
     if (!filepath) {
-      console.error('Usage: tsx record-earl.ts validate <filepath>');
+      printError('Usage: tsx record-earl.ts validate <filepath>');
       process.exit(1);
     }
 
@@ -274,12 +275,12 @@ async function main() {
     const validation = validateEARLReport(report);
 
     if (validation.valid) {
-      console.log('Okay: EARL report is valid');
+      printOkay('EARL report is valid');
       console.log(`Assertions: ${report.assertions.length}`);
       console.log(`Created: ${report.generatedAt}`);
       console.log(`Tool versions: ${Object.entries(report.toolVersions).map(([k, v]) => `${k}@${v}`).join(', ')}`);
     } else {
-      console.error('Error: EARL report validation failed:');
+      printError('EARL report validation failed:');
       validation.errors.forEach(e => console.error(`  - ${e}`));
       process.exit(1);
     }
@@ -311,7 +312,7 @@ async function main() {
     sampleRun.assertions = createAssertionsFromToolResults(results, sampleRun);
 
     const filepath = await recordEARLReport({ run: sampleRun, filename: 'sample-earl.json' });
-    console.log(`Okay: Sample EARL report created: ${filepath}`);
+    printOkay(`Sample EARL report created: ${filepath}`);
     return;
   }
 

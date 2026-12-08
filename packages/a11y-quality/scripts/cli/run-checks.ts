@@ -6,7 +6,7 @@
 
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { formatSummary } from '@bit-a11y/accessible-cli-output';
+import { printError, printSummary, type SummaryInfo } from './accessible-output.js';
 import type { RunChecksOptions} from './automated-checks.js';
 import { runChecksCore, automatedChecksCore } from './automated-checks.js';
 
@@ -64,7 +64,7 @@ Options:
   }
 
   if (!options.url) {
-    console.error('Error: --url is required');
+    printError('--url is required');
     process.exit(1);
   }
 
@@ -76,7 +76,7 @@ Options:
   const passed = run.assertions.filter(a => a.outcome === 'passed').length;
   const cantTell = run.assertions.filter(a => a.outcome === 'cantTell').length;
 
-  const summaryLine = formatSummary({
+  const summary: SummaryInfo = {
     total: violations + passed + cantTell,
     critical: violations,
     high: 0,
@@ -84,9 +84,8 @@ Options:
     low: 0,
     info: 0,
     reportPath: ''
-  });
-  console.log('');
-  console.log(summaryLine.lines[0]);
+  };
+  printSummary(summary);
 }
 
 // Only run main when executed directly (not imported)
