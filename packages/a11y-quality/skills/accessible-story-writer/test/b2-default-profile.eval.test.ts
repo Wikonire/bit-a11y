@@ -2,8 +2,8 @@
  * Eval: accessible-story-writer (K-08)
  *
  * K-08 requirements:
- * - Default profile is ech0059-v3 (not wcag 2.2 AA / '2.2 AA').
- * - Personas are 10 Bedarfsgruppen (bedarfsorientiert), not 6 disability personas.
+ * - Default profile is wcag22-aa (WCAG 2.2 AA covers 2.1 AA + 6 new criteria).
+ * - Personas are 10 demand groups (need-based), not 6 disability personas.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -14,7 +14,7 @@ import { DEFAULT_PERSONAS, DEFAULT_WCAG_LEVEL } from '../src/types.js';
 
 const story = '# Story: Contact Form\n**As a** user\n**I want** to submit a form\n**So that** it is processed\n\n## Acceptance Criteria\n- Submit button sends data';
 
-const BEDARFSGRUPPEN = [
+const DEMAND_GROUPS = [
   'screen_reader_navigation',
   'keyboard_navigation',
   'zoom_reflow',
@@ -27,35 +27,35 @@ const BEDARFSGRUPPEN = [
   'color_independent',
 ] as const;
 
-describe('K-08: default profile ech0059-v3 and 10 Bedarfsgruppen', () => {
-  it('extendStory with minimal input defaults to ech0059-v3 and all 10 groups', async () => {
+describe('K-08: default profile wcag22-aa and 10 demand groups', () => {
+  it('extendStory with minimal input defaults to wcag22-aa and all 10 groups', async () => {
     const result = await extendStory({ story });
-    expect(result.story.wcagLevel).toBe('ech0059-v3');
-    expect(result.story.personas).toEqual([...BEDARFSGRUPPEN]);
+    expect(result.story.wcagLevel).toBe('wcag22-aa');
+    expect(result.story.personas).toEqual([...DEMAND_GROUPS]);
     expect(result.story.personas).toHaveLength(10);
   });
 
-  it('constants: DEFAULT_WCAG_LEVEL is ech0059-v3, DEFAULT_PERSONAS has 10 groups', () => {
-    expect(DEFAULT_WCAG_LEVEL).toBe('ech0059-v3');
+  it('constants: DEFAULT_WCAG_LEVEL is wcag22-aa, DEFAULT_PERSONAS has 10 groups', () => {
+    expect(DEFAULT_WCAG_LEVEL).toBe('wcag22-aa');
     expect(DEFAULT_PERSONAS).toHaveLength(10);
-    expect(DEFAULT_PERSONAS).toEqual([...BEDARFSGRUPPEN]);
+    expect(DEFAULT_PERSONAS).toEqual([...DEMAND_GROUPS]);
   });
 
-  it('every Bedarfsgruppe maps to at least one WCAG criterion', () => {
-    for (const group of BEDARFSGRUPPEN) {
+  it('every demand group maps to at least one WCAG criterion', () => {
+    for (const group of DEMAND_GROUPS) {
       expect(getPersonaCriteria([group]).length).toBeGreaterThan(0);
     }
     expect(getPersonaCriteria(['not-a-group'])).toEqual([]);
   });
 
-  it('skill definition exposes the 10 groups and ech0059-v3 default', () => {
+  it('skill definition exposes the 10 groups and wcag22-aa default', () => {
     const extendTool = skillDefinition.tools.find((t) => t.name === 'extend_story');
     const personasSchema = (extendTool?.inputSchema.properties.personas as { items: { enum: string[] } });
     const wcagLevelSchema = (extendTool?.inputSchema.properties.wcagLevel as { enum: string[]; default: string });
 
-    expect(personasSchema.items.enum).toEqual([...BEDARFSGRUPPEN]);
+    expect(personasSchema.items.enum).toEqual([...DEMAND_GROUPS]);
     expect(wcagLevelSchema.enum).toEqual(['ech0059-v3', 'wcag22-aa']);
-    expect(wcagLevelSchema.default).toBe('ech0059-v3');
+    expect(wcagLevelSchema.default).toBe('wcag22-aa');
   });
 
   it('legacy disability personas are not exposed anymore', () => {

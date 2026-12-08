@@ -33,8 +33,8 @@ export const DEFAULT_PERSONAS: Persona[] = [
 
 export type WCAGLevel = 'ech0059-v3' | 'wcag22-aa';
 
-/** Default profile (K-08): eCH-0059 V3, rechtlich massgebend für Bund. */
-export const DEFAULT_WCAG_LEVEL: WCAGLevel = 'ech0059-v3';
+/** Default profile: WCAG 2.2 AA (covers WCAG 2.1 AA + 6 new criteria). */
+export const DEFAULT_WCAG_LEVEL: WCAGLevel = 'wcag22-aa';
 export type Severity = 'critical' | 'high' | 'medium' | 'low';
 export type ValidationStatus = 'pass' | 'fail' | 'partial';
 export type DoDStatus = 'pass' | 'fail' | 'partial';
