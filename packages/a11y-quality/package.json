@@ -44,6 +44,7 @@
     "@bit-a11y/checking-screen-reader-support": "file:skills/checking-screen-reader-support",
     "@bit-a11y/explaining-a11y-results": "file:skills/explaining-a11y-results",
     "@bit-a11y/fetching-wcag-source": "file:skills/fetching-wcag-source",
+    "@bit-a11y/generating-a11y-tests": "file:skills/generating-a11y-tests",
     "@bit-a11y/recording-a11y-results": "file:skills/recording-a11y-results",
     "@bit-a11y/validating-a11y-output": "file:skills/validating-a11y-output",
     "@bit-a11y/writing-a11y-tests": "file:skills/writing-a11y-tests",

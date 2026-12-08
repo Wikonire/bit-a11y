@@ -7,7 +7,22 @@ export { extendStory } from './extend.js';
 export { reviewStory } from './review.js';
 export { fixStory } from './fix.js';
 export { validateStory, generateEvidenceFromTestResults } from './validate.js';
-export { WCAG_CRITERIA, WCAG_TIER_COVERAGE, WCAG_SEVERITY, getTierCoverage, getSeverity, getCriterion, getAllCriteria, filterByLevel, filterByPrinciple } from './wcag-mapping.js';
+export { 
+  WCAG_CRITERIA, 
+  WCAG_TIER_COVERAGE, 
+  WCAG_SEVERITY, 
+  getTierCoverage, 
+  getSeverity, 
+  getCriterion, 
+  getAllCriteria, 
+  filterByLevel, 
+  filterByPrinciple,
+  getCriteriaByProfile,
+  WCAG_22_AA_BASELINE,
+  ECH0059_V3_BASELINE,
+  WCAG_22_AA_CRITERIA,
+  WCAG_22_ACTIVE_CRITERIA
+} from '@bit-a11y/a11y-quality-shared';
 export { OBLIQUE_PATTERNS, getPattern, getPatternsForCriteria, getAllPatterns } from './oblique-patterns.js';
 
 // Types

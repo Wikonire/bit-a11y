@@ -4,7 +4,7 @@
  */
 
 import type { StoryInput, FixResult, DiffItem, Justification, TierCoverage, MissingAC, WeakAC, AcceptanceCriterion } from './types.js';
-import { getCriterion, getTierCoverage } from './wcag-mapping.js';
+import { getCriterion, getTierCoverage } from '@bit-a11y/a11y-quality-shared';
 import { reviewStory } from './review.js';
 
 export async function fixStory(input: StoryInput): Promise<FixResult> {

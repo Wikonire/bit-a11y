@@ -4,8 +4,7 @@
  */
 
 import type { StoryInput, ReviewResult, ReviewItem, MissingAC, WeakAC, TierGap, TierCoverage, AcceptanceCriterion } from './types.js';
-import { getPersonaCriteria } from './wcag-mapping.js';
-import { DEFAULT_PERSONAS } from './types.js';
+import { getPersonaCriteria, DEFAULT_PERSONAS } from './types.js';
 import { AC_DEFINITIONS } from './extend.js';
 
 export async function reviewStory(input: StoryInput): Promise<ReviewResult> {

@@ -1,0 +1,263 @@
+{
+  "version": "1.0",
+  "generated": "2026-12-08",
+  "description": "Generic component type taxonomy for accessibility test generation. Framework-agnostic. Maps to WCAG baseline criteria via shared component-baseline.json.",
+  "componentTypes": {
+    "interactive": {
+      "button": {
+        "description": "Trigger an action or event",
+        "roles": ["button"],
+        "keyboard": ["Enter", "Space"],
+        "examples": ["submit", "cancel", "toggle", "menu-trigger"]
+      },
+      "link": {
+        "description": "Navigate to a resource",
+        "roles": ["link"],
+        "keyboard": ["Enter"],
+        "examples": ["anchor", "router-link", "breadcrumbs-item"]
+      },
+      "checkbox": {
+        "description": "Binary on/off selection",
+        "roles": ["checkbox"],
+        "keyboard": ["Space"],
+        "states": ["checked", "unchecked", "mixed"]
+      },
+      "radio": {
+        "description": "Single selection from group",
+        "roles": ["radio"],
+        "keyboard": ["Arrow keys"],
+        "states": ["checked", "unchecked"]
+      },
+      "switch": {
+        "description": "Binary toggle with immediate effect",
+        "roles": ["switch"],
+        "keyboard": ["Space", "Enter"],
+        "states": ["checked", "unchecked"]
+      },
+      "menuitem": {
+        "description": "Action within a menu",
+        "roles": ["menuitem", "menuitemcheckbox", "menuitemradio"],
+        "keyboard": ["Enter", "Space", "Arrow keys"]
+      },
+      "tab": {
+        "description": "Tab control in tablist",
+        "roles": ["tab"],
+        "keyboard": ["Arrow keys", "Home", "End"],
+        "states": ["selected", "unselected"]
+      },
+      "treeitem": {
+        "description": "Item in a tree view",
+        "roles": ["treeitem"],
+        "keyboard": ["Arrow keys", "Home", "End", "Enter", "Space"],
+        "states": ["expanded", "collapsed", "selected"]
+      },
+      "gridcell": {
+        "description": "Cell in a grid/treegrid",
+        "roles": ["gridcell", "columnheader", "rowheader"],
+        "keyboard": ["Arrow keys", "Enter", "F2"],
+        "states": ["selected", "editable"]
+      },
+      "slider": {
+        "description": "Value selector with range",
+        "roles": ["slider"],
+        "keyboard": ["Arrow keys", "Home", "End", "PageUp", "PageDown"]
+      },
+      "spinbutton": {
+        "description": "Incremental value input",
+        "roles": ["spinbutton"],
+        "keyboard": ["ArrowUp", "ArrowDown", "Home", "End"]
+      }
+    },
+    "composite": {
+      "dialog": {
+        "description": "Modal or non-modal dialog window",
+        "roles": ["dialog", "alertdialog"],
+        "children": ["heading", "button", "content"],
+        "keyboard": ["Escape", "Tab", "Shift+Tab"]
+      },
+      "menu": {
+        "description": "List of actions",
+        "roles": ["menu", "menubar"],
+        "children": ["menuitem", "separator"],
+        "keyboard": ["Arrow keys", "Escape", "Enter", "Space", "Home", "End"]
+      },
+      "tablist": {
+        "description": "Container for tab panels",
+        "roles": ["tablist"],
+        "children": ["tab", "tabpanel"],
+        "keyboard": ["Arrow keys", "Home", "End", "Tab"]
+      },
+      "tree": {
+        "description": "Hierarchical navigation",
+        "roles": ["tree"],
+        "children": ["treeitem"],
+        "keyboard": ["Arrow keys", "Home", "End", "Enter", "Space", "*"]
+      },
+      "grid": {
+        "description": "Interactive tabular data",
+        "roles": ["grid", "treegrid"],
+        "children": ["row", "gridcell", "columnheader", "rowheader"],
+        "keyboard": ["Arrow keys", "Tab", "Enter", "F2", "Home", "End"]
+      },
+      "combobox": {
+        "description": "Input with popup listbox",
+        "roles": ["combobox"],
+        "children": ["textbox", "listbox", "option"],
+        "keyboard": ["Arrow keys", "Enter", "Escape", "Alt+ArrowDown"]
+      },
+      "listbox": {
+        "description": "Selectable options list",
+        "roles": ["listbox"],
+        "children": ["option"],
+        "keyboard": ["Arrow keys", "Home", "End", "Enter", "Space", "Type-ahead"]
+      },
+      "toolbar": {
+        "description": "Group of compact controls",
+        "roles": ["toolbar"],
+        "children": ["button", "separator", "menuitem"],
+        "keyboard": ["Arrow keys", "Tab", "Home", "End"]
+      }
+    },
+    "form": {
+      "textbox": {
+        "description": "Free-form text input",
+        "roles": ["textbox", "searchbox"],
+        "types": ["text", "email", "password", "search", "url", "tel"],
+        "keyboard": ["All printable", "Arrow keys", "Home", "End"]
+      },
+      "textarea": {
+        "description": "Multi-line text input",
+        "roles": ["textbox"],
+        "keyboard": ["All printable", "Arrow keys", "Home", "End", "Tab"]
+      },
+      "select": {
+        "description": "Native dropdown selection",
+        "roles": ["listbox", "combobox"],
+        "keyboard": ["Arrow keys", "Enter", "Escape", "Space", "Type-ahead"]
+      },
+      "file": {
+        "description": "File upload input",
+        "roles": ["button"],
+        "keyboard": ["Enter", "Space"]
+      },
+      "color": {
+        "description": "Color picker input",
+        "roles": ["button", "slider"],
+        "keyboard": ["Arrow keys", "Enter", "Space"]
+      },
+      "date": {
+        "description": "Date/time picker",
+        "roles": ["textbox", "grid"],
+        "keyboard": ["Arrow keys", "Enter", "Escape", "Tab"]
+      }
+    },
+    "structure": {
+      "heading": {
+        "description": "Section heading",
+        "roles": ["heading"],
+        "levels": [1, 2, 3, 4, 5, 6]
+      },
+      "list": {
+        "description": "List container",
+        "roles": ["list", "directory"],
+        "children": ["listitem"]
+      },
+      "listitem": {
+        "description": "List item",
+        "roles": ["listitem"]
+      },
+      "table": {
+        "description": "Data table",
+        "roles": ["table"],
+        "children": ["row", "cell", "columnheader", "rowheader", "caption"]
+      },
+      "figure": {
+        "description": "Figure with caption",
+        "roles": ["figure"],
+        "children": ["img", "figcaption"]
+      },
+      "img": {
+        "description": "Image or graphic",
+        "roles": ["img", "graphics-document", "graphics-symbol"]
+      },
+      "separator": {
+        "description": "Visual separator",
+        "roles": ["separator"]
+      },
+      "region": {
+        "description": "Labeled content region",
+        "roles": ["region"],
+        "landmarks": ["main", "navigation", "complementary", "banner", "contentinfo", "search", "form"]
+      }
+    },
+    "feedback": {
+      "alert": {
+        "description": "Important time-sensitive message",
+        "roles": ["alert"],
+        "live": "assertive"
+      },
+      "status": {
+        "description": "Advisory information",
+        "roles": ["status"],
+        "live": "polite"
+      },
+      "toast": {
+        "description": "Transient notification",
+        "roles": ["status", "alert"],
+        "live": "polite"
+      },
+      "progressbar": {
+        "description": "Progress indicator",
+        "roles": ["progressbar"],
+        "attributes": ["aria-valuemin", "aria-valuemax", "aria-valuenow"]
+      },
+      "timer": {
+        "description": "Time counter",
+        "roles": ["timer"],
+        "live": "off"
+      }
+    },
+    "navigation": {
+      "breadcrumb": {
+        "description": "Hierarchical navigation trail",
+        "roles": ["navigation"],
+        "children": ["link", "separator"]
+      },
+      "pagination": {
+        "description": "Page navigation controls",
+        "roles": ["navigation"],
+        "children": ["link", "button"]
+      },
+      "navigation": {
+        "description": "Primary navigation",
+        "roles": ["navigation"],
+        "children": ["link", "button", "menu"]
+      },
+      "skip-link": {
+        "description": "Skip to main content",
+        "roles": ["link"],
+        "keyboard": ["Enter"]
+      }
+    },
+    "other": {
+      "tooltip": {
+        "description": "Contextual help on hover/focus",
+        "roles": ["tooltip"],
+        "trigger": ["hover", "focus"]
+      },
+      "banner": {
+        "description": "Page header landmark",
+        "roles": ["banner"]
+      },
+      "contentinfo": {
+        "description": "Page footer landmark",
+        "roles": ["contentinfo"]
+      },
+      "search": {
+        "description": "Search landmark",
+        "roles": ["search"],
+        "children": ["textbox", "button"]
+      }
+    }
+  }
+}

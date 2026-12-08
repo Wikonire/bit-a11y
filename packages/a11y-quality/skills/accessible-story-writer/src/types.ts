@@ -31,6 +31,27 @@ export const DEFAULT_PERSONAS: Persona[] = [
   'color_independent',
 ];
 
+/**
+ * Demand groups -> WCAG criteria.
+ * Need-based, not disability-based (SKILL_CAPABILITY_CARDS.md, B2 rule).
+ * Project decision; not a standard. Unknown groups return no criteria.
+ */
+export function getPersonaCriteria(personas: Persona[]): string[] {
+  const personaMap: Record<Persona, string[]> = {
+    screen_reader_navigation: ['1.1.1', '1.3.1', '2.4.1', '2.4.3', '2.4.4', '2.4.6', '3.3.1', '3.3.2', '4.1.2', '4.1.3'],
+    keyboard_navigation: ['2.1.1', '2.1.2', '2.4.1', '2.4.3', '2.4.7', '2.4.11', '2.5.1', '2.5.8'],
+    zoom_reflow: ['1.4.4', '1.4.10', '1.4.12', '2.4.3', '2.4.7'],
+    high_contrast: ['1.4.3', '1.4.11'],
+    reduced_motion: ['2.2.2', '2.3.3'],
+    voice_control: ['2.1.1', '2.5.1', '2.5.3', '4.1.2'],
+    switch_control: ['2.1.1', '2.1.2', '2.1.4', '2.4.3', '2.5.1'],
+    cognitive_load: ['3.2.1', '3.2.2', '3.3.1', '3.3.2', '3.3.3', '3.3.4'],
+    captions_transcripts: ['1.2.1', '1.2.2', '1.2.4', '1.2.5'],
+    color_independent: ['1.4.1'],
+  };
+  return personas.flatMap(p => personaMap[p] ?? []);
+}
+
 export type WCAGLevel = 'ech0059-v3' | 'wcag22-aa';
 
 /** Default profile: WCAG 2.2 AA (covers WCAG 2.1 AA + 6 new criteria). */

@@ -1,0 +1,242 @@
+{
+  "version": "1.0",
+  "generated": "2026-12-08",
+  "sources": [
+    "axe-core rule tags (wcag2a, wcag2aa, wcag21aa, wcag22aa)",
+    "ADA Compliance Pros component matrix",
+    "Pegasus Design System component specs",
+    "WAI-ARIA Authoring Practices patterns",
+    "Oblique component inventory"
+  ],
+  "description": "Baseline WCAG criteria per component type. These apply to ALL instances of the component type regardless of context. Context-dependent criteria are handled in context-rules.ts.",
+  "componentBaseline": {
+    "button": {
+      "criteria": ["2.1.1", "4.1.2", "2.4.7", "2.5.8"],
+      "description": "All buttons: keyboard accessible, accessible name, visible focus, target size"
+    },
+    "link": {
+      "criteria": ["2.1.1", "4.1.2", "2.4.4", "2.4.7", "2.5.8"],
+      "description": "All links: keyboard accessible, accessible name, link purpose, visible focus, target size"
+    },
+    "input": {
+      "criteria": ["1.3.1", "3.3.2", "2.1.1", "2.4.3", "2.4.7", "2.5.3", "2.5.8"],
+      "description": "All text inputs: label, instructions, keyboard, focus order, visible focus, label in name, target size"
+    },
+    "textarea": {
+      "criteria": ["1.3.1", "3.3.2", "2.1.1", "2.4.3", "2.4.7", "2.5.3", "2.5.8"],
+      "description": "All textareas: label, instructions, keyboard, focus order, visible focus, label in name, target size"
+    },
+    "select": {
+      "criteria": ["1.3.1", "3.3.2", "2.1.1", "2.4.3", "2.4.7", "2.5.3", "2.5.8"],
+      "description": "All select dropdowns: label, instructions, keyboard, focus order, visible focus, label in name, target size"
+    },
+    "checkbox": {
+      "criteria": ["1.3.1", "3.3.2", "2.1.1", "2.4.3", "2.4.7", "2.5.8"],
+      "description": "All checkboxes: label, instructions, keyboard, focus order, visible focus, target size"
+    },
+    "radio": {
+      "criteria": ["1.3.1", "3.3.2", "2.1.1", "2.4.3", "2.4.7", "2.5.8"],
+      "description": "All radio buttons: label, instructions, keyboard, focus order, visible focus, target size"
+    },
+    "switch": {
+      "criteria": ["1.3.1", "3.3.2", "2.1.1", "2.4.3", "2.4.7", "2.5.8", "4.1.2"],
+      "description": "All switches: label, instructions, keyboard, focus order, visible focus, target size, name/role/value"
+    },
+    "slider": {
+      "criteria": ["1.3.1", "3.3.2", "2.1.1", "2.4.3", "2.4.7", "2.5.1", "2.5.8"],
+      "description": "All sliders: label, instructions, keyboard, focus order, visible focus, pointer gestures alt, target size"
+    },
+    "dialog": {
+      "criteria": ["2.1.1", "2.1.2", "2.4.3", "4.1.2", "2.4.7", "2.5.8"],
+      "description": "All dialogs: keyboard, no trap, focus order, name/role/value, visible focus, target size"
+    },
+    "alertdialog": {
+      "criteria": ["2.1.1", "2.1.2", "2.4.3", "4.1.2", "2.4.7", "2.5.8", "4.1.3"],
+      "description": "All alert dialogs: dialog criteria + status messages"
+    },
+    "menu": {
+      "criteria": ["2.1.1", "2.4.3", "2.4.7", "2.5.8", "4.1.2"],
+      "description": "All menus: keyboard, arrow keys, visible focus, target size, name/role/value"
+    },
+    "menubar": {
+      "criteria": ["2.1.1", "2.4.3", "2.4.7", "2.5.8", "4.1.2"],
+      "description": "All menubars: keyboard, arrow keys, visible focus, target size, name/role/value"
+    },
+    "tab": {
+      "criteria": ["2.1.1", "2.4.3", "1.3.1", "2.4.7", "2.5.8", "4.1.2"],
+      "description": "All tabs: keyboard, arrow keys, info/relationships, visible focus, target size, name/role/value"
+    },
+    "tablist": {
+      "criteria": ["2.1.1", "2.4.3", "1.3.1", "2.4.7", "4.1.2"],
+      "description": "All tab lists: keyboard, arrow keys, info/relationships, visible focus, name/role/value"
+    },
+    "tabpanel": {
+      "criteria": ["1.3.1", "2.4.3"],
+      "description": "All tab panels: info/relationships, focus order"
+    },
+    "tree": {
+      "criteria": ["2.1.1", "2.4.3", "1.3.1", "2.4.7", "2.5.8", "4.1.2"],
+      "description": "All trees: keyboard, arrow keys, info/relationships, visible focus, target size, name/role/value"
+    },
+    "treegrid": {
+      "criteria": ["2.1.1", "2.4.3", "1.3.1", "2.4.7", "2.5.8", "4.1.2"],
+      "description": "All treegrids: keyboard, arrow keys, info/relationships, visible focus, target size, name/role/value"
+    },
+    "grid": {
+      "criteria": ["2.1.1", "2.4.3", "1.3.1", "2.4.7", "4.1.2"],
+      "description": "All grids: keyboard, arrow keys, info/relationships, visible focus, name/role/value"
+    },
+    "listbox": {
+      "criteria": ["2.1.1", "2.4.3", "1.3.1", "2.4.7", "2.5.8", "4.1.2"],
+      "description": "All listboxes: keyboard, arrow keys, info/relationships, visible focus, target size, name/role/value"
+    },
+    "combobox": {
+      "criteria": ["2.1.1", "1.3.1", "3.3.2", "2.4.3", "2.4.7", "2.5.8", "4.1.2"],
+      "description": "All comboboxes: keyboard, label, instructions, focus order, visible focus, target size, name/role/value"
+    },
+    "autocomplete": {
+      "criteria": ["2.1.1", "1.3.1", "3.3.2", "2.4.3", "2.4.7", "2.5.8", "4.1.2"],
+      "description": "All autocomplete: keyboard, label, instructions, focus order, visible focus, target size, name/role/value"
+    },
+    "list": {
+      "criteria": ["1.3.1"],
+      "description": "All lists: semantic structure"
+    },
+    "listitem": {
+      "criteria": ["1.3.1"],
+      "description": "All list items: semantic structure"
+    },
+    "table": {
+      "criteria": ["1.3.1", "1.4.10"],
+      "description": "All data tables: headers, reflow"
+    },
+    "row": {
+      "criteria": ["1.3.1"],
+      "description": "All table rows: structure"
+    },
+    "cell": {
+      "criteria": ["1.3.1"],
+      "description": "All table cells: structure"
+    },
+    "columnheader": {
+      "criteria": ["1.3.1"],
+      "description": "All column headers: structure"
+    },
+    "rowheader": {
+      "criteria": ["1.3.1"],
+      "description": "All row headers: structure"
+    },
+    "gridcell": {
+      "criteria": ["1.3.1", "4.1.2"],
+      "description": "All grid cells: structure, name/role/value"
+    },
+    "toolbar": {
+      "criteria": ["2.1.1", "2.4.3", "4.1.2"],
+      "description": "All toolbars: keyboard, focus order, name/role/value"
+    },
+    "tooltip": {
+      "criteria": ["1.4.13", "2.4.7", "4.1.2"],
+      "description": "All tooltips: hover/focus content, visible focus, name/role/value"
+    },
+    "alert": {
+      "criteria": ["4.1.3", "3.3.1", "2.4.7"],
+      "description": "All alerts: status messages, error identification, visible focus"
+    },
+    "status": {
+      "criteria": ["4.1.3", "2.4.7"],
+      "description": "All status regions: status messages, visible focus"
+    },
+    "log": {
+      "criteria": ["4.1.3"],
+      "description": "All logs: status messages"
+    },
+    "marquee": {
+      "criteria": ["4.1.3", "2.2.2"],
+      "description": "All marquees: status messages, pause/stop/hide"
+    },
+    "timer": {
+      "criteria": ["4.1.3", "2.2.1"],
+      "description": "All timers: status messages, timing adjustable"
+    },
+    "progressbar": {
+      "criteria": ["1.3.1", "4.1.2", "4.1.3"],
+      "description": "All progress bars: info/relationships, name/role/value, status messages"
+    },
+    "scrollbar": {
+      "criteria": ["2.1.1", "4.1.2"],
+      "description": "All scrollbars: keyboard, name/role/value"
+    },
+    "slider": {
+      "criteria": ["1.3.1", "3.3.2", "2.1.1", "2.4.3", "2.4.7", "2.5.1", "2.5.8"],
+      "description": "All sliders: label, instructions, keyboard, focus order, visible focus, pointer gestures alt, target size"
+    },
+    "spinbutton": {
+      "criteria": ["1.3.1", "3.3.2", "2.1.1", "2.4.3", "2.4.7", "2.5.8", "4.1.2"],
+      "description": "All spinbuttons: label, instructions, keyboard, focus order, visible focus, target size, name/role/value"
+    },
+    "separator": {
+      "criteria": ["1.3.1"],
+      "description": "All separators: structure"
+    },
+    "heading": {
+      "criteria": ["1.3.1", "2.4.6"],
+      "description": "All headings: structure, descriptive"
+    },
+    "img": {
+      "criteria": ["1.1.1"],
+      "description": "All images: alt text"
+    },
+    "figure": {
+      "criteria": ["1.1.1", "1.3.1"],
+      "description": "All figures: alt text, structure"
+    },
+    "navigation": {
+      "criteria": ["2.4.1", "2.4.3", "2.4.7", "1.3.1"],
+      "description": "All navigation: skip link, focus order, visible focus, structure"
+    },
+    "breadcrumb": {
+      "criteria": ["2.4.1", "2.4.3", "1.3.1", "2.4.7"],
+      "description": "All breadcrumbs: skip link, focus order, structure, visible focus"
+    },
+    "pagination": {
+      "criteria": ["2.1.1", "2.4.3", "2.4.7", "2.5.8", "4.1.2"],
+      "description": "All pagination: keyboard, focus order, visible focus, target size, name/role/value"
+    },
+    "form": {
+      "criteria": ["1.3.1", "3.3.1", "3.3.2", "2.1.1", "2.4.3"],
+      "description": "All forms: structure, errors, labels, keyboard, focus order"
+    },
+    "search": {
+      "criteria": ["1.3.1", "2.1.1", "2.4.7", "2.5.8"],
+      "description": "All search: structure, keyboard, visible focus, target size"
+    },
+    "region": {
+      "criteria": ["1.3.1"],
+      "description": "All regions: labeled"
+    },
+    "article": {
+      "criteria": ["1.3.1"],
+      "description": "All articles: structure"
+    },
+    "main": {
+      "criteria": ["2.4.1"],
+      "description": "Main landmark: skip target"
+    },
+    "banner": {
+      "criteria": ["1.3.1"],
+      "description": "Banner landmark: structure"
+    },
+    "contentinfo": {
+      "criteria": ["1.3.1"],
+      "description": "Footer landmark: structure"
+    },
+    "complementary": {
+      "criteria": ["1.3.1"],
+      "description": "Complementary landmark: structure"
+    },
+    "generic": {
+      "criteria": [],
+      "description": "Generic element: no baseline criteria (depends on usage)"
+    }
+  }
+}

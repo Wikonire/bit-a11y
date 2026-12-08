@@ -12,8 +12,8 @@ import type {
   DoDChecklist,
   TierCoverage,
 } from './types.js';
-import { getTierCoverage, getCriterion, getPersonaCriteria } from './wcag-mapping.js';
-import { DEFAULT_PERSONAS, DEFAULT_WCAG_LEVEL } from './types.js';
+import { getTierCoverage, getCriterion } from '@bit-a11y/a11y-quality-shared';
+import { getPersonaCriteria, DEFAULT_PERSONAS, DEFAULT_WCAG_LEVEL } from './types.js';
 
 interface ACDefinition {
   id: string;
