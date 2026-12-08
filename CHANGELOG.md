@@ -64,7 +64,7 @@
 
 ### Added — Skill 10: `accessible-story-writer` (`skills/accessible-story-writer/`)
 - **4 Modes**: extend, review, fix, validate
-- **6 Disability Personas**: screen_reader_user, keyboard_only_user, low_vision_user, cognitive_disability_user, motor_impairment_user, deaf_hoh_user
+- **10 Need-Based Personas**: screen_reader_navigation, keyboard_navigation, zoom_reflow, high_contrast, reduced_motion, voice_control, switch_control, cognitive_load, captions_transcripts, color_independent
 - **Three-Tier DoD Validation**: Checks story against Tier 1/2/3a/3b requirements
 - **Accessibility AC Generation**: WCAG-criterion-linked acceptance criteria
 - **MCP Tools**: extend_story, review_story, fix_story, validate_story, get_personas, get_tier_requirements

@@ -463,3 +463,37 @@ overly optimistic in several places (checkmarks without evidence).
 ---
 
 **Current focus**: K-06 to K-08, K-10 to K-12 **DONE** (2026-12-07, uncommitted, branch `k06-k12-corrections`). Suite: 223 tests green (previously 199). Pending: complete B11 `dataQuality` (a-d per `AGENT_STATE.md`), K-04b (B5 `generateFromCode` eval without `testbedarf.json`), then B6 and B12 (Phase 2).
+
+---
+
+## TODO — Custom Playwright Assertions for Tier 1
+
+Extend Tier 1 (axe + Playwright) with deterministic custom assertions that close gaps axe cannot test:
+
+### Visual/Style Assertions (Playwright)
+- [ ] Focus indicator: `toHaveCSS('outline-width', '3px')`, `toHaveCSS('outline-color', '#005ea5')`, `toHaveCSS('outline-style', 'solid')`
+- [ ] Focus visible contrast ≥ 3:1 against adjacent colors (custom check)
+- [ ] Focus not obscured (2.4.11): element not covered by sticky header/footer/modal at focus
+- [ ] Focus appearance (2.4.13 AAA): minimum 2px thick, 3:1 contrast, not outline-only
+- [ ] Reduced motion (2.2.2, 2.3.3): `emulateMedia({ reducedMotion: 'reduce' })` → `animation: none`, `transition: none`
+- [ ] Reflow (1.4.10): `page.setViewportSize({ width: 1280, height: 1024 })` → no horizontal scroll at 200% zoom (Playwright zoom via `page.evaluate(() => document.body.style.zoom = '2')` or CSS transform)
+- [ ] Text spacing (1.4.12): `line-height ≥ 1.5`, `letter-spacing ≥ 0.12em`, `word-spacing ≥ 0.16em`, `paragraph spacing ≥ 2em`
+
+### Interaction Assertions
+- [ ] Keyboard trap (2.1.2): Tab forward/backward cycles within modal, escapes on Escape
+- [ ] Skip link (2.4.1): first focusable element is skip link, `href="#main"`, visible on focus
+- [ ] Page title (2.4.2): unique, descriptive, updates on SPA navigation
+- [ ] Lang attribute (3.1.1): `<html lang="de">` present and correct
+- [ ] Consistent navigation (3.2.3): same relative order of nav items across pages
+- [ ] Consistent identification (3.2.4): same component → same accessible name
+
+### Implementation
+- Add to `skills/accessible-story-writer/src/wcag-mapping.ts` `WCAG_TIER_COVERAGE` (already updated for 1.4.10, 2.4.11)
+- Create `scripts/ci/custom-playwright-assertions.ts` as reusable module
+- Wire into CI schematic (`schematics/ci-cd/templates/`) as optional Tier 1 enhancement
+- Add eval test cases (seeded pages with known failures)
+
+### Priority
+- High: Focus indicator, reduced motion, reflow, skip link, page title, lang
+- Medium: Focus not obscured, text spacing, keyboard trap
+- Low: Consistent nav/ID (requires multi-page test)
