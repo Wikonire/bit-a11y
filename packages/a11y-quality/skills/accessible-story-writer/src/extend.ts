@@ -31,7 +31,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['1.3.1', '3.3.2'],
     severity: 'critical',
     rationale: 'Screenreader users need programmatic label association. Placeholder alone is insufficient per WCAG 3.3.2.',
-    obliqueComponent: 'ob-input'
+    obliqueComponent: 'ob-autocomplete, ob-file-upload, ob-nested-form, ob-date'
   },
   {
     id: 'AC-A11y-2',
@@ -39,7 +39,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['1.3.1', '3.3.2', '1.4.1'],
     severity: 'critical',
     rationale: 'Required state must be conveyed programmatically and visually without relying on color alone.',
-    obliqueComponent: 'ob-input'
+    obliqueComponent: 'ob-autocomplete, ob-file-upload, ob-nested-form, ob-date'
   },
   {
     id: 'AC-A11y-3',
@@ -47,7 +47,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['3.3.1', '4.1.3'],
     severity: 'critical',
     rationale: 'Dynamic errors must be announced without focus loss. Status messages require live region per WCAG 4.1.3.',
-    obliqueComponent: 'ob-alert'
+    obliqueComponent: 'ob-alert, ob-notification'
   },
   {
     id: 'AC-A11y-4',
@@ -55,7 +55,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['2.4.3', '2.4.7'],
     severity: 'high',
     rationale: 'Keyboard users must see focus. BIT/FOITT brand blue #005ea5 meets 3:1 contrast against white.',
-    obliqueComponent: 'ob-button, ob-input, ob-select, ob-master-layout'
+    obliqueComponent: 'ob-button, ob-autocomplete, ob-file-upload, ob-master-layout, ob-nav-tree, ob-service-navigation'
   },
   {
     id: 'AC-A11y-5',
@@ -63,7 +63,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['4.1.2'],
     severity: 'critical',
     rationale: 'Icon-only buttons require aria-label. Button purpose must be clear to screenreader users.',
-    obliqueComponent: 'ob-button'
+    obliqueComponent: 'ob-button, ob-icon-button'
   },
   {
     id: 'AC-A11y-6',
@@ -71,7 +71,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['1.4.10'],
     severity: 'high',
     rationale: 'Low vision users zoom to 200%+. Content must reflow without horizontal scrolling.',
-    obliqueComponent: 'ob-master-layout'
+    obliqueComponent: 'ob-master-layout, ob-column-layout'
   },
   {
     id: 'AC-A11y-7',
@@ -79,7 +79,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['1.4.1'],
     severity: 'high',
     rationale: 'Colorblind users cannot distinguish red/green alone. Required/error must have non-color indicator.',
-    obliqueComponent: 'ob-input, ob-alert'
+    obliqueComponent: 'ob-alert, ob-notification, ob-autocomplete, ob-file-upload'
   },
   {
     id: 'AC-A11y-8',
@@ -87,7 +87,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['3.3.2', '4.1.3'],
     severity: 'high',
     rationale: 'Success feedback must be announced. Focus management prevents disorientation after submit.',
-    obliqueComponent: 'ob-alert, ob-master-layout'
+    obliqueComponent: 'ob-alert, ob-notification, ob-master-layout'
   },
   {
     id: 'AC-A11y-9',
@@ -95,7 +95,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['1.3.1', '2.4.6'],
     severity: 'high',
     rationale: 'Screenreader users navigate by heading structure. Skipped levels break mental model.',
-    obliqueComponent: 'ob-master-layout'
+    obliqueComponent: 'ob-master-layout, ob-master-layout-header'
   },
   {
     id: 'AC-A11y-10',
@@ -103,7 +103,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['2.4.4'],
     severity: 'high',
     rationale: 'Link purpose must be clear from text alone. Screenreader users often list links out of context.',
-    obliqueComponent: 'ob-button (as link), ob-master-layout navigation'
+    obliqueComponent: 'ob-master-layout-navigation, ob-breadcrumb, ob-service-navigation, ob-button'
   },
   {
     id: 'AC-A11y-11',
@@ -127,7 +127,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['2.4.7', '1.4.11'],
     severity: 'high',
     rationale: 'Hover and focus must both show indicator per 1.4.11 Non-text Contrast. Focus-only fails for mouse users. BIT blue meets 3:1.',
-    obliqueComponent: 'ob-button, ob-input, ob-select, ob-checkbox, ob-link, ob-tab, ob-menu-item'
+    obliqueComponent: 'ob-button, ob-icon-button, ob-autocomplete, ob-file-upload, ob-master-layout, ob-nav-tree, ob-service-navigation'
   },
   {
     id: 'AC-A11y-14',
@@ -135,7 +135,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['2.5.8'],
     severity: 'high',
     rationale: 'WCAG 2.5.8 Target Size (Minimum) AA requires 44×44 CSS px for pointer inputs. Exceptions: inline, user-agent, essential.',
-    obliqueComponent: 'ob-button, ob-checkbox, ob-radio, ob-slide-toggle, ob-tab, ob-menu-item, ob-pagination'
+    obliqueComponent: 'ob-button, ob-icon-button, ob-autocomplete, ob-file-upload, ob-nav-tree, ob-service-navigation, ob-breadcrumb, ob-collapse, ob-selectable'
   },
   {
     id: 'AC-A11y-15',
@@ -143,7 +143,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['2.3.3'],
     severity: 'medium',
     rationale: 'WCAG 2.3.3 Animation from Interactions (AAA). Auto-playing motion >5s must be pausable. Respect prefers-reduced-motion.',
-    obliqueComponent: 'ob-spinner, ob-progress-bar, ob-carousel, ob-accordion, ob-expansion-panel'
+    obliqueComponent: 'ob-spinner, ob-collapse, ob-notification'
   },
   {
     id: 'AC-A11y-16',
@@ -151,7 +151,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['2.4.11'],
     severity: 'high',
     rationale: 'WCAG 2.4.11 Focus Not Obscured (Minimum) AA. Sticky headers/footers must not hide focused element. Use scroll-padding.',
-    obliqueComponent: 'ob-master-layout, ob-master-layout-header, ob-master-layout-footer, ob-off-canvas, ob-dialog'
+    obliqueComponent: 'ob-master-layout, ob-master-layout-header, ob-master-layout-footer'
   },
   {
     id: 'AC-A11y-17',
@@ -159,7 +159,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['1.4.12'],
     severity: 'medium',
     rationale: 'WCAG 1.4.12 Text Spacing AA. User stylesheet overrides must not lose content/functionality. No fixed heights on text containers.',
-    obliqueComponent: 'ob-master-layout, ob-typography, ob-alert, ob-card, ob-tooltip'
+    obliqueComponent: 'ob-master-layout, ob-alert, ob-notification, ob-breadcrumb, ob-collapse'
   },
   {
     id: 'AC-A11y-18',
@@ -167,7 +167,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['2.1.1', '2.5.1'],
     severity: 'high',
     rationale: 'WCAG 2.5.1 Pointer Gestures A + 2.1.1 Keyboard A. Drag operations must be operable by keyboard alone (arrow keys to move, Enter to drop).',
-    obliqueComponent: 'ob-file-upload (drag zone), ob-tree (reorder), ob-table (column reorder), custom drag-drop'
+    obliqueComponent: 'ob-file-upload (drag zone), ob-nav-tree (reorder), ob-selectable (reorder)'
   },
   {
     id: 'AC-A11y-19',
@@ -175,7 +175,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['4.1.2'],
     severity: 'critical',
     rationale: 'WCAG 4.1.2 Name, Role, Value A. Clickable divs/spans lack native role, focus, and activation. Use <button type="button"> or <a href>.',
-    obliqueComponent: 'ob-button, ob-link, custom clickable elements'
+    obliqueComponent: 'ob-button, ob-icon-button, ob-service-navigation, ob-breadcrumb, ob-nav-tree'
   },
   {
     id: 'AC-A11y-20',
@@ -183,7 +183,7 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     wcagCriteria: ['2.1.1', '2.4.3'],
     severity: 'high',
     rationale: 'WCAG 2.1.1 Keyboard A + 2.4.3 Focus Order A. Composite widgets must support arrow keys per WAI-ARIA patterns (left/right for tabs, up/down for menu/tree).',
-    obliqueComponent: 'ob-tabs, ob-menu, ob-tree, ob-select, ob-autocomplete, ob-datepicker'
+    obliqueComponent: 'ob-nav-tree, ob-autocomplete, ob-selectable, ob-date, ob-service-navigation, ob-breadcrumb'
   }
 ];
 

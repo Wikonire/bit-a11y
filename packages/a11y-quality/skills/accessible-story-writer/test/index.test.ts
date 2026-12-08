@@ -81,7 +81,7 @@ describe('Oblique-specific story', () => {
   const writer = new AccessibleStoryWriter();
   
   const obliqueStory: StoryInput = {
-    story: `# Story: Tax Calculator with Oblique\n**As a** keyboard-only user\n**I want** to calculate tax using ob-stepper and ob-input\n**So that** I can complete my tax return\n\n## Acceptance Criteria\n- ob-stepper shows 3 steps\n- Each step has ob-input with labels\n- ob-button for Next/Previous\n- ob-alert shows summary on completion`,
+    story: `# Story: Tax Calculator with Oblique\n**As a** keyboard-only user\n**I want** to calculate tax using ob-autocomplete and ob-file-upload\n**So that** I can complete my tax return\n\n## Acceptance Criteria\n- ob-autocomplete for canton selection\n- ob-file-upload for document upload\n- ob-button for Next/Previous\n- ob-alert shows summary on completion`,
     personas: ['keyboard_navigation', 'screen_reader_navigation'],
     wcagLevel: 'wcag22-aa',
     projectContext: 'BIT/FOITT, Oblique components'
@@ -94,22 +94,25 @@ describe('Oblique-specific story', () => {
       .filter(ac => ac.obliqueComponent)
       .map(ac => ac.obliqueComponent);
     
-    expect(obliqueRefs).toContain('ob-input');
-    expect(obliqueRefs).toContain('ob-button');
-    expect(obliqueRefs).toContain('ob-alert');
-    // stepper might be referenced via focus/order
+    // Real Oblique components from oblique-mcp search
+    expect(obliqueRefs.some(r => r.includes('ob-autocomplete'))).toBe(true);
+    expect(obliqueRefs.some(r => r.includes('ob-file-upload'))).toBe(true);
+    expect(obliqueRefs.some(r => r.includes('ob-button'))).toBe(true);
+    expect(obliqueRefs.some(r => r.includes('ob-alert'))).toBe(true);
   });
 
   it('should map Oblique patterns to correct WCAG criteria', async () => {
     const extended = await writer.extend(obliqueStory);
     
     // Find ACs referencing each Oblique component
-    const inputACs = extended.accessibilityACs.filter(ac => ac.obliqueComponent?.includes('ob-input'));
+    const autocompleteACs = extended.accessibilityACs.filter(ac => ac.obliqueComponent?.includes('ob-autocomplete'));
+    const fileUploadACs = extended.accessibilityACs.filter(ac => ac.obliqueComponent?.includes('ob-file-upload'));
     const buttonACs = extended.accessibilityACs.filter(ac => ac.obliqueComponent?.includes('ob-button'));
     const alertACs = extended.accessibilityACs.filter(ac => ac.obliqueComponent?.includes('ob-alert'));
     
     // At least one AC for each should have expected WCAG criteria
-    expect(inputACs.some(ac => ac.wcagCriteria.includes('1.3.1') && ac.wcagCriteria.includes('3.3.2'))).toBe(true);
+    expect(autocompleteACs.some(ac => ac.wcagCriteria.includes('1.3.1') && ac.wcagCriteria.includes('3.3.2'))).toBe(true);
+    expect(fileUploadACs.some(ac => ac.wcagCriteria.includes('1.3.1') && ac.wcagCriteria.includes('3.3.2'))).toBe(true);
     expect(buttonACs.some(ac => ac.wcagCriteria.includes('4.1.2'))).toBe(true);
     expect(alertACs.some(ac => ac.wcagCriteria.includes('4.1.3'))).toBe(true);
   });

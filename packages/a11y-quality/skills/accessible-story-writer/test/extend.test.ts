@@ -89,8 +89,10 @@ describe('extendStory', () => {
       .map(ac => ac.obliqueComponent);
     
     expect(obliqueRefs.length).toBeGreaterThan(0);
-    expect(obliqueRefs).toContain('ob-input');
-    expect(obliqueRefs).toContain('ob-button');
+    // Real Oblique components from oblique-mcp search
+    expect(obliqueRefs.some(r => r.includes('ob-autocomplete'))).toBe(true);
+    expect(obliqueRefs.some(r => r.includes('ob-file-upload'))).toBe(true);
+    expect(obliqueRefs.some(r => r.includes('ob-button'))).toBe(true);
   });
 
   it('should handle keyboard-only persona', async () => {
