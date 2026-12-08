@@ -1,0 +1,35 @@
+{
+  "id": "seeded-navigation",
+  "name": "Seeded Navigation",
+  "description": "Navigation page with known accessibility errors injected (GOV.UK-inspired design)",
+  "htmlFile": "seeded-navigation.html",
+  "injectedErrors": [
+    {
+      "id": "missing-skip-link",
+      "wcagCriterion": "2.4.1",
+      "axeRuleId": "bypass",
+      "selector": "body",
+      "description": "No skip link to bypass navigation",
+      "severity": "serious",
+      "category": "skip-link"
+    },
+    {
+      "id": "missing-focus-indicator",
+      "wcagCriterion": "2.4.7",
+      "axeRuleId": "focus-visible",
+      "selector": "nav a",
+      "description": "Navigation links missing visible focus indicator",
+      "severity": "serious",
+      "category": "focus-visible"
+    },
+    {
+      "id": "duplicate-link-text",
+      "wcagCriterion": "2.4.4",
+      "axeRuleId": "link-name",
+      "selector": "nav a",
+      "description": "Multiple navigation links with same text but different destinations",
+      "severity": "moderate",
+      "category": "link-purpose"
+    }
+  ]
+}

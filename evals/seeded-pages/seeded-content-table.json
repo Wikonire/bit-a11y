@@ -1,0 +1,44 @@
+{
+  "id": "seeded-content-table",
+  "name": "Seeded Content Table",
+  "description": "Content page with data table and known accessibility errors injected (GOV.UK-inspired design)",
+  "htmlFile": "seeded-content-table.html",
+  "injectedErrors": [
+    {
+      "id": "missing-table-caption",
+      "wcagCriterion": "1.3.1",
+      "axeRuleId": "table-caption",
+      "selector": "table",
+      "description": "Data table missing caption element",
+      "severity": "serious",
+      "category": "missing-caption"
+    },
+    {
+      "id": "missing-table-headers",
+      "wcagCriterion": "1.3.1",
+      "axeRuleId": "th-has-data-cells",
+      "selector": "table th",
+      "description": "Table header cells not properly associated with data cells",
+      "severity": "serious",
+      "category": "missing-headers"
+    },
+    {
+      "id": "low-contrast-link-text",
+      "wcagCriterion": "1.4.3",
+      "axeRuleId": "color-contrast",
+      "selector": "a.govuk-link",
+      "description": "Link text color #005ea5 on white has insufficient contrast in some contexts",
+      "severity": "serious",
+      "category": "contrast"
+    },
+    {
+      "id": "missing-heading-structure",
+      "wcagCriterion": "1.3.1",
+      "axeRuleId": "heading-order",
+      "selector": "h3",
+      "description": "Heading level skipped (h1 directly to h3)",
+      "severity": "moderate",
+      "category": "heading-order"
+    }
+  ]
+}

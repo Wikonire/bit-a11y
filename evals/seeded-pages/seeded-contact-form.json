@@ -1,15 +1,15 @@
 {
-  "id": "govuk-contact-form",
-  "name": "GOV.UK Contact Form",
-  "description": "Contact form page with known accessibility errors injected",
-  "htmlFile": "govuk-contact-form.html",
+  "id": "seeded-contact-form",
+  "name": "Seeded Contact Form",
+  "description": "Contact form page with known accessibility errors injected (GOV.UK-inspired design)",
+  "htmlFile": "seeded-contact-form.html",
   "injectedErrors": [
     {
       "id": "missing-alt-informative-image",
       "wcagCriterion": "1.1.1",
       "axeRuleId": "image-alt",
       "selector": "img[src*='govuk-logo']",
-      "description": "Informative image (GOV.UK logo) missing alt text",
+      "description": "Informative image (logo) missing alt text",
       "severity": "critical",
       "category": "missing-alt"
     },
