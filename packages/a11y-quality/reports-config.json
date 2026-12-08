@@ -1,0 +1,21 @@
+{
+  "$schema": "./schemas/reports-config.schema.json",
+  "retention": {
+    "enabled": true,
+    "maxLogs": 10,
+    "maxRunFiles": 20,
+    "maxCodingReports": 5,
+    "maxVitestReports": 2,
+    "dryRun": false
+  },
+  "patterns": {
+    "logs": "review-output-*.log",
+    "runFiles": "runs/*.json",
+    "codingReports": "coding-report-*.md",
+    "vitestReports": "vitest*.json",
+    "reviewOutputs": ["review.json", "REVIEW.md", "reviewer-eval.md"]
+  },
+  "protected": [
+    "last-check-protected.txt"
+  ]
+}

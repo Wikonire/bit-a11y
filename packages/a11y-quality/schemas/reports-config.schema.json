@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Reports Cleanup Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["retention", "patterns", "protected"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "retention": {
+      "type": "object",
+      "required": ["enabled", "maxLogs", "maxRunFiles", "maxCodingReports", "maxVitestReports", "dryRun"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Global toggle for cleanup"
+        },
+        "maxLogs": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 10,
+          "description": "Maximum number of review-output-*.log files to keep"
+        },
+        "maxRunFiles": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 20,
+          "description": "Maximum number of runs/*.json files to keep"
+        },
+        "maxCodingReports": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 5,
+          "description": "Maximum number of coding-report-*.md files to keep in reports/"
+        },
+        "maxVitestReports": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 2,
+          "description": "Maximum number of vitest*.json files to keep"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "default": false,
+          "description": "If true, only logs what would be deleted without deleting"
+        }
+      }
+    },
+    "patterns": {
+      "type": "object",
+      "required": ["logs", "runFiles", "codingReports", "vitestReports", "reviewOutputs"],
+      "additionalProperties": false,
+      "properties": {
+        "logs": {
+          "type": "string",
+          "default": "review-output-*.log",
+          "description": "Glob pattern for log files"
+        },
+        "runFiles": {
+          "type": "string",
+          "default": "runs/*.json",
+          "description": "Glob pattern for run history files"
+        },
+        "codingReports": {
+          "type": "string",
+          "default": "coding-report-*.md",
+          "description": "Glob pattern for coding report files"
+        },
+        "vitestReports": {
+          "type": "string",
+          "default": "vitest*.json",
+          "description": "Glob pattern for vitest report files"
+        },
+        "reviewOutputs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["review.json", "REVIEW.md", "reviewer-eval.md"],
+          "description": "Exact filenames of review output files to prune (keep latest)"
+        }
+      }
+    },
+    "protected": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": ["last-check-protected.txt"],
+      "description": "Filenames that must never be deleted"
+    }
+  }
+}

@@ -12,12 +12,14 @@
     "lint": "eslint src scripts --ext .ts",
     "lint:skills": "for d in skills/*/; do if [ -f \"$d/package.json\" ]; then (cd \"$d\" && npm run lint 2>&1 | head -30) || true; fi; done",
     "prepublishOnly": "npm run build",
+    "postinstall": "tsx scripts/ci/cleanup-reports.ts",
     "eval:act": "tsx scripts/eval/eval-act.ts",
     "eval:seeded": "tsx scripts/eval/eval-seeded.ts",
     "eval:skills": "tsx scripts/eval/eval-skills.ts",
     "eval:oblique": "tsx scripts/eval/eval-oblique-app.ts",
     "fact-check": "tsx scripts/cli/fact-check.ts",
-    "acceptance": "tsx scripts/cli/acceptance.ts"
+    "acceptance": "tsx scripts/cli/acceptance.ts",
+    "cleanup:reports": "tsx scripts/ci/cleanup-reports.ts"
   },
   "keywords": [
     "accessibility",
