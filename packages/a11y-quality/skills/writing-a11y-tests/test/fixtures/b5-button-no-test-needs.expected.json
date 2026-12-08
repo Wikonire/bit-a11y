@@ -1,7 +1,7 @@
 {
   "version": "1.0",
-  "description": "B5 generateFromCode output for button component WITHOUT testbedarf.json (B5-02, K-04b)",
-  "requirement": "B5-02: Ohne testbedarf.json → identisches Ergebnis wie deriveTestNeeds()",
+  "description": "B5 generateFromCode output for button component WITHOUT test-needs.json (B5-02, K-04b)",
+  "requirement": "B5-02: Without test-needs.json → identical result as deriveTestNeeds()",
   "input": {
     "componentPath": "test/fixtures/button-component.ts",
     "wcagCriteria": ["1.3.1", "2.1.1", "2.4.7", "4.1.2", "2.5.3"],
@@ -46,5 +46,5 @@
     ],
     "warnings": []
   },
-  "quelle": "vom Menschen zu prüfen — Generierte Tests hängen von code-to-tests.ts Implementierung ab, deterministischer Vergleich nur über Struktur-Tags möglich"
+  "quelle": "to be verified by human — Generated tests depend on code-to-tests.ts implementation, deterministic comparison only via structure tags possible"
 }

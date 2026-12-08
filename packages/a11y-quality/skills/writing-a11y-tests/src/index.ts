@@ -93,7 +93,7 @@ const SkillConfigSchema = z.object({
 
 /**
  * Code input schema (B5: generating-tests-from-code)
- * Accepts optional testbedarf.json to focus test generation
+ * Accepts optional test-needs.json to focus test generation
  */
 const CodeInputSchema = z.object({
   type: z.literal('code'),
@@ -102,8 +102,8 @@ const CodeInputSchema = z.object({
   wcagCriteria: z.array(z.string()).optional(),
   customChecks: z.array(z.string()).optional(),
   url: z.string().optional(),
-  // Optional: testbedarf from B1 (analyzing-components)
-  testbedarf: z.object({
+  // Optional: test-needs from B1 (analyzing-components)
+  testNeeds: z.object({
     version: z.literal('1.0'),
     component: z.object({
       name: z.string(),
@@ -115,7 +115,7 @@ const CodeInputSchema = z.object({
       title: z.string(),
       level: z.enum(['A', 'AA', 'AAA']),
       profile: z.enum(['ech0059-v3', 'wcag22-aa', 'wcag22-aaa', 'both']),
-      testTypes: z.array(z.enum(['automatisch', 'screenreader', 'manuell', 'nicht-pruefbar'])),
+      testTypes: z.array(z.enum(['automatic', 'screenreader', 'manual', 'untestable'])),
       navigationModes: z.array(z.enum(['tab', 'virtual-cursor', 'screenreader-cursor', 'touch-swipe'])),
       automatable: z.enum(['full', 'partial', 'manual']),
       componentTypes: z.array(z.string()),
@@ -127,7 +127,7 @@ const CodeInputSchema = z.object({
 
 /**
  * Analyze component input schema (B1: analyzing-components)
- * Takes component code and returns testbedarf.json
+ * Takes component code and returns test-needs.json
  * Accepts componentPath OR sourceCode (at least one required)
  */
 const AnalyzeComponentInputSchema = z.object({
@@ -233,7 +233,7 @@ export class WritingA11yTestsSkill {
   // ============================================
 
   /**
-   * Analyzes component code and returns testbedarf.json (B1)
+   * Analyzes component code and returns test-needs.json (B1)
    * Uses shared deriveTestNeeds() function from @bit-a11y/a11y-quality-shared
    */
   async analyzeComponent(input: {
@@ -259,7 +259,7 @@ export class WritingA11yTestsSkill {
 
   /**
    * Generates tests from code input (B5)
-   * Optionally uses testbedarf from B1 to focus test generation
+   * Optionally uses test-needs from B1 to focus test generation
    */
   async generateFromCode(
     input: CodeInput,
@@ -494,17 +494,17 @@ export class WritingA11yTestsSkill {
 
   /**
    * MCP Tool: analyze_component (B1)
-   * Analyzes component code and returns testbedarf.json
+   * Analyzes component code and returns test-needs.json
    * Delegates to B1ComponentAnalyzer (b1-analyze.ts)
    */
   async analyzeComponentTool(args: unknown): Promise<CallToolResult> {
     const input = AnalyzeComponentInputSchema.parse(args);
-    const testbedarf = await this.analyzeComponent(input);
+    const testNeeds = await this.analyzeComponent(input);
 
     return {
       content: [{
         type: 'text',
-        text: JSON.stringify(testbedarf, null, 2),
+        text: JSON.stringify(testNeeds, null, 2),
       }],
     };
   }
@@ -541,7 +541,7 @@ export class WritingA11yTestsSkill {
       },
       {
         name: 'analyze_component',
-        description: 'Analyzes component code and returns testbedarf.json (B1). Uses shared deriveTestNeeds() from @bit-a11y/a11y-quality-shared.',
+        description: 'Analyzes component code and returns test-needs.json (B1). Uses shared deriveTestNeeds() from @bit-a11y/a11y-quality-shared.',
         inputSchema: AnalyzeComponentInputSchema,
         handler: this.analyzeComponentTool.bind(this),
       },

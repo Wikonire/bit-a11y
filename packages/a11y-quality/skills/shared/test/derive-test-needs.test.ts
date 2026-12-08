@@ -1,13 +1,13 @@
 /**
  * Eval for deriveTestNeeds function
- * Tests that the function produces expected testbedarf output for various components and profiles
+ * Tests that the function produces expected test-needs output for various components and profiles
  */
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { deriveTestNeeds } from '../src/wcag/derive-test-needs.js';
-import type { Testbedarf } from '../src/wcag/derive-test-needs.js';
+import type { TestNeeds } from '../src/wcag/derive-test-needs.js';
 
 const FIXTURES_DIR = join(__dirname, 'fixtures', 'derive-test-needs');
 
@@ -93,7 +93,7 @@ export class NavComponent {}`,
   }
 ];
 
-function normalizeTestbedarf(tb: Testbedarf): Omit<Testbedarf, 'generatedAt'> & { generatedAt?: Testbedarf['generatedAt'] } {
+function normalizeTestNeeds(tb: TestNeeds): Omit<TestNeeds, 'generatedAt'> & { generatedAt?: TestNeeds['generatedAt'] } {
   // Remove generatedAt for comparison (it's dynamic)
   const rest: Omit<Testbedarf, 'generatedAt'> & { generatedAt?: Testbedarf['generatedAt'] } = { ...tb };
   delete rest.generatedAt;
@@ -104,7 +104,7 @@ function normalizeTestbedarf(tb: Testbedarf): Omit<Testbedarf, 'generatedAt'> & 
   return rest;
 }
 
-function loadExpected(file: string): Testbedarf {
+function loadExpected(file: string): TestNeeds {
   const content = readFileSync(join(FIXTURES_DIR, file), 'utf-8');
   return JSON.parse(content);
 }
@@ -121,8 +121,8 @@ describe('deriveTestNeeds Eval', () => {
       const expected = loadExpected(tc.expectedFile);
 
       // Normalize both for comparison (remove generatedAt, sort testNeeds)
-      const normalizedResult = normalizeTestbedarf(result);
-      const normalizedExpected = normalizeTestbedarf(expected);
+      const normalizedResult = normalizeTestNeeds(result);
+      const normalizedExpected = normalizeTestNeeds(expected);
 
       expect(normalizedResult).toEqual(normalizedExpected);
     });

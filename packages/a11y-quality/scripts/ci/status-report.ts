@@ -43,7 +43,7 @@ const REQUIREMENT_MAP: Record<string, string> = {
   // Skill 1: writing-a11y-tests (B1, B5)
   'B1': 'writing-a11y-tests → B1 analyzing-components',
   'B5-01': 'writing-a11y-tests → B5-01 generates tests for criteria',
-  'B5-02': 'writing-a11y-tests → B5-02 without testbedarf.json uses wcagCriteria',
+  'B5-02': 'writing-a11y-tests → B5-02 without test-needs.json uses wcagCriteria',
   'B5-03': 'writing-a11y-tests → B5-03 generated tests valid syntax',
   'B5-04': 'writing-a11y-tests → B5-04 invalid input throws error',
 

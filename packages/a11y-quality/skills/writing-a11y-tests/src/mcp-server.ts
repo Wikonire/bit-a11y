@@ -47,7 +47,7 @@ const TOOLS = [
         type: { type: 'string', enum: ['code', 'journey', 'journey-file'] },
         component: { type: 'string' },
         sourceCode: { type: 'string' },
-        testbedarf: { type: 'object' },
+        testNeeds: { type: 'object' },
         url: { type: 'string', format: 'uri' },
         journeyDescription: { type: 'string' },
         personas: { type: 'array', items: { type: 'string' } },
@@ -72,7 +72,7 @@ const TOOLS = [
   },
   {
     name: 'analyze_component',
-    description: 'Analyzes component code and returns testbedarf.json (B1). Uses shared deriveTestNeeds() from @bit-a11y/a11y-quality-shared.',
+    description: 'Analyzes component code and returns test-needs.json (B1). Uses shared deriveTestNeeds() from @bit-a11y/a11y-quality-shared.',
     inputSchema: {
       type: 'object',
       properties: {

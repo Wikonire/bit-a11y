@@ -134,7 +134,7 @@ describe(`B3: automated-testing — Seeded Pages mit ACT-Regel-Referenz (Commit 
     }
   });
 
-  it('B3-AK3: testbedarf.json fokussiert Prüfung auf Button-Selektor (via axe rule select-name)', () => {
+  it('B3-AK3: test-needs.json focuses check on button selector (via axe rule select-name)', () => {
     const result = pageResults['page-5-forms-landmarks.html'];
     const selectViolations = result.violations.filter(v => v.id === 'select-name');
     expect(selectViolations.length).toBeGreaterThan(0);

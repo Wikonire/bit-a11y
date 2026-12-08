@@ -1,6 +1,6 @@
 /**
  * B1: analyzing-components
- * Analyzes component code and produces testbedarf.json
+ * Analyzes component code and produces test-needs.json
  * Independent module - no imports from B5
  */
 
@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 import type { WritingTestsSkillConfig } from './types.js';
 import { validateWritingTestsConfig } from './config.js';
-import { deriveTestNeeds, validateTestbedarf, type DeriveTestNeedsInput, type Testbedarf } from '@bit-a11y/a11y-quality-shared';
+import { deriveTestNeeds, validateTestNeeds, type DeriveTestNeedsInput, type TestNeeds } from '@bit-a11y/a11y-quality-shared';
 
 /**
  * Input schema for analyze_component tool (B1)
@@ -25,7 +25,7 @@ const AnalyzeComponentInputSchema = z.object({
 });
 
 /**
- * B1 Analyzer class -独立 from B5
+ * B1 Analyzer class - independent from B5
  */
 export class B1ComponentAnalyzer {
   private config: WritingTestsSkillConfig;
@@ -39,16 +39,16 @@ export class B1ComponentAnalyzer {
   }
 
   /**
-   * Analyzes component code and produces testbedarf.json (B1 output contract)
+   * Analyzes component code and produces test-needs.json (B1 output contract)
    * Uses shared deriveTestNeeds() function
    */
-  async analyzeComponent(input: DeriveTestNeedsInput): Promise<Testbedarf> {
+  async analyzeComponent(input: DeriveTestNeedsInput): Promise<TestNeeds> {
     const result = deriveTestNeeds(input);
 
     // Validate output against schema
-    const validation = validateTestbedarf(result);
+    const validation = validateTestNeeds(result);
     if (!validation.valid) {
-      throw new Error(`Generated testbedarf invalid: ${validation.errors.join(', ')}`);
+      throw new Error(`Generated test-needs invalid: ${validation.errors.join(', ')}`);
     }
 
     return result;
@@ -56,7 +56,7 @@ export class B1ComponentAnalyzer {
 
   /**
    * MCP Tool: analyze_component
-   * Analyzes component code and returns testbedarf.json
+   * Analyzes component code and returns test-needs.json
    */
   async analyzeComponentTool(args: unknown): Promise<CallToolResult> {
     const input = AnalyzeComponentInputSchema.parse(args);

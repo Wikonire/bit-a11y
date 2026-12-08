@@ -3,13 +3,13 @@
  */
 
 import type { SkillConfig, VSRConfig, SelectorHeuristic } from '@bit-a11y/a11y-quality-shared';
-import type { Testbedarf } from '@bit-a11y/a11y-quality-shared';
+import type { TestNeeds } from '@bit-a11y/a11y-quality-shared';
 
-export type { SelectorHeuristic, Testbedarf } from '@bit-a11y/a11y-quality-shared';
+export type { SelectorHeuristic, TestNeeds } from '@bit-a11y/a11y-quality-shared';
 
 /**
  * Input for generating tests from component code/selectors (B5)
- * Optional testbedarf from B1 (analyzing-components) to focus test generation
+ * Optional test-needs from B1 (analyzing-components) to focus test generation
  */
 export interface CodeInput {
   type: 'code';
@@ -18,7 +18,7 @@ export interface CodeInput {
   wcagCriteria?: string[];
   customChecks?: string[];
   url?: string;
-  testbedarf?: Testbedarf;
+  testNeeds?: TestNeeds;
 }
 
 /**

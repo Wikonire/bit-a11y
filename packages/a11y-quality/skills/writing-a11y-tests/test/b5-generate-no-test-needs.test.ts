@@ -1,8 +1,8 @@
 /**
- * K-04b Eval: B5 `generating-tests-from-code` ohne testbedarf.json
+ * K-04b Eval: B5 `generating-tests-from-code` without test-needs.json
  * Requirements: B5-01, B5-02, B5-03, B5-04 (Capability Card)
- * Fixture: button-component.ts + wcagCriteria + profile (OHNE testbedarf.json)
- * Negativ-Fixture: Ungültige Eingabe → erwartete Fehlermeldung
+ * Fixture: button-component.ts + wcagCriteria + profile (WITHOUT test-needs.json)
+ * Negative Fixture: Invalid input → expected error message
  */
 
 import { describe, it, expect } from 'vitest';
@@ -14,7 +14,7 @@ import type { WritingTestsSkillConfig, CodeInput } from '../src/types.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = join(__filename, '..');
 
-describe('B5: generating-tests-from-code — without testbedarf.json (K-04b)', () => {
+describe('B5: generating-tests-from-code — without test-needs.json (K-04b)', () => {
   const config: WritingTestsSkillConfig = {
     projectRoot: __dirname,
     testOutputDir: join(__dirname, 'test-output'),
@@ -29,13 +29,13 @@ describe('B5: generating-tests-from-code — without testbedarf.json (K-04b)', (
 
   const generator = new B5CodeToTestsGenerator(config);
 
-  // CodeInput benötigt type, component, selectors (gemäss types.ts)
+  // CodeInput needs type, component, selectors (per types.ts)
   const input: CodeInput = {
     type: 'code',
     component: 'app-button',
     selectors: ['app-button', 'button'],
     wcagCriteria: ['1.3.1', '2.1.1', '2.4.7', '4.1.2', '2.5.3'],
-    // KEIN testbedarf.json — B5-02
+    // NO test-needs.json — B5-02
   };
 
   let result: { files: Array<{ path: string; type: string; content: string }>; warnings: string[] };
@@ -44,7 +44,7 @@ describe('B5: generating-tests-from-code — without testbedarf.json (K-04b)', (
     result = await generator.generateFromCode(input);
   });
 
-  // B5-01: Generiert Tests für Kriterien — ACTUAL: Tests have descriptive names matching criteria
+  // B5-01: Generates tests for criteria — ACTUAL: Tests have descriptive names matching criteria
   it('B5-01: generates tests corresponding to input criteria', () => {
     expect(result.files.length).toBeGreaterThanOrEqual(2); // component + vsr
 
@@ -69,18 +69,18 @@ describe('B5: generating-tests-from-code — without testbedarf.json (K-04b)', (
     expect(vsrContent).toContain("Focus element");
   });
 
-  // B5-02: Ohne testbedarf.json → Ergebnis basiert nur auf wcagCriteria input
-  it('B5-02: without testbedarf.json uses only wcagCriteria input', () => {
-    // Keine testbedarf-Warnung
-    expect(result.warnings).not.toContain('testbedarf');
+  // B5-02: Without test-needs.json → result based only on wcagCriteria input
+  it('B5-02: without test-needs.json uses only wcagCriteria input', () => {
+    // No test-needs warning
+    expect(result.warnings).not.toContain('test-needs');
   });
 
-  // B5-03: Generierte Tests sind syntaktisch valide (keine Import/Syntax-Fehler)
+  // B5-03: Generated tests are syntactically valid (no import/syntax errors)
   it('B5-03: generated tests have valid syntax structure', () => {
     const pwContent = result.files.find(f => f.type === 'component')?.content || '';
     const vsrContent = result.files.find(f => f.type === 'vsr')?.content || '';
 
-    // Basis-Struktur: test.describe, imports
+    // Basic structure: test.describe, imports
     expect(pwContent).toContain('test.describe');
     expect(pwContent).toContain('import');
 
@@ -88,7 +88,7 @@ describe('B5: generating-tests-from-code — without testbedarf.json (K-04b)', (
     expect(vsrContent).toContain('import');
   });
 
-  // B5-04: Negativ-Test — ungültige Eingabe (fehlender type) → erwartete Fehlermeldung
+  // B5-04: Negative test — invalid input (missing type) → expected error message
   it('B5-04: invalid input (missing type) throws expected error', async () => {
     const invalidInput = {
       component: 'app-button',

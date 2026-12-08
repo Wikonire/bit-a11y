@@ -9,77 +9,77 @@ import { getCriterionMapping, CRITERION_MAPPINGS, type WCAGProfile } from './cri
 import { WCAG_CRITERIA, getCriteriaByProfile } from './criteria-registry.js';
 
 /**
- * Quelle mapping: criterion -> source reference (WCAG Understanding)
+ * Source mapping: criterion -> source reference (WCAG Understanding)
  * Verified quotes from https://www.w3.org/WAI/WCAG22/Understanding/ (In brief > Goal)
- * "ungeprüft" = Understanding page checked but no verifiable test-method statement found
+ * "unverified" = Understanding page checked but no verifiable test-method statement found
  */
-const QUELLE_BY_CRITERION: Record<string, string> = {
-  '1.1.1': 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html — ungeprüft',
-  '1.2.1': 'https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded.html — ungeprüft',
-  '1.2.2': 'https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html — ungeprüft',
-  '1.2.3': 'https://www.w3.org/WAI/WCAG22/Understanding/audio-description-or-media-alternative-prerecorded.html — ungeprüft',
-  '1.2.4': 'https://www.w3.org/WAI/WCAG22/Understanding/captions-live.html — ungeprüft',
-  '1.2.5': 'https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html — ungeprüft',
+const SOURCE_BY_CRITERION: Record<string, string> = {
+  '1.1.1': 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html — unverified',
+  '1.2.1': 'https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded.html — unverified',
+  '1.2.2': 'https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html — unverified',
+  '1.2.3': 'https://www.w3.org/WAI/WCAG22/Understanding/audio-description-or-media-alternative-prerecorded.html — unverified',
+  '1.2.4': 'https://www.w3.org/WAI/WCAG22/Understanding/captions-live.html — unverified',
+  '1.2.5': 'https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html — unverified',
   '1.3.1': 'https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html — Information about content structure is available to more people.',
-  '1.3.2': 'https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html — ungeprüft',
-  '1.3.3': 'https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html — ungeprüft',
-  '1.3.4': 'https://www.w3.org/WAI/WCAG22/Understanding/orientation.html — ungeprüft',
-  '1.3.5': 'https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html — ungeprüft',
-  '1.3.6': 'https://www.w3.org/WAI/WCAG22/Understanding/identify-purpose.html — ungeprüft',
-  '1.4.1': 'https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html — ungeprüft',
-  '1.4.2': 'https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html — ungeprüft',
-  '1.4.3': 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html — ungeprüft',
-  '1.4.4': 'https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html — ungeprüft',
-  '1.4.5': 'https://www.w3.org/WAI/WCAG22/Understanding/images-of-text.html — ungeprüft',
-  '1.4.10': 'https://www.w3.org/WAI/WCAG22/Understanding/reflow.html — ungeprüft',
-  '1.4.11': 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html — ungeprüft',
-  '1.4.12': 'https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html — ungeprüft',
-  '1.4.13': 'https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html — ungeprüft',
+  '1.3.2': 'https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html — unverified',
+  '1.3.3': 'https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html — unverified',
+  '1.3.4': 'https://www.w3.org/WAI/WCAG22/Understanding/orientation.html — unverified',
+  '1.3.5': 'https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html — unverified',
+  '1.3.6': 'https://www.w3.org/WAI/WCAG22/Understanding/identify-purpose.html — unverified',
+  '1.4.1': 'https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html — unverified',
+  '1.4.2': 'https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html — unverified',
+  '1.4.3': 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html — unverified',
+  '1.4.4': 'https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html — unverified',
+  '1.4.5': 'https://www.w3.org/WAI/WCAG22/Understanding/images-of-text.html — unverified',
+  '1.4.10': 'https://www.w3.org/WAI/WCAG22/Understanding/reflow.html — unverified',
+  '1.4.11': 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html — unverified',
+  '1.4.12': 'https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html — unverified',
+  '1.4.13': 'https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html — unverified',
   '2.1.1': 'https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html — Everything can be done with a keyboard except freehand movements.',
-  '2.1.2': 'https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html — ungeprüft',
-  '2.1.4': 'https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html — ungeprüft',
-  '2.2.1': 'https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html — ungeprüft',
-  '2.2.2': 'https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html — ungeprüft',
-  '2.3.1': 'https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html — ungeprüft',
-  '2.3.2': 'https://www.w3.org/WAI/WCAG22/Understanding/three-flashes.html — ungeprüft',
-  '2.3.3': 'https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html — ungeprüft',
+  '2.1.2': 'https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html — unverified',
+  '2.1.4': 'https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html — unverified',
+  '2.2.1': 'https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html — unverified',
+  '2.2.2': 'https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html — unverified',
+  '2.3.1': 'https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html — unverified',
+  '2.3.2': 'https://www.w3.org/WAI/WCAG22/Understanding/three-flashes.html — unverified',
+  '2.3.3': 'https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html — unverified',
   '2.4.1': 'https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html — Users can more easily navigate by keyboard.',
-  '2.4.2': 'https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html — ungeprüft',
+  '2.4.2': 'https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html — unverified',
   '2.4.3': 'https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html — Keyboard users navigate content in a correct order.',
-  '2.4.4': 'https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html — ungeprüft',
-  '2.4.5': 'https://www.w3.org/WAI/WCAG22/Understanding/multiple-ways.html — ungeprüft',
+  '2.4.4': 'https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html — unverified',
+  '2.4.5': 'https://www.w3.org/WAI/WCAG22/Understanding/multiple-ways.html — unverified',
   '2.4.6': 'https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html — A page\'s content is described in headings and labels',
   '2.4.7': 'https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html — Users know which element has keyboard focus.',
   '2.4.11': 'https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html — Keep the focused item visible.',
-  '2.4.12': 'https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html — ungeprüft',
-  '2.4.13': 'https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html — ungeprüft',
-  '2.5.1': 'https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html — ungeprüft',
-  '2.5.2': 'https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html — ungeprüft',
+  '2.4.12': 'https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html — unverified',
+  '2.4.13': 'https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html — unverified',
+  '2.5.1': 'https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html — unverified',
+  '2.5.2': 'https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html — unverified',
   '2.5.3': 'https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html — The visual label for controls is a trigger for speech activation.',
-  '2.5.4': 'https://www.w3.org/WAI/WCAG22/Understanding/motion-actuation.html — ungeprüft',
-  '2.5.5': 'https://www.w3.org/WAI/WCAG22/Understanding/target-size.html — ungeprüft',
-  '2.5.6': 'https://www.w3.org/WAI/WCAG22/Understanding/concurrent-input-mechanisms.html — ungeprüft',
-  '2.5.7': 'https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html — ungeprüft',
+  '2.5.4': 'https://www.w3.org/WAI/WCAG22/Understanding/motion-actuation.html — unverified',
+  '2.5.5': 'https://www.w3.org/WAI/WCAG22/Understanding/target-size.html — unverified',
+  '2.5.6': 'https://www.w3.org/WAI/WCAG22/Understanding/concurrent-input-mechanisms.html — unverified',
+  '2.5.7': 'https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html — unverified',
   '2.5.8': 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html — Make controls easier to activate.',
-  '3.1.1': 'https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html — ungeprüft',
-  '3.1.2': 'https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html — ungeprüft',
-  '3.2.1': 'https://www.w3.org/WAI/WCAG22/Understanding/on-focus.html — ungeprüft',
-  '3.2.2': 'https://www.w3.org/WAI/WCAG22/Understanding/on-input.html — ungeprüft',
-  '3.2.3': 'https://www.w3.org/WAI/WCAG22/Understanding/consistent-navigation.html — ungeprüft',
-  '3.2.4': 'https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html — ungeprüft',
-  '3.2.5': 'https://www.w3.org/WAI/WCAG22/Understanding/change-on-request.html — ungeprüft',
-  '3.2.6': 'https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html — ungeprüft',
-  '3.3.1': 'https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html — ungeprüft',
-  '3.3.2': 'https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html — ungeprüft',
-  '3.3.3': 'https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html — ungeprüft',
-  '3.3.4': 'https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html — ungeprüft',
-  '3.3.5': 'https://www.w3.org/WAI/WCAG22/Understanding/help.html — ungeprüft',
-  '3.3.6': 'https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-all.html — ungeprüft',
-  '3.3.7': 'https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication.html — ungeprüft',
-  '3.3.8': 'https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-enhanced.html — ungeprüft',
-  '4.1.1': 'https://www.w3.org/WAI/WCAG22/Understanding/parsing.html — ungeprüft',
+  '3.1.1': 'https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html — unverified',
+  '3.1.2': 'https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html — unverified',
+  '3.2.1': 'https://www.w3.org/WAI/WCAG22/Understanding/on-focus.html — unverified',
+  '3.2.2': 'https://www.w3.org/WAI/WCAG22/Understanding/on-input.html — unverified',
+  '3.2.3': 'https://www.w3.org/WAI/WCAG22/Understanding/consistent-navigation.html — unverified',
+  '3.2.4': 'https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html — unverified',
+  '3.2.5': 'https://www.w3.org/WAI/WCAG22/Understanding/change-on-request.html — unverified',
+  '3.2.6': 'https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html — unverified',
+  '3.3.1': 'https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html — unverified',
+  '3.3.2': 'https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html — unverified',
+  '3.3.3': 'https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html — unverified',
+  '3.3.4': 'https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html — unverified',
+  '3.3.5': 'https://www.w3.org/WAI/WCAG22/Understanding/help.html — unverified',
+  '3.3.6': 'https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-all.html — unverified',
+  '3.3.7': 'https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication.html — unverified',
+  '3.3.8': 'https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-enhanced.html — unverified',
+  '4.1.1': 'https://www.w3.org/WAI/WCAG22/Understanding/parsing.html — unverified',
   '4.1.2': 'https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html — People using assistive technology understand all components.',
-  '4.1.3': 'https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html — ungeprüft',
+  '4.1.3': 'https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html — unverified',
 };
 
 /**
@@ -126,13 +126,13 @@ export interface TestNeed {
   navigationModes: NavigationMode[]; // How to navigate to test
   automatable: 'full' | 'partial' | 'manual';
   componentTypes: ComponentRole[]; // Which component types this applies to
-  quelle: string;                 // Source reference (WCAG Understanding, ACT Rule)
+  source: string;                 // Source reference (WCAG Understanding, ACT Rule)
 }
 
 /**
  * Available test types
  */
-export type TestType = 'automatisch' | 'screenreader' | 'manuell' | 'nicht-pruefbar';
+export type TestType = 'automatic' | 'screenreader' | 'manual' | 'untestable';
 
 /**
  * Navigation modes for testing
@@ -140,9 +140,9 @@ export type TestType = 'automatisch' | 'screenreader' | 'manuell' | 'nicht-pruef
 export type NavigationMode = 'tab' | 'virtual-cursor' | 'screenreader-cursor' | 'touch-swipe';
 
 /**
- * Complete testbedarf output (matches B1 output contract)
+ * Complete test-needs output (matches B1 output contract)
  */
-export interface Testbedarf {
+export interface TestNeeds {
   version: '1.0';
   component: {
     name: string;
@@ -255,7 +255,7 @@ export function getTestTypesForCriterion(criterionId: string): TestType[] {
   const mapping = getCriterionMapping(criterionId);
   if (!mapping) {
     // Default for unknown criteria: manual only
-    return ['manuell'];
+    return ['manual'];
   }
 
   const types: TestType[] = [];
@@ -264,20 +264,20 @@ export function getTestTypesForCriterion(criterionId: string): TestType[] {
     switch (check.type) {
       case 'axe':
       case 'playwright':
-        if (!types.includes('automatisch')) types.push('automatisch');
+        if (!types.includes('automatic')) types.push('automatic');
         break;
       case 'vsr':
         if (!types.includes('screenreader')) types.push('screenreader');
         break;
       case 'manual':
-        if (!types.includes('manuell')) types.push('manuell');
+        if (!types.includes('manual')) types.push('manual');
         break;
     }
   }
 
   // If no checks found, it's not testable
   if (types.length === 0) {
-    return ['nicht-pruefbar'];
+    return ['untestable'];
   }
 
   return types;
@@ -322,7 +322,7 @@ function getCriteriaForRole(role: ComponentRole, profile: WCAGProfile): string[]
  * Derive test needs from component code
  * This is the shared function used by both B1 and B5
  */
-export function deriveTestNeeds(input: DeriveTestNeedsInput): Testbedarf {
+export function deriveTestNeeds(input: DeriveTestNeedsInput): TestNeeds {
   const { componentCode, componentPath, profile = 'ech0059-v3' } = input;
 
   // Detect component name from path or code
@@ -356,7 +356,7 @@ export function deriveTestNeeds(input: DeriveTestNeedsInput): Testbedarf {
       navigationModes: NAVIGATION_MODES_BY_ROLE[role] || NAVIGATION_MODES_BY_ROLE.generic,
       automatable: mapping?.automatable || 'manual',
       componentTypes: [role],
-      quelle: QUELLE_BY_CRITERION[criterionId] || `WCAG 2.2 Understanding ${criterionId}; Source to be verified`,
+      source: SOURCE_BY_CRITERION[criterionId] || `WCAG 2.2 Understanding ${criterionId}; Source to be verified`,
     };
   });
 
@@ -374,17 +374,17 @@ export function deriveTestNeeds(input: DeriveTestNeedsInput): Testbedarf {
 }
 
 /**
- * Validates a testbedarf.json against its schema
+ * Validates a test-needs.json against its schema
  */
-export function validateTestbedarf(testbedarf: unknown): { valid: boolean; errors: string[] } {
+export function validateTestNeeds(testNeeds: unknown): { valid: boolean; errors: string[] } {
   const errors: string[] = [];
 
-  if (!testbedarf || typeof testbedarf !== 'object') {
-    errors.push('testbedarf must be an object');
+  if (!testNeeds || typeof testNeeds !== 'object') {
+    errors.push('test-needs must be an object');
     return { valid: false, errors };
   }
 
-  const tb = testbedarf as { [key: string]: unknown };
+  const tb = testNeeds as { [key: string]: unknown };
 
   if (tb['version'] !== '1.0') {
     errors.push('version must be "1.0"');
