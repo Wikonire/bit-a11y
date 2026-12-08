@@ -29,10 +29,16 @@ story: |
   - Success message shown
 
 personas:
-  - screen_reader_user
-  - keyboard_only_user
-  - low_vision_user
-  - cognitive_disability_user
+  - screen_reader_navigation
+  - keyboard_navigation
+  - zoom_reflow
+  - high_contrast
+  - reduced_motion
+  - voice_control
+  - switch_control
+  - cognitive_load
+  - captions_transcripts
+  - color_independent
 
 wcag_level: "2.2 AA"  # default
 project_context: "BIT/FOITT, Oblique components"
@@ -193,7 +199,7 @@ project_context: "BIT/FOITT, Oblique components"
 
 ```bash
 # Extend story with a11y ACs
-npx accessible-story-writer extend --story story.md --personas screen_reader_user,keyboard_only_user
+npx accessible-story-writer extend --story story.md --personas screen_reader_navigation,keyboard_navigation
 
 # Review existing story
 npx accessible-story-writer review --story story.md

@@ -27,12 +27,16 @@ interface StoryInput {
 }
 
 type Persona = 
-  | 'screen_reader_user'
-  | 'keyboard_only_user'
-  | 'low_vision_user'
-  | 'cognitive_disability_user'
-  | 'motor_impairment_user'
-  | 'deaf_hoh_user';
+  | 'screen_reader_navigation'
+  | 'keyboard_navigation'
+  | 'zoom_reflow'
+  | 'high_contrast'
+  | 'reduced_motion'
+  | 'voice_control'
+  | 'switch_control'
+  | 'cognitive_load'
+  | 'captions_transcripts'
+  | 'color_independent';
 
 interface AcceptanceCriterion {
   id: string;
@@ -245,7 +249,7 @@ const writer = new AccessibleStoryWriter();
 // Extend
 const extended = await writer.extendStory({
   story: `As a user I want to submit a form...`,
-  personas: ['screen_reader_user', 'keyboard_only_user']
+  personas: ['screen_reader_navigation', 'keyboard_navigation']
 });
 
 // Review
