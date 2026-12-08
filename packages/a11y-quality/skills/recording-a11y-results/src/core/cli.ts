@@ -27,7 +27,9 @@ program
   .option('--env-sr-version <version>', 'Screenreader version')
   .option('--wcag-baseline <criteria...>', 'WCAG baseline criteria', ['1.1.1', '1.3.1', '2.1.1', '2.4.3', '4.1.2'])
   .option('-o, --output <path>', 'Output file path')
-  .option('--project-root <path>', 'Project root', process.cwd());
+  .option('--project-root <path>', 'Project root', process.cwd())
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false);
 
 program
   .command('merge')
@@ -35,12 +37,16 @@ program
   .requiredOption('-r, --reports <files...>', 'EARL report files to merge')
   .option('--strategy <newest|strict|manual>', 'Deduplication strategy', 'newest')
   .option('-o, --output <path>', 'Output file path')
-  .option('--project-root <path>', 'Project root', process.cwd());
+  .option('--project-root <path>', 'Project root', process.cwd())
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false);
 
 program
   .command('list')
   .description('List available EARL reports')
-  .option('--dir <path>', 'Directory to search', 'earl-reports');
+  .option('--dir <path>', 'Directory to search', 'earl-reports')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false);
 
 program
   .command('coverage')
@@ -48,7 +54,9 @@ program
   .requiredOption('-r, --reports <files...>', 'EARL report files')
   .option('--wcag-baseline <criteria...>', 'WCAG baseline criteria', ['1.1.1', '1.3.1', '2.1.1', '2.4.3', '4.1.2'])
   .option('-o, --output <path>', 'Output file path')
-  .option('--project-root <path>', 'Project root', process.cwd());
+  .option('--project-root <path>', 'Project root', process.cwd())
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false);
 
 program.parse();
 

@@ -30,6 +30,8 @@ program
   .option('--technical-report', 'Generate technical report', true)
   .option('--accessibility-statement', 'Generate accessibility statement', true)
   .option('--remediation-roadmap', 'Generate remediation roadmap', true)
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAuditingAccessibilitySkill();
 
@@ -71,6 +73,8 @@ program
   .command('status')
   .description('Get audit status')
   .requiredOption('--audit-id <id>', 'Audit ID')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAuditingAccessibilitySkill();
 
@@ -86,6 +90,8 @@ program
   .description('Get audit results')
   .requiredOption('--audit-id <id>', 'Audit ID')
   .option('--format <format>', 'Output format', 'json')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAuditingAccessibilitySkill();
 
@@ -101,6 +107,8 @@ program
   .description('Get identified gaps')
   .requiredOption('--audit-id <id>', 'Audit ID')
   .option('--severity <severity>', 'Filter by severity (comma-separated)', (val: string) => val.split(',').map(s => s.trim()))
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAuditingAccessibilitySkill();
 
@@ -117,6 +125,8 @@ program
   .requiredOption('--audit-id <id>', 'Audit ID')
   .requiredOption('--type <type>', 'Report type', 'executive')
   .option('--format <format>', 'Output format', 'html')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAuditingAccessibilitySkill();
 
@@ -138,6 +148,8 @@ program
   .option('--organization <org>', 'Filter by organization name')
   .option('--limit <limit>', 'Limit results', '50')
   .option('--offset <offset>', 'Offset for pagination', '0')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAuditingAccessibilitySkill();
 
@@ -157,6 +169,8 @@ program
   .command('cancel')
   .description('Cancel a running audit')
   .requiredOption('--audit-id <id>', 'Audit ID')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAuditingAccessibilitySkill();
 

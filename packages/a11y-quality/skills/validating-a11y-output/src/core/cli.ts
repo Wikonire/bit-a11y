@@ -20,6 +20,8 @@ program
   .option('-f, --fix', 'Auto-fix safe violations', false)
   .option('--format <console|json|sarif>', 'Output format', 'console')
   .option('--ignore <patterns...>', 'Glob patterns to ignore')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     try {
       const rules = options.rules ? JSON.parse(options.rules) : undefined;
@@ -63,6 +65,8 @@ program
 program
   .command('rules')
   .description('List all available validation rules')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(() => {
     const rules = getRules();
     console.log(JSON.stringify(rules.map(r => ({

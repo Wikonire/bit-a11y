@@ -24,6 +24,8 @@ const explainCmd = program
   .option('--no-suppressed', 'Exclude suppressed assertions')
   .option('-o, --output <file>', 'Output file (default: stdout)')
   .option('--max-length <number>', 'Maximum token length for LLM consumption')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     try {
       const input = {
@@ -64,6 +66,8 @@ const explainAssertionCmd = program
   .requiredOption('-r, --report <path>', 'EARL report path')
   .requiredOption('-a, --audience <developer|product-owner|executive|screenreader-user>', 'Target audience')
   .option('-l, --language <de|fr|it|en>', 'Language', 'de')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     try {
       const explanation = await explainAssertion(
@@ -88,6 +92,8 @@ const explainAssertionCmd = program
 program
   .command('templates')
   .description('List available explanation templates')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async () => {
     try {
       const { DEFAULT_TEMPLATES } = await import('../types.js');

@@ -26,6 +26,8 @@ program
   .option('--scope <scope>', 'Project scope', 'website')
   .option('--wcag-target <target>', 'WCAG target', '2.2-aa')
   .option('--lang <lang>', 'Language', 'de')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAdvisingA11yObligationsSkill();
 
@@ -60,6 +62,8 @@ program
   .option('--org-name <name>', 'Organization name')
   .option('--canton <canton>', 'Canton code')
   .option('--lang <lang>', 'Language', 'de')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAdvisingA11yObligationsSkill();
 
@@ -98,6 +102,8 @@ program
   .option('--scope <scope>', 'Project scope', 'website')
   .option('--wcag-target <target>', 'WCAG target', '2.2-aa')
   .option('--lang <lang>', 'Language', 'de')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAdvisingA11yObligationsSkill();
 
@@ -131,6 +137,8 @@ program
   .option('--article <article>', 'Article number')
   .option('--lang <lang>', 'Language', 'de')
   .option('--date <date>', 'Specific version date (ISO)')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAdvisingA11yObligationsSkill();
 
@@ -153,6 +161,8 @@ program
   .description('List registered federal laws')
   .option('--category <category>', 'Filter by category')
   .option('--lang <lang>', 'Language', 'de')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAdvisingA11yObligationsSkill();
 

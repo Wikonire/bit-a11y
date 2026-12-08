@@ -245,3 +245,25 @@ describe('accessible-cli-output screen reader mode', () => {
     expect(sr.includes('\u001b')).toBe(false);
   });
 });
+
+describe('accessible-cli-output --no-color', () => {
+  const finding: Finding = {
+    rule: 'color-contrast',
+    wcag: '1.4.3',
+    level: 'AA',
+    element: '#submit',
+    url: 'https://example.ch',
+    severity: 'critical',
+  };
+
+  it('useColor false suppresses all ANSI escapes', () => {
+    const line = formatFinding(finding, { useColor: false }).lines[0];
+    expect(line.includes('\u001b')).toBe(false);
+  });
+
+  it('useColor false composes with iconMode', () => {
+    const line = formatFinding(finding, { useColor: false, iconMode: 'text' }).lines[0];
+    expect(line).toMatch(/^\[Fail\] Error:/);
+    expect(line.includes('\u001b')).toBe(false);
+  });
+});

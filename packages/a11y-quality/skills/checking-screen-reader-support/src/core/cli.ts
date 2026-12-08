@@ -31,7 +31,9 @@ program
   .option('--project-root <path>', 'Project root directory', process.cwd())
   .option('--no-tcc-check', 'Disable TCC/SIP check on macOS')
   .option('--no-approval', 'Disable approval requirement for baseline updates')
-  .option('--dry-run', 'Print configuration without running');
+  .option('--dry-run', 'Print configuration without running')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false);
 
 program.parse();
 

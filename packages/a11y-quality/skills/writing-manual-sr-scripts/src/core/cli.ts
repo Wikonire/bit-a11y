@@ -23,7 +23,9 @@ program
   .option('--icon-friendly', 'Use icon-friendly output format (text icons like [Action], no timestamps)', false)
   .option('--output-dir <dir>', 'Output directory', 'sr-scripts')
   .option('--project-root <path>', 'Project root directory', process.cwd())
-  .option('--dry-run', 'Print script to stdout instead of writing files');
+  .option('--dry-run', 'Print script to stdout instead of writing files')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false);
 
 program.parse();
 

@@ -8,8 +8,8 @@ import { createAccessibleCLIOutputSkill } from '../index.js';
 import { isTTY } from '../types.js';
 import type { Finding, ProgressInfo, SummaryInfo } from '../types.js';
 
-function buildConfig(options: { iconFriendly?: boolean; screenReader?: boolean; srMode?: boolean }) {
-  const config: { iconMode?: 'text'; screenReaderMode?: boolean } = {};
+function buildConfig(options: { iconFriendly?: boolean; screenReader?: boolean; srMode?: boolean; noColor?: boolean }) {
+  const config: { iconMode?: 'text'; screenReaderMode?: boolean; useColor?: boolean } = {};
   if (options.iconFriendly) {
     if (!isTTY()) {
       console.warn('Warning: icon mode only makes sense in an interactive terminal');
@@ -17,6 +17,7 @@ function buildConfig(options: { iconFriendly?: boolean; screenReader?: boolean; 
     config.iconMode = 'text';
   }
   if (options.screenReader || options.srMode) config.screenReaderMode = true;
+  if (options.noColor) config.useColor = false;
   return Object.keys(config).length > 0 ? config : undefined;
 }
 
@@ -33,6 +34,7 @@ program
   .option('--file <path>', 'File to validate (default: stdin)')
   .option('--sr-mode', 'Alias for --screen-reader', false)
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -70,6 +72,7 @@ program
   .option('--next-step <step>', 'Next step for remediation')
   .option('--icon-friendly', 'Enable icon-friendly output (text icons like [Pass], [Fail])', false)
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -103,6 +106,7 @@ program
   .option('--label <label>', 'Optional label')
   .option('--icon-friendly', 'Enable icon-friendly output (text icons like [Pass], [Fail])', false)
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -135,6 +139,7 @@ program
   .option('--report <path>', 'Report file path')
   .option('--icon-friendly', 'Enable icon-friendly output (text icons like [Pass], [Fail])', false)
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -166,6 +171,7 @@ program
   .option('--tool <name>', 'Tool name', 'bit-a11y')
   .option('--version <ver>', 'Tool version', '0.1.0')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -202,6 +208,7 @@ program
   .option('--title <title>', 'Report title', 'Accessibility Report')
   .option('--lang <code>', 'Language code', 'de')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -238,6 +245,7 @@ program
   .command('detect-tty')
   .description('Detect TTY and color preferences')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async () => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -252,6 +260,7 @@ program
   .command('env-color-prefs')
   .description('Get environment color preferences')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async () => {
     const skill = createAccessibleCLIOutputSkill();
 
@@ -268,6 +277,7 @@ program
   .option('--schema <name>', 'Schema name (finding, progress, summary, jsonReport, validationResult)')
   .option('--list', 'List available schemas')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 

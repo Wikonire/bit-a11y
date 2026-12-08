@@ -20,6 +20,8 @@ program
   .option('--version <version>', 'WCAG version', '2.2')
   .option('--no-understanding', 'Skip understanding document')
   .option('--force', 'Force refresh cache')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createFetchingWCAGSourceSkill();
     await skill.initialize();
@@ -43,6 +45,8 @@ program
   .option('--version <version>', 'WCAG version', '2.2')
   .option('--level <level>', 'Conformance level', 'AA')
   .option('--force', 'Force refresh cache')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createFetchingWCAGSourceSkill();
     await skill.initialize();
@@ -65,6 +69,8 @@ program
   .description('Fetch understanding document for a criterion')
   .requiredOption('--criterion <number>', 'Criterion number (e.g., 1.1.1)')
   .option('--version <version>', 'WCAG version', '2.2')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createFetchingWCAGSourceSkill();
     await skill.initialize();
@@ -85,6 +91,8 @@ program
   .description('Verify toolkit criteria against WCAG source')
   .option('--version <version>', 'WCAG version', '2.2')
   .option('--level <level>', 'Conformance level', 'AA')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createFetchingWCAGSourceSkill();
     await skill.initialize();
@@ -105,6 +113,8 @@ program
   .command('check-updates')
   .description('Check for upstream WCAG changes')
   .option('--version <version>', 'WCAG version', '2.2')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createFetchingWCAGSourceSkill();
     await skill.initialize();
@@ -132,6 +142,8 @@ program
   .command('cache-status')
   .description('Show cache status')
   .option('--version <version>', 'WCAG version', '2.2')
+  .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
+  .option('--no-color', 'Disable color output', false)
   .action(async (options) => {
     const skill = createFetchingWCAGSourceSkill();
     await skill.initialize();
