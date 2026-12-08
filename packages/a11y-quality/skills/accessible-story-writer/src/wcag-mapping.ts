@@ -103,7 +103,7 @@ export const WCAG_TIER_COVERAGE: Record<string, TierCoverage> = {
   '1.4.3': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // contrast - axe + manual
   '1.4.4': { tier1: true, tier2: false, tier3a: true, tier3b: true },  // resize text - axe (zoom) + manual + expert
   '1.4.5': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // images of text - axe + SR + manual
-  '1.4.10': { tier1: false, tier2: false, tier3a: true, tier3b: true }, // reflow - manual (200% zoom)
+  '1.4.10': { tier1: true, tier2: false, tier3a: true, tier3b: true }, // reflow - Playwright zoom 200% + manual + expert
   '1.4.11': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // non-text contrast - axe + manual
   '1.4.12': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // text spacing - axe + manual
   '1.4.13': { tier1: true, tier2: true, tier3a: true, tier3b: false }, // hover/focus - axe + SR + manual
@@ -124,7 +124,7 @@ export const WCAG_TIER_COVERAGE: Record<string, TierCoverage> = {
   '2.4.5': { tier1: false, tier2: false, tier3a: true, tier3b: true }, // multiple ways - manual
   '2.4.6': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // headings/labels - axe + SR + manual
   '2.4.7': { tier1: true, tier2: true, tier3a: true, tier3b: false }, // focus visible - axe + SR + manual
-  '2.4.11': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // focus not obscured - axe + manual
+  '2.4.11': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // focus not obscured - axe/Playwright + manual
   '2.4.12': { tier1: false, tier2: false, tier3a: true, tier3b: false }, // focus not obscured AAA - manual
   '2.4.13': { tier1: false, tier2: false, tier3a: true, tier3b: false }, // focus appearance AAA - manual
   '2.5.1': { tier1: false, tier2: true, tier3a: true, tier3b: true },  // pointer gestures - SR + manual + expert
