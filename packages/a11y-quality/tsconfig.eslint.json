@@ -4,6 +4,6 @@
     // Used by ESLint parser; nothing is emitted
     "noEmit": true
   },
-  "include": ["src", "skills", "scripts"],
+  "include": ["src", "skills", "scripts", "**/*.test.ts"],
   "exclude": ["node_modules", "dist", "**/dist/**"]
 }
