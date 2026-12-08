@@ -15,12 +15,12 @@
 | **ID and name** | B1 `analyzing-components` |
 | **Purpose** | Determines the test needs of a UI component from its code. |
 | **Trigger** | A person or the pipeline provides a component path or source code. |
-| **Required inputs** | `componentPath: string` — Pfad zur Komponentendatei (TypeScript/TSX/Vue/Svelte) oder `sourceCode: string` — Quellcode direkt. |
+| **Required inputs** | `componentPath: string` — path to component file (TypeScript/TSX/Vue/Svelte) oder `sourceCode: string` — source code directly. |
 | **Optional inputs** | `designSystemDoc: string` — path to design system documentation (JSON/MD) for role mapping. |
-| **Output** | `testbedarf.json` (Schema v1, siehe Abschnitt 3). |
-| **Rules** | <ul><li>Every criterion with SC number, level (A/AA/AAA), profile (`ech0059-v3` \| `wcag22-aa` \| `wcag22-aaa`).</li><li>Navigation modes per criterion: `tab`, `virtual-cursor`, `screenreader-cursor`, `touch-swipe`.</li><li>Test type: `automatisch` \| `screenreader` \| `manuell` \| `nicht-pruefbar`.</li><li>No conformance statement — test needs only.</li><li>WCAG 2.2 new A/AA criteria correct: 2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8. 2.4.12 and 2.4.13 are AAA.</li></ul> |
+| **Output** | `testbedarf.json` (Schema v1, see Section 3). |
+| **Rules** | <ul><li>Every criterion with SC number, level (A/AA/AAA), profile (`ech0059-v3` \| `wcag22-aa` \| `wcag22-aaa`).</li><li>Navigation modes per criterion: `tab`, `virtual-cursor`, `screenreader-cursor`, `touch-swipe`.</li><li>Test type: `automatic` \| `screenreader` \| `manual` \| `nicht-pruefbar`.</li><li>No conformance statement .</li><li>WCAG 2.2 new A/AA criteria correct: 2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8. 2.4.12 and 2.4.13 are AAA.</li></ul> |
 | **Non-goals** | Does not check whether the component is conformant. Does not run tests. Reads no stories. |
-| **Legal reference** | eCH-0059 V3 (WCAG 2.1 AA, Profil `ech0059-v3`), WCAG 2.2 (Profile `wcag22-aa`, `wcag22-aaa`). For the federal administration: BehiG Art. 14 Abs. 2 (SR 151.3), BehiV Art. 10, EMBAG Art. 3 Abs. 4 (SR 172.019). |
+| **Legal reference** | eCH-0059 V3 (WCAG 2.1 AA, profile `ech0059-v3`), WCAG 2.2 (profile `wcag22-aa`, `wcag22-aaa`). For the federal administration: BehiG Art. 14 Abs. 2 (SR 151.3), BehiV Art. 10, EMBAG Art. 3 Abs. 4 (SR 172.019). |
 | **Error behavior** | <ul><li>If `componentPath` does not exist: abort with “component not found: <path>”.</li><li>If source code not parseable: abort with “invalid component code: <error>”.</li><li>If output schema validation fails: abort with “testbedarf.json invalid: <field>”.</li></ul> |
 | **Acceptance criteria** | <ul><li>Fixture: `Button.tsx` → testbedarf contains 2.1.1 (tab), 2.4.7 (tab), 4.1.2 (tab+virtual), 1.3.1 (virtual), 3.2.2 (tab).</li><li>Fixture: `Heading.tsx` → testbedarf contains 1.3.1 (virtual), 2.4.6 (virtual), **no** 2.4.10 (AAA, own profile).</li><li>Fixture: `Nav.tsx` → testbedarf contains 1.3.1 (virtual), 2.4.1 (virtual), 2.1.1 (tab for links), 2.4.3 (tab).</li><li>Fixture: WCAG 2.2 mapping → 2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8 as A/AA, 2.4.12/2.4.13 as AAA.</li></ul> |
 | **Priority** | Must |
@@ -36,10 +36,10 @@
 | **Trigger** | A person or the pipeline provides component code and optionally `testbedarf.json`. |
 | **Required inputs** | `componentPath: string` oder `sourceCode: string`. |
 | **Optional inputs** | `testbedarf: testbedarf.json` — when present, only tests for the listed criteria are generated. |
-| **Output** | Playwright-Testdatei (`*.spec.ts`) mit:<ul><li>Ein Test pro Kriterium (Name: SC-Nummer).</li><li>Selektor-Heuristik + Runtime-Validierung.</li><li>Tags: `wcag:<SC>`, `profile:<profil>`, `mode:<navigation>`.</li></ul> |
+| **Output** | Playwright test file (`*.spec.ts`) with:<ul><li>One test per criterion (Name: SC number).</li><li>Selector heuristic + Runtime validation.</li><li>Tags: `wcag:<SC>`, `profile:<profile>`, `mode:<navigation>`.</li></ul> |
 | **Rules** | <ul><li>Tests are deterministic — no LLM logic at runtime.</li><li>**No call to B1**. Shared library function `deriveTestNeeds(componentCode)` is imported by B1 and B5 (from `@bit-a11y/a11y-quality-shared`). B5 remains callable standalone.</li><li>Generated tests check **only** the criterion, no conformance.</li></ul> |
 | **Non-goals** | Does not run tests. No story analysis. No SR tests (Guidepup). Calls no other Building Block. |
-| **Legal reference** | eCH-0059 V3, WCAG 2.2 — via `testbedarf.json` Profilangaben. |
+| **Legal reference** | eCH-0059 V3, WCAG 2.2 — via `testbedarf.json` profileangaben. |
 | **Error behavior** | <ul><li>If component not found: abort with “component not found: <path>”.</li><li>If `testbedarf.json` schema error: abort with “testbedarf.json invalid: <field>”.</li><li>If selector heuristic finds nothing: test with `test.skip` and warning “selector not determinable: <component>”.</li></ul> |
 | **Acceptance criteria** | <ul><li><strong>B5-01</strong>: fixture `Button.tsx` → generates 5 tests (2.1.1, 2.4.7, 4.1.2, 1.3.1, 3.2.2), all with correct tags (`wcag:<SC>`, `profile:<profile>`, `mode:<navigation>`).</li><li><strong>B5-02</strong>: fixture without `testbedarf.json` → identical result to the `deriveTestNeeds()` result (own fixture).</li><li><strong>B5-03</strong>: generated tests run in Playwright without errors (syntax, imports).</li><li><strong>B5-04</strong>: invalid input (missing required fields) → abort with message “CodeToTestsGenerator expects CodeInput”.</li></ul> |
 | **Priority** | Must |
@@ -56,11 +56,11 @@
 | **Purpose** | Runs real screenreader tests via Guidepup and compares the spoken output against the baseline. |
 | **Trigger** | A person or the pipeline provides a test file (Playwright + Guidepup) and a baseline protocol. |
 | **Required inputs** | <ul><li>`testFile: string` — path to the test file (uses `voiceOverTest`, `nvdaTest`, `orcaTest`).</li><li>`baselineDir: string` — directory with `sr-protokoll.json` baselines (contract format, **not** `.yaml`).</li></ul> |
-| **Optional inputs** | `matrix: SRMatrixConfig` — Screenreader/OS/Browser-Kombinationen (Default: NVDA/Win/Chrome, VoiceOver/macOS/Safari). Orca: experimentell, opt-in, via guidepup `orcaTest` (ab `@guidepup/playwright` 0.21.0). Quelle: guidepup.dev Klasse Guidepup, 'Orca for Linux'. |
+| **Optional inputs** | `matrix: SRMatrixConfig` — Screenreader/OS/Browser-combinations (Default: NVDA/Win/Chrome, VoiceOver/macOS/Safari). Orca: experimental, opt-in, via guidepup `orcaTest` (from `@guidepup/playwright` 0.21.0). source: guidepup.dev Guidepup class, 'Orca for Linux'. |
 | **Output** | <ul><li>`befunde.earl.json` — EARL 1.0 with SC, level, profile, test type `screenreader`, SR/browser/OS/version.</li><li>`sr-protokoll.json` — new `spokenPhraseLog` per element for the next baseline (contract format).</li></ul> |
 | **Rules** | <ul><li>Comparison: role, name, state — **not** exact phrasing.</li><li>Change classification: `semantic` (role/name/state changed) \| `formulation` (wording only).</li><li>Always mark Orca results as `experimental: true`.</li><li>No baseline → abort with the command to create one.</li></ul> |
-| **Non-goals** | Erzeugt keine Baselines (separater Befehl). Keine automatischen Tests (axe/Playwright). Keine Story-Analyse. |
-| **Legal reference** | eCH-0059 V3 (WCAG 2.1 AA), WCAG 2.2 AA — via `befunde.earl.json` Profile. For the federal administration: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4. |
+| **Non-goals** | Does not create baselines (separate command). None automaticen Tests (axe/Playwright). No story analysis. |
+| **Legal reference** | eCH-0059 V3 (WCAG 2.1 AA), WCAG 2.2 AA — via `befunde.earl.json` profile. For the federal administration: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4. |
 | **Error behavior** | <ul><li>If `baselineDir` empty/missing: abort with “no baseline found. Create it with: <command>”.</li><li>If Guidepup fixture not available: abort with “fixture <name> not available: <OS/SR>”.</li><li>If test file schema error: abort with “test file invalid: <field>”.</li></ul> |
 | **Acceptance criteria** | <ul><li>Fixture: baseline `button.sr-protokoll.json` + test → `befunde.earl.json` with 0 deviations.</li><li>Fixture: changed role → `semantic` deviation in EARL, `experimental: false` for VoiceOver/NVDA.</li><li>Fixture: Orca chosen → results contain `experimental: true`, fixture is `@guidepup/playwright` `orcaTest`.</li><li>Matrix: 4 valid combinations (NVDA/Win/Chrome, NVDA/Win/Edge, VO/macOS/Safari, VO/macOS/Chrome).</li></ul> |
 | **Priority** | Must |
@@ -69,7 +69,7 @@
 
 ## Skill 3: `writing-manual-sr-scripts` → Building Block B7
 
-### B7: Manuelle Screenreader-Testskripts
+### B7: Manuelle Screenreader-Test scripts
 
 | Feld | Inhalt |
 |------|--------|
@@ -78,7 +78,7 @@
 | **Trigger** | A person provides `journey.json` (from story) or `testbedarf.json` (from component) + screenreader combination. |
 | **Required inputs** | <ul><li>`input: journey.json \| testbedarf.json` — at least one.</li><li>`screenreader: 'nvda' \| 'voiceover' \| 'jaws' \| 'talkback' \| 'orca'` — Target screenreader. **JAWS added** (WebAIM: most-used desktop combination).</li></ul> |
 | **Optional inputs** | `outputFormat: 'markdown' \| 'json' \| 'yaml'` (Default: markdown). |
-| **Output** | Testskript (Markdown) mit:<ul><li>Steps grouped by navigation mode: tab, virtual cursor, reading cursor, touch swipe.</li><li>Per step: keys, expected announcement, WCAG criterion, profile.</li><li>Screenreader-specific announcement profiles (NVDA, VO, **JAWS**, TalkBack, Orca).</li><li>Default: **screenreader-friendly** (no icons, timestamps, explicit labels, 80 columns).</li><li>Opt-in: `--icon-friendly` for symbol output.</li></ul> |
+| **Output** | Test script (Markdown) with:<ul><li>Steps grouped by navigation mode: tab, virtual cursor, reading cursor, touch swipe.</li><li>Per step: keys, expected announcement, WCAG criterion, profile.</li><li>Screenreader-specific announcement profiles (NVDA, VO, **JAWS**, TalkBack, Orca).</li><li>Default: **screenreader-friendly** (no icons, timestamps, explicit labels, 80 columns).</li><li>Opt-in: `--icon-friendly` for symbol output.</li></ul> |
 | **Rules** | <ul><li>No automatic execution — documentation for humans only.</li><li>Ethical note: paid experts, own devices, flexible scheduling.</li><li>If `journey.json` + `testbedarf.json` both present: union of steps, duplicates removed.</li></ul> |
 | **Non-goals** | Does not run tests. No automatic checking. No story analysis. |
 | **Legal reference** | eCH-0059 V3, WCAG 2.2 — criteria from input files. |
@@ -97,12 +97,12 @@
 | **ID and name** | B8 `comparing-runs` |
 | **Purpose** | Compares two EARL reports and lists new, fixed, unchanged, changed findings. |
 | **Trigger** | A person or the pipeline provides two `befunde.earl.json` files. |
-| **Required inputs** | <ul><li>`current: befunde.earl.json` — current run.</li><li>`baseline: befunde.earl.json` — baseline (e.g. main-Branch).</li></ul> |
-| **Optional inputs** | Keine. |
-| **Output** | JSON list:<ul><li>`new: Befund[]` — in current, not in baseline.</li><li>`fixed: Befund[]` — in baseline, not in current.</li><li>`unchanged: Befund[]` — identical in both (rule, SC, normalized location, profile).</li><li>`changed: Befund[]` — same location, but different severity or other attribute (with `before`/`after`).</li></ul> |
-| **Rules** | <ul><li>**Comparison key**: `ruleId` + `wcagCriterion` + `normalizedLocation` + `profile` — **severity NOT in the key** (otherwise the same finding appears as new + fixed).</li><li>Profile (`ech0059-v3` / `wcag22-aa`) is compared — different profile = new finding.</li><li>Category `changed` for severity changes or other attribute changes.</li><li>No scoring — just a diff list.</li></ul> |
+| **Required inputs** | <ul><li>`current: befunde.earl.json` — current run.</li><li>`baseline: befunde.earl.json` — baseline (e.g. main branch).</li></ul> |
+| **Optional inputs** | None. |
+| **Output** | JSON list:<ul><li>`new: Finding[]` — in current, not in baseline.</li><li>`fixed: Finding[]` — in baseline, not in current.</li><li>`unchanged: Finding[]` — identical in both (rule, SC, normalized location, profile).</li><li>`changed: Finding[]` — same location, but different severity or other attribute (with `before`/`after`).</li></ul> |
+| **Rules** | <ul><li>**Comparison key**: `ruleId` + `wcagCriterion` + `normalizedLocation` + `profile` — **severity NOT in the key** (otherwise the same finding appears as new + fixed).</li><li>profile (`ech0059-v3` / `wcag22-aa`) is compared — different profile = new finding.</li><li>Category `changed` for severity changes or other attribute changes.</li><li>No scoring — just a diff list.</li></ul> |
 | **Non-goals** | No conformance statement. No remediation. |
-| **Legal reference** | eCH-0059 V3, WCAG 2.2 — via Profile in EARL. |
+| **Legal reference** | eCH-0059 V3, WCAG 2.2 — via profile in EARL. |
 | **Error behavior** | <ul><li>If a file is missing/schema error: abort with “EARL file invalid: <path> <field>”.</li><li>If profiles incompatible: warning “profiles differ: baseline=<X>, current=<Y>”.</li></ul> |
 | **Acceptance criteria** | <ul><li>Fixture: baseline 5 findings, current 7 (2 new, 1 fixed, 1 severity changed) → output: new=2, fixed=1, unchanged=3, changed=1.</li><li>Fixture: identical files → new=0, fixed=0, changed=0, unchanged=all.</li><li>Fixture: severity High → Medium at the same location → `changed` with `before: High, after: Medium`, NOT new+fixed.</li></ul> |
 | **Priority** | Must |
@@ -117,11 +117,11 @@
 | **Purpose** | Generates a coverage matrix per WCAG criterion: which test types were performed. |
 | **Trigger** | A person or the pipeline provides one or more `befunde.earl.json` + profile. |
 | **Required inputs** | <ul><li>`earlFiles: string[]` — one or more EARL files.</li><li>`profile: 'ech0059-v3' \| 'wcag22-aa' \| 'wcag22-aaa'` — target profile.</li></ul> |
-| **Optional inputs** | Keine. |
-| **Output** | Matrix (JSON + Markdown) with one line per SC of the profile:<ul><li>`criterion: "1.4.3"`</li><li>`level: "AA"`</li><li>`testTypes: string[]` — **all** test types per criterion, project-wide in English enum (`automatic`, `screenreader`, `manual`, `untested` = nicht-prüfbar); no ranking, no rollup to `mixed`.</li><li>`tools: string[]` — which tools (axe, playwright, guidepup, manual).</li><li>`evidence: string[]` — EARL assertion IDs.</li></ul> |
+| **Optional inputs** | None. |
+| **Output** | Matrix (JSON + Markdown) with one line per SC of the profile:<ul><li>`criterion: "1.4.3"`</li><li>`level: "AA"`</li><li>`testTypes: string[]` — **all** test types per criterion, project-wide in English enum (`automatic`, `screenreader`, `manual`, `untested` = untestable); no ranking, no rollup to `mixed`.</li><li>`tools: string[]` — which tools (axe, playwright, guidepup, manual).</li><li>`evidence: string[]` — EARL assertion IDs.</li></ul> |
 | **Rules** | <ul><li>Only criteria **of the chosen profile** are listed.</li><li>**No ranking** of test types — all found `testTypes` are listed.</li><li>No conformance statement — coverage type only.</li></ul> |
 | **Non-goals** | Runs no checks. Does not score. |
-| **Legal reference** | eCH-0059 V3 (Profil `ech0059-v3`), WCAG 2.2 (Profile `wcag22-aa`, `wcag22-aaa`). |
+| **Legal reference** | eCH-0059 V3 (profile `ech0059-v3`), WCAG 2.2 (profile `wcag22-aa`, `wcag22-aaa`). |
 | **Error behavior** | <ul><li>If EARL file schema error: abort with “EARL file invalid: <path> <field>”.</li><li>If profile unknown: abort with “unknown profile: <value>”.</li></ul> |
 | **Acceptance criteria** | <ul><li>Fixture: 3 EARL files (axe, guidepup, manual) + `ech0059-v3` → matrix with 50 lines, each with a `testTypes` array.</li><li>Fixture: criterion found only in axe → `testTypes=["automatic"]`, `tools=["axe"]`.</li><li>Fixture: criterion in guidepup + manual → `testTypes=["screenreader","manual"]`, `tools=["guidepup","manual"]`.</li></ul> |
 | **Priority** | Must |
@@ -138,7 +138,7 @@
 | **Purpose** | Generates understandable reports and a draft accessibility statement from EARL. |
 | **Trigger** | A person provides `befunde.earl.json` (and optionally `coverage-matrix.json` from B9). |
 | **Required inputs** | `earlFile: befunde.earl.json` |
-| **Optional inputs** | <ul><li>`coverageMatrix: coverage.json` — from B9 for gap hints.</li><li>`audience: 'developer' \| 'product-owner' \| 'executive' \| 'screenreader-user'` — Default: developer.</li><li>`language: 'de' \| 'fr' \| 'it' \| 'en'` — Default: de.</li></ul> |
+| **Optional inputs** | <ul><li>`coverageMatrix: coverage.json` — from B9 for gap hints.</li><li>`audience: 'developer' \| 'product-owner' \| 'executive' \| 'screenreader-user'` — Default: enveloper.</li><li>`language: 'en' | 'fr' | 'it' | 'de'\|language: 'en' | 'fr' | 'it' | 'de'\|language: 'en' | 'fr' | 'it' | 'de'\|language: 'en' | 'fr' | 'it' | 'de'` — Default: en.</li></ul> |
 | **Output** | <ul><li>Report (Markdown/HTML) with: summary, findings by severity, gaps (from coverage), remediation recommendations.</li><li>**Draft accessibility statement (HTML) — ALWAYS**. If Tier 3b is missing, it contains as an open point: “No evaluation by paid disabled experts (Tier 3b) is present.” (Q-06).</li></ul> |
 | **Rules** | <ul><li>**Fact-checked**: every statement cites the EARL assertion ID, tool, version, commit.</li><li>Unverifiable statements → “Assumption: <text>” (Q-07).</li><li>No conformance statement — evidence only.</li><li>The statement is **always** generated. Its Tier 3b status is documented in it (Q-06).</li></ul> |
 | **Non-goals** | Runs no checks. Does not replace human evaluation. |
@@ -161,7 +161,7 @@
 | **Required inputs** | `file: string` — path to the file to check. |
 | **Optional inputs** | `schema: string` — expected contract schema (`earl`, `testbedarf`, `journey`, `sr-protokoll`, `coverage`, `report`). |
 | **Output** | `ValidationResult` (JSON):<ul><li>`valid: boolean`</li><li>`violations: { rule: Q-01..Q-07, location: string, message: string }[]`</li><li>`autoFixable: boolean` — for safe rules (emoji, spinner, ALL CAPS).</li></ul> |
-| **Rules** (12 Validierungsregeln, subset von Q-01..Q-07):<ul><li>**Q-01**: every WCAG criterion → SC number, level, profile.</li><li>**Q-02**: every legal statement → Fedlex article/norm with version (federal: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4).</li><li>**Q-03**: automatically not found ≠ conformant (label “automatically not found”).</li><li>**Q-04**: required input missing → abort with file+field.</li><li>**Q-05**: CLI output: text labels, no emoji/spinner, summary at the end.</li><li>**Q-06**: report → statement always generated, Tier 3b status documented.</li><li>**Q-07**: unverified statement → “Assumption: ...”.</li><li>Extra: no Unicode arrows, no tables in the terminal, line length ≤ 80.</li></ul> |
+| **Rules** (12 Validation rules, subset of Q-01..Q-07):<ul><li>**Q-01**: every WCAG criterion → SC number, level, profile.</li><li>**Q-02**: every legal statement → Fedlex article/norm with version (federal: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4).</li><li>**Q-03**: automatically not found ≠ conformant (label “automatically not found”).</li><li>**Q-04**: required input missing → abort with file+field.</li><li>**Q-05**: CLI output: text labels, no emoji/spinner, summary at the end.</li><li>**Q-06**: report → statement always generated, Tier 3b status documented.</li><li>**Q-07**: unverified statement → “Assumption: ...”.</li><li>Extra: no Unicode arrows, no tables in the terminal, line length ≤ 80.</li></ul> |
 | **Non-goals** | Does not fix automatically (except `autoFixable`). Runs no checks. |
 | **Legal reference** | eCH-0059 V3, WCAG 2.2, ISO/IEC/IEEE 29148:2018 (requirements quality). |
 | **Error behavior** | If file not readable: abort with “file not readable: <path>”. |
@@ -179,10 +179,10 @@
 | **ID and name** | B11 `advising-obligations` |
 | **Purpose** | Answers questions about legal obligations, deadlines, gap analysis with Fedlex evidence. |
 | **Trigger** | A person asks a question (organisation type, technology, scope). |
-| **Required inputs** | `question: QuestionInput` — strukturiert:<ul><li>`orgType: 'bund' \| 'kanton' \| 'gemeinde' \| 'public-enterprise' \| 'private'`</li><li>`scope: 'website' \| 'webapp' \| 'mobile-app' \| 'document' \| 'kiosk'`</li><li>`currentState?: 'new' \| 'existing' \| 'major-update'`</li></ul> |
+| **Required inputs** | `question: QuestionInput` — structured:<ul><li>`orgType: 'bund' \| 'kanton' \| 'gemeinde' \| 'public-enterprise' \| 'private'`</li><li>`scope: 'website' \| 'webapp' \| 'mobile-app' \| 'document' \| 'kiosk'`</li><li>`currentState?: 'new' \| 'existing' \| 'major-update'`</li></ul> |
 | **Optional inputs** | `earlFile: befunde.earl.json` — for gap analysis (B9 matrix as basis). |
-| **Output** | `AdviceResult` (JSON):<ul><li>`obligations: { law: string, article: string, version: string, deadline: string, status: 'ongoing' \| 'upcoming' \| 'passed' }[]`</li><li>`gapAnalysis?: { criterion: string, required: boolean, tested: boolean, evidence: string }[]` — nur wenn `earlFile` gegeben.</li><li>`citations: { source: 'fedlex', uri: string, retrieved: string }[]` — jede Aussage belegt.</li></ul> |
-| **Rules** | <ul><li>**Every** statement with Fedlex URI (SR number, art., version) and retrieval date.</li><li>Profiles: `ech0059-v3` (legally authoritative, federal) vs. `wcag22-aa` (voluntary).</li><li>**Federal**: BehiG Art. 14 Abs. 2 (SR 151.3), BehiV Art. 10, EMBAG Art. 3 Abs. 4 (SR 172.019). BehiG Art. 8 = legal claim, not an obligation.</li><li>**Cantons**: ZH, BE, VD, GE, TI, BS, SG, AG, LU — **not on Fedlex**, reference to cantonal collections/LexFind.</li><li>IVG, KVG, BESA, HMiV **removed** (no relation to web accessibility). BESA is not a law.</li><li>DigiV SR 172.019.1, W013 2.3.1.1, W013 v1.0 (2026-01-01): **unverified, mark as assumption** until full-text verification.</li><li>No legal advice — deliver evidence only.</li></ul> |
+| **Output** | `AdviceResult` (JSON):<ul><li>`obligations: { law: string, article: string, version: string, deadline: string, status: 'ongoing' \| 'upcoming' \| 'passed' }[]`</li><li>`gapAnalysis?: { criterion: string, required: boolean, tested: boolean, evidence: string }[]` — nur if `earlFile` gegeben.</li><li>`citations: { source: 'fedlex', uri: string, retrieved: string }[]` — every statement evidenced.</li></ul> |
+| **Rules** | <ul><li>**Every** statement with Fedlex URI (SR number, art., version) and retrieval date.</li><li>profiles: `ech0059-v3` (legally authoritative, federal) vs. `wcag22-aa` (voluntary).</li><li>**Federal**: BehiG Art. 14 Abs. 2 (SR 151.3), BehiV Art. 10, EMBAG Art. 3 Abs. 4 (SR 172.019). BehiG Art. 8 = legal claim, not an obligation.</li><li>**Cantons**: ZH, BE, VD, GE, TI, BS, SG, AG, LU — **not on Fedlex**, reference to cantonal collections/LexFind.</li><li>IVG, KVG, BESA, HMiV **removed** (no relation to web accessibility). BESA is not a law.</li><li>DigiV SR 172.019.1, W013 2.3.1.1, W013 v1.0 (2026-01-01): **unverified, mark as assumption** until full-text verification.</li><li>No legal advice — deliver evidence only.</li></ul> |
 | **Non-goals** | Does not replace legal advice. Runs no checks. |
 | **Legal reference** | BehiG (SR 151.3) Art. 14 Abs. 2, BehiV Art. 10, EMBAG (SR 172.019) Art. 3 Abs. 4, eCH-0059 V3. Cantonal laws: reference to cantonal collections. DigiV, W013: **unverified**. |
 | **Error behavior** | <ul><li>If `orgType` invalid: abort with “unknown organisation type: <value>”.</li><li>If Fedlex not reachable: abort with “Fedlex not reachable: <error>” (cache 7 days).</li></ul> |
@@ -202,10 +202,10 @@
 | **Trigger** | A person or the pipeline provides URL(s) or a build artifact. |
 | **Required inputs** | `urls: string[]` — URLs to check (at least 1). |
 | **Optional inputs** | <ul><li>`testbedarf: testbedarf.json` — focuses the check on the listed criteria/selectors.</li><li>`config: AutomatedConfig` — browser, tags (wcag2aa, wcag21aa, best-practice), fail level.</li></ul> |
-| **Output** | `befunde.earl.json` mit:<ul><li>Test type: `automatisch` for all findings.</li><li>Tool: `axe-core:<version>`, `playwright:<version>`.</li><li>Profile per finding: `ech0059-v3` \| `wcag22-aa` (mapped from axe tags).</li><li>No conformance statement — label “automatically not found” for passes (Q-03).</li></ul> |
+| **Output** | `befunde.earl.json` with:<ul><li>Test type: `automatic` for all findings.</li><li>Tool: `axe-core:<version>`, `playwright:<version>`.</li><li>profile per finding: `ech0059-v3` \| `wcag22-aa` (mapped from axe tags).</li><li>No conformance statement — label “automatically not found” for passes (Q-03).</li></ul> |
 | **Rules** | <ul><li>axe-core tags → WCAG SC + profile mapping (shared/wcag/axe-tags.ts).</li><li>Playwright checks for criteria axe does not cover (e.g. 2.4.7 focus-visible).</li><li>Emulation: reduced-motion, high-contrast, zoom 200% for 1.4.10/1.4.4.</li><li>If `testbedarf.json` given: only check these selectors/criteria.</li></ul> |
 | **Non-goals** | No screenreader evaluation (Guidepup → B4). No manual evaluation. No story analysis. |
-| **Legal reference** | eCH-0059 V3, WCAG 2.2 — via Profile in EARL. For the federal administration: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4. |
+| **Legal reference** | eCH-0059 V3, WCAG 2.2 — via profile in EARL. For the federal administration: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4. |
 | **Error behavior** | <ul><li>If URL not reachable: abort with “URL not reachable: <URL> <HTTP status>”.</li><li>If `testbedarf.json` schema error: abort with “testbedarf.json invalid: <field>”.</li></ul> |
 | **Acceptance criteria** | <ul><li>Fixture: 3 seeded pages with 1-2 **deliberately seeded errors** per criterion → for each error: check whether axe can find it per ACT rule, targeted assertion per error.</li><li>Fixture: ACT test cases (9 suites) → precision/recall documented per rule.</li><li>Fixture: with `testbedarf.json` (button selector only) → only button-related findings.</li></ul> |
 | **Priority** | Must |
@@ -220,11 +220,11 @@
 | **Purpose** | Generates a combined test plan from story journeys and component test needs. |
 | **Trigger** | A person or the pipeline provides `journey.json` + `testbedarf.json`. |
 | **Required inputs** | <ul><li>`journey: journey.json` — from B2 (Story-Analyse).</li><li>`testbedarf: testbedarf.json` — from B1 (Component Analysis).</li></ul> |
-| **Optional inputs** | Keine. |
+| **Optional inputs** | None. |
 | **Output** | `testplan.json` (Schema v1):<ul><li>`journeys: JourneyStep[]` — from `journey.json` enriched with `testbedarf` per component.</li><li>`components: ComponentTestPlan[]` — per component: selector, criteria, navigation modes, tier assignment.</li><li>`gaps: { journey: string, missingTestbedarf: string[] }[]` — journeys without component test needs.</li></ul> |
 | **Rules** | <ul><li>**Optional** — Building Blocks B1..B12 work without B13.</li><li>Matching: journey step names the component (e.g. “click on the submit button”) → looks up `testbedarf` for `button[type=submit]`.</li><li>No execution — plan only.</li></ul> |
 | **Non-goals** | Does not run tests. Does not replace human planning. |
-| **Legal reference** | eCH-0059 V3, WCAG 2.2 — via Profile in Eingaben. |
+| **Legal reference** | eCH-0059 V3, WCAG 2.2 — via profile in Eingaben. |
 | **Error behavior** | <ul><li>If a file has a schema error: abort with “input invalid: <file> <field>”.</li><li>If a journey component has no `testbedarf`: entry in `gaps`, no abort.</li></ul> |
 | **Acceptance criteria** | <ul><li>Fixture: `journey.json` (3 steps: fill form, submit, confirmation) + `testbedarf.json` (form, button, toast) → `testplan.json` with 3 journeys, 3 components, 0 gaps.</li><li>Fixture: journey names “modal dialog” but `testbedarf` is missing → gap listed, plan still complete.</li></ul> |
 | **Priority** | Kann |
@@ -242,8 +242,8 @@
 | **Trigger** | A Building Block or a person requests SC data (criterion, version, profile). |
 | **Required inputs** | `request: FetchRequest` — one of:<ul><li>`criterion: string` — e.g. `1.4.3`</li><li>`version: '2.0' \| '2.1' \| '2.2'`</li><li>`all: true` — all criteria of a profile</li></ul> |
 | **Optional inputs** | `includeTechniques: boolean` (Default: false). |
-| **Output** | <ul><li>`WCAGSuccessCriterion`: id, title, level, version, profile, text, subPoints, notes, understandingURL, techniquesURL.</li><li>`VerifyToolkitResult`: Abgleich `wcag-criteria.ts` vs. W3C-Quelle (added/removed/changed).</li></ul> |
-| **Rules** | <ul><li>Caching: 7 days (SC/understanding), 30 days (techniques).</li><li>Version-aware: criterion from the correct folder (20/21/22 depending on introduction).</li><li>**4.1.1 Parsing**: `removedIn: '2.2'` → not in the `wcag22-aa` profile.</li><li>**6 new criteria in 2.2 (A/AA)**: 2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8 — **correctly versioned**. 2.4.12 and 2.4.13 are **AAA**.</li></ul> |
+| **Output** | <ul><li>`WCAGSuccessCriterion`: id, title, level, version, profile, text, subPoints, notes, understandingURL, techniquesURL.</li><li>`VerifyToolkitResult`: Abgleich `wcag-criteria.ts` vs. W3C-source (added/removed/changed).</li></ul> |
+| **Rules** | <ul><li>Caching: 7 days (SC/understanding), 30 days (techniques).</li><li>version-aware: criterion from the correct folder (20/21/22 depending on introduction).</li><li>**4.1.1 Parsing**: `removedIn: '2.2'` → not in the `wcag22-aa` profile.</li><li>**6 new criteria in 2.2 (A/AA)**: 2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8 — **correctly versioned**. 2.4.12 and 2.4.13 are **AAA**.</li></ul> |
 | **Non-goals** | Runs no checks. Generates no reports. |
 | **Legal reference** | WCAG 2.0/2.1/2.2 (W3C), eCH-0059 V3 (references WCAG 2.1), W013 v1.0 (references WCAG 2.1 AA) — **date unverified**. |
 | **Error behavior** | <ul><li>If GitHub API limit: abort with “GitHub API limit reached, use the cache”.</li><li>If criterion does not exist: abort with “criterion <id> not in version <version>”.</li></ul> |
@@ -305,19 +305,19 @@
 | **Trigger** | A person or the pipeline provides a PDF file. |
 | **Required inputs** | `pdfFile: string` — path to the PDF file. |
 | **Optional inputs** | `profile: 'PDF/UA-1' \| 'WCAG2AA' \| 'Matterhorn'` (default: `PDF/UA-1`). |
-| **Output** | `befunde.earl.json` mit:<ul><li>Test type: `automatisch` (veraPDF) for machine-checkable criteria.</li><li>**PAC not as tool in EARL** — entry for manual checking: `earl:untested` with `description: "manual PAC check open"` and `tool: "PAC"` (note only).</li><li>Profile: `PDF/UA-1` (or mapping to WCAG).</li></ul> |
+| **Output** | `befunde.earl.json` with:<ul><li>Test type: `automatic` (veraPDF) for machine-checkable criteria.</li><li>**PAC not as tool in EARL** — entry for manual checking: `earl:untested` with `description: "manual PAC check open"` and `tool: "PAC"` (note only).</li><li>profile: `PDF/UA-1` (or mapping to WCAG).</li></ul> |
 | **Rules** | <ul><li>veraPDF for machine-checkable criteria (tags, structure, metadata).</li><li>**Note**: PAC check required manually — the toolkit cannot automate everything. Result as `untested` with tool note.</li><li>No conformance statement.</li></ul> |
 | **Non-goals** | Does not replace the manual PAC check. No HTML checking. |
 | **Legal reference** | eCH-0059 V3 (Dokumente), PDF/UA-1 (ISO 14289-1), WCAG 2.1 AA (Mapping). |
 | **Error behavior** | <ul><li>If PDF not readable: abort with “PDF not readable: <path>”.</li><li>If veraPDF not installed: abort with “veraPDF not found: <installation note>”.</li></ul> |
-| **Acceptance criteria** | <ul><li>Fixture: tagged PDF → veraPDF 0 errors, EARL valid.</li><li>Fixture: untagged PDF → veraPDF structure errors, EARL with `automatisch` findings + `untested` entry for PAC.</li></ul> |
+| **Acceptance criteria** | <ul><li>Fixture: tagged PDF → veraPDF 0 errors, EARL valid.</li><li>Fixture: untagged PDF → veraPDF structure errors, EARL with `automatic` findings + `untested` entry for PAC.</li></ul> |
 | **Priority** | Soll |
 
 ---
 
 ## Summary: coverage
 
-| Building Block | Skill | Status |
+| Building Block | Skill | status |
 |----------|-------|--------|
 | B1 Component Analysis | `writing-a11y-tests` | 🔄 Code present, **Evals missing** |
 | B2 Story-Analyse | `accessible-story-writer` | ✅ Code + Eval (b2-default-profile.eval.test.ts, 5 Tests; 10 Bedarfsgruppen, Default ech0059-v3) |
@@ -333,7 +333,7 @@
 | B12 check PDF | — | ❌ **Missing** (new skill needed) |
 | B13 story+component | `auditing-accessibility` | 🔄 Optional, fundamentally there |
 
-| Querschnitt | Skill | Status |
+| Querschnitt | Skill | status |
 |-------------|-------|--------|
 | Q-01..Q-07 Validierung | `validating-a11y-output` | 🔄 Code present, **Evals missing** |
 | WCAG Source Provider | `fetching-wcag-source` | 🔄 Code present, **Evals missing** |
@@ -353,7 +353,7 @@
 
 1. **Write evals** — for **every requirement** in all 13 Building Blocks + 3 cross-cutting sections (fixtures + expected output + scoring rule). Without evals nothing is “proven”.
 2. **Independence tests in CI** — every skill starts in an empty environment with only its fixtures.
-3. **B12** als neuen Skill `checking-pdf-accessibility` implementieren (veraPDF + PAC-Hinweis als `untested`).
+3. **B12** als neuen Skill `checking-pdf-accessibility` implementieren (veraPDF + PAC-note als `untested`).
 4. **B6** evals to complete (journey file → Playwright + Guidepup tests).
 5. **WCAG 2.2 mapping** in `fetching-wcag-source` and `wcag-criteria.ts` verify against the W3C source (6 new A/AA: 2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8).
 6. **Legal references** in B11, B2, B10, B3 correct to BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4; DigiV/W013 marked as unverified.
