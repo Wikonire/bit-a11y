@@ -120,6 +120,70 @@ export const AC_DEFINITIONS: ACDefinition[] = [
     severity: 'critical',
     rationale: 'Keyboard users bypass repetitive navigation. Provided by ob-master-layout automatically.',
     obliqueComponent: 'ob-master-layout'
+  },
+  {
+    id: 'AC-A11y-13',
+    text: 'Focus indicator visible on both hover and focus (not focus-only); 3px solid #005ea5 minimum',
+    wcagCriteria: ['2.4.7', '1.4.11'],
+    severity: 'high',
+    rationale: 'Hover and focus must both show indicator per 1.4.11 Non-text Contrast. Focus-only fails for mouse users. BIT blue meets 3:1.',
+    obliqueComponent: 'ob-button, ob-input, ob-select, ob-checkbox, ob-link, ob-tab, ob-menu-item'
+  },
+  {
+    id: 'AC-A11y-14',
+    text: 'Touch targets minimum 44×44 CSS pixels (pointer input)',
+    wcagCriteria: ['2.5.8'],
+    severity: 'high',
+    rationale: 'WCAG 2.5.8 Target Size (Minimum) AA requires 44×44 CSS px for pointer inputs. Exceptions: inline, user-agent, essential.',
+    obliqueComponent: 'ob-button, ob-checkbox, ob-radio, ob-slide-toggle, ob-tab, ob-menu-item, ob-pagination'
+  },
+  {
+    id: 'AC-A11y-15',
+    text: 'Reduced motion respected; no auto-play animation >5s without pause/stop/hide',
+    wcagCriteria: ['2.3.3'],
+    severity: 'medium',
+    rationale: 'WCAG 2.3.3 Animation from Interactions (AAA). Auto-playing motion >5s must be pausable. Respect prefers-reduced-motion.',
+    obliqueComponent: 'ob-spinner, ob-progress-bar, ob-carousel, ob-accordion, ob-expansion-panel'
+  },
+  {
+    id: 'AC-A11y-16',
+    text: 'Focus not obscured by sticky headers, footers, or overlays',
+    wcagCriteria: ['2.4.11'],
+    severity: 'high',
+    rationale: 'WCAG 2.4.11 Focus Not Obscured (Minimum) AA. Sticky headers/footers must not hide focused element. Use scroll-padding.',
+    obliqueComponent: 'ob-master-layout, ob-master-layout-header, ob-master-layout-footer, ob-off-canvas, ob-dialog'
+  },
+  {
+    id: 'AC-A11y-17',
+    text: 'Text spacing adjustable (line height ≥1.5, paragraph spacing ≥2×, letter spacing ≥0.12×, word spacing ≥0.16×)',
+    wcagCriteria: ['1.4.12'],
+    severity: 'medium',
+    rationale: 'WCAG 1.4.12 Text Spacing AA. User stylesheet overrides must not lose content/functionality. No fixed heights on text containers.',
+    obliqueComponent: 'ob-master-layout, ob-typography, ob-alert, ob-card, ob-tooltip'
+  },
+  {
+    id: 'AC-A11y-18',
+    text: 'Drag-and-drop has keyboard alternative (arrow keys + Enter/Space)',
+    wcagCriteria: ['2.1.1', '2.5.1'],
+    severity: 'high',
+    rationale: 'WCAG 2.5.1 Pointer Gestures A + 2.1.1 Keyboard A. Drag operations must be operable by keyboard alone (arrow keys to move, Enter to drop).',
+    obliqueComponent: 'ob-file-upload (drag zone), ob-tree (reorder), ob-table (column reorder), custom drag-drop'
+  },
+  {
+    id: 'AC-A11y-19',
+    text: 'Interactive elements use semantic `<button>`/`<a>`, not clickable `<div>`/`<span>`',
+    wcagCriteria: ['4.1.2'],
+    severity: 'critical',
+    rationale: 'WCAG 4.1.2 Name, Role, Value A. Clickable divs/spans lack native role, focus, and activation. Use <button type="button"> or <a href>.',
+    obliqueComponent: 'ob-button, ob-link, custom clickable elements'
+  },
+  {
+    id: 'AC-A11y-20',
+    text: 'Arrow key navigation within composite widgets (tabs, menu, tree, listbox, grid)',
+    wcagCriteria: ['2.1.1', '2.4.3'],
+    severity: 'high',
+    rationale: 'WCAG 2.1.1 Keyboard A + 2.4.3 Focus Order A. Composite widgets must support arrow keys per WAI-ARIA patterns (left/right for tabs, up/down for menu/tree).',
+    obliqueComponent: 'ob-tabs, ob-menu, ob-tree, ob-select, ob-autocomplete, ob-datepicker'
   }
 ];
 
