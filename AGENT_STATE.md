@@ -448,7 +448,7 @@ Q-06 (factCheckExplanations in explainer.ts):
 - **Dateiname**: `.test.ts` (nicht `.eval.ts`)
 - **Kriterien-Zahl**: 50 (ech0059-v3) / 55 (wcag22-aa) — **keine "57"**
 - **P-04 = negative fixture**: a green test with invalid input → expected error message. **No** permanently failing test.
-- **Requirement-IDs**: Schema `<Baustein>-<Nummer>` z. B. `B2-01`, `B5-01`, `Q-05-01` — aus `SKILL_CAPABILITY_CARDS.md`
+- **Requirement-IDs**: Schema `<Building Block>-<Number>` e.g. `B2-01`, `B5-01`, `Q-05-01` — aus `SKILL_CAPABILITY_CARDS.md`
 - **Q-08 verify-quotes**: "unverified" never counts as passed. Exit 1 when not retrievable/not found.
 - **Evals offline**: fixtures (W3C source files) + mocked `fetch`. **Never** increase timeouts.
 - **List deviations**: when target (expected.json) and actual (implementation) differ → document the deviation and ask, **do not** adjust target to actual.
@@ -465,11 +465,11 @@ Q-06 (factCheckExplanations in explainer.ts):
 | Ebene | Verhalten |
 |-------|-----------|
 | **MCP tool** (SEP-1303) | Returns input and domain errors as `CallToolResult` with `isError: true`. No exceptions escape. |
-| **Bibliotheksfunktion** | Wirft eigenen Fehlertyp (z. B. `WcagSourceError`, `FetchError`, `ValidationError`). |
+| **Bibliotheksfunktion** | Wirft eigenen Fehlertyp (e.g. `WcagSourceError`, `FetchError`, `ValidationError`). |
 | **Tool layer** | Catches library errors, translates to `CallToolResult { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: '...' }) }] }`. |
 | **CLI script** | Exits with exit code ≠ 0 on errors. |
 
-**Unbekannte Kriterien** (z. B. `9.9.9`):
+**Unknown criteria** (e.g. `9.9.9`):
 - Erzeugen **nie** ein Platzhalter-Objekt.
 - Bibliothek wirft `WcagSourceError('Criterion not found: 9.9.9')`.
 - Tool returns `isError: true`.
@@ -492,7 +492,7 @@ Q-06 (factCheckExplanations in explainer.ts):
 - `test.fails` tests replaced by regular tests (expected behavior now implemented).
 - AAA test for 2.3.2 restored (MUST-LEVEL-AAA).
 
-### 11.4 Unbekannte Kriterien (9.9.9) — **BEHOBEN**
+### 11.4 Unknown criteria (9.9.9) — **BEHOBEN**
 
 | Aspekt | Verhalten |
 |--------|-----------|
@@ -519,7 +519,7 @@ Q-06 (factCheckExplanations in explainer.ts):
 
 ### 11.8 advising-a11y-obligations = **B11** (nicht B3)
 
-- Baustein number corrected: `advising-a11y-obligations` is **B11** (legal/compliance).
+- Building Block number corrected: `advising-a11y-obligations` is **B11** (legal/compliance).
 
 ### 11.9 fetching-wcag-source Dependency Resolution — **BEHOBEN**
 

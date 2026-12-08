@@ -1,14 +1,14 @@
 # Capability cards — 11 skills per concept doc Section 2 (CORRECTED)
 
-> Every card must have **all fields** filled in. Requirements follow EARS: “When <trigger>, <Baustein> delivers <output>.”
+> Every card must have **all fields** filled in. Requirements follow EARS: “When <trigger>, <Building Block> delivers <output>.”
 > No words like “ideally”, “suitable”, “etc.”.
 > **All review corrections applied** (WCAG 2.2 list, legal references, independence, logic errors, smaller points).
 
 ---
 
-## Skill 1: `writing-a11y-tests` → Bausteine B1 + B5
+## Skill 1: `writing-a11y-tests` → Building Blocks B1 + B5
 
-### B1: Komponentenanalyse
+### B1: Component Analysis
 
 | Feld | Inhalt |
 |------|--------|
@@ -27,7 +27,7 @@
 
 ---
 
-### B5: Tests aus Code erzeugen
+### B5: Generate Tests from Code
 
 | Feld | Inhalt |
 |------|--------|
@@ -38,7 +38,7 @@
 | **Optional inputs** | `testbedarf: testbedarf.json` — when present, only tests for the listed criteria are generated. |
 | **Output** | Playwright-Testdatei (`*.spec.ts`) mit:<ul><li>Ein Test pro Kriterium (Name: SC-Nummer).</li><li>Selektor-Heuristik + Runtime-Validierung.</li><li>Tags: `wcag:<SC>`, `profile:<profil>`, `mode:<navigation>`.</li></ul> |
 | **Rules** | <ul><li>Tests are deterministic — no LLM logic at runtime.</li><li>**No call to B1**. Shared library function `deriveTestNeeds(componentCode)` is imported by B1 and B5 (from `@bit-a11y/a11y-quality-shared`). B5 remains callable standalone.</li><li>Generated tests check **only** the criterion, no conformance.</li></ul> |
-| **Non-goals** | Does not run tests. No story analysis. No SR tests (Guidepup). Calls no other Baustein. |
+| **Non-goals** | Does not run tests. No story analysis. No SR tests (Guidepup). Calls no other Building Block. |
 | **Legal reference** | eCH-0059 V3, WCAG 2.2 — via `testbedarf.json` Profilangaben. |
 | **Error behavior** | <ul><li>If component not found: abort with “component not found: <path>”.</li><li>If `testbedarf.json` schema error: abort with “testbedarf.json invalid: <field>”.</li><li>If selector heuristic finds nothing: test with `test.skip` and warning “selector not determinable: <component>”.</li></ul> |
 | **Acceptance criteria** | <ul><li><strong>B5-01</strong>: fixture `Button.tsx` → generates 5 tests (2.1.1, 2.4.7, 4.1.2, 1.3.1, 3.2.2), all with correct tags (`wcag:<SC>`, `profile:<profile>`, `mode:<navigation>`).</li><li><strong>B5-02</strong>: fixture without `testbedarf.json` → identical result to the `deriveTestNeeds()` result (own fixture).</li><li><strong>B5-03</strong>: generated tests run in Playwright without errors (syntax, imports).</li><li><strong>B5-04</strong>: invalid input (missing required fields) → abort with message “CodeToTestsGenerator expects CodeInput”.</li></ul> |
@@ -46,7 +46,7 @@
 
 ---
 
-## Skill 2: `checking-screen-reader-support` → Baustein B4
+## Skill 2: `checking-screen-reader-support` → Building Block B4
 
 ### B4: Screenreader-Regression
 
@@ -67,7 +67,7 @@
 
 ---
 
-## Skill 3: `writing-manual-sr-scripts` → Baustein B7
+## Skill 3: `writing-manual-sr-scripts` → Building Block B7
 
 ### B7: Manuelle Screenreader-Testskripts
 
@@ -81,14 +81,14 @@
 | **Output** | Testskript (Markdown) mit:<ul><li>Steps grouped by navigation mode: tab, virtual cursor, reading cursor, touch swipe.</li><li>Per step: keys, expected announcement, WCAG criterion, profile.</li><li>Screenreader-specific announcement profiles (NVDA, VO, **JAWS**, TalkBack, Orca).</li><li>Default: **screenreader-friendly** (no icons, timestamps, explicit labels, 80 columns).</li><li>Opt-in: `--icon-friendly` for symbol output.</li></ul> |
 | **Rules** | <ul><li>No automatic execution — documentation for humans only.</li><li>Ethical note: paid experts, own devices, flexible scheduling.</li><li>If `journey.json` + `testbedarf.json` both present: union of steps, duplicates removed.</li></ul> |
 | **Non-goals** | Does not run tests. No automatic checking. No story analysis. |
-| **Legal reference** | eCH-0059 V3, WCAG 2.2 — Kriterien aus Eingabe-Dateien. |
+| **Legal reference** | eCH-0059 V3, WCAG 2.2 — criteria from input files. |
 | **Error behavior** | <ul><li>If neither `journey.json` nor `testbedarf.json` is readable: abort with “input file missing or invalid: <path>”.</li><li>If screenreader unknown: abort with “unknown screenreader: <value>”.</li></ul> |
 | **Acceptance criteria** | <ul><li>Fixture: `journey.json` (checkout flow) + `voiceover` → script with 4 mode sections, 12 steps, all with SC/profile.</li><li>Fixture: `testbedarf.json` (button) + `jaws` → script with tab and virtual-cursor steps, JAWS profile.</li><li>Output validation: `accessible-cli-output validate` → 0 violations.</li></ul> |
 | **Priority** | Must |
 
 ---
 
-## Skill 4: `recording-a11y-results` → Bausteine B8 + B9
+## Skill 4: `recording-a11y-results` → Building Blocks B8 + B9
 
 ### B8: compare runs
 
@@ -97,7 +97,7 @@
 | **ID and name** | B8 `comparing-runs` |
 | **Purpose** | Compares two EARL reports and lists new, fixed, unchanged, changed findings. |
 | **Trigger** | A person or the pipeline provides two `befunde.earl.json` files. |
-| **Required inputs** | <ul><li>`current: befunde.earl.json` — aktueller Lauf.</li><li>`baseline: befunde.earl.json` — Vergleichsbasis (z. B. main-Branch).</li></ul> |
+| **Required inputs** | <ul><li>`current: befunde.earl.json` — current run.</li><li>`baseline: befunde.earl.json` — baseline (e.g. main-Branch).</li></ul> |
 | **Optional inputs** | Keine. |
 | **Output** | JSON list:<ul><li>`new: Befund[]` — in current, not in baseline.</li><li>`fixed: Befund[]` — in baseline, not in current.</li><li>`unchanged: Befund[]` — identical in both (rule, SC, normalized location, profile).</li><li>`changed: Befund[]` — same location, but different severity or other attribute (with `before`/`after`).</li></ul> |
 | **Rules** | <ul><li>**Comparison key**: `ruleId` + `wcagCriterion` + `normalizedLocation` + `profile` — **severity NOT in the key** (otherwise the same finding appears as new + fixed).</li><li>Profile (`ech0059-v3` / `wcag22-aa`) is compared — different profile = new finding.</li><li>Category `changed` for severity changes or other attribute changes.</li><li>No scoring — just a diff list.</li></ul> |
@@ -128,7 +128,7 @@
 
 ---
 
-## Skill 5: `explaining-a11y-results` → Baustein B10
+## Skill 5: `explaining-a11y-results` → Building Block B10
 
 ### B10: explain and report
 
@@ -151,7 +151,7 @@
 
 ## Skill 6: `validating-a11y-output` → Querschnitt (Q-01 bis Q-07)
 
-> **Kein eigener Baustein.** Validiert **Ausgaben aller Bausteine** gegen Querschnitts-Anforderungen.
+> **Not its own Building Block.** Validiert **Outputs of all Building Blocks** gegen cross-cutting requirements.
 
 | Feld | Inhalt |
 |------|--------|
@@ -159,7 +159,7 @@
 | **Purpose** | Checks all toolkit output for compliance with the cross-cutting requirements Q-01 to Q-07. |
 | **Trigger** | A person or a CI pipeline provides any output file (EARL, report, script, CLI output). |
 | **Required inputs** | `file: string` — path to the file to check. |
-| **Optional inputs** | `schema: string` — erwartetes Vertrags-Schema (`earl`, `testbedarf`, `journey`, `sr-protokoll`, `coverage`, `report`). |
+| **Optional inputs** | `schema: string` — expected contract schema (`earl`, `testbedarf`, `journey`, `sr-protokoll`, `coverage`, `report`). |
 | **Output** | `ValidationResult` (JSON):<ul><li>`valid: boolean`</li><li>`violations: { rule: Q-01..Q-07, location: string, message: string }[]`</li><li>`autoFixable: boolean` — for safe rules (emoji, spinner, ALL CAPS).</li></ul> |
 | **Rules** (12 Validierungsregeln, subset von Q-01..Q-07):<ul><li>**Q-01**: every WCAG criterion → SC number, level, profile.</li><li>**Q-02**: every legal statement → Fedlex article/norm with version (federal: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4).</li><li>**Q-03**: automatically not found ≠ conformant (label “automatically not found”).</li><li>**Q-04**: required input missing → abort with file+field.</li><li>**Q-05**: CLI output: text labels, no emoji/spinner, summary at the end.</li><li>**Q-06**: report → statement always generated, Tier 3b status documented.</li><li>**Q-07**: unverified statement → “Assumption: ...”.</li><li>Extra: no Unicode arrows, no tables in the terminal, line length ≤ 80.</li></ul> |
 | **Non-goals** | Does not fix automatically (except `autoFixable`). Runs no checks. |
@@ -170,7 +170,7 @@
 
 ---
 
-## Skill 7: `advising-a11y-obligations` → Baustein B11
+## Skill 7: `advising-a11y-obligations` → Building Block B11
 
 ### B11: Recht, Ethik, Grenzen beraten
 
@@ -191,7 +191,7 @@
 
 ---
 
-## Skill 8: `auditing-accessibility` → Bausteine B3 + B13
+## Skill 8: `auditing-accessibility` → Building Blocks B3 + B13
 
 ### B3: automatic evaluation
 
@@ -219,10 +219,10 @@
 | **ID and name** | B13 `merging-story-component` |
 | **Purpose** | Generates a combined test plan from story journeys and component test needs. |
 | **Trigger** | A person or the pipeline provides `journey.json` + `testbedarf.json`. |
-| **Required inputs** | <ul><li>`journey: journey.json` — aus B2 (Story-Analyse).</li><li>`testbedarf: testbedarf.json` — aus B1 (Komponentenanalyse).</li></ul> |
+| **Required inputs** | <ul><li>`journey: journey.json` — from B2 (Story-Analyse).</li><li>`testbedarf: testbedarf.json` — from B1 (Component Analysis).</li></ul> |
 | **Optional inputs** | Keine. |
 | **Output** | `testplan.json` (Schema v1):<ul><li>`journeys: JourneyStep[]` — from `journey.json` enriched with `testbedarf` per component.</li><li>`components: ComponentTestPlan[]` — per component: selector, criteria, navigation modes, tier assignment.</li><li>`gaps: { journey: string, missingTestbedarf: string[] }[]` — journeys without component test needs.</li></ul> |
-| **Rules** | <ul><li>**Optional** — Bausteine B1..B12 work without B13.</li><li>Matching: journey step names the component (e.g. “click on the submit button”) → looks up `testbedarf` for `button[type=submit]`.</li><li>No execution — plan only.</li></ul> |
+| **Rules** | <ul><li>**Optional** — Building Blocks B1..B12 work without B13.</li><li>Matching: journey step names the component (e.g. “click on the submit button”) → looks up `testbedarf` for `button[type=submit]`.</li><li>No execution — plan only.</li></ul> |
 | **Non-goals** | Does not run tests. Does not replace human planning. |
 | **Legal reference** | eCH-0059 V3, WCAG 2.2 — via Profile in Eingaben. |
 | **Error behavior** | <ul><li>If a file has a schema error: abort with “input invalid: <file> <field>”.</li><li>If a journey component has no `testbedarf`: entry in `gaps`, no abort.</li></ul> |
@@ -233,13 +233,13 @@
 
 ## Skill 9: `fetching-wcag-source` → Querschnitt (Q-01, Q-02)
 
-> **Not its own Baustein.** Provides **authoritative SC data** for all Bausteine.
+> **Not its own Building Block.** Provides **authoritative SC data** for all Building Blocks.
 
 | Feld | Inhalt |
 |------|--------|
 | **ID and name** | `fetching-wcag-source` (WCAG Source Provider) |
 | **Purpose** | Fetches and verifies WCAG success criteria, understanding docs, techniques from W3C (GitHub). |
-| **Trigger** | A Baustein or a person requests SC data (criterion, version, profile). |
+| **Trigger** | A Building Block or a person requests SC data (criterion, version, profile). |
 | **Required inputs** | `request: FetchRequest` — one of:<ul><li>`criterion: string` — e.g. `1.4.3`</li><li>`version: '2.0' \| '2.1' \| '2.2'`</li><li>`all: true` — all criteria of a profile</li></ul> |
 | **Optional inputs** | `includeTechniques: boolean` (Default: false). |
 | **Output** | <ul><li>`WCAGSuccessCriterion`: id, title, level, version, profile, text, subPoints, notes, understandingURL, techniquesURL.</li><li>`VerifyToolkitResult`: Abgleich `wcag-criteria.ts` vs. W3C-Quelle (added/removed/changed).</li></ul> |
@@ -254,13 +254,13 @@
 
 ## Skill 10: `accessible-cli-output` → Querschnitt (Q-05)
 
-> **Not its own Baustein.** Enforces **screenreader-friendly CLI output** for all skills.
+> **Not its own Building Block.** Enforces **screenreader-friendly CLI output** for all skills.
 
 | Feld | Inhalt |
 |------|--------|
 | **ID and name** | `accessible-cli-output` (CLI Output Enforcer) |
 | **Purpose** | Provides formatting functions and validation for Q-05-conformant CLI output. |
-| **Trigger** | A Baustein or script wants to write progress, finding, summary to the console. |
+| **Trigger** | A Building Block or script wants to write progress, finding, summary to the console. |
 | **Required inputs** | Je nach Funktion:<ul><li>`formatFinding`: rule, wcag, level, element, url, severity.</li><li>`formatProgress`: current, total, url.</li><li>`formatSummary`: total, critical, high, medium, low, reportPath.</li><li>`validate`: filePath.</li></ul> |
 | **Optional inputs** | `--icon-friendly` — opt-in for emoji/symbols. `--screen-reader` — forces SR mode. `--no-color` — disables color. |
 | **Output** | <ul><li>Formatted strings (Title Case labels: `Error:`, `Warning:`, `Okay:`, `Info:`, `Step:`).</li><li>JSON/HTML reports with schema documentation (`output-schema`).</li><li>Validation result (12 rules, subset of Q-05).</li></ul> |
@@ -273,7 +273,7 @@
 
 ---
 
-## Skill 11: `accessible-story-writer` → Baustein B2
+## Skill 11: `accessible-story-writer` → Building Block B2
 
 ### B2: Story-Analyse
 
@@ -294,7 +294,7 @@
 
 ---
 
-## Missing Baustein: B12 check PDF
+## Missing Building Block: B12 check PDF
 
 ### B12: check PDF
 
@@ -317,14 +317,14 @@
 
 ## Summary: coverage
 
-| Baustein | Skill | Status |
+| Building Block | Skill | Status |
 |----------|-------|--------|
-| B1 Komponentenanalyse | `writing-a11y-tests` | 🔄 Code da, **Evals fehlen** |
+| B1 Component Analysis | `writing-a11y-tests` | 🔄 Code present, **Evals missing** |
 | B2 Story-Analyse | `accessible-story-writer` | ✅ Code + Eval (b2-default-profile.eval.test.ts, 5 Tests; 10 Bedarfsgruppen, Default ech0059-v3) |
 | B3 automatic evaluation | `auditing-accessibility` | ✅ Code + Eval (b3-automated-testing.eval.test.ts, 9 Tests) |
 | B4 SR-Regression | `checking-screen-reader-support` | ✅ Code + Eval (b4-sr-protokoll.eval.test.ts, 6 Tests) |
-| B5 Tests aus Code | `writing-a11y-tests` | 🔄 Code da, **Evals fehlen** |
-| B6 Tests aus Journeys | `writing-a11y-tests` | 🔄 Neu implementiert, **Evals fehlen** |
+| B5 Tests aus Code | `writing-a11y-tests` | 🔄 Code present, **Evals missing** |
+| B6 Tests from Journeys | `writing-a11y-tests` | 🔄 Newly implemented, **Evals missing** |
 | B7 Manuelle SR-Skripts | `writing-manual-sr-scripts` | ✅ Code + Eval (b7-jaws.eval.test.ts, 5 Tests) |
 | B8 compare runs | `recording-a11y-results` | ✅ Code + Eval (b8-diff-key.eval.test.ts, 6 Tests) |
 | B9 Abdeckung zeigen | `recording-a11y-results` | ✅ Code + Eval (b9-coverage-matrix.eval.test.ts, 2 Tests) |
@@ -335,11 +335,11 @@
 
 | Querschnitt | Skill | Status |
 |-------------|-------|--------|
-| Q-01..Q-07 Validierung | `validating-a11y-output` | 🔄 Code da, **Evals fehlen** |
-| WCAG Source Provider | `fetching-wcag-source` | 🔄 Code da, **Evals fehlen** |
-| CLI Output Enforcer | `accessible-cli-output` | 🔄 Code da, **Evals fehlen** |
+| Q-01..Q-07 Validierung | `validating-a11y-output` | 🔄 Code present, **Evals missing** |
+| WCAG Source Provider | `fetching-wcag-source` | 🔄 Code present, **Evals missing** |
+| CLI Output Enforcer | `accessible-cli-output` | 🔄 Code present, **Evals missing** |
 
-> **Note**: the “✅ implemented” status was removed. A Baustein counts as **proven implemented** only when **at least one Eval per requirement** runs in CI (fixture input, expected output, scoring rule).
+> **Note**: the “✅ implemented” status was removed. A Building Block counts as **proven implemented** only when **at least one Eval per requirement** runs in CI (fixture input, expected output, scoring rule).
 
 ---
 
@@ -351,7 +351,7 @@
 
 ## Next steps (priority per review)
 
-1. **Write evals** — for **every requirement** in all 13 Bausteine + 3 cross-cutting sections (fixtures + expected output + scoring rule). Without evals nothing is “proven”.
+1. **Write evals** — for **every requirement** in all 13 Building Blocks + 3 cross-cutting sections (fixtures + expected output + scoring rule). Without evals nothing is “proven”.
 2. **Independence tests in CI** — every skill starts in an empty environment with only its fixtures.
 3. **B12** als neuen Skill `checking-pdf-accessibility` implementieren (veraPDF + PAC-Hinweis als `untested`).
 4. **B6** evals to complete (journey file → Playwright + Guidepup tests).

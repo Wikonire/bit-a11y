@@ -18,7 +18,7 @@
 | **Evaluation** | 4 | 4 | 0 | 0 |
 | **CI/CD Schematic** | 1 | 1 | 0 | 0 |
 
-> **Note**: Status “Done” means **code exists**. A Baustein counts as **proven implemented** only when **at least one Eval per requirement** runs in CI (fixture input, expected output, scoring rule). See Section 7 Working rules / P-03, P-04.
+> **Note**: Status “Done” means **code exists**. A Building Block counts as **proven implemented** only when **at least one Eval per requirement** runs in CI (fixture input, expected output, scoring rule). See Section 7 Working rules / P-03, P-04.
 
 ---
 
@@ -288,7 +288,7 @@
 - [x] `WORKBOOK.md` — This file
 - [x] `USER_JOURNEY.md` — Complete developer journey from install to release
 - [x] `CONTRIBUTING.md` — **Exists but needs update** (CoC 2.1 + Mozilla Ladder, no emoji, accessible-cli-output, German pronouns)
-- [x] `SKILL_TO_BLOCK_MAP.md` — Skill to Baustein mapping
+- [x] `SKILL_TO_BLOCK_MAP.md` — Skill to Building Block mapping
 - [x] `SKILL_CAPABILITY_CARDS.md` — 11 capability cards (corrected)
 
 ---
@@ -379,7 +379,7 @@ All tests pass: `236 passed, 0 failed` (2026-12-08).
 
 ## 12. Next steps — work packages per functional definition Section 9
 
-> **Rule**: one package = one Baustein or one correction. Eval first. “Implemented” only with a passing Eval.
+> **Rule**: one package = one Building Block or one correction. Eval first. “Implemented” only with a passing Eval.
 > **Order**: recommended K-01..K-12 → B6 → B12. Each package is individually deliverable.
 > **Review criteria**: P-01 to P-15 apply to **every** package.
 
@@ -413,7 +413,7 @@ All tests pass: `236 passed, 0 failed` (2026-12-08).
 
 | Topic | Status | Next step |
 |-------|--------|------------------|
-| **Evals for all Bausteine** | Partially done | Eval infrastructure for all 11 skills (commit `29a9b48`). B3 eval (9 tests) and B10 eval (23 tests) green, mutation proofs in `AGENT_STATE.md` (verified 2026-12-07). Open: one eval per requirement (P-03/P-04) consistently proven for all 11 skills |
+| **Evals for all Building Blocks** | Partially done | Eval infrastructure for all 11 skills (commit `29a9b48`). B3 eval (9 tests) and B10 eval (23 tests) green, mutation proofs in `AGENT_STATE.md` (verified 2026-12-07). Open: one eval per requirement (P-03/P-04) consistently proven for all 11 skills |
 | **Independence tests CI** | Missing | P-05: every skill in an empty environment with fixtures |
 | **CONTRIBUTING.md** | Outdated | CoC 2.1, Mozilla Ladder, no emoji, accessible-cli-output, Pronomen |
 | **Subagent CI/CD** | Missing | GitHub Actions for `a11y-auditor` |
@@ -436,7 +436,7 @@ All tests pass: `236 passed, 0 failed` (2026-12-08).
 
 ## 15. Working rules (short form from functional definition Section 7)
 
-1. **One package = one Baustein/correction**. Eval first (fixture, expected, rule).
+1. **One package = one Building Block/correction**. Eval first (fixture, expected, rule).
 2. **Evidence only from W3C/Fedlex**. Legal statements: Fedlex link + retrieval date or “unverified”.
 3. **“Implemented” only with a passing Eval** (include command + output).
 4. **Stop and ask** when: removing a feature/screenreader/source, changing a contract/schema, contradicting the concept/decisions, unverified legal statements, or an Eval that only goes green by changing the Eval.
@@ -453,7 +453,7 @@ All tests pass: `236 passed, 0 failed` (2026-12-08).
 | P-03 | Every requirement → Eval (table) | Script |
 | P-04 | All Evals green, at least 1 failing fixture fails | Script |
 | P-05 | Empty environment + fixtures | CI job |
-| P-06 | No Baustein imports of each other | ESLint/dependency-cruiser |
+| P-06 | No Building Block imports of each other | ESLint/dependency-cruiser |
 | P-07 | Output conforms to contract schema | Script |
 | P-08 | WCAG = W3C (via fetching-wcag-source) | Script |
 | P-09 | Legal statements: Fedlex link + date or unverified | Script + human |
