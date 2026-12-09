@@ -1,4 +1,4 @@
-# Definition of Done — Accessibility (Three-Tier Model)
+# Definition of Done — Accessibility (Test-Type Model)
 
 **Project:** <%= projectName %>
 **Generated:** <%= now %>
@@ -8,19 +8,19 @@
 
 ## Overview
 
-This Definition of Done (DoD) enforces the **Three-Tier Accessibility Testing Model** for all frontend features.
-**Tier 3b (Paid Disabled Experts) is MANDATORY per Feature & Release — cannot be waived.**
+This Definition of Done (DoD) enforces the **Accessibility Test-Type Model** for all frontend features.
+**Manual AT Tests (Paid Disabled Experts) is MANDATORY per Feature & Release — cannot be waived.**
 
-| Tier | Who | Trigger | Scope |
-|------|-----|---------|-------|
-| **1** | Automated (axe/Playwright) | Every commit (CI) | Syntax, structure, contrast, ARIA, landmarks |
-| **2** | Automated Screenreader (Guidepup) | Nightly | NVDA, VoiceOver, Orca — focus, live regions, announcements |
-| **3a** | Developers | Every sprint/feature (DoD) | Keyboard, zoom 200%, forms, headings, links, reduce motion, full flow |
-| **3b** | **Paid Disabled Experts** | **Per feature/release (DoD)** | **Real workflows, assistive tech combos, cognitive barriers, legal compliance** |
+| Test Type | Who | Trigger | Scope |
+|-----------|-----|---------|-------|
+| **Automated Test Generation** | Automated (axe/Playwright) | Every commit (CI) | Syntax, structure, contrast, ARIA, landmarks |
+| **Screen Reader Regression** | Automated Screenreader (Guidepup) | Nightly | NVDA, VoiceOver, Orca — focus, live regions, announcements |
+| **Manual Dev Tests** | Developers | Every sprint/feature (DoD) | Keyboard, zoom 200%, forms, headings, links, reduce motion, full flow |
+| **Manual AT Tests** | **Paid Disabled Experts** | **Per feature/release (DoD)** | **Real workflows, assistive tech combos, cognitive barriers, legal compliance** |
 
 ---
 
-## Tier 1: Automated (Every Commit)
+## Tier 1: Automated Test Generation (Every Commit)
 
 ### Runs On
 - Every push to `main`/`master`
@@ -49,7 +49,7 @@ npx tsx packages/a11y-quality/scripts/cli/run-checks.ts --url http://localhost:4
 
 ---
 
-## 🌙 Tier 2: Screen Reader (Nightly)
+## 🌙 Tier 2: Screen Reader Regression (Nightly)
 
 ### Runs On
 - Nightly cron: `0 2 * * *` (02:00 UTC)
@@ -85,7 +85,7 @@ npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts a
 
 ---
 
-## 👨‍💻 Tier 3a: Developers (Per Sprint/Feature)
+## 👨‍💻 Manual Dev Tests: Developers (Per Sprint/Feature)
 
 ### Runs On
 - Manual workflow trigger per feature
@@ -101,7 +101,7 @@ npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts a
 7. **Full Flow** — End-to-end critical user journey entry→goal
 
 ### Tools
-- `scripts/ci/tier3a-checklist.sh` (interactive)
+- `scripts/ci/manual-dev-tests-checklist.sh` (interactive)
 - `@bit-a11y/writing-manual-sr-scripts` for SR script generation
 
 ### Pass Criteria
@@ -111,7 +111,7 @@ npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts a
 
 ### Local Run
 ```bash
-./scripts/ci/tier3a-checklist.sh \
+./scripts/ci/manual-dev-tests-checklist.sh \
   --feature "contact-form" \
   --sprint "42" \
   --url http://localhost:4200/a11y-test \
@@ -120,7 +120,7 @@ npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts a
 
 ---
 
-## Tier 3b: Paid Disabled Experts (MANDATORY)
+## Manual AT Tests: Paid Disabled Experts (MANDATORY)
 
 ### Runs On
 - **Per Feature** (before feature merge)
@@ -167,7 +167,7 @@ npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts a
 
 ### Local Run
 ```bash
-./scripts/ci/tier3b-contract.sh \
+./scripts/ci/manual-at-tests-contract.sh \
   --feature "contact-form" \
   --release "v2.1.0" \
   --pool "external-agency" \
@@ -182,18 +182,18 @@ npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts a
 ### Before Development
 - [ ] Story passes `a11y-triage` (requirement gate)
 - [ ] Accessibility ACs added via `accessible-story-writer extend`
-- [ ] Three-Tier Plan reviewed with team
+- [ ] Test-Type Plan reviewed with team
 
 ### During Development (Tier 1)
 - [ ] Tier 1 CI passes on all commits
 - [ ] No Critical/High violations introduced
 
-### Sprint End (Tier 3a)
+### Sprint End (Manual Dev Tests)
 - [ ] All 7 User Journeys tested by developer
-- [ ] Tier 3a EARL report generated
+- [ ] Manual Dev Tests EARL report generated
 - [ ] Evidence uploaded to sprint artifacts
 
-### Before Merge/Release (Tier 3b)
+### Before Merge/Release (Manual AT Tests)
 - [ ] Expert contract signed
 - [ ] Minimum 2 experts scheduled
 - [ ] All expert EARL reports received
@@ -203,7 +203,7 @@ npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts a
 - [ ] Remediation roadmap prioritized by legal basis
 
 ### Release Tag
-- [ ] Merged EARL (Tier 1+2+3a+3b) attached to release
+- [ ] Merged EARL (Tier 1+2+Manual Dev Tests+Manual AT Tests) attached to release
 - [ ] HTML reports published
 - [ ] Transparency register entry created
 
@@ -214,11 +214,11 @@ npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts a
 | File | Purpose |
 |------|---------|
 | `scripts/a11y-triage.ts` | Requirement gate (pre-commit/PR) |
-| `scripts/ci/tier3a-checklist.sh` | Developer DoD checklist |
-| `scripts/ci/tier3b-contract.sh` | Expert contract & scheduling |
+| `scripts/ci/manual-dev-tests-checklist.sh` | Developer DoD checklist |
+| `scripts/ci/manual-at-tests-contract.sh` | Expert contract & scheduling |
 | `contracts/expert-*.md` | Per-feature/release expert contracts |
 | `contracts/expert-contacts.json` | Expert pool contacts |
-| `.github/workflows/a11y-tier*.yml` | CI workflows |
+| `.github/workflows/a11y-tier1.yml`, `a11y-tier2.yml`, `a11y-manual-dev-tests.yml`, `a11y-manual-at-tests.yml` | CI workflows |
 
 ---
 
@@ -237,4 +237,4 @@ This DoD implements:
 
 ---
 
-*Generated by @bit-a11y/ci-cd-schematic — Three-Tier Model with Mandatory Tier 3b*
+*Generated by @bit-a11y/ci-cd-schematic — Test-Type Model with Mandatory Manual AT Tests*
