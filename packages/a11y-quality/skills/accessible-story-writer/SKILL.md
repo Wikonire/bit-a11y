@@ -47,10 +47,10 @@ interface AcceptanceCriterion {
 }
 
 interface TierCoverage {
-  tier1: boolean;  // axe-core automated
-  tier2: boolean;  // Guidepup screenreader
-  tier3a: boolean; // Developer manual
-  tier3b: boolean; // Paid disabled experts
+  automatedTestGeneration: boolean;  // axe-core automated
+  regressionATTests: boolean;        // Guidepup screenreader
+  manualDevTests: boolean;           // Developer manual
+  manualATTests: boolean;            // Paid disabled experts
 }
 ```
 
@@ -94,8 +94,8 @@ interface WCAGCriterionRef {
 interface ThreeTierPlan {
   tier1: TierTestPlan;
   tier2: TierTestPlan;
-  tier3a: TierTestPlan;
-  tier3b: TierTestPlan;
+  manualDevTests: TierTestPlan;
+  manualATTests: TierTestPlan;
 }
 
 interface TierTestPlan {
@@ -108,8 +108,8 @@ interface TierTestPlan {
 interface DoDChecklist {
   tier1: boolean;
   tier2: boolean;
-  tier3a: boolean;
-  tier3b: boolean;
+  manualDevTests: boolean;
+  manualATTests: boolean;
 }
 ```
 
@@ -144,7 +144,7 @@ interface WeakAC {
 }
 
 interface TierGap {
-  tier: '1' | '2' | '3a' | '3b';
+  tier: 'automatedTestGeneration' | 'regressionATTests' | 'manualDevTests' | 'manualATTests';
   current: number;
   target: number;
   gapACs: string[];
@@ -194,10 +194,10 @@ interface ValidationItem {
 }
 
 interface DoDVerdict {
-  tier1: 'pass' | 'fail' | 'partial';
-  tier2: 'pass' | 'fail' | 'partial';
-  tier3a: 'pass' | 'fail' | 'partial';
-  tier3b: 'pass' | 'fail' | 'partial';
+  automatedTestGeneration: 'pass' | 'fail' | 'partial';
+  regressionATTests: 'pass' | 'fail' | 'partial';
+  manualDevTests: 'pass' | 'fail' | 'partial';
+  manualATTests: 'pass' | 'fail' | 'partial';
 }
 ```
 
