@@ -17,6 +17,8 @@ import {
   JourneyFileInputSchema,
   AnalyzeComponentInputSchema,
   JourneyInputSchema,
+  WritingA11yTestsPhasedSchema,
+  GenerateTestsInputSchema,
 } from './index.js';
 import { z } from 'zod';
 
@@ -40,19 +42,44 @@ const server = new Server(
 const TOOLS = [
   {
     name: 'generate_tests',
-    description: 'Generates accessibility tests from component code or user journey description (B5)',
+    description: 'Unified test generation - Playwright, VSR, and Guidepup tests from component, journey, or journey file',
     inputSchema: {
       type: 'object',
       properties: {
-        type: { type: 'string', enum: ['code', 'journey', 'journey-file'] },
-        component: { type: 'string' },
-        sourceCode: { type: 'string' },
-        testNeeds: { type: 'object' },
-        url: { type: 'string', format: 'uri' },
-        journeyDescription: { type: 'string' },
-        personas: { type: 'array', items: { type: 'string' } },
-        wcagCriteria: { type: 'array', items: { type: 'string' } },
-        journeyFile: { type: 'string' },
+        component: { type: 'string', description: 'Component name (e.g., "LoginForm")' },
+        selectors: { type: 'array', items: { type: 'string' }, description: 'CSS selectors to test' },
+        journeyFile: { type: 'string', description: 'Path to journey.json file' },
+        journeyDescription: { type: 'string', description: 'Natural language journey description' },
+        targets: {
+          type: 'object',
+          properties: {
+            playwright: { type: 'boolean', default: true, description: 'Generate Playwright tests with axe-core' },
+            vsr: { type: 'boolean', default: true, description: 'Generate Virtual Screen Reader tests (Guidepup virtual)' },
+            guidepup: {
+              type: 'object',
+              properties: {
+                enabled: { type: 'boolean', default: false },
+                screenreaders: { type: 'array', items: { type: 'string', enum: ['nvda', 'voiceover', 'orca'] }, default: ['nvda', 'voiceover'] },
+              },
+              description: 'Generate real screenreader tests via Guidepup fixtures',
+            },
+          },
+          required: ['playwright', 'vsr', 'guidepup'],
+        },
+        output: {
+          type: 'object',
+          properties: {
+            testsDir: { type: 'string' },
+            vsrDir: { type: 'string' },
+            guidepupDir: { type: 'string' },
+            journeysDir: { type: 'string' },
+            earlDir: { type: 'string' },
+          },
+          description: 'Custom output directories (uses config if omitted)',
+        },
+        wcagProfile: { type: 'string', enum: ['wcag22-aa', 'ech0059-v3'], default: 'wcag22-aa' },
+        projectRoot: { type: 'string' },
+        configOverrides: { type: 'object', description: 'Config overrides (merged with .a11yrc.json)' },
       },
     },
   },
@@ -128,6 +155,21 @@ const TOOLS = [
       properties: {},
     },
   },
+  {
+    name: 'writing_a11y_tests',
+    description: 'Multi-phase accessibility test generation (discover → plan → write)',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        phase: { type: 'string', enum: ['discover', 'plan', 'write'], default: 'discover' },
+        projectRoot: { type: 'string' },
+        options: { type: 'object' },
+        confirm: { type: 'boolean' },
+        force: { type: 'boolean' },
+      },
+      required: ['phase'],
+    },
+  },
 ] as const;
 
 // List tools handler
@@ -142,8 +184,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   try {
     switch (name) {
       case 'generate_tests': {
-        const input = GenerationInputSchema.parse(args);
-        const result = await skill.generateTestsTool(input);
+        const input = GenerateTestsInputSchema.parse(args);
+        const result = await skill.generateTestsUnifiedTool(input);
         return result;
       }
       case 'generate_tests_from_journey_file': {
@@ -181,6 +223,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       case 'get_config_schema': {
         const result = await skill.getConfigSchemaTool();
         return result;
+      }
+      case 'writing_a11y_tests': {
+        const input = WritingA11yTestsPhasedSchema.parse(args);
+        return skill.writingA11yTestsPhasedTool(input);
       }
       default:
         throw new Error(`Unknown tool: ${name}`);

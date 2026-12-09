@@ -18,9 +18,10 @@ import { createCodeToTestsGenerator } from './generators/code-to-tests.js';
 import { validateTestNeeds, type TestNeeds } from '@bit-a11y/a11y-quality-shared';
 
 /**
- * B5 Generator class - independent from B1
+ * B5 Generator class for writing tests
+ * Wrapper around generators/code-to-tests.ts that adds test-needs integration
  */
-export class B5CodeToTestsGenerator {
+export class WritingTestsCodeGenerator {
   private config: WritingTestsSkillConfig;
   private codeGenerator: ReturnType<typeof createCodeToTestsGenerator>;
 
@@ -35,7 +36,7 @@ export class B5CodeToTestsGenerator {
   }
 
   /**
-   * Generates tests from code input (B5)
+   * Generates tests from code input
    * Optionally uses test-needs from B1 to focus test generation
    */
   async generateFromCode(
@@ -85,6 +86,6 @@ export class B5CodeToTestsGenerator {
 /**
  * Factory function to create B5 generator
  */
-export function createB5Generator(config: WritingTestsSkillConfig): B5CodeToTestsGenerator {
-  return new B5CodeToTestsGenerator(config);
+export function createWritingTestsGenerator(config: WritingTestsSkillConfig): WritingTestsCodeGenerator {
+  return new WritingTestsCodeGenerator(config);
 }

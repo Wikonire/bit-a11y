@@ -1,14 +1,18 @@
+---
+name: writing-a11y-tests
+description: Generates accessibility tests from component code and html or user  descriptions. Produces Playwright tests, ARIA snapshots, VSR tests for orca, nvda and voiceover and outputs EARL reports.
+---
 # Skill: writing-a11y-tests
 
 **Version:** 0.1.0
-**Status:** Draft
+**Status:** PoC
 **Package:** @bit-a11y/a11y-quality
 
 ---
 
 ## Purpose
 
-Generates **Playwright tests** for accessibility from two input types:
+Generates **Playwright tests, VSR tests** for accessibility from two input types:
 1. **Code** – Component selectors, Page Objects, Test IDs
 2. **User Journey** – Natural language description of a process (e.g., "Login, then fill form, then submit, then confirmation")
 
@@ -39,7 +43,7 @@ Both input types produce the **same output format**: Playwright test files (`.sp
 - Generates Playwright test suite with `test.step()`
 - Adds Guidepup VSR commands (`virtualScreenReader.speak()`, `virtualScreenReader.navigate()`)
 
-### 3. Guidepup VSR Integration (Tier 1)
+### 3. Guidepup VSR Integration
 - Adds `@guidepup/virtual-screen-reader` commands
 - Checks: role, name, state, focus order
 - Stores `spokenPhraseLog` as snapshot (unit test only, **not** SR proof)

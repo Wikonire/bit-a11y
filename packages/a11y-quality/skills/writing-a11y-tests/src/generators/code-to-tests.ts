@@ -5,8 +5,7 @@
 
 import type { GenerationInput, CodeInput, GeneratedTestFile, WritingTestsSkillConfig } from '../types.js';
 import { generateComponentTestFile } from '../templates/test-template.js';
-import { generateExampleConfig } from '../config.js';
-import { validateSelectorOnPage, rankSelectors } from '@bit-a11y/a11y-quality-shared';
+import { rankSelectors } from '@bit-a11y/a11y-quality-shared';
 import { SelectorValidator } from '../validators/selector-validator.js';
 
 /**

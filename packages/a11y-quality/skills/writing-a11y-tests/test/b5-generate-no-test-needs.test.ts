@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
-import { B5CodeToTestsGenerator } from '../src/b5-generate.js';
+import { CodeToTestsGenerator } from '../src/writing-tests-generator.js';
 import type { WritingTestsSkillConfig, CodeInput } from '../src/types.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -27,7 +27,7 @@ describe('B5: generating-tests-from-code — without test-needs.json (K-04b)', (
     selectorValidation: { enabled: false, failOnInvalid: false, runtimeCheck: true, customHeuristics: [] },
   };
 
-  const generator = new B5CodeToTestsGenerator(config);
+  const generator = new CodeToTestsGenerator(config);
 
   // CodeInput needs type, component, selectors (per types.ts)
   const input: CodeInput = {

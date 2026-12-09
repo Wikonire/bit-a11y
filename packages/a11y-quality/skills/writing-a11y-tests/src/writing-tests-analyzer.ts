@@ -1,5 +1,5 @@
 /**
- * B1: analyzing-components
+ * analyzing-components
  * Analyzes component code and produces test-needs.json
  * Independent module - no imports from B5
  */
@@ -18,16 +18,16 @@ import { deriveTestNeeds, validateTestNeeds, type DeriveTestNeedsInput, type Tes
 const AnalyzeComponentInputSchema = z.object({
   componentPath: z.string().optional(),
   sourceCode: z.string().optional(),
-  profile: z.enum(['ech0059-v3', 'wcag22-aa']).default('ech0059-v3'),
+  profile: z.enum(['ech0059-v3', 'wcag22-aa']).default('wcag22-aa'),
   designSystemDoc: z.string().optional(),
 }).refine(data => data.componentPath || data.sourceCode, {
   message: 'Either componentPath or sourceCode is required',
 });
 
 /**
- * B1 Analyzer class - independent from B5
+ * B1 Analyzer class
  */
-export class B1ComponentAnalyzer {
+export class WritingTestsComponentAnalyzer {
   private config: WritingTestsSkillConfig;
 
   constructor(config: WritingTestsSkillConfig) {
@@ -85,8 +85,8 @@ export class B1ComponentAnalyzer {
 }
 
 /**
- * Factory function to create B1 analyzer
+ * Factory function to create the writing-tests analyzer
  */
-export function createB1Analyzer(config: WritingTestsSkillConfig): B1ComponentAnalyzer {
-  return new B1ComponentAnalyzer(config);
+export function createWritingTestsAnalyzer(config: WritingTestsSkillConfig): WritingTestsComponentAnalyzer {
+  return new WritingTestsComponentAnalyzer(config);
 }

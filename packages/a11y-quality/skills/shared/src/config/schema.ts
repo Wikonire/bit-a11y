@@ -79,6 +79,7 @@ export const OutputConfigSchema = z.object({
   snapshotsDir: z.string().default('snapshots').describe('ARIA snapshots directory'),
   journeysDir: z.string().default('journeys').describe('Journey tests directory'),
   vsrDir: z.string().default('vsr').describe('VSR test files directory'),
+  guidepupDir: z.string().default('guidepup').describe('Guidepup test files directory'),
   earlDir: z.string().default('earl-reports').describe('EARL reports directory'),
 });
 

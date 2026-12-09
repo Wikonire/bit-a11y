@@ -69,7 +69,7 @@ export function guidepupTestsSchematic(options: GuidepupTestsSchematicOptions): 
     const defaultOptions: Required<GuidepupTestsSchematicOptions> = {
       journeyFile: options.journeyFile,
       outputDir: options.outputDir || 'tests/a11y/guidepup',
-      screenreaders: options.screenreaders || ['nvda', 'voiceover'],
+      screenreaders: options.screenreaders || ['nvda', 'voiceover', 'orca'],
       includeOrca: options.includeOrca || false,
       includeBaselineComparison: options.includeBaselineComparison !== false,
       projectType: options.projectType || 'vanilla',

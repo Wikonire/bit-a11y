@@ -159,6 +159,7 @@ export function generateExampleConfig(): string {
       snapshotsDir: 'snapshots',
       journeysDir: 'journeys',
       vsrDir: 'vsr',
+      guidepupDir: 'guidepup',
       earlDir: 'earl-reports',
     },
     vsr: {

@@ -155,6 +155,7 @@ export function getOutputPaths(config: SkillConfig, projectRoot: string = findPr
     snapshots: resolve(base, config.output.snapshotsDir),
     journeys: resolve(base, config.output.journeysDir),
     vsr: resolve(base, config.output.vsrDir),
+    guidepup: resolve(base, config.output.guidepupDir),
     earl: resolve(projectRoot, config.output.earlDir),
   };
 }
@@ -171,6 +172,7 @@ export function generateExampleConfig(): string {
       snapshotsDir: 'snapshots',
       journeysDir: 'journeys',
       vsrDir: 'vsr',
+      guidepupDir: 'guidepup',
       earlDir: 'earl-reports',
     },
     vsr: {
