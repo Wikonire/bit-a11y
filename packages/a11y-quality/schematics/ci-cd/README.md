@@ -1,22 +1,22 @@
 # @bit-a11y/ci-cd-schematic
 
-> **Three-Tier Accessibility CI/CD Pipeline Generator**
-> Generates complete CI/CD configuration for automated accessibility testing with **mandatory Tier 3b (paid disabled experts)**.
+> **Four-Test-Type Accessibility CI/CD Pipeline Generator**
+> Generates complete CI/CD configuration for automated accessibility testing with **mandatory Manual AT Tests (paid disabled experts)**.
 
 ---
 
 ## 🎯 What It Generates
 
-| Component | Description |
+| Test Type | Description |
 |-----------|-------------|
-| **Tier 1** | Automated axe/Playwright on every commit (GitHub Actions / GitLab CI / Jenkins) |
-| **Tier 2** | Nightly screen reader regression (NVDA, VoiceOver, Orca via Guidepup) |
-| **Tier 3a** | Developer DoD checklist (7 mandatory user journeys per sprint/feature) |
-| **Tier 3b** | **MANDATORY** paid disabled experts per feature & release (contract, scheduling, sign-off) |
+| **Automated Test Generation** | Automated axe/Playwright on every commit (GitHub Actions / GitLab CI / Jenkins) |
+| **Regression AT Tests** | Nightly screen reader regression (NVDA, VoiceOver, Orca via Guidepup) |
+| **Manual Dev Tests** | Developer DoD checklist (7 mandatory user journeys per sprint/feature) |
+| **Manual AT Tests** | **MANDATORY** paid disabled experts per feature & release (contract, scheduling, sign-off) |
 | **Requirement Gate** | `a11y-triage` — blocks stories without a11y ACs before first commit |
 | **Story Management** | Integration with `accessible-story-writer` (extend, review, fix, validate) |
 | **Documentation** | DoD, expert onboarding, transparency register (AlgorithmWatch), barrier template |
-| **Scripts** | Local npm commands for all tiers |
+| **Scripts** | Local npm commands for all test types |
 
 ---
 
@@ -47,10 +47,10 @@ The schematic asks for:
 | Branch Strategy | `main-pr` | main-only, main-pr, gitflow, trunk |
 | Node Version | `20` | Node.js version |
 | Test URL | `http://localhost:4200/a11y-test` | Your test app URL |
-| Playwright Browsers | `chromium,firefox,webkit` | Tier 1 browsers |
-| Tier 1 Fail On | `critical,high` | Violation severities |
-| Tier 2 Schedule | `0 2 * * *` | Nightly cron (UTC) |
-| Tier 3a Journeys | all 7 | keyboard, zoom200, forms, headings, links, reduce-motion, full-flow |
+| Playwright Browsers | `chromium,firefox,webkit` | Automated Test Generation browsers |
+| Automated Test Generation Fail On | `critical,high` | Violation severities |
+| Regression AT Tests Schedule | `0 2 * * *` | Nightly cron (UTC) |
+| Manual Dev Tests Journeys | all 7 | keyboard, zoom200, forms, headings, links, reduce-motion, full-flow |
 | Expert Pool | `external-agency` | internal, external-agency, mixed |
 | Min Experts | `2` | **Minimum 2** (enforced) |
 | Compensation | `per-session` | hourly, per-session, per-feature |
@@ -62,8 +62,8 @@ The schematic asks for:
 
 | Setting | Value | Reason |
 |---------|-------|--------|
-| Tier 3b Required | `true` | Legal (BehiG, W013) + Ethical (AlgorithmWatch, UN CRPD) |
-| Tier 3b Trigger | Per feature + per release | DoD gate |
+| Manual AT Tests Required | `true` | Legal (BehiG, W013) + Ethical (AlgorithmWatch, UN CRPD) |
+| Manual AT Tests Trigger | Per feature + per release | DoD gate |
 | Min Experts | ≥ 2 | Diverse disability perspectives |
 | Compensation | Fair, own devices, flexible | AlgorithmWatch HUMAN / UN CRPD |
 | Legal Basis | BehiG, W013, DigiV, eCH-0059, UN CRPD | Swiss Federal + Cantonal |
@@ -76,16 +76,16 @@ The schematic asks for:
 .github/workflows/          # GitHub Actions (4 workflows)
 ├── a11y-tier1.yml         # Every commit
 ├── a11y-tier2.yml         # Nightly (3 OS matrix)
-├── a11y-tier3a.yml        # Manual (per sprint/feature)
-└── a11y-tier3b.yml        # Manual (per feature/release)
+├── a11y-manual-dev-tests.yml   # Manual Dev Tests (per sprint/feature)
+└── a11y-manual-at-tests.yml    # Manual AT Tests (per feature/release)
 
 .gitlab-ci.yml             # GitLab CI (all tiers)
 Jenkinsfile                # Jenkins (all tiers)
 
 scripts/
 ├── ci/
-│   ├── tier3a-checklist.sh    # Developer DoD (7 journeys)
-│   └── tier3b-contract.sh     # Expert contract + scheduling
+│   ├── manual-dev-tests-checklist.sh    # Developer DoD (7 journeys)
+│   └── manual-at-tests-contract.sh      # Expert contract + scheduling
 ├── a11y-triage.ts             # Requirement gate (pre-commit/PR)
 └── package-json-scripts.json  # npm scripts to add to package.json
 
@@ -107,10 +107,10 @@ contracts/
 
 | Skill | CI/CD Hook |
 |-------|------------|
-| `writing-a11y-tests` | Tier 1: Generates tests from components/journeys |
-| `checking-screen-reader-support` | Tier 2: Guidepup matrix + baseline comparison |
-| `writing-manual-sr-scripts` | Tier 3a/3b: Scripts for developers & experts |
-| `recording-a11y-results` | All tiers: EARL create/merge/coverage |
+| `writing-a11y-tests` | Automated Test Generation: Generates tests from components/journeys |
+| `checking-screen-reader-support` | Regression AT Tests: Guidepup matrix + baseline comparison |
+| `writing-manual-sr-scripts` | Manual Dev Tests / Manual AT Tests: Scripts for developers & experts |
+| `recording-a11y-results` | All test types: EARL create/merge/coverage |
 | `explaining-a11y-results` | Reports: Fact-checked explanations |
 | `validating-a11y-output` | CI output: Validates no emojis, spinners, tables |
 | `advising-a11y-obligations` | Gap analysis: Legal compliance check |
@@ -171,8 +171,8 @@ npx schematics @bit-a11y/ci-cd-schematic:ci-cd --ciSystem=github-actions --proje
 
 After generation, review:
 
-1. **`docs/a11y-ci-cd/a11y-dod.md`** — Complete Three-Tier DoD
-2. **`docs/a11y-ci-cd/expert-onboarding.md`** — Share with Tier 3b experts
+1. **`docs/a11y-ci-cd/a11y-dod.md`** — Complete Test-Type DoD
+2. **`docs/a11y-ci-cd/expert-onboarding.md`** — Share with Manual AT Tests experts
 3. **`docs/a11y-ci-cd/transparency-register.json`** — AlgorithmWatch register
 4. **`scripts/package-json-scripts.json`** — Copy scripts to your `package.json`
 
@@ -192,7 +192,7 @@ This schematic implements:
 | **AlgorithmWatch HUMAN** | Impact assessment, transparency, accountability |
 | **AlgorithmWatch Recommendations** | Transparency register, monitoring, accountability |
 
-**Tier 3b fair compensation, own devices, flexible scheduling are ethically binding.**
+**Manual AT Tests fair compensation, own devices, flexible scheduling are ethically binding.**
 
 ---
 

@@ -104,11 +104,11 @@
         { "runner": "macos-latest", "sr": "voiceover", "browser": "safari" }
       ]
     },
-    "tier3aJourneys": {
+    "manualDevTestsJourneys": {
       "type": "array",
       "items": { "type": "string", "enum": ["keyboard", "zoom200", "forms", "headings", "links", "reduce-motion", "full-flow"] },
       "default": ["keyboard", "zoom200", "forms", "headings", "links", "reduce-motion", "full-flow"],
-      "x-prompt": "Tier 3a User Journeys (all mandatory)"
+      "x-prompt": "Manual Dev Tests User Journeys (all mandatory)"
     },
     "expertPool": {
       "type": "string",

@@ -30,7 +30,7 @@ export interface CiCdOptions {
   tier1FailOn?: Array<'critical' | 'high' | 'medium' | 'low'>;
   tier2Schedule?: string;
   tier2Matrix?: Array<{ runner: string; sr: 'nvda' | 'voiceover' | 'orca'; browser: string }>;
-  tier3aJourneys?: Array<'keyboard' | 'zoom200' | 'forms' | 'headings' | 'links' | 'reduce-motion' | 'full-flow'>;
+  manualDevTestsJourneys?: Array<'keyboard' | 'zoom200' | 'forms' | 'headings' | 'links' | 'reduce-motion' | 'full-flow'>;
   expertPool?: 'internal' | 'external-agency' | 'mixed';
   minExperts?: number;
   compensationModel?: 'hourly' | 'per-session' | 'per-feature';
@@ -38,8 +38,8 @@ export interface CiCdOptions {
   notifications?: Array<'slack' | 'teams' | 'email' | 'none'>;
   artifactRetentionDays?: number;
   skipInstall?: boolean;
-  tier3bMandatory?: boolean;
-  tier3bTrigger?: string;
+  manualATTestsMandatory?: boolean;
+  manualATTestsTrigger?: string;
 }
 
 export interface A11yConfig {
@@ -58,11 +58,11 @@ export interface A11yConfig {
     tier2: {
       journeys: Array<{ name: string; url: string; steps: string[] }>;
     };
-    tier3a: {
+    manualDevTests: {
       journeys: string[];
       pages: string[];
     };
-    tier3b: {
+    manualATTests: {
       criticalFlows: string[];
     };
   };
@@ -110,14 +110,14 @@ export function ciCdSchematic(options: CiCdOptions): Rule {
       // Show post-generation instructions
       (host: Tree, context: SchematicContext) => {
         context.logger.info('');
-        context.logger.info('Ok: Three-Tier A11y CI/CD generated successfully!');
+        context.logger.info('Ok: A11y CI/CD generated successfully!');
         context.logger.info('');
         context.logger.info('Generated:');
-        context.logger.info('   Scripts: scripts/ci/tier3a-checklist.sh, scripts/ci/tier3b-contract.sh, scripts/a11y-triage.ts');
+        context.logger.info('   Scripts: scripts/ci/manual-dev-tests-checklist.sh, scripts/ci/manual-at-tests-contract.sh, scripts/a11y-triage.ts');
         context.logger.info('   Docs: docs/a11y-ci-cd/ (DoD, expert onboarding, transparency register, barrier template)');
         context.logger.info('   Package.json scripts: (see scripts/package-json-scripts.json)');
         if (normalizedOptions.ciSystem === 'github-actions' || normalizedOptions.ciSystem === 'all') {
-          context.logger.info('   GitHub Actions: .github/workflows/a11y-tier{1,2,3a,3b}.yml');
+          context.logger.info('   GitHub Actions: .github/workflows/a11y-tier{1,2,manual-dev-tests,manual-at-tests}.yml');
         }
         if (normalizedOptions.ciSystem === 'gitlab-ci' || normalizedOptions.ciSystem === 'all') {
           context.logger.info('   GitLab CI: .gitlab-ci.yml');
@@ -133,8 +133,8 @@ export function ciCdSchematic(options: CiCdOptions): Rule {
         context.logger.info('   4. Add expert pool contacts to contracts/expert-contacts.json');
         context.logger.info('   5. Run Tier 1 locally: npm run a11y:tier1');
         context.logger.info('   6. Test Tier 2 locally: npm run a11y:tier2:nvda (etc.)');
-        context.logger.info('   7. Use Tier 3a checklist: ./scripts/ci/tier3a-checklist.sh');
-        context.logger.info('   8. Schedule Tier 3b experts: ./scripts/ci/tier3b-contract.sh');
+        context.logger.info('   7. Use Manual Dev Tests checklist: ./scripts/ci/manual-dev-tests-checklist.sh');
+        context.logger.info('   8. Schedule Manual AT Tests experts: ./scripts/ci/manual-at-tests-contract.sh');
         context.logger.info('   9. Run requirement gate: npx tsx scripts/a11y-triage.ts <story.md>');
         context.logger.info('');
         context.logger.info('Documentation in docs/a11y-ci-cd/');
@@ -155,7 +155,7 @@ function generateScriptsAndDocs(options: CiCdOptions & { projectRoot: string; a1
       ...strings,
       now: new Date().toISOString(),
       year: new Date().getFullYear(),
-      tier3bNotice: 'Warning: MANDATORY: Tier 3b (Paid Disabled Experts) per Feature & Release per DoD',
+      manualATTestsNotice: 'Warning: MANDATORY: Manual AT Tests (Paid Disabled Experts) per Feature & Release per DoD',
       a11yConfig: options.a11yConfig
     }),
     move(options.projectRoot || '.')
@@ -172,7 +172,7 @@ function generateGitHubActions(options: CiCdOptions & { projectRoot: string; a11
       ...strings,
       now: new Date().toISOString(),
       year: new Date().getFullYear(),
-      tier3bNotice: 'Warning: MANDATORY: Tier 3b (Paid Disabled Experts) per Feature & Release per DoD',
+      manualATTestsNotice: 'Warning: MANDATORY: Manual AT Tests (Paid Disabled Experts) per Feature & Release per DoD',
       a11yConfig: options.a11yConfig
     }),
     move(options.projectRoot || '.')
@@ -189,7 +189,7 @@ function generateGitLabCI(options: CiCdOptions & { projectRoot: string; a11yConf
       ...strings,
       now: new Date().toISOString(),
       year: new Date().getFullYear(),
-      tier3bNotice: 'Warning: MANDATORY: Tier 3b (Paid Disabled Experts) per Feature & Release per DoD',
+      manualATTestsNotice: 'Warning: MANDATORY: Manual AT Tests (Paid Disabled Experts) per Feature & Release per DoD',
       a11yConfig: options.a11yConfig
     }),
     move(options.projectRoot || '.')
@@ -206,7 +206,7 @@ function generateJenkins(options: CiCdOptions & { projectRoot: string; a11yConfi
       ...strings,
       now: new Date().toISOString(),
       year: new Date().getFullYear(),
-      tier3bNotice: 'Warning: MANDATORY: Tier 3b (Paid Disabled Experts) per Feature & Release per DoD',
+      manualATTestsNotice: 'Warning: MANDATORY: Manual AT Tests (Paid Disabled Experts) per Feature & Release per DoD',
       a11yConfig: options.a11yConfig
     }),
     move(options.projectRoot || '.')
@@ -259,8 +259,8 @@ function normalizeOptions(options: CiCdOptions, host: Tree): (CiCdOptions & { pr
     repositoryUrl,
     projectRoot,
     a11yConfig,
-    tier3bMandatory: true,
-    tier3bTrigger: 'per-feature,per-release',
+    manualATTestsMandatory: true,
+    manualATTestsTrigger: 'per-feature,per-release',
     minExperts: Math.max(options.minExperts || 2, 2)
   } as CiCdOptions & { projectRoot: string; a11yConfig: A11yConfig };
 }
@@ -294,11 +294,11 @@ function createDefaultA11yConfig(projectName: string, options: CiCdOptions): A11
           steps: ['navigate', 'verify-loaded']
         }))
       },
-      tier3a: {
-        journeys: options.tier3aJourneys || ['keyboard', 'zoom200', 'forms', 'headings', 'links', 'reduce-motion', 'full-flow'],
+      manualDevTests: {
+        journeys: options.manualDevTestsJourneys || ['keyboard', 'zoom200', 'forms', 'headings', 'links', 'reduce-motion', 'full-flow'],
         pages: testUrls
       },
-      tier3b: {
+      manualATTests: {
         criticalFlows: testUrls.slice(0, 3).map(url => `Critical flow: ${url}`)
       }
     }
