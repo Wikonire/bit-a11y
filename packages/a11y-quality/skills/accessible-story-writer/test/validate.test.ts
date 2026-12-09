@@ -20,7 +20,7 @@ describe('validateStory', () => {
     ]
   };
 
-  const dod = { tier1: true, tier2: true, tier3a: true, tier3b: true };
+  const dod = { tier1: true, tier2: true, manualDevTests: true, manualATTests: true };
 
   const passingEvidence: ValidationEvidence[] = [
     { acId: 'AC-A11y-1', source: 'axe', details: 'label: passed', passed: true },
@@ -83,22 +83,22 @@ describe('validateStory', () => {
     
     for (const r of result.results) {
       expect(r.tierCoverage).toBeDefined();
-      expect(typeof r.tierCoverage.tier1).toBe('boolean');
-      expect(typeof r.tierCoverage.tier2).toBe('boolean');
-      expect(typeof r.tierCoverage.tier3a).toBe('boolean');
-      expect(typeof r.tierCoverage.tier3b).toBe('boolean');
+      expect(typeof r.tierCoverage.automatedTestGeneration).toBe('boolean');
+      expect(typeof r.tierCoverage.regressionATTests).toBe('boolean');
+      expect(typeof r.tierCoverage.manualDevTests).toBe('boolean');
+      expect(typeof r.tierCoverage.manualATTests).toBe('boolean');
     }
   });
 
   it('should compute DoD verdict per tier', async () => {
     const result = await validateStory(baseInput, passingEvidence, dod);
     
-    expect(result.dodVerdict).toHaveProperty('tier1');
-    expect(result.dodVerdict).toHaveProperty('tier2');
-    expect(result.dodVerdict).toHaveProperty('tier3a');
-    expect(result.dodVerdict).toHaveProperty('tier3b');
+    expect(result.dodVerdict).toHaveProperty('automatedTestGeneration');
+    expect(result.dodVerdict).toHaveProperty('regressionATTests');
+    expect(result.dodVerdict).toHaveProperty('manualDevTests');
+    expect(result.dodVerdict).toHaveProperty('manualATTests');
     
-    for (const tier of ['tier1', 'tier2', 'tier3a', 'tier3b'] as const) {
+    for (const tier of ['automatedTestGeneration', 'regressionATTests', 'manualDevTests', 'manualATTests'] as const) {
       expect(['pass', 'fail', 'partial']).toContain(result.dodVerdict[tier]);
     }
   });
@@ -115,7 +115,7 @@ describe('validateStory', () => {
     const result = await validateStory(baseInput, failingEvidence, dod);
     
     expect(result.overallPass).toBe(false);
-    expect(result.dodVerdict.tier1).toBe('fail');
+    expect(result.dodVerdict.automatedTestGeneration).toBe('fail');
   });
 
   it('should include evidence details in results', async () => {

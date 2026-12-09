@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "description": "B2 Review output for story without accessibility ACs (AC-01, V-01)",
-  "requirement": "B2-AC-01: Story ohne ACs → review.missing > 0, validate.tier3b = false",
+  "requirement": "B2-AC-01: Story ohne ACs → review.missing > 0, validate.manualATTests = false",
   "input": { "storyPath": "test/fixtures/story-empty-ac.md", "personas": "all", "wcagLevel": "ech0059-v3" },
   "expectedOutput": {
     "missing": [
@@ -15,10 +15,10 @@
     ],
     "covered": [],
     "threeTierGap": {
-      "tier1": ["1.3.1", "2.1.1", "2.4.7", "4.1.2"],
-      "tier2": [],
-      "tier3a": ["1.3.1", "2.1.1", "2.4.7", "4.1.2"],
-      "tier3b": ["1.3.1", "2.1.1", "2.4.7", "4.1.2"]
+      "automatedTestGeneration": ["1.3.1", "2.1.1", "2.4.7", "4.1.2"],
+      "regressionATTests": [],
+      "manualDevTests": ["1.3.1", "2.1.1", "2.4.7", "4.1.2"],
+      "manualATTests": ["1.3.1", "2.1.1", "2.4.7", "4.1.2"]
     }
   },
   "quelle": "vom Menschen zu prüfen — Review-Ergebnis hängt von LLM-Analyse der Story ab, deterministischer Vergleich nicht möglich"

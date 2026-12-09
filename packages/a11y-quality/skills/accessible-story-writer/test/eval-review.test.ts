@@ -1,7 +1,7 @@
 /**
  * Eval: accessible-story-writer — B2 `analyzing-story` review mode
  * Requirements: B2-01, B2-05 (Capability Card)
- * Fixture: story without accessibility ACs → review.missing > 0, validate.tier3b = false
+ * Fixture: story without accessibility ACs → review.missing > 0, validate.manualATTests = false
  * Negativ-Fixture: Empty story → expected error message
  */
 
@@ -40,13 +40,13 @@ describe('B2: analyzing-story — review mode', () => {
 
     expect(result.missing.length).toBeGreaterThan(0);
     
-    // threeTierGap ist TierGap[] — finde Einträge für tier 1 und 3b
-    const tier1Gap = result.threeTierGap.find((g: TierGap) => g.tier === '1');
-    const tier3bGap = result.threeTierGap.find((g: TierGap) => g.tier === '3b');
-    expect(tier1Gap).toBeDefined();
-    expect(tier3bGap).toBeDefined();
-    expect((tier1Gap as TierGap).gapACs.length).toBeGreaterThan(0);
-    expect((tier3bGap as TierGap).gapACs.length).toBeGreaterThan(0);
+    // threeTierGap ist TierGap[] — finde Einträge für automatedTestGeneration und manualATTests
+    const automatedTestGenerationGap = result.threeTierGap.find((g: TierGap) => g.tier === 'automatedTestGeneration');
+    const manualATTestsGap = result.threeTierGap.find((g: TierGap) => g.tier === 'manualATTests');
+    expect(automatedTestGenerationGap).toBeDefined();
+    expect(manualATTestsGap).toBeDefined();
+    expect((automatedTestGenerationGap as TierGap).gapACs.length).toBeGreaterThan(0);
+    expect((manualATTestsGap as TierGap).gapACs.length).toBeGreaterThan(0);
 
     // ACTUELLE fehlende Kriterien (basierend auf AC_DEFINITIONS + personas)
     const missingCriteria = result.missing.flatMap(m => m.wcagCriteria);
@@ -59,13 +59,13 @@ describe('B2: analyzing-story — review mode', () => {
     expect(missingCriteria).toContain('4.1.3');   // Status Messages
   });
 
-  it('B2-01-continued: validate fails tier3b when no Tier-3b ACs present — ACTUAL BEHAVIOR', async () => {
+  it('B2-01-continued: validate fails manualATTests when no Manual AT Tests ACs present — ACTUAL BEHAVIOR', async () => {
     const result: ValidationResult = await validateStory(input, [], {
-      tier1: true, tier2: true, tier3a: true, tier3b: true
+      tier1: true, tier2: true, manualDevTests: true, manualATTests: true
     });
 
-    // AKTUELLES Verhalten: tier3b = 'pass' wenn keine Evidence verlangt wird
-    expect(result.dodVerdict.tier3b).toBe('pass');
+    // AKTUELLES Verhalten: manualATTests = 'pass' wenn keine Evidence verlangt wird
+    expect(result.dodVerdict.manualATTests).toBe('pass');
   });
 
   // B2-05: Negativ-Test — leere Story wird graceful gehandhabt (kein Crash, missing > 0)

@@ -71,7 +71,7 @@ describe('AccessibleStoryWriter Integration', () => {
         text: ac.text,
         wcagCriteria: ac.wcagCriteria
       }))
-    }, evidence, { tier1: true, tier2: true, tier3a: true, tier3b: true });
+    }, evidence, { tier1: true, tier2: true, manualDevTests: true, manualATTests: true });
     
     expect(validation.results.length).toBe(extended.accessibilityACs.length);
   });

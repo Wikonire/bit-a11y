@@ -50,8 +50,8 @@ describe('extendStory', () => {
       expect(ac.tierCoverage).toBeDefined();
       expect(typeof ac.tierCoverage.tier1).toBe('boolean');
       expect(typeof ac.tierCoverage.tier2).toBe('boolean');
-      expect(typeof ac.tierCoverage.tier3a).toBe('boolean');
-      expect(typeof ac.tierCoverage.tier3b).toBe('boolean');
+      expect(typeof ac.tierCoverage.manualDevTests).toBe('boolean');
+      expect(typeof ac.tierCoverage.manualATTests).toBe('boolean');
     }
   });
 
@@ -61,10 +61,10 @@ describe('extendStory', () => {
     expect(result.threeTierPlan).toBeDefined();
     expect(result.threeTierPlan.tier1).toBeDefined();
     expect(result.threeTierPlan.tier2).toBeDefined();
-    expect(result.threeTierPlan.tier3a).toBeDefined();
-    expect(result.threeTierPlan.tier3b).toBeDefined();
+    expect(result.threeTierPlan.manualDevTests).toBeDefined();
+    expect(result.threeTierPlan.manualATTests).toBeDefined();
     
-    for (const tier of ['tier1', 'tier2', 'tier3a', 'tier3b'] as const) {
+    for (const tier of ['tier1', 'tier2', 'manualDevTests', 'manualATTests'] as const) {
       expect(result.threeTierPlan[tier].tool).toBeDefined();
       expect(result.threeTierPlan[tier].coveredACs).toBeInstanceOf(Array);
       expect(result.threeTierPlan[tier].testApproach).toBeDefined();
@@ -77,8 +77,8 @@ describe('extendStory', () => {
     expect(result.dod).toBeDefined();
     expect(typeof result.dod.tier1).toBe('boolean');
     expect(typeof result.dod.tier2).toBe('boolean');
-    expect(typeof result.dod.tier3a).toBe('boolean');
-    expect(typeof result.dod.tier3b).toBe('boolean');
+    expect(typeof result.dod.manualDevTests).toBe('boolean');
+    expect(typeof result.dod.manualATTests).toBe('boolean');
   });
 
   it('should include Oblique component references', async () => {

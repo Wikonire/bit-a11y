@@ -79,10 +79,10 @@ describe('fixStory', () => {
     
     for (const j of result.justifications) {
       expect(j.tierImpact).toBeDefined();
-      expect(typeof j.tierImpact.tier1).toBe('boolean');
-      expect(typeof j.tierImpact.tier2).toBe('boolean');
-      expect(typeof j.tierImpact.tier3a).toBe('boolean');
-      expect(typeof j.tierImpact.tier3b).toBe('boolean');
+      expect(typeof j.tierImpact.automatedTestGeneration).toBe('boolean');
+      expect(typeof j.tierImpact.regressionATTests).toBe('boolean');
+      expect(typeof j.tierImpact.manualDevTests).toBe('boolean');
+      expect(typeof j.tierImpact.manualATTests).toBe('boolean');
     }
   });
 
