@@ -213,10 +213,19 @@ npx accessible-story-writer validate --story story.md --dod dod.yaml
 
 ---
 
+## Skills Used
+
+| Skill | Purpose |
+|-------|---------|
+| `act-lookup` | **Extend mode**: Fetches ACT considerations (test strategies, assistive tech contexts, checklists) for each demand coverage area |
+| `accessible-cli-output` | Validates all generated output (no emoji, no Unicode, screenreader-friendly) |
+| `validating-a11y-output` | 12 validation rules for CLI output |
+| `advising-a11y-obligations` | Legal obligations lookup (optional, for federal/cantonal context) |
+
 ## Deterministic Rules (No LLM)
 
 - WCAG criteria from `@bit-a11y/a11y-quality` registry (55 active criteria, `wcag22-aa` profile)
-- Three-Tier mapping from project config
+- Four-Test-Type mapping from project config
 - Oblique patterns from component library analysis
-- Every correction cites: WCAG criterion + Tier impact + Oblique component (if applicable)
+- Every correction cites: WCAG criterion + Test Type impact + Oblique component (if applicable)
 - Output: Markdown + machine-readable JSON (EARL-compatible)

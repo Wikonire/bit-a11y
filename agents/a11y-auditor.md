@@ -25,12 +25,11 @@ End-to-end accessibility audit automation agent. Uses all 10 MCP skills to run c
                               │
         ┌─────────────────────┼─────────────────────┐
         ▼                     ▼                     ▼
-┌───────────────┐    ┌───────────────┐    ┌───────────────┐
-│  Tier 1       │    │  Tier 2       │    │  Tier 3       │
-│  Automated    │    │  Screen Reader│    │  Manual       │
-│  (every       │    │  (nightly)    │    │  (pre-release)│
-│  commit)      │    │               │    │               │
-├───────────────┤    ├───────────────┤    ├───────────────┤
+┌───────────────────┐    ┌──────────────────┐    ┌─────────────────┐
+│  Automated Test   │    │  Regression AT   │    │  Manual Tests   │
+│  Generation       │    │  Tests           │    │  (pre-release)  │
+│  (every commit)   │    │  (nightly)       │    │                 │
+├───────────────────┤    ├──────────────────┤    ├─────────────────┤
 │ writing-      │    │ checking-     │    │ writing-      │
 │ a11y-tests    │    │ screen-reader-│    │ manual-sr-    │
 │               │    │ support       │    │ scripts       │
@@ -73,7 +72,7 @@ End-to-end accessibility audit automation agent. Uses all 10 MCP skills to run c
 - Determine required WCAG criteria and deadlines
 - Generate audit configuration
 
-### 2. Test Generation (Tier 1)
+### 2. Test Generation (Automated Test Generation)
 - Use `writing-a11y-tests` to generate Playwright tests from:
   - Component selectors (code-based)
   - User journey descriptions (journey-based)
@@ -81,20 +80,20 @@ End-to-end accessibility audit automation agent. Uses all 10 MCP skills to run c
 - Generate Guidepup VSR tests
 - Output: `tests/a11y/*.spec.ts`, `snapshots/*.aria.yml`
 
-### 3. Automated Test Execution (Tier 1)
+### 3. Automated Test Execution (Automated Test Generation)
 - Run axe-core + Playwright checks via `scripts/cli/run-checks.ts`
 - Run VSR checks (Guidepup virtual screen reader)
 - Record results to EARL via `recording-a11y-results`
 - CI: Runs on every commit
 
-### 4. Screen Reader Regression (Tier 2 - Nightly)
+### 4. Screen Reader Regression (Regression AT Tests - Nightly)
 - Configure `checking-screen-reader-support` matrix (NVDA/VoiceOver/Orca × OS × Browser)
 - Execute real SR tests via Guidepup fixtures
 - Compare against baselines (role/name/state)
 - Record results to EARL
 - CI: Runs nightly (02:00 UTC)
 
-### 5. Manual Test Preparation (Tier 3 - Pre-release)
+### 5. Manual Test Preparation (Manual Tests - Pre-release)
 - Use `writing-manual-sr-scripts` to generate test scripts
 - P1 combinations: NVDA+Chrome, VoiceOver+Safari, NVDA+Firefox, VoiceOver+Chrome
 - Scripts saved for paid expert testers
@@ -145,11 +144,11 @@ interface AuditorInput {
     mandate?: string;
   };
   
-  // Tier configuration
+  // Test type configuration
   tiers: {
-    automated: boolean;      // Tier 1: axe + VSR (every commit)
-    screenReader: boolean;   // Tier 2: real SR (nightly)
-    manual: boolean;         // Tier 3: paid experts (pre-release)
+    automated: boolean;      // Automated Test Generation: axe + VSR (every commit)
+    screenReader: boolean;   // Regression AT Tests: real SR (nightly)
+    manual: boolean;         // Manual AT Tests: paid experts (pre-release)
   };
   
   // Execution options
@@ -239,7 +238,7 @@ const auditConfig = {
 };
 ```
 
-### Phase 2: Automated Testing (Tier 1)
+### Phase 2: Automated Testing (Automated Test Generation)
 ```javascript
 // 1. Generate tests from code selectors
 const codeTests = await writingTestsSkill.generateTestsTool({
@@ -270,7 +269,7 @@ if (input.execution?.ciMode) {
 }
 ```
 
-### Phase 3: Screen Reader Testing (Tier 2)
+### Phase 3: Screen Reader Testing (Regression AT Tests)
 ```javascript
 // 1. Get matrix combinations
 const matrix = checkingSRSkill.getMatrixCombinations();
@@ -290,7 +289,7 @@ const srConfig = {
 // npx tsx scripts/cli/run-checks.ts --url <url> --screenreader voiceover
 ```
 
-### Phase 4: Manual Testing (Tier 3)
+### Phase 4: Manual Testing (Manual AT Tests)
 ```javascript
 // 1. Generate scripts for P1 combinations
 const scripts = await writingManualSRSkill.generateScriptTool({
@@ -383,7 +382,7 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
-      - name: Run Automated Tests (Tier 1)
+      - name: Run Automated Tests (Automated Test Generation)
         run: |
           npx tsx scripts/cli/run-checks.ts --url ${{ vars.TARGET_URL }} --mode automatic
       - name: Validate Output
@@ -417,7 +416,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Setup Guidepup
         uses: guidepup/setup-action@v1
-      - name: Run SR Tests (Tier 2)
+      - name: Run SR Tests (Regression AT Tests)
         run: |
           npx tsx scripts/cli/run-checks.ts --url ${{ vars.TARGET_URL }} --screenreader ${{ matrix.sr }}
 
@@ -425,7 +424,7 @@ jobs:
     if: inputs.tier == 'manual' || inputs.tier == 'all'
     runs-on: ubuntu-latest
     steps:
-      - name: Generate Manual Scripts (Tier 3)
+      - name: Generate Manual Scripts (Manual AT Tests)
         run: |
           # Generate scripts for expert testers
           # Scripts saved to manual-sr-scripts/

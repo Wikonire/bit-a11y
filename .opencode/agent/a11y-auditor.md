@@ -22,7 +22,7 @@ mcp: [advising-a11y-obligations, writing-a11y-tests, checking-screen-reader-supp
 - Determine required WCAG criteria and deadlines
 - Generate audit configuration
 
-### 2. Test Generation (Tier 1)
+### 2. Test Generation (Automated Test Generation)
 - Use `writing-a11y-tests.generate_tests` to generate Playwright tests from:
   - Component selectors (code-based)
   - User journey descriptions (journey-based)
@@ -30,20 +30,20 @@ mcp: [advising-a11y-obligations, writing-a11y-tests, checking-screen-reader-supp
 - Generate Guidepup VSR tests
 - Output: `tests/a11y/*.spec.ts`, `snapshots/*.aria.yml`
 
-### 3. Automated Test Execution (Tier 1)
+### 3. Automated Test Execution (Automated Test Generation)
 - Run axe-core + Playwright checks via `scripts/cli/run-checks.ts`
 - Run VSR checks (Guidepup virtual screen reader)
 - Record results to EARL via `recording-a11y-results.create_earl_report`
 - CI: Runs on every commit
 
-### 4. Screen Reader Regression (Tier 2 - Nightly)
+### 4. Screen Reader Regression (Regression AT Tests - Nightly)
 - Configure `checking-screen-reader-support.get_matrix_combinations` (NVDA/VoiceOver/Orca × OS × Browser)
 - Execute real SR tests via Guidepup fixtures
 - Compare against baselines (role/name/state)
 - Record results to EARL via `recording-a11y-results`
 - CI: Runs nightly (02:00 UTC)
 
-### 5. Manual Test Preparation (Tier 3 - Pre-release)
+### 5. Manual Test Preparation (Manual AT Tests - Pre-release)
 - Use `writing-manual-sr-scripts.generate_script` to generate test scripts
 - P1 combinations: NVDA+Chrome, VoiceOver+Safari, NVDA+Firefox, VoiceOver+Chrome
 - Scripts saved for paid expert testers
@@ -91,7 +91,7 @@ const auditConfig = {
 };
 ```
 
-### Phase 2: Automated Testing (Tier 1)
+### Phase 2: Automated Testing (Automated Test Generation)
 ```javascript
 // 1. Generate tests from code selectors
 const codeTests = await mcp.writing-a11y-tests.generate_tests({
@@ -122,7 +122,7 @@ if (input.execution?.ciMode) {
 }
 ```
 
-### Phase 3: Screen Reader Testing (Tier 2)
+### Phase 3: Screen Reader Testing (Regression AT Tests)
 ```javascript
 // 1. Get matrix combinations
 const matrix = await mcp.checking-screen-reader-support.get_matrix_combinations();
@@ -142,7 +142,7 @@ const srConfig = {
 // npx tsx scripts/cli/run-checks.ts --url <url> --screenreader voiceover
 ```
 
-### Phase 4: Manual Testing (Tier 3)
+### Phase 4: Manual Testing (Manual AT Tests)
 ```javascript
 // 1. Generate scripts for P1 combinations
 const scripts = await mcp.writing-manual-sr-scripts.generate_script({
@@ -207,11 +207,11 @@ interface AuditorInput {
     mandate?: string;
   };
   
-  // Tier configuration
+  // Test type configuration
   tiers: {
-    automated: boolean;      // Tier 1: axe + VSR (every commit)
-    screenReader: boolean;   // Tier 2: real SR (nightly)
-    manual: boolean;         // Tier 3: paid experts (pre-release)
+    automated: boolean;      // Automated Test Generation: axe + VSR (every commit)
+    screenReader: boolean;   // Regression AT Tests: real SR (nightly)
+    manual: boolean;         // Manual AT Tests: paid experts (pre-release)
   };
   
   // Execution options
@@ -352,7 +352,7 @@ output:
 opencode run --agent a11y-auditor --prompt "Run full accessibility audit for BIT Portal"
 
 # Run specific tier
-opencode run --agent a11y-auditor --prompt "Run only automated tests (Tier 1) for https://example.ch"
+opencode run --agent a11y-auditor --prompt "Run only automated tests (Automated Test Generation) for https://example.ch"
 
 # Generate manual test scripts for experts
 opencode run --agent a11y-auditor --prompt "Generate manual SR test scripts for journey 'checkout-flow'"
