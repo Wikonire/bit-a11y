@@ -23,15 +23,16 @@
 
 ---
 
-## 2. Test Tiers (Three-Tier Model)
+## 2. Test Types (Four-Test-Type Model)
 
-| Tier | Tool | Frequency | Purpose |
-|------|------|-----------|---------|
-| **Tier 1: Unit** | Guidepup Virtual Screen Reader (VSR) | Every commit (CI) | Fast regression, ARIA snapshots |
-| **Tier 2: Integration** | axe-core + Playwright | Every commit (CI) | Automated WCAG checks, tab order, reflow |
-| **Tier 3: Regression** | Guidepup NVDA (Windows) + VoiceOver (macOS) | Nightly / Pre-release | Real screen readers, `spokenPhraseLog` snapshots |
+| Test Type | Tool | Frequency | Purpose |
+|-----------|------|-----------|---------|
+| **Automated Test Generation** | axe-core + Playwright | Every commit (CI) | Automated WCAG checks, tab order, reflow |
+| **Regression AT Tests** | Guidepup NVDA (Windows) + VoiceOver (macOS) + Orca | Nightly | Real screen readers, `spokenPhraseLog` snapshots |
+| **Manual Dev Tests** | Developers (DoD + User Journey) | Per sprint/feature | Keyboard, zoom 200%, forms, headings, links, reduce motion, full flow |
+| **Manual AT Tests** | Paid disabled experts (JAWS, TalkBack, VoiceOver iOS, etc.) | Per feature/release | Cognitive barriers, complex processes, assistive tech combos |
 
-**Not automated (Tier 4):**
+**Not automated:**
 - JAWS, TalkBack, VoiceOver iOS – manual tests with paid experts; or employed with equal pay to non-disabled colleagues
 - Cognitive barriers, complex processes – user journeys with affected users
 
