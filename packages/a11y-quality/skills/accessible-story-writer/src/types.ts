@@ -3,9 +3,10 @@
  * Type definitions for story accessibility processing
  */
 
-// Demand groups (need-based), not disability-based personas.
-// Mapping to WCAG criteria in wcag-mapping.ts (project decision, not a standard).
-export type Persona =
+// Demand Coverage Areas (need-based, WCAG 2.2 AA mandatory).
+// All 10 areas are mandatory for WCAG 2.2 AA compliance.
+// Not "personas" - no opt-in/out. Full coverage required.
+export type DemandCoverage =
   | 'screen_reader_navigation'
   | 'keyboard_navigation'
   | 'zoom_reflow'
@@ -17,8 +18,8 @@ export type Persona =
   | 'captions_transcripts'
   | 'color_independent';
 
-/** Default: all 10 demand groups (B2). */
-export const DEFAULT_PERSONAS: Persona[] = [
+/** All 10 demand coverage areas (mandatory for WCAG 2.2 AA). */
+export const ALL_DEMAND_COVERAGE: DemandCoverage[] = [
   'screen_reader_navigation',
   'keyboard_navigation',
   'zoom_reflow',
@@ -32,12 +33,11 @@ export const DEFAULT_PERSONAS: Persona[] = [
 ];
 
 /**
- * Demand groups -> WCAG criteria.
- * Need-based, not disability-based (SKILL_CAPABILITY_CARDS.md, B2 rule).
- * Project decision; not a standard. Unknown groups return no criteria.
+ * Demand Coverage Areas -> WCAG criteria.
+ * All areas mandatory for WCAG 2.2 AA. No opt-in/out.
  */
-export function getPersonaCriteria(personas: Persona[]): string[] {
-  const personaMap: Record<Persona, string[]> = {
+export function getDemandCoverageCriteria(areas: DemandCoverage[]): string[] {
+  const coverageMap: Record<DemandCoverage, string[]> = {
     screen_reader_navigation: ['1.1.1', '1.3.1', '2.4.1', '2.4.3', '2.4.4', '2.4.6', '3.3.1', '3.3.2', '4.1.2', '4.1.3'],
     keyboard_navigation: ['2.1.1', '2.1.2', '2.4.1', '2.4.3', '2.4.7', '2.4.11', '2.5.1', '2.5.8'],
     zoom_reflow: ['1.4.4', '1.4.10', '1.4.12', '2.4.3', '2.4.7'],
@@ -49,7 +49,7 @@ export function getPersonaCriteria(personas: Persona[]): string[] {
     captions_transcripts: ['1.2.1', '1.2.2', '1.2.4', '1.2.5'],
     color_independent: ['1.4.1'],
   };
-  return personas.flatMap(p => personaMap[p] ?? []);
+  return areas.flatMap(a => coverageMap[a] ?? []);
 }
 
 export type WCAGLevel = 'ech0059-v3' | 'wcag22-aa';
@@ -62,15 +62,15 @@ export type DoDStatus = 'pass' | 'fail' | 'partial';
 export type DiffType = 'added' | 'modified' | 'removed';
 
 export interface TierCoverage {
-  tier1: boolean;
-  tier2: boolean;
-  tier3a: boolean;
-  tier3b: boolean;
+  automatedTestGeneration: boolean;
+  regressionATTests: boolean;
+  manualDevTests: boolean;
+  manualATTests: boolean;
 }
 
 export interface StoryInput {
   story: string;
-  personas?: Persona[];
+  demandCoverage?: DemandCoverage[];
   wcagLevel?: WCAGLevel;
   projectContext?: string;
   existingACs?: AcceptanceCriterion[];
@@ -116,15 +116,24 @@ export interface TierTestPlan {
 export interface ThreeTierPlan {
   tier1: TierTestPlan;
   tier2: TierTestPlan;
-  tier3a: TierTestPlan;
-  tier3b: TierTestPlan;
+  manualDevTests: TierTestPlan;
+  manualATTests: TierTestPlan;
 }
 
 export interface DoDChecklist {
   tier1: boolean;
   tier2: boolean;
-  tier3a: boolean;
-  tier3b: boolean;
+  manualDevTests: boolean;
+  manualATTests: boolean;
+}
+
+export interface ACTConsiderationRef {
+  clause: string;
+  alias: string;
+  title: string;
+  strategies: Array<{ id: string; mechanisms: string[]; reqs: string }>;
+  interactionContexts: Array<{ id: string; uses_at: string[]; expects: string[] }>;
+  checklist: string[];
 }
 
 export interface ExtendedStory {
@@ -133,6 +142,7 @@ export interface ExtendedStory {
   wcagMapping: WCAGMapping[];
   threeTierPlan: ThreeTierPlan;
   dod: DoDChecklist;
+  actConsiderations: ACTConsiderationRef[];
 }
 
 // Review types
@@ -156,7 +166,7 @@ export interface WeakAC {
 }
 
 export interface TierGap {
-  tier: '1' | '2' | '3a' | '3b';
+  tier: 'automatedTestGeneration' | 'regressionATTests' | 'manualDevTests' | 'manualATTests';
   current: number;
   target: number;
   gapACs: string[];
@@ -209,10 +219,10 @@ export interface ValidationItem {
 }
 
 export interface DoDVerdict {
-  tier1: DoDStatus;
-  tier2: DoDStatus;
-  tier3a: DoDStatus;
-  tier3b: DoDStatus;
+  automatedTestGeneration: DoDStatus;
+  regressionATTests: DoDStatus;
+  manualDevTests: DoDStatus;
+  manualATTests: DoDStatus;
 }
 
 export interface ValidationResult {

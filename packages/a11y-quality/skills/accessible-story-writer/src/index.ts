@@ -14,9 +14,8 @@ export {
   getTierCoverage, 
   getSeverity, 
   getCriterion, 
-  getAllCriteria, 
-  filterByLevel, 
-  filterByPrinciple,
+  getCriteriaByLevel,
+  getCriteriaByPrinciple,
   getCriteriaByProfile,
   WCAG_22_AA_BASELINE,
   ECH0059_V3_BASELINE,
@@ -28,7 +27,7 @@ export { OBLIQUE_PATTERNS, getPattern, getPatternsForCriteria, getAllPatterns } 
 // Types
 export type {
   StoryInput,
-  Persona,
+  DemandCoverage,
   WCAGLevel,
   Severity,
   ValidationStatus,
@@ -91,7 +90,7 @@ export class AccessibleStoryWriter {
   async validate(
     input: StoryInput,
     evidence: ValidationEvidence[],
-    dod: { tier1: boolean; tier2: boolean; tier3a: boolean; tier3b: boolean }
+    dod: { tier1: boolean; tier2: boolean; manualDevTests: boolean; manualATTests: boolean }
   ): Promise<ValidationResult> {
     const { validateStory } = await import('./validate.js');
     return validateStory(input, evidence, dod);
@@ -113,10 +112,10 @@ export const skillDefinition = {
         type: 'object',
         properties: {
           story: { type: 'string', description: 'Raw story markdown/text' },
-          personas: { 
+          demandCoverage: { 
             type: 'array', 
             items: { type: 'string', enum: ['screen_reader_navigation', 'keyboard_navigation', 'zoom_reflow', 'high_contrast', 'reduced_motion', 'voice_control', 'switch_control', 'cognitive_load', 'captions_transcripts', 'color_independent'] },
-            description: 'Target demand groups (need-based, not disability-based; Default: all 10 groups)'
+            description: 'WCAG 2.2 AA Demand Coverage Areas (all mandatory, default: all 10 areas). Not personas - no opt-in/out.'
           },
           wcagLevel: { type: 'string', enum: ['ech0059-v3', 'wcag22-aa'], default: 'wcag22-aa' },
           projectContext: { type: 'string', description: 'e.g., BIT/FOITT, Oblique components' },
@@ -132,7 +131,7 @@ export const skillDefinition = {
         type: 'object',
         properties: {
           story: { type: 'string' },
-          personas: { type: 'array', items: { type: 'string' } },
+          demandCoverage: { type: 'array', items: { type: 'string' } },
           wcagLevel: { type: 'string', enum: ['ech0059-v3', 'wcag22-aa'] },
           projectContext: { type: 'string' },
           existingACs: { type: 'array' }
@@ -147,7 +146,7 @@ export const skillDefinition = {
         type: 'object',
         properties: {
           story: { type: 'string' },
-          personas: { type: 'array', items: { type: 'string' } },
+          demandCoverage: { type: 'array', items: { type: 'string' } },
           wcagLevel: { type: 'string', enum: ['ech0059-v3', 'wcag22-aa'] },
           projectContext: { type: 'string' },
           existingACs: { type: 'array' }
@@ -181,10 +180,10 @@ export const skillDefinition = {
             properties: {
               tier1: { type: 'boolean' },
               tier2: { type: 'boolean' },
-              tier3a: { type: 'boolean' },
-              tier3b: { type: 'boolean' }
+              manualDevTests: { type: 'boolean' },
+              manualATTests: { type: 'boolean' }
             },
-            required: ['tier1', 'tier2', 'tier3a', 'tier3b']
+            required: ['tier1', 'tier2', 'manualDevTests', 'manualATTests']
           }
         },
         required: ['story', 'evidence', 'dod']

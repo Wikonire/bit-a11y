@@ -11,9 +11,12 @@ import type {
   ThreeTierPlan,
   DoDChecklist,
   TierCoverage,
+  DemandCoverage,
+  ACTConsiderationRef,
 } from './types.js';
 import { getTierCoverage, getCriterion } from '@bit-a11y/a11y-quality-shared';
-import { getPersonaCriteria, DEFAULT_PERSONAS, DEFAULT_WCAG_LEVEL } from './types.js';
+import { getDemandCoverageCriteria, ALL_DEMAND_COVERAGE, DEFAULT_WCAG_LEVEL } from './types.js';
+import { createACTLookupSkill } from '@bit-a11y/act-lookup';
 
 interface ACDefinition {
   id: string;
@@ -187,12 +190,26 @@ export const AC_DEFINITIONS: ACDefinition[] = [
   }
 ];
 
-export async function extendStory(input: StoryInput): Promise<ExtendedStory> {
-  const { personas = DEFAULT_PERSONAS, wcagLevel = DEFAULT_WCAG_LEVEL } = input;
-  const appliedInput: StoryInput = { ...input, personas, wcagLevel };
+// DemandCoverage -> ACT consideration alias mapping
+const DEMAND_COVERAGE_TO_ACT: Record<DemandCoverage, string> = {
+  screen_reader_navigation: 'nonvisual-access',
+  keyboard_navigation: 'keyboard-interaction',
+  zoom_reflow: 'nonvisual-access', // Reflow is part of nonvisual considerations
+  high_contrast: 'nonvisual-access',
+  reduced_motion: 'keyboard-interaction', // Reduced motion relates to keyboard/animation
+  voice_control: 'voice-control',
+  switch_control: 'keyboard-interaction', // Switch control uses similar navigation patterns
+  cognitive_load: 'nonvisual-access', // Cognitive considerations in shared
+  captions_transcripts: 'nonvisual-access', // Multimedia considerations
+  color_independent: 'nonvisual-access',
+};
 
-  // Select ACs based on personas and wcagLevel
-  const selectedACs = selectACs(personas, wcagLevel);
+export async function extendStory(input: StoryInput): Promise<ExtendedStory> {
+  const { demandCoverage = ALL_DEMAND_COVERAGE, wcagLevel = DEFAULT_WCAG_LEVEL } = input;
+  const appliedInput: StoryInput = { ...input, demandCoverage, wcagLevel };
+
+  // Select ACs based on demand coverage areas and wcagLevel (all areas mandatory)
+  const selectedACs = selectACs(demandCoverage, wcagLevel);
 
   // Build accessibility ACs with full metadata
   const accessibilityACs: AccessibilityAC[] = selectedACs.map(def => {
@@ -226,28 +243,80 @@ export async function extendStory(input: StoryInput): Promise<ExtendedStory> {
   const dod: DoDChecklist = {
     tier1: true,
     tier2: true,
-    tier3a: true,
-    tier3b: true
+    manualDevTests: true,
+    manualATTests: true
   };
+
+  // Fetch ACT considerations for demand coverage areas
+  const actConsiderations = await fetchACTConsiderations(demandCoverage);
 
   return {
     story: appliedInput,
     accessibilityACs,
     wcagMapping,
     threeTierPlan,
-    dod
+    dod,
+    actConsiderations
   };
 }
 
-function selectACs(personas: string[], wcagLevel: string): ACDefinition[] {
-  const personaCriteria = getPersonaCriteria(personas);
+async function fetchACTConsiderations(demandCoverage: DemandCoverage[]): Promise<ACTConsiderationRef[]> {
+  // Use local fixtures for testing, GitHub for production
+  const isTest = process.env['VITEST'] === 'true' || process.env['NODE_ENV'] === 'test';
+  const skill = createACTLookupSkill({
+    source: isTest ? 'local' : 'github',
+    local_path: isTest ? '../act-lookup/test/fixtures' : undefined
+  });
+
+  try {
+    await skill.initialize();
+  } catch {
+    // Graceful fallback if ACT data unavailable
+    return [];
+  }
+
+  // Get unique ACT aliases for the demand coverage areas
+  const actAliases = new Set<string>();
+  for (const area of demandCoverage) {
+    const alias = DEMAND_COVERAGE_TO_ACT[area];
+    if (alias) actAliases.add(alias);
+  }
+
+  const results: ACTConsiderationRef[] = [];
+  for (const alias of actAliases) {
+    const consideration = await skill.getByAlias(alias);
+    if (consideration && consideration.status === 'elaborated') {
+      results.push({
+        clause: consideration.clause,
+        alias: consideration.alias,
+        title: consideration.title,
+        strategies: consideration.strategies.map(s => ({
+          id: s.id,
+          mechanisms: s.mechanisms,
+          reqs: s.reqs
+        })),
+        interactionContexts: consideration.interaction_contexts.map(ic => ({
+          id: ic.id,
+          uses_at: ic.uses_at,
+          expects: ic.expects
+        })),
+        checklist: consideration.evaluation.checklist
+      });
+    }
+  }
+
+  return results;
+}
+
+function selectACs(demandCoverage: DemandCoverage[], wcagLevel: string): ACDefinition[] {
+  const coverageCriteria = getDemandCoverageCriteria(demandCoverage);
   return AC_DEFINITIONS.filter(def => {
     // Filter by WCAG level (eCH-0059 V3 / WCAG 2.2 AA)
     if (wcagLevel === 'ech0059-v3') {
       // All current ACs are valid for eCH-0059 V3 (WCAG 2.1 AA)
     }
-    // Match persona needs
-    return def.wcagCriteria.some(c => personaCriteria.includes(c)) || personas.length === 0;
+    // Match demand coverage needs (all areas mandatory, so this is always true when coverage is provided)
+    return def.wcagCriteria.some(c => coverageCriteria.includes(c)) || demandCoverage.length === 0;
   });
 }
 
@@ -257,16 +326,16 @@ function computeTierCoverage(criteria: string[]): TierCoverage {
   return {
     tier1: coverage.some(c => c.tier1),
     tier2: coverage.some(c => c.tier2),
-    tier3a: coverage.some(c => c.tier3a),
-    tier3b: coverage.some(c => c.tier3b)
+    manualDevTests: coverage.some(c => c.manualDevTests),
+    manualATTests: coverage.some(c => c.manualATTests)
   };
 }
 
 function buildThreeTierPlan(acs: AccessibilityAC[]): ThreeTierPlan {
   const tier1Acs = acs.filter(ac => ac.tierCoverage.tier1).map(ac => ac.id);
   const tier2Acs = acs.filter(ac => ac.tierCoverage.tier2).map(ac => ac.id);
-  const tier3aAcs = acs.filter(ac => ac.tierCoverage.tier3a).map(ac => ac.id);
-  const tier3bAcs = acs.filter(ac => ac.tierCoverage.tier3b).map(ac => ac.id);
+  const manualDevTestsAcs = acs.filter(ac => ac.tierCoverage.manualDevTests).map(ac => ac.id);
+  const manualATTestsAcs = acs.filter(ac => ac.tierCoverage.manualATTests).map(ac => ac.id);
 
   return {
     tier1: {
@@ -281,15 +350,15 @@ function buildThreeTierPlan(acs: AccessibilityAC[]): ThreeTierPlan {
       testApproach: 'Screenreader: error announcement, focus order, live regions, heading nav, landmark nav',
       automationLevel: tier2Acs.length > 0 ? 'full' : 'partial'
     },
-    tier3a: {
+    manualDevTests: {
       tool: 'Developers (DoD + User Journey)',
-      coveredACs: tier3aAcs,
+      coveredACs: manualDevTestsAcs,
       testApproach: 'Keyboard-only flow, zoom 200%, high contrast, focus indicator, form validation, link context',
       automationLevel: 'manual'
     },
-    tier3b: {
+    manualATTests: {
       tool: 'Paid disabled experts (per feature/release per DoD)',
-      coveredACs: tier3bAcs,
+      coveredACs: manualATTestsAcs,
       testApproach: 'Cognitive walkthrough, assistive tech combos (SR + Braille, voice control), motor impairment, real workflows',
       automationLevel: 'manual'
     }

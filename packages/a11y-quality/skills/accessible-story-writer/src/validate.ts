@@ -8,7 +8,7 @@ import type { StoryInput, ValidationResult, ValidationItem, DoDVerdict, TierCove
 export async function validateStory(
   input: StoryInput,
   evidence: ValidationEvidence[],
-  dod: { tier1: boolean; tier2: boolean; tier3a: boolean; tier3b: boolean }
+  dod: { tier1: boolean; tier2: boolean; manualDevTests: boolean; manualATTests: boolean }
 ): Promise<ValidationResult> {
   const { existingACs = [] } = input;
 
@@ -54,43 +54,44 @@ export async function validateStory(
 function computeTierCoverage(criteria: string[]): TierCoverage {
   const coverage = criteria.map(_c => {
     const map: Record<string, TierCoverage> = {
-      '1.1.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '1.3.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '1.4.1': { tier1: true, tier2: false, tier3a: true, tier3b: true },
-      '1.4.3': { tier1: true, tier2: false, tier3a: true, tier3b: false },
-      '1.4.10': { tier1: false, tier2: false, tier3a: true, tier3b: true },
-      '2.1.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '2.4.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '2.4.3': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '2.4.4': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '2.4.6': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '2.4.7': { tier1: true, tier2: true, tier3a: true, tier3b: false },
-      '3.3.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '3.3.2': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '4.1.2': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '4.1.3': { tier1: false, tier2: true, tier3a: false, tier3b: true },
+      '1.1.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '1.3.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '1.4.1': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: true },
+      '1.4.3': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false },
+      '1.4.10': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true },
+      '2.1.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '2.4.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '2.4.3': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '2.4.4': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '2.4.6': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '2.4.7': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: false },
+      '3.3.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '3.3.2': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '4.1.2': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '4.1.3': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: false, manualATTests: true },
     };
     const criterion = criteria[0];
-    return criterion ? map[criterion] ?? { tier1: false, tier2: false, tier3a: true, tier3b: true } : { tier1: false, tier2: false, tier3a: true, tier3b: true };
+    return criterion ? map[criterion] ?? { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true } : { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true };
   });
   return {
-    tier1: coverage.some(c => c.tier1),
-    tier2: coverage.some(c => c.tier2),
-    tier3a: coverage.some(c => c.tier3a),
-    tier3b: coverage.some(c => c.tier3b)
+    automatedTestGeneration: coverage.some(c => c.automatedTestGeneration),
+    regressionATTests: coverage.some(c => c.regressionATTests),
+    manualDevTests: coverage.some(c => c.manualDevTests),
+    manualATTests: coverage.some(c => c.manualATTests)
   };
 }
 
 function computeDoDVerdict(
   results: ValidationItem[],
   acs: AccessibilityAC[],
-  dod: { tier1: boolean; tier2: boolean; tier3a: boolean; tier3b: boolean }
+  dod: { tier1: boolean; tier2: boolean; manualDevTests: boolean; manualATTests: boolean }
 ): DoDVerdict {
-  const tiers: Array<keyof TierCoverage> = ['tier1', 'tier2', 'tier3a', 'tier3b'];
-  const verdict: DoDVerdict = { tier1: 'pass', tier2: 'pass', tier3a: 'pass', tier3b: 'pass' };
+  const tiers: Array<keyof TierCoverage> = ['automatedTestGeneration', 'regressionATTests', 'manualDevTests', 'manualATTests'];
+  const verdict: DoDVerdict = { automatedTestGeneration: 'pass', regressionATTests: 'pass', manualDevTests: 'pass', manualATTests: 'pass' };
 
   for (const tier of tiers) {
-    if (!dod[tier]) {
+    const dodKey = tier === 'automatedTestGeneration' ? 'tier1' : tier === 'regressionATTests' ? 'tier2' : tier;
+    if (!dod[dodKey]) {
       verdict[tier] = 'pass'; // Tier not required
       continue;
     }

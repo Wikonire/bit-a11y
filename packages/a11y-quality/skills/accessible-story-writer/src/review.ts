@@ -4,11 +4,11 @@
  */
 
 import type { StoryInput, ReviewResult, ReviewItem, MissingAC, WeakAC, TierGap, TierCoverage, AcceptanceCriterion } from './types.js';
-import { getPersonaCriteria, DEFAULT_PERSONAS } from './types.js';
+import { getDemandCoverageCriteria, ALL_DEMAND_COVERAGE } from './types.js';
 import { AC_DEFINITIONS } from './extend.js';
 
 export async function reviewStory(input: StoryInput): Promise<ReviewResult> {
-  const { existingACs = [], personas = DEFAULT_PERSONAS } = input;
+  const { existingACs = [], demandCoverage = ALL_DEMAND_COVERAGE } = input;
 
   // Parse existing ACs for coverage
   const coveredCriteria = new Set<string>();
@@ -29,10 +29,10 @@ export async function reviewStory(input: StoryInput): Promise<ReviewResult> {
     }
   }
 
-  // Determine required ACs based on personas
+  // Determine required ACs based on demand coverage areas (all mandatory)
   const requiredACs = AC_DEFINITIONS.filter(def => {
-    if (personas.length === 0) return true;
-    return def.wcagCriteria.some(c => getPersonaCriteria(personas).includes(c));
+    if (demandCoverage.length === 0) return true;
+    return def.wcagCriteria.some(c => getDemandCoverageCriteria(demandCoverage).includes(c));
   });
 
   // Find missing ACs
@@ -99,47 +99,47 @@ export async function reviewStory(input: StoryInput): Promise<ReviewResult> {
 
 function computeTierCoverage(criteria: string[]): TierCoverage {
   const coverage = criteria.map(_c => {
-    const map: Record<string, { tier1: boolean; tier2: boolean; tier3a: boolean; tier3b: boolean }> = {
-      '1.1.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '1.3.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '1.4.1': { tier1: true, tier2: false, tier3a: true, tier3b: true },
-      '1.4.3': { tier1: true, tier2: false, tier3a: true, tier3b: false },
-      '1.4.10': { tier1: false, tier2: false, tier3a: true, tier3b: true },
-      '2.1.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '2.4.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '2.4.3': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '2.4.4': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '2.4.6': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '2.4.7': { tier1: true, tier2: true, tier3a: true, tier3b: false },
-      '3.3.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '3.3.2': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '4.1.2': { tier1: true, tier2: true, tier3a: true, tier3b: true },
-      '4.1.3': { tier1: false, tier2: true, tier3a: false, tier3b: true },
+    const map: Record<string, TierCoverage> = {
+      '1.1.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '1.3.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '1.4.1': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: true },
+      '1.4.3': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false },
+      '1.4.10': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true },
+      '2.1.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '2.4.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '2.4.3': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '2.4.4': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '2.4.6': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '2.4.7': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: false },
+      '3.3.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '3.3.2': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '4.1.2': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
+      '4.1.3': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: false, manualATTests: true },
     };
     const criterion = criteria[0];
-    return criterion ? map[criterion] ?? { tier1: false, tier2: false, tier3a: true, tier3b: true } : { tier1: false, tier2: false, tier3a: true, tier3b: true };
+    return criterion ? map[criterion] ?? { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true } : { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true };
   });
   return {
-    tier1: coverage.some(c => c.tier1),
-    tier2: coverage.some(c => c.tier2),
-    tier3a: coverage.some(c => c.tier3a),
-    tier3b: coverage.some(c => c.tier3b)
+    automatedTestGeneration: coverage.some(c => c.automatedTestGeneration),
+    regressionATTests: coverage.some(c => c.regressionATTests),
+    manualDevTests: coverage.some(c => c.manualDevTests),
+    manualATTests: coverage.some(c => c.manualATTests)
   };
 }
 
 function computeTierGaps(existingACs: AcceptanceCriterion[], requiredACs: typeof AC_DEFINITIONS): TierGap[] {
-  const tiers = ['1', '2', '3a', '3b'] as const;
+  const tiers = ['automatedTestGeneration', 'regressionATTests', 'manualDevTests', 'manualATTests'] as const;
   const gaps: TierGap[] = [];
 
   for (const tier of tiers) {
     const required = requiredACs.filter(def => {
       const cov = computeTierCoverage(def.wcagCriteria);
-      return cov[`tier${tier}` as keyof TierCoverage];
+      return cov[tier];
     }).length;
 
     const current = existingACs.filter(ac => {
       if (!ac.tierCoverage) return false;
-      return ac.tierCoverage[`tier${tier}` as keyof TierCoverage];
+      return ac.tierCoverage[tier];
     }).length;
 
     if (required > current) {
@@ -148,7 +148,7 @@ function computeTierGaps(existingACs: AcceptanceCriterion[], requiredACs: typeof
         current,
         target: required,
         gapACs: requiredACs
-          .filter(def => computeTierCoverage(def.wcagCriteria)[`tier${tier}` as keyof TierCoverage])
+          .filter(def => computeTierCoverage(def.wcagCriteria)[tier])
           .map(d => d.id)
       });
     } else {

@@ -161,10 +161,10 @@ function generateJustifications(missing: MissingAC[], weak: WeakAC[]): Justifica
 function computeTierCoverage(criteria: string[]): TierCoverage {
   const coverage = criteria.map(getTierCoverage);
   return {
-    tier1: coverage.some(c => c.tier1),
-    tier2: coverage.some(c => c.tier2),
-    tier3a: coverage.some(c => c.tier3a),
-    tier3b: coverage.some(c => c.tier3b)
+    automatedTestGeneration: coverage.some(c => c.automatedTestGeneration),
+    regressionATTests: coverage.some(c => c.regressionATTests),
+    manualDevTests: coverage.some(c => c.manualDevTests),
+    manualATTests: coverage.some(c => c.manualATTests)
   };
 }
 
