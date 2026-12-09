@@ -22,7 +22,7 @@ export const OBLIQUE_PATTERNS: ObliquePattern[] = [
     selector: 'ob-input, input[obInput], [obFormField] input',
     description: 'Text input with label association via obFormField',
     wcagCriteria: ['1.3.1', '3.3.2'],
-    tierCoverage: { tier1: true, tier2: true, tier3a: true, tier3b: true },
+    tierCoverage: { tier1: true, tier2: true, manualDevTests: true, manualATTests: true },
     autoHandled: [
       'Label association via obFormField (generates <label for>)',
       'Required indicator (aria-required + visual asterisk)',
@@ -41,7 +41,7 @@ export const OBLIQUE_PATTERNS: ObliquePattern[] = [
     selector: 'ob-select, select[obSelect]',
     description: 'Native select with Oblique styling',
     wcagCriteria: ['1.3.1', '3.3.2', '4.1.2'],
-    tierCoverage: { tier1: true, tier2: true, tier3a: true, tier3b: true },
+    tierCoverage: { tier1: true, tier2: true, manualDevTests: true, manualATTests: true },
     autoHandled: [
       'Label association via obFormField',
       'Native <select> semantics (role=combobox)',
@@ -60,7 +60,7 @@ export const OBLIQUE_PATTERNS: ObliquePattern[] = [
     selector: 'button[obButton], button[ob-icon-button], a[obButton]',
     description: 'Button with accessible name support',
     wcagCriteria: ['4.1.2', '2.4.4', '2.4.7'],
-    tierCoverage: { tier1: true, tier2: true, tier3a: true, tier3b: true },
+    tierCoverage: { tier1: true, tier2: true, manualDevTests: true, manualATTests: true },
     autoHandled: [
       'Focus indicator (BIT blue #005ea5, 3px)',
       'Keyboard activation (Enter/Space)',
@@ -78,7 +78,7 @@ export const OBLIQUE_PATTERNS: ObliquePattern[] = [
     selector: 'ob-alert',
     description: 'Live region for status/error messages',
     wcagCriteria: ['4.1.3', '3.3.1'],
-    tierCoverage: { tier1: false, tier2: true, tier3a: true, tier3b: true },
+    tierCoverage: { automatedTestGeneration: false, regressionATTests: true, manualDevTests: true, manualATTests: true },
     autoHandled: [
       'Role=alert (assertive live region)',
       'Auto-announced by screen readers',
@@ -96,7 +96,7 @@ export const OBLIQUE_PATTERNS: ObliquePattern[] = [
     selector: 'ob-master-layout',
     description: 'Application shell with skip link, landmarks, navigation',
     wcagCriteria: ['2.4.1', '1.3.1', '2.4.3', '2.4.6', '2.4.7'],
-    tierCoverage: { tier1: true, tier2: true, tier3a: true, tier3b: true },
+    tierCoverage: { tier1: true, tier2: true, manualDevTests: true, manualATTests: true },
     autoHandled: [
       'Skip to main content link (first focusable)',
       'Landmarks: banner, navigation, main, contentinfo',
@@ -117,7 +117,7 @@ export const OBLIQUE_PATTERNS: ObliquePattern[] = [
     selector: 'ob-table, table[obTable]',
     description: 'Data table with caption, headers, sorting',
     wcagCriteria: ['1.3.1', '1.3.2'],
-    tierCoverage: { tier1: true, tier2: true, tier3a: true, tier3b: true },
+    tierCoverage: { tier1: true, tier2: true, manualDevTests: true, manualATTests: true },
     autoHandled: [
       'Caption association (caption element)',
       'Header cells with scope=col/row',
@@ -137,7 +137,7 @@ export const OBLIQUE_PATTERNS: ObliquePattern[] = [
     selector: 'ob-modal, ob-dialog, [role="dialog"][obModal]',
     description: 'Modal dialog with focus trap',
     wcagCriteria: ['2.4.3', '4.1.2', '2.4.7'],
-    tierCoverage: { tier1: true, tier2: true, tier3a: true, tier3b: true },
+    tierCoverage: { tier1: true, tier2: true, manualDevTests: true, manualATTests: true },
     autoHandled: [
       'Focus trap (Tab cycles within modal)',
       'Focus moves to first focusable on open',
@@ -158,7 +158,7 @@ export const OBLIQUE_PATTERNS: ObliquePattern[] = [
     selector: 'ob-tabs, [role="tablist"][obTabs]',
     description: 'Tabbed interface with ARIA tabs pattern',
     wcagCriteria: ['1.3.1', '2.4.3', '4.1.2'],
-    tierCoverage: { tier1: true, tier2: true, tier3a: true, tier3b: true },
+    tierCoverage: { tier1: true, tier2: true, manualDevTests: true, manualATTests: true },
     autoHandled: [
       'role=tablist, tab, tabpanel',
       'aria-selected, aria-controls, aria-labelledby',
@@ -177,7 +177,7 @@ export const OBLIQUE_PATTERNS: ObliquePattern[] = [
     selector: 'ob-accordion, [role="region"][obAccordion]',
     description: 'Collapsible sections with ARIA disclosure pattern',
     wcagCriteria: ['1.3.1', '4.1.2', '2.4.7'],
-    tierCoverage: { tier1: true, tier2: true, tier3a: true, tier3b: true },
+    tierCoverage: { tier1: true, tier2: true, manualDevTests: true, manualATTests: true },
     autoHandled: [
       'Button with aria-expanded, aria-controls',
       'Region with role=region, aria-labelledby',
@@ -195,7 +195,7 @@ export const OBLIQUE_PATTERNS: ObliquePattern[] = [
     selector: 'ob-breadcrumb, nav[obBreadcrumb]',
     description: 'Breadcrumb navigation with current page',
     wcagCriteria: ['2.4.5', '2.4.8', '1.3.1'],
-    tierCoverage: { tier1: true, tier2: true, tier3a: true, tier3b: true },
+    tierCoverage: { tier1: true, tier2: true, manualDevTests: true, manualATTests: true },
     autoHandled: [
       'nav with aria-label="Breadcrumb"',
       'ol/li structure with separators',
@@ -213,7 +213,7 @@ export const OBLIQUE_PATTERNS: ObliquePattern[] = [
     selector: 'ob-pagination, nav[obPagination]',
     description: 'Pagination with accessible links',
     wcagCriteria: ['2.4.4', '2.4.7', '1.3.1'],
-    tierCoverage: { tier1: true, tier2: true, tier3a: true, tier3b: true },
+    tierCoverage: { tier1: true, tier2: true, manualDevTests: true, manualATTests: true },
     autoHandled: [
       'nav with aria-label="Pagination"',
       'Links with aria-label for page numbers',
@@ -231,7 +231,7 @@ export const OBLIQUE_PATTERNS: ObliquePattern[] = [
     selector: 'ob-stepper, [role="list"][obStepper]',
     description: 'Multi-step process indicator',
     wcagCriteria: ['1.3.1', '2.4.3', '2.4.8'],
-    tierCoverage: { tier1: true, tier2: true, tier3a: true, tier3b: true },
+    tierCoverage: { tier1: true, tier2: true, manualDevTests: true, manualATTests: true },
     autoHandled: [
       'role=list with aria-label',
       'Steps with aria-current="step"',
