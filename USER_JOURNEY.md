@@ -37,9 +37,9 @@ npx @bit-a11y/ci-cd-schematic ci-cd
 # Interactive prompts:
 # - CI system: GitHub Actions / GitLab CI / Jenkins / all
 # - Project name, repo URL, test URL
-# - Tier 1 browsers, fail severity
-# - Tier 2 nightly schedule
-# - Tier 3a journeys (all 7 mandatory)
+# - Automated Test Generation browsers, fail severity
+# - Regression AT Tests nightly schedule
+# - Manual Dev Tests journeys (all 7 mandatory)
 # - Expert pool, min experts (≥2), compensation
 ```
 
@@ -47,15 +47,15 @@ npx @bit-a11y/ci-cd-schematic ci-cd
 
 | File | Purpose |
 |------|---------|
-| `.github/workflows/a11y-tier1.yml` | Runs on **every commit/PR** — axe + Playwright |
-| `.github/workflows/a11y-tier2.yml` | Runs **nightly** — NVDA, VoiceOver, Orca via Guidepup |
-| `.github/workflows/a11y-tier3a.yml` | **Manual trigger** per sprint/feature — 7 developer journeys |
-| `.github/workflows/a11y-tier3b.yml` | **Manual trigger** per feature/release — paid disabled experts |
+| `.github/workflows/a11y-tier1.yml` | Runs on **every commit/PR** — axe + Playwright (Automated Test Generation) |
+| `.github/workflows/a11y-tier2.yml` | Runs **nightly** — NVDA, VoiceOver, Orca via Guidepup (Regression AT Tests) |
+| `.github/workflows/a11y-manual-dev-tests.yml` | **Manual trigger** per sprint/feature — 7 developer journeys |
+| `.github/workflows/a11y-manual-at-tests.yml` | **Manual trigger** per feature/release — paid disabled experts |
 | `scripts/a11y-triage.ts` | **Requirement gate** — run pre-commit/PR |
-| `scripts/ci/tier3a-checklist.sh` | Interactive developer DoD checklist |
-| `scripts/ci/tier3b-contract.sh` | Expert contract + scheduling generator |
-| `docs/a11y-ci-cd/a11y-dod.md` | Complete Three-Tier Definition of Done |
-| `docs/a11y-ci-cd/expert-onboarding.md` | Give to Tier 3b experts |
+| `scripts/ci/manual-dev-tests-checklist.sh` | Interactive developer DoD checklist |
+| `scripts/ci/manual-at-tests-contract.sh` | Expert contract + scheduling generator |
+| `docs/a11y-ci-cd/a11y-dod.md` | Complete Test-Type Definition of Done |
+| `docs/a11y-ci-cd/expert-onboarding.md` | Give to Manual AT Tests experts |
 | `contracts/expert-contacts.json` | Your expert pool contacts |
 
 **Add to your `package.json`** (from `scripts/package-json-scripts.json`):
@@ -64,8 +64,8 @@ npx @bit-a11y/ci-cd-schematic ci-cd
   "scripts": {
     "a11y:tier1": "...",
     "a11y:tier2:nvda": "...",
-    "a11y:tier3a": "...",
-    "a11y:tier3b": "...",
+    "a11y:manual-dev-tests": "...",
+    "a11y:manual-at-tests": "...",
     "a11y:triage": "..."
   }
 }
@@ -92,7 +92,7 @@ npx tsx scripts/a11y-triage.ts story.md
 
 ---
 
-## 🧪 Step 4: Development — Tier 1 (Every Commit)
+## 🧪 Step 4: Development — Automated Test Generation (Every Commit)
 
 **You push code → CI runs automatically:**
 
@@ -126,7 +126,7 @@ npx tsx packages/a11y-quality/scripts/cli/run-checks.ts \
 
 ---
 
-## 🌙 Step 5: Nightly — Tier 2 (Screen Reader Regression)
+## 🌙 Step 5: Nightly — Regression AT Tests (Screen Reader Regression)
 
 **Runs automatically at 02:00 UTC (configurable):**
 
@@ -158,12 +158,12 @@ npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts a
 
 ---
 
-## 👨‍💻 Step 6: Sprint End — Tier 3a (Developer DoD)
+## 👨‍💻 Step 6: Sprint End — Manual Dev Tests (Developer DoD)
 
 **Manual trigger per feature (you run it):**
 
 ```bash
-npm run a11y:tier3a -- --feature "contact-form" --sprint "42"
+npm run a11y:manual-dev-tests -- --feature "contact-form" --sprint "42"
 # or via GitHub Actions workflow_dispatch
 ```
 
@@ -180,20 +180,20 @@ npm run a11y:tier3a -- --feature "contact-form" --sprint "42"
 | 7 | **Full Flow** | End-to-end critical user journey entry→goal |
 
 **Tool support:**
-- Interactive checklist: `./scripts/ci/tier3a-checklist.sh`
-- Generates `earl-tier3a.json` with evidence
+- Interactive checklist: `./scripts/ci/manual-dev-tests-checklist.sh`
+- Generates `earl-manual-dev-tests.json` with evidence
 - Documents pass/fail per journey
 
 **Pass criteria:** All 7 journeys PASS — evidence captured (screenshots, notes, EARL)
 
 ---
 
-## 🎯 Step 7: Release — Tier 3b (Paid Disabled Experts) **MANDATORY**
+## 🎯 Step 7: Release — Manual AT Tests (Paid Disabled Experts) **MANDATORY**
 
 **Cannot be skipped, delayed, or waived. Per Feature AND Per Release.**
 
 ```bash
-npm run a11y:tier3b -- --feature "contact-form" --release "v2.1.0"
+npm run a11y:manual-at-tests -- --feature "contact-form" --release "v2.1.0"
 # Generates contract, schedules experts
 ```
 
@@ -234,14 +234,14 @@ npm run a11y:tier3b -- --feature "contact-form" --release "v2.1.0"
 
 ## 📊 Step 8: Continuous Evidence & Reporting
 
-**Every tier produces EARL 1.0 JSON-LD — Single Source of Truth:**
+**Every test type produces EARL 1.0 JSON-LD — Single Source of Truth:**
 
-| Tier | EARL File | Use Case |
-|------|-----------|----------|
-| 1 | `earl-tier1.json` | CI gate, PR comments |
-| 2 | `earl-tier2-{sr}.json` | Regression tracking, baseline mgmt |
-| 3a | `earl-tier3a.json` | Sprint DoD evidence |
-| 3b | `earl-tier3b.json` | Release gate, legal compliance |
+| Test Type | EARL File | Use Case |
+|-----------|-----------|----------|
+| Automated Test Generation | `earl-automated-test-generation.json` | CI gate, PR comments |
+| Regression AT Tests | `earl-regression-at-tests-{sr}.json` | Regression tracking, baseline mgmt |
+| Manual Dev Tests | `earl-manual-dev-tests.json` | Sprint DoD evidence |
+| Manual AT Tests | `earl-manual-at-tests.json` | Release gate, legal compliance |
 
 **Fact-check everything:**
 ```bash
@@ -271,7 +271,7 @@ npx tsx packages/a11y-quality/scripts/explain-results.ts --earl earl-tier1.json
 |-------------|----------------|
 | **Transparency Register** | `docs/a11y-ci-cd/transparency-register.json` — auto-generated, updated per release |
 | **Impact Assessment** | Tier 3b expert testing = affected-person involvement |
-| **Monitoring** | Tier 1 (every commit), Tier 2 (nightly), Tier 3a (sprint), Tier 3b (release) |
+| **Monitoring** | Automated Test Generation (every commit), Regression AT Tests (nightly), Manual Dev Tests (sprint), Manual AT Tests (release) |
 | **Accountability** | Tier 3b expert DoD sign-off required for release |
 | **Fair Compensation** | Contract enforces: fair pay, own devices, flexible scheduling, 30-day payment |
 
@@ -325,11 +325,11 @@ npx tsx packages/a11y-quality/scripts/explain-results.ts --earl earl-tier1.json
 
 | Output | Frequency | Audience |
 |--------|-----------|----------|
-| **Tier 1 PR comment** | Every commit | Developers, reviewers |
-| **Tier 1 HTML report** | Every commit | Developers, QA |
-| **Tier 2 baseline report** | Nightly | A11y lead, developers |
-| **Tier 3a EARL + checklist** | Per sprint/feature | Sprint team, PO |
-| **Tier 3b expert reports** | Per feature/release | Release manager, legal, auditors |
+| **Automated Test Generation PR comment** | Every commit | Developers, reviewers |
+| **Automated Test Generation HTML report** | Every commit | Developers, QA |
+| **Regression AT Tests baseline report** | Nightly | A11y lead, developers |
+| **Manual Dev Tests EARL + checklist** | Per sprint/feature | Sprint team, PO |
+| **Manual AT Tests expert reports** | Per feature/release | Release manager, legal, auditors |
 | **Transparency register** | Per release | Public, management, AlgorithmWatch |
 | **Accessibility statement** | Updated per release | Users, regulators |
 | **Remediation roadmap** | Continuous | Product, engineering, legal |
@@ -340,17 +340,17 @@ npx tsx packages/a11y-quality/scripts/explain-results.ts --earl earl-tier1.json
 ## ⚡ Quick Reference — Daily Commands
 
 ```bash
-# Before committing (local Tier 1)
-npm run a11y:tier1
+# Before committing (local Automated Test Generation)
+npm run a11y:automated-test-generation
 
 # Before merging story (requirement gate)
 npx tsx scripts/a11y-triage.ts story.md
 
-# Sprint end (Tier 3a)
-npm run a11y:tier3a -- --feature "X" --sprint "Y"
+# Sprint end (Manual Dev Tests)
+npm run a11y:manual-dev-tests -- --feature "X" --sprint "Y"
 
-# Release prep (Tier 3b - MANDATORY)
-npm run a11y:tier3b -- --feature "X" --release "vZ"
+# Release prep (Manual AT Tests - MANDATORY)
+npm run a11y:manual-at-tests -- --feature "X" --release "vZ"
 
 # Check any output for accessibility
 npx accessible-cli-output validate --file output.log

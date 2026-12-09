@@ -21,11 +21,11 @@
 
 ### Human Testing Required
 - Automation **never replaces** manual testing with paid disabled experts.
-- Three-Tier Model:
-  - **Tier 1**: Automated (axe/Playwright) — every commit (CI)
-  - **Tier 2**: Automated Screenreader (Guidepup: NVDA/VoiceOver/Orca) — nightly
-  - **Tier 3a**: Developers — every sprint/feature (DoD + User Journey: keyboard, zoom 200%, forms, headings, links, reduce motion, complete flow)
-  - **Tier 3b**: Paid disabled experts — per feature/release (acceptance-critical, defined in DoD)
+- Four-Test-Type Model:
+  - **Automated Test Generation**: Automated (axe/Playwright) — every commit (CI)
+  - **Regression AT Tests**: Automated Screenreader (Guidepup: NVDA/VoiceOver/Orca) — nightly
+  - **Manual Dev Tests**: Developers — every sprint/feature (DoD + User Journey: keyboard, zoom 200%, forms, headings, links, reduce motion, complete flow)
+  - **Manual AT Tests**: Paid disabled experts — per feature/release (acceptance-critical, defined in DoD)
 - Fair compensation, own devices, flexible scheduling — ethically binding.
 
 ### Fact-Check Enforcement

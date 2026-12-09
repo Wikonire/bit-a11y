@@ -19,16 +19,16 @@
 ## [0.2.0] — 2026-12-05
 
 ### Added — CI/CD Schematic (`schematics/ci-cd/`)
-- **Three-Tier Pipeline Generator** with **mandatory Tier 3b (paid disabled experts)**
+- **Four-Test-Type Pipeline Generator** with **mandatory Manual AT Tests (paid disabled experts)**
 - **Multi-CI Support**: GitHub Actions, GitLab CI, Jenkins (or all)
-- **Interactive Prompts**: CI system, project name, repo URL, test URL, browsers, tiers, expert pool, compensation
+- **Interactive Prompts**: CI system, project name, repo URL, test URL, browsers, test types, expert pool, compensation
 - **Generated Workflows**:
-  - Tier 1: axe + Playwright on every commit/PR
-  - Tier 2: Nightly SR regression (NVDA/VoiceOver/Orca via Guidepup)
-  - Tier 3a: Manual trigger per sprint/feature — 7 developer journeys
-  - Tier 3b: Manual trigger per feature/release — expert contracts, scheduling, sign-off
+  - Automated Test Generation: axe + Playwright on every commit/PR
+  - Regression AT Tests: Nightly SR regression (NVDA/VoiceOver/Orca via Guidepup)
+  - Manual Dev Tests: Manual trigger per sprint/feature — 7 developer journeys
+  - Manual AT Tests: Manual trigger per feature/release — expert contracts, scheduling, sign-off
 - **Requirement Gate**: `a11y-triage.ts` — blocks stories without a11y ACs (pre-commit/PR)
-- **Developer Scripts**: `tier3a-checklist.sh` (7 journeys), `tier3b-contract.sh` (expert contracts)
+- **Developer Scripts**: `manual-dev-tests-checklist.sh` (7 journeys), `manual-at-tests-contract.sh` (expert contracts)
 - **Documentation Package**: DoD, expert onboarding, transparency register (AlgorithmWatch), barrier template
 - **Template Validator**: `validate-templates.sh` — enforces no emoji/Unicode in generated output (screenreader-accessible default)
 - **Legal Basis Hardcoded**: BehiG Art. 8, W013 2.3.1.1, DigiV Art. 40, eCH-0059 V3, UN CRPD Art. 9, cantonal laws
@@ -42,7 +42,7 @@
 
 ### Added — Skill 7: `auditing-accessibility` (`skills/auditing-accessibility/`)
 - **8-Phase Audit Orchestration**: scope → automated → SR → manual → expert → legal → remediation → report
-- **Three-Tier Execution**: Coordinates Skills 1, 2, 3, 8 (Tier 3b via expert scripts)
+- **Four-Test-Type Execution**: Coordinates Skills 1, 2, 3, 8 (Manual AT Tests via expert scripts)
 - **Remediation Roadmap**: Prioritization by legal basis (BehiG > W013 > cantonal > best-practice)
 - **Audit Report**: EARL-merged, fact-checked, transparency-register-ready
 - **MCP Tools**: run_audit, get_audit_status, generate_audit_report
@@ -65,7 +65,7 @@
 ### Added — Skill 10: `accessible-story-writer` (`skills/accessible-story-writer/`)
 - **4 Modes**: extend, review, fix, validate
 - **10 Need-Based Personas**: screen_reader_navigation, keyboard_navigation, zoom_reflow, high_contrast, reduced_motion, voice_control, switch_control, cognitive_load, captions_transcripts, color_independent
-- **Three-Tier DoD Validation**: Checks story against Tier 1/2/3a/3b requirements
+- **Four-Test-Type DoD Validation**: Checks story against Automated Test Generation / Regression AT Tests / Manual Dev Tests / Manual AT Tests requirements
 - **Accessibility AC Generation**: WCAG-criterion-linked acceptance criteria
 - **MCP Tools**: extend_story, review_story, fix_story, validate_story, get_personas, get_tier_requirements
 - **36 Tests Passing**, lint & build clean
@@ -85,11 +85,11 @@
 - `USER_JOURNEY.md` — Complete developer journey from install to release
 - `CONTRIBUTING.md` — Contribution guidelines with CoC 2.1
 
-### Changed — Three-Tier Model Finalized
-- **Tier 1**: Automated (axe/Playwright) — every commit (CI)
-- **Tier 2**: Automated SR (Guidepup: NVDA/VoiceOver/Orca) — nightly
-- **Tier 3a**: Developers — every sprint/feature (DoD + 7 User Journeys)
-- **Tier 3b**: Paid disabled experts — per feature/release (DoD, MANDATORY, cannot be waived)
+### Changed — Four-Test-Type Model Finalized
+- **Automated Test Generation**: axe + Playwright — every commit (CI)
+- **Regression AT Tests**: Automated SR (Guidepup: NVDA/VoiceOver/Orca) — nightly
+- **Manual Dev Tests**: Developers — every sprint/feature (DoD + 7 User Journeys)
+- **Manual AT Tests**: Paid disabled experts — per feature/release (DoD, MANDATORY, cannot be waived)
 - **Fair compensation, own devices, flexible scheduling** — ethically binding
 
 ### Changed — Accessible Output Enforcement

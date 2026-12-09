@@ -196,7 +196,7 @@
 - [x] SKILL.md specification
 - [x] 4 Modes: extend, review, fix, validate
 - [x] **10 demand groups** (not 6 disability personas) — `Persona` = screen_reader_navigation … color_independent, default all 10; mapping in `wcag-mapping.ts` (project decision). Eval: `test/b2-default-profile.eval.test.ts`. K-08 done (2026-12-07)
-- [x] Three-Tier DoD Validation: checks story against Tier 1/2/3a/3b requirements
+- [x] Four-Test-Type DoD Validation: checks story against Automated Test Generation / Regression AT Tests / Manual Dev Tests / Manual AT Tests requirements
 - [x] Accessibility AC Generation: WCAG-criterion-linked acceptance criteria
 - [x] MCP Tools: extend_story, review_story, fix_story, validate_story, get_personas, get_tier_requirements
 - [x] 36 Tests Passing, lint & build clean
@@ -210,7 +210,7 @@
 - [x] Specification (`agents/a11y-auditor.md`)
 - [x] CLI implementation (`scripts/cli/a11y-auditor.ts`) with 4 commands (run, status, report, init)
 - [x] Integrates all 10 skills
-- [x] Three-tier workflow: Automated (Tier 1), Screen Reader (Tier 2), Manual (Tier 3)
+- [x] Four-test-type workflow: Automated Test Generation, Regression AT Tests, Manual Dev Tests, Manual AT Tests
 - [x] Legal obligation detection via advising-a11y-obligations
 - [x] Test generation via writing-a11y-tests
 - [x] SR matrix configuration via checking-screen-reader-support
@@ -257,10 +257,10 @@
 ### Generated Assets (16 templates)
 | Category | Files |
 |----------|-------|
-| GitHub Actions | `.github/workflows/a11y-tier{1,2,3a,3b}.yml` (4) |
+| GitHub Actions | `.github/workflows/a11y-tier{1,2}-manual-{dev-tests,at-tests}.yml` (4) |
 | GitLab CI | `.gitlab-ci.yml` (1) |
 | Jenkins | `Jenkinsfile` (1) |
-| Scripts | `a11y-triage.ts`, `tier3a-checklist.sh`, `tier3b-contract.sh`, `package-json-scripts.json` (4) |
+| Scripts | `a11y-triage.ts`, `manual-dev-tests-checklist.sh`, `manual-at-tests-contract.sh`, `package-json-scripts.json` (4) |
 | Docs | `a11y-dod.md`, `expert-onboarding.md`, `transparency-register.json`, `barrier-template.md`, `README.md` (5) |
 | Config | `a11yrc.json` (1) — **project configuration only, no story content** |
 
@@ -268,10 +268,10 @@
 - [x] Multi-CI Support: GitHub Actions, GitLab CI, Jenkins
 - [x] Config-Driven: Reads `.a11yrc.json` (baseUrl, profile, runner, SR matrix, paths, expert pool)
 - [x] Requirement Gate: `a11y-triage.ts` — blocks stories without a11y ACs
-- [x] Tier 1: axe + Playwright on every commit/PR
-- [x] Tier 2: Nightly SR regression (NVDA/VoiceOver, Orca opt-in)
-- [x] Tier 3a: Manual trigger per sprint/feature — 7 developer journeys
-- [x] Tier 3b: Manual trigger per feature/release — expert contracts (MANDATORY)
+- [x] Automated Test Generation: axe + Playwright on every commit/PR
+- [x] Regression AT Tests: Nightly SR regression (NVDA/VoiceOver, Orca opt-in)
+- [x] Manual Dev Tests: Manual trigger per sprint/feature — 7 developer journeys
+- [x] Manual AT Tests: Manual trigger per feature/release — expert contracts (MANDATORY)
 - [x] Template Validator: `validate-templates.sh` — enforces no emoji/Unicode
 - [x] Legal Basis: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4, eCH-0059 V3, UN CRPD Art. 9
 - [x] Expert Contract Auto-Gen: Contract, contacts, SLA (20 business days), signatures
@@ -504,9 +504,9 @@ overly optimistic in several places (checkmarks without evidence).
 
 ---
 
-## TODO — Custom Playwright Assertions for Tier 1
+## TODO — Custom Playwright Assertions for Automated Test Generation
 
-Extend Tier 1 (axe + Playwright) with deterministic custom assertions that close gaps axe cannot test:
+Extend Automated Test Generation (axe + Playwright) with deterministic custom assertions that close gaps axe cannot test:
 
 ### Visual/Style Assertions (Playwright)
 - [ ] Focus indicator: `toHaveCSS('outline-width', '3px')`, `toHaveCSS('outline-color', '#005ea5')`, `toHaveCSS('outline-style', 'solid')`
@@ -528,7 +528,7 @@ Extend Tier 1 (axe + Playwright) with deterministic custom assertions that close
 ### Implementation
 - Add to `skills/accessible-story-writer/src/wcag-mapping.ts` `WCAG_TIER_COVERAGE` (already updated for 1.4.10, 2.4.11)
 - Create `scripts/ci/custom-playwright-assertions.ts` as reusable module
-- Wire into CI schematic (`schematics/ci-cd/templates/`) as optional Tier 1 enhancement
+- Wire into CI schematic (`schematics/ci-cd/templates/`) as optional Automated Test Generation enhancement
 - Add eval test cases (seeded pages with known failures)
 
 ### Priority
