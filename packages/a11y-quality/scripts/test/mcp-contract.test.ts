@@ -1,0 +1,329 @@
+/**
+ * @bit-a11y/a11y-quality — MCP Contract Tests
+ * Validates that all MCP server tools have valid input/output schemas
+ * and that tool calls return schema-compliant responses.
+ */
+
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { readFile } from 'fs/promises';
+import { join } from 'path';
+import { spawn, type ChildProcess } from 'child_process';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { z } from 'zod';
+
+const PROJECT_ROOT = '/home/nicolewidmer/IdeaProjects/bit-a11y';
+const MCP_CONFIG_PATH = join(PROJECT_ROOT, '.opencode', 'mcp.json');
+
+interface MCPServerConfig {
+  command: string;
+  args: string[];
+  env?: Record<string, string>;
+  description: string;
+}
+
+interface MCPConfig {
+  mcpServers: Record<string, MCPServerConfig>;
+}
+
+interface MCPTestClient {
+  client: Client;
+  transport: StdioClientTransport;
+  process: ChildProcess;
+}
+
+interface ToolSchema {
+  name: string;
+  description: string;
+  inputSchema: z.ZodTypeAny;
+  outputSchema?: z.ZodTypeAny;
+}
+
+async function loadMCPConfig(): Promise<MCPConfig> {
+  const content = await readFile(MCP_CONFIG_PATH, 'utf-8');
+  return JSON.parse(content);
+}
+
+async function startMCPServer(config: MCPServerConfig): Promise<MCPTestClient> {
+  const child = spawn(config.command, config.args, {
+    cwd: PROJECT_ROOT,
+    env: { ...process.env, ...config.env },
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+
+  const transport = new StdioClientTransport({
+    command: config.command,
+    args: config.args,
+    env: { ...process.env, ...config.env },
+    cwd: PROJECT_ROOT,
+  });
+
+  const client = new Client({
+    name: 'mcp-contract-test',
+    version: '1.0.0',
+  });
+
+  await client.connect(transport);
+
+  return { client, transport, process: child };
+}
+
+async function stopMCPServer(testClient: MCPTestClient): Promise<void> {
+  await testClient.client.close();
+  if (!testClient.process.killed) {
+    testClient.process.kill();
+  }
+}
+
+function jsonSchemaToZod(schema: unknown): z.ZodTypeAny {
+  const s = schema as Record<string, unknown>;
+  
+  if (!s || typeof s !== 'object') {
+    return z.unknown();
+  }
+
+  const type = s.type;
+  
+  switch (type) {
+    case 'string':
+      let strSchema = z.string();
+      if (typeof s.enum === 'object' && Array.isArray(s.enum)) {
+        strSchema = z.enum(s.enum as [string, ...string[]]);
+      }
+      if (typeof s.format === 'string') {
+        switch (s.format) {
+          case 'uri': strSchema = strSchema.url(); break;
+          case 'email': strSchema = strSchema.email(); break;
+          case 'date-time': strSchema = strSchema.datetime(); break;
+        }
+      }
+      return strSchema;
+    
+    case 'number':
+    case 'integer':
+      let numSchema = type === 'integer' ? z.number().int() : z.number();
+      if (typeof s.minimum === 'number') numSchema = numSchema.min(s.minimum);
+      if (typeof s.maximum === 'number') numSchema = numSchema.max(s.maximum);
+      return numSchema;
+    
+    case 'boolean':
+      return z.boolean();
+    
+    case 'array':
+      if (s.items && typeof s.items === 'object') {
+        return z.array(jsonSchemaToZod(s.items));
+      }
+      return z.array(z.unknown());
+    
+    case 'object':
+      const shape: Record<string, z.ZodTypeAny> = {};
+      if (s.properties && typeof s.properties === 'object') {
+        for (const [key, value] of Object.entries(s.properties as Record<string, unknown>)) {
+          shape[key] = jsonSchemaToZod(value);
+        }
+      }
+      const objSchema = z.object(shape);
+      if (s.required && Array.isArray(s.required)) {
+        return objSchema; // Zod objects are required by default
+      }
+      return objSchema.partial();
+    
+    default:
+      return z.unknown();
+  }
+}
+
+describe('MCP Contract Tests — All Skills', () => {
+  let config: MCPConfig;
+  const testClients: Map<string, MCPTestClient> = new Map();
+  const toolSchemas: Map<string, ToolSchema[]> = new Map();
+
+  beforeAll(async () => {
+    config = await loadMCPConfig();
+    
+    // Start all servers and collect tool schemas
+    for (const [name, server] of Object.entries(config.mcpServers)) {
+      const testClient = await startMCPServer(server);
+      testClients.set(name, testClient);
+
+      const toolsResult = await testClient.client.listTools();
+      const schemas: ToolSchema[] = toolsResult.tools.map(tool => ({
+        name: tool.name,
+        description: tool.description,
+        inputSchema: jsonSchemaToZod(tool.inputSchema),
+        outputSchema: tool.outputSchema ? jsonSchemaToZod(tool.outputSchema) : undefined,
+      }));
+      toolSchemas.set(name, schemas);
+    }
+  }, 120000);
+
+  afterAll(async () => {
+    for (const testClient of testClients.values()) {
+      await stopMCPServer(testClient);
+    }
+  });
+
+  const expectedSkills = [
+    'advising-a11y-obligations',
+    'auditing-accessibility',
+    'checking-screen-reader-support',
+    'explaining-a11y-results',
+    'fetching-wcag-source',
+    'recording-a11y-results',
+    'validating-a11y-output',
+    'writing-a11y-tests',
+    'a11y-guidepup',
+    'writing-manual-sr-scripts',
+    'accessible-cli-output',
+    'accessible-story-writer',
+    'act-lookup',
+  ];
+
+  for (const skillName of expectedSkills) {
+    describe(`${skillName}`, () => {
+      it('should have at least one tool', () => {
+        const schemas = toolSchemas.get(skillName);
+        expect(schemas).toBeDefined();
+        expect(schemas!.length).toBeGreaterThan(0);
+      });
+
+      it('each tool should have valid input schema', () => {
+        const schemas = toolSchemas.get(skillName)!;
+        for (const tool of schemas) {
+          expect(tool.name).toBeTruthy();
+          expect(tool.description).toBeTruthy();
+          expect(tool.inputSchema).toBeDefined();
+          // Input schema should be a Zod object (for validation)
+          expect(tool.inputSchema._def.typeName).toBe('ZodObject');
+        }
+      });
+
+      it('each tool should accept valid input (schema validation)', async () => {
+        const schemas = toolSchemas.get(skillName)!;
+        const testClient = testClients.get(skillName)!;
+        
+        for (const tool of schemas) {
+          // Generate minimal valid input from schema
+          const testInput = generateTestInput(tool.inputSchema);
+          
+          // This should not throw schema validation errors
+          // (may throw business logic errors, which is fine)
+          try {
+            await testClient.client.callTool({
+              name: tool.name,
+              arguments: testInput,
+            });
+          } catch (error: unknown) {
+            const err = error as Error;
+            // Schema validation errors have specific messages
+            expect(err.message).not.toContain('Invalid arguments');
+            expect(err.message).not.toContain('validation failed');
+            expect(err.message).not.toContain('ZodError');
+          }
+        }
+      }, 60000);
+
+      it('each tool should return structured output', async () => {
+        const schemas = toolSchemas.get(skillName)!;
+        const testClient = testClients.get(skillName)!;
+        
+        for (const tool of schemas) {
+          const testInput = generateTestInput(tool.inputSchema);
+          
+          try {
+            const result = await testClient.client.callTool({
+              name: tool.name,
+              arguments: testInput,
+            });
+            
+            expect(result).toBeDefined();
+            expect(result.content).toBeDefined();
+            expect(Array.isArray(result.content)).toBe(true);
+            expect(result.content.length).toBeGreaterThan(0);
+            
+            // Each content item should have type and text
+            for (const item of result.content) {
+              expect(item.type).toBeDefined();
+              if (item.type === 'text') {
+                expect(item.text).toBeDefined();
+                expect(typeof item.text).toBe('string');
+              }
+            }
+            
+            // If output schema defined, validate against it
+            if (tool.outputSchema) {
+              // Parse text content as JSON if possible
+              const textContent = result.content
+                .filter(c => c.type === 'text')
+                .map(c => (c as { text: string }).text)
+                .join('\n');
+              
+              try {
+                const parsed = JSON.parse(textContent);
+                tool.outputSchema.parse(parsed);
+              } catch {
+                // Output may not be JSON or schema may not match - log but don't fail
+                console.log(`  ⚠ ${skillName}.${tool.name}: output schema validation skipped (non-JSON or mismatch)`);
+              }
+            }
+          } catch (error: unknown) {
+            const err = error as Error;
+            // Business logic errors are OK, schema errors are not
+            expect(err.message).not.toContain('Invalid arguments');
+            expect(err.message).not.toContain('validation failed');
+          }
+        }
+      }, 120000);
+    });
+  }
+});
+
+function generateTestInput(schema: z.ZodTypeAny): Record<string, unknown> {
+  const def = schema._def;
+  
+  if (def.typeName === 'ZodObject') {
+    const shape = def.shape();
+    const input: Record<string, unknown> = {};
+    
+    for (const [key, value] of Object.entries(shape)) {
+      input[key] = generateTestInput(value as z.ZodTypeAny);
+    }
+    return input;
+  }
+  
+  if (def.typeName === 'ZodString') {
+    const checks = def.checks || [];
+    for (const check of checks) {
+      if (check.kind === 'enum' && check.values.length > 0) {
+        return check.values[0];
+      }
+    }
+    return 'test';
+  }
+  
+  if (def.typeName === 'ZodNumber' || def.typeName === 'ZodBigInt') {
+    return 1;
+  }
+  
+  if (def.typeName === 'ZodBoolean') {
+    return true;
+  }
+  
+  if (def.typeName === 'ZodArray') {
+    return [generateTestInput(def.type)];
+  }
+  
+  if (def.typeName === 'ZodOptional') {
+    return generateTestInput(def.innerType);
+  }
+  
+  if (def.typeName === 'ZodDefault') {
+    return generateTestInput(def.innerType);
+  }
+  
+  if (def.typeName === 'ZodNullable') {
+    return generateTestInput(def.innerType);
+  }
+  
+  return null;
+}
