@@ -43,6 +43,12 @@
           }
         ]
       }
+    },
+    {
+      "files": ["**/*.ts"],
+      "rules": {
+        "id-length": ["warn", { "min": 2, "properties": "always", "exceptions": ["_", "i", "j", "k", "x", "y", "z", "e", "v", "r", "a", "b", "c", "d", "f", "g", "h", "m", "n", "p", "s", "t", "u", "w"] }]
+      }
     }
   ]
 }

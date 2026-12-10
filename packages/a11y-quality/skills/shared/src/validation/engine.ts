@@ -19,19 +19,19 @@ import type {
 import { SHARED_RULES } from './rules/shared.js';
 
 const ALL_RULES = [...SHARED_RULES];
-const RULE_MAP = new Map(ALL_RULES.map(r => [r.id, r]));
+const RULE_MAP = new Map(ALL_RULES.map(rule => [rule.id, rule]));
 
 function getDefaultRules(_cliMode: boolean): RuleConfig[] {
-  return SHARED_RULES.map(r => ({
-    id: r.id,
-    severity: r.defaultSeverity,
-    description: r.description,
-    category: r.category,
+  return SHARED_RULES.map(rule => ({
+    id: rule.id,
+    severity: rule.defaultSeverity,
+    description: rule.description,
+    category: rule.category,
   }));
 }
 
 function mergeRules(defaults: RuleConfig[], overrides?: RuleConfig[]): RuleConfig[] {
-  const map = new Map(defaults.map(r => [r.id, r]));
+  const map = new Map(defaults.map(rule => [rule.id, rule]));
   if (overrides) {
     for (const override of overrides) {
       map.set(override.id, { ...map.get(override.id), ...override });
@@ -41,7 +41,7 @@ function mergeRules(defaults: RuleConfig[], overrides?: RuleConfig[]): RuleConfi
 }
 
 function getEffectiveSeverity(rules: RuleConfig[], ruleId: string): ValidationSeverity {
-  const rule = rules.find(r => r.id === ruleId);
+  const rule = rules.find(ruleConfig => ruleConfig.id === ruleId);
   return rule?.severity ?? 'off';
 }
 
@@ -57,13 +57,13 @@ export class ValidationEngineImpl implements ValidationEngine {
   }
 
   getRule(id: string): Rule | undefined {
-    return this.rules.find(r => r.id === id);
+    return this.rules.find(rule => rule.id === id);
   }
 
   validateString(content: string, ruleConfigs?: RuleConfig[]): Violation[] {
     const activeRules = ruleConfigs 
-      ? this.rules.filter(r => ruleConfigs.some(rc => rc.id === r.id && rc.severity !== 'off'))
-      : this.rules.filter(r => r.defaultSeverity !== 'off');
+      ? this.rules.filter(rule => ruleConfigs.some(ruleConfig => ruleConfig.id === rule.id && ruleConfig.severity !== 'off'))
+      : this.rules.filter(rule => rule.defaultSeverity !== 'off');
 
     const allViolations: Violation[] = [];
     for (const rule of activeRules) {
@@ -156,9 +156,9 @@ export class ValidationEngineImpl implements ValidationEngine {
     }
 
     const violationCount = allViolations.length;
-    const errorCount = allViolations.filter(v => v.severity === 'error').length;
-    const warningCount = allViolations.filter(v => v.severity === 'warning').length;
-    const infoCount = allViolations.filter(v => v.severity === 'info').length;
+    const errorCount = allViolations.filter(violation => violation.severity === 'error').length;
+    const warningCount = allViolations.filter(violation => violation.severity === 'warning').length;
+    const infoCount = allViolations.filter(violation => violation.severity === 'info').length;
 
     return {
       violations: allViolations,

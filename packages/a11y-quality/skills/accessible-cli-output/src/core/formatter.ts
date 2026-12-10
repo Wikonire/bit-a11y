@@ -568,7 +568,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
       }
     }
 
-    // Rule 1/9: No redraw sequences (in-place updates)
+    // Rule 2: No redraw sequences (in-place updates)
     for (const pattern of REDRAW_PATTERNS) {
       if (pattern.test(line)) {
         violations.push({
@@ -610,7 +610,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
       }
     }
 
-    // Rule 4: Color-only meaning (heuristic: colored text without label)
+    // Rule 5: Color-only meaning (heuristic: colored text without label)
     // eslint-disable-next-line no-control-regex -- intentional: matches ANSI escape sequences
     if (/\x1b\[[0-9;]*m/.test(line)) {
       const hasLabel = /^(ERROR|WARNING|OK|INFO|CRITICAL|HIGH|MEDIUM|LOW|FEHLER|WARNUNG|KRITISCH|HOCH|MITTEL|NIEDRIG):/i.test(line.trim());
@@ -626,7 +626,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
     }
   }
 
-  // Rule 2: Progress reported (check if any progress-like lines exist for long operations)
+  // Rule 6: Progress reported (check if any progress-like lines exist for long operations)
   const hasProgress = lines.some(l => /Prüfe Seite \d+ von \d+/.test(l) || /Check page \d+ of \d+/.test(l) || /Processing \d+\/\d+/.test(l));
   const hasSummary = lines.some(l => /Ergebnis:|Result:|Summary:|Ergebnis:/.test(l));
 
@@ -640,7 +640,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
     });
   }
 
-  // Rule 5: Important info at end (summary should be in last 3 lines)
+  // Rule 7: Important info at end (summary should be in last 3 lines)
   if (!hasSummary && lines.length > 5) {
     violations.push({
       rule: 'important-at-end',
@@ -651,7 +651,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
     });
   }
 
-  // Rule 6: Long output export (heuristic: >50 lines should have JSON/HTML export mention)
+  // Rule 8: Long output export (heuristic: >50 lines should have JSON/HTML export mention)
   if (lines.length > 50 && !/(--json|--html|\.json|\.html)/.test(text)) {
     violations.push({
       rule: 'long-output-export',
@@ -662,7 +662,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
     });
   }
 
-  // Rule 7: Plain error messages (check for jargon)
+  // Rule 9: Plain error messages (check for jargon)
   const jargonPatterns = [/\bRegex\b/i, /\bSelector\b/i, /\bXPath\b/i, /\bAST\b/i, /\bDOM\b/i];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -681,11 +681,11 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
     }
   }
 
-  // Rule 8: Color opt-out (checked via config/env, not output content)
-  // Rule 9: Numbered menus (not validated here, UI concern)
+  // Rule 10: Color opt-out (checked via config/env, not output content)
+  // Rule 11: Numbered menus (not validated here, UI concern)
 
-  const errors = violations.filter(v => v.severity === 'error').length;
-  const warnings = violations.filter(v => v.severity === 'warning').length;
+  const errors = violations.filter(violation => violation.severity === 'error').length;
+  const warnings = violations.filter(violation => violation.severity === 'warning').length;
 
   return {
     passed: errors === 0,

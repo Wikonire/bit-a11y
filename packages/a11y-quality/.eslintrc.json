@@ -13,6 +13,7 @@
     "@typescript-eslint/no-explicit-any": "error",
     "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
     "@typescript-eslint/consistent-type-imports": "error",
+    "id-length": ["error", { "min": 2, "properties": "always", "exceptions": ["_", "i", "j", "k", "x", "y", "z"] }],
     "no-restricted-imports": [
       "error",
       {
@@ -27,8 +28,11 @@
   },
   "overrides": [
     {
-      "files": ["scripts/**/*.ts"],
-      "parserOptions": { "project": null }
+      "files": ["scripts/**/*.ts", "**/*.test.ts", "**/*.spec.ts", "skills/**/src/**/*.ts", "skills/**/schematics/**/*.ts", "skills/**/scripts/**/*.ts", "skills/**/test/**/*.ts"],
+      "parserOptions": { "project": null },
+      "rules": {
+        "id-length": ["warn", { "min": 2, "properties": "always", "exceptions": ["_", "i", "j", "k", "x", "y", "z", "e", "v", "r", "a", "b", "c", "d", "f", "g", "h", "m", "n", "p", "s", "t", "u", "w"] }]
+      }
     }
   ]
 }

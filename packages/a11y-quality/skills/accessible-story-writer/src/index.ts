@@ -194,3 +194,10 @@ export const skillDefinition = {
 
 // Type imports for skillDefinition
 import type { StoryInput, ReviewResult, FixResult, ValidationResult, ValidationEvidence, ExtendedStory } from './types.js';
+
+/**
+ * Factory function to create AccessibleStoryWriterSkill instance
+ */
+export function createAccessibleStoryWriterSkill(): AccessibleStoryWriter {
+  return new AccessibleStoryWriter();
+}

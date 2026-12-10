@@ -51,7 +51,7 @@ program
       text = Buffer.concat(chunks).toString('utf-8');
     }
 
-    const result = await skill.validateOutputTool({ text, config: buildConfig(options) });
+    const result = await skill.validateCliOutputTool({ text, config: buildConfig(options) });
     const content = result.content[0];
     if (content && 'text' in content) {
       const data = JSON.parse(content.text);

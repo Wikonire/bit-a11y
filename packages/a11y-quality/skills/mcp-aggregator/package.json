@@ -1,0 +1,42 @@
+{
+  "name": "@bit-a11y/a11y-quality-mcp-aggregator",
+  "version": "0.1.0",
+  "description": "MCP Aggregator for all a11y-quality skills — single stdio server",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "a11y-quality-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "@bit-a11y/a11y-quality-shared": "file:../shared",
+    "@bit-a11y/accessible-cli-output": "file:../accessible-cli-output",
+    "@bit-a11y/accessible-story-writer": "file:../accessible-story-writer",
+    "@bit-a11y/advising-a11y-obligations": "file:../advising-a11y-obligations",
+    "@bit-a11y/auditing-accessibility": "file:../auditing-accessibility",
+    "@bit-a11y/checking-screen-reader-support": "file:../checking-screen-reader-support",
+    "@bit-a11y/explaining-a11y-results": "file:../explaining-a11y-results",
+    "@bit-a11y/fetching-wcag-source": "file:../fetching-wcag-source",
+    "@bit-a11y/recording-a11y-results": "file:../recording-a11y-results",
+    "@bit-a11y/validating-a11y-output": "file:../validating-a11y-output",
+    "@bit-a11y/writing-a11y-tests": "file:../writing-a11y-tests",
+    "@bit-a11y/writing-manual-sr-scripts": "file:../writing-manual-sr-scripts",
+    "@bit-a11y/guidepup": "file:../guidepup",
+    "@bit-a11y/act-lookup": "file:../act-lookup",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0",
+    "@types/node": "^20.10.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

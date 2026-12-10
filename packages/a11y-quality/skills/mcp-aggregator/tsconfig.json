@@ -1,0 +1,42 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "baseUrl": ".",
+    "paths": {
+      "@bit-a11y/a11y-quality": ["../../../a11y-quality/dist/index.d.ts"],
+      "@bit-a11y/a11y-quality-shared": ["../shared/dist/index.d.ts"],
+      "@bit-a11y/accessible-cli-output": ["../accessible-cli-output/dist/index.d.ts"],
+      "@bit-a11y/accessible-story-writer": ["../accessible-story-writer/dist/index.d.ts"],
+      "@bit-a11y/advising-a11y-obligations": ["../advising-a11y-obligations/dist/index.d.ts"],
+      "@bit-a11y/auditing-accessibility": ["../auditing-accessibility/dist/index.d.ts"],
+      "@bit-a11y/checking-screen-reader-support": ["../checking-screen-reader-support/dist/index.d.ts"],
+      "@bit-a11y/explaining-a11y-results": ["../explaining-a11y-results/dist/index.d.ts"],
+      "@bit-a11y/fetching-wcag-source": ["../fetching-wcag-source/dist/index.d.ts"],
+      "@bit-a11y/recording-a11y-results": ["../recording-a11y-results/dist/index.d.ts"],
+      "@bit-a11y/validating-a11y-output": ["../validating-a11y-output/dist/index.d.ts"],
+      "@bit-a11y/writing-a11y-tests": ["../writing-a11y-tests/dist/index.d.ts"],
+      "@bit-a11y/writing-manual-sr-scripts": ["../writing-manual-sr-scripts/dist/index.d.ts"],
+      "@bit-a11y/guidepup": ["../guidepup/dist/index.d.ts"],
+      "@bit-a11y/act-lookup": ["../act-lookup/dist/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts"]
+}

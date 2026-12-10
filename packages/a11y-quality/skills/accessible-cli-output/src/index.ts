@@ -25,6 +25,8 @@ import {
 
 import type {
   ValidationResult,
+  ValidationRuleId,
+  ValidationViolation,
 } from './types.js';
 
 // Shared validation engine
@@ -140,17 +142,22 @@ export class AccessibleCLIOutputSkill {
     });
     
     // Convert shared result to skill-specific format
-    const violations = sharedResult.violations.map(v => ({
-      rule: v.ruleId as ValidationRuleId,
-      line: v.line ?? 1,
-      column: v.column,
-      message: v.message,
-      severity: v.severity,
-      suggestion: v.fixable ? `Auto-fixable: ${v.replacement}` : undefined,
-    }));
+    // Filter out 'off' severity and map to local types
+    const violations: ValidationViolation[] = [];
+    for (const v of sharedResult.violations) {
+      if (v.severity === 'off') continue;
+      violations.push({
+        rule: v.ruleId as ValidationRuleId,
+        line: v.line ?? 1,
+        column: v.column,
+        message: v.message,
+        severity: v.severity === 'info' ? 'info' : (v.severity as 'error' | 'warning' | 'info'),
+        suggestion: v.fixable ? `Auto-fixable: ${v.replacement}` : undefined,
+      });
+    }
     
-    const errors = violations.filter(v => v.severity === 'error').length;
-    const warnings = violations.filter(v => v.severity === 'warning').length;
+    const errors = violations.filter(violation => violation.severity === 'error').length;
+    const warnings = violations.filter(violation => violation.severity === 'warning').length;
     
     const result: ValidationResult = {
       passed: sharedResult.passed,

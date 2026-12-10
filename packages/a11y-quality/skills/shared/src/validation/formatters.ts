@@ -68,10 +68,10 @@ export function formatSarifOutput(output: ValidateOutput): string {
           name: '@bit-a11y/a11y-quality',
           version: '0.1.0',
           informationUri: 'https://github.com/bit-a11y/a11y-quality',
-          rules: [...new Set(output.violations.map(v => v.ruleId))].map(id => ({ id })),
+          rules: [...new Set(output.violations.map(violation => violation.ruleId))].map(id => ({ id })),
         },
       },
-      results: output.violations.map(v => ({
+      results: output.violations.map(violation => ({
         ruleId: v.ruleId,
         level: v.severity === 'error' ? 'error' : v.severity === 'warning' ? 'warning' : 'note',
         message: { text: v.message },
