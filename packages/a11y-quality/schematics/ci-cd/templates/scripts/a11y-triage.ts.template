@@ -18,7 +18,7 @@ interface TriageResult {
   passed: boolean;
   missing: number;
   weak: number;
-  tierGaps: number;
+  testTypeGaps: number;
   details: string[];
 }
 
@@ -73,33 +73,33 @@ async function triageStory(storyPath: string, configPath?: string): Promise<Tria
     });
   }
 
-  // Check tier gaps
-  const totalTierGaps = result.threeTierGap.reduce((sum, g) => sum + (g.target - g.current), 0);
-  if (totalTierGaps > 0) {
+  // Check test type gaps
+  const totalTestTypeGaps = result.threeTierGap.reduce((sum, g) => sum + (g.target - g.current), 0);
+  if (totalTestTypeGaps > 0) {
     passed = false;
-    details.push(`Info: ${totalTierGaps} tier coverage gap(s):`);
+    details.push(`Info: ${totalTestTypeGaps} test type coverage gap(s):`);
     result.threeTierGap.forEach(g => {
       if (g.target > g.current) {
-        details.push(`   - Tier ${g.tier}: ${g.current}/${g.target} ACs covered`);
+        details.push(`   - ${g.tier}: ${g.current}/${g.target} ACs covered`);
         details.push(`     Missing: ${g.gapACs.join(', ')}`);
       }
     });
   }
 
-  // Tier 3b specific check
-  const tier3bGap = result.threeTierGap.find(g => g.tier === '3b');
-  if (tier3bGap && tier3bGap.target > tier3bGap.current) {
-    details.push(`Warn: TIER 3b GAP: ${tier3bGap.target - tier3bGap.current} expert-required ACs not covered`);
-    details.push(`   Tier 3b (Paid Disabled Experts) is MANDATORY per Feature & Release`);
+  // Manual AT Tests specific check
+  const manualATTestsGap = result.threeTierGap.find(g => g.tier === 'manualATTests');
+  if (manualATTestsGap && manualATTestsGap.target > manualATTestsGap.current) {
+    details.push(`Warn: MANUAL AT TESTS GAP: ${manualATTestsGap.target - manualATTestsGap.current} expert-required ACs not covered`);
+    details.push(`   Manual AT Tests (Paid Disabled Experts) is MANDATORY per Feature & Release`);
   }
 
   if (passed) {
     details.push(`Pass: Story passes accessibility triage`);
-    details.push(`   All ${result.covered.length} ACs covered across all 4 tiers`);
-    details.push(`   Tier 3b expert ACs: ${result.covered.filter(c => c.tierCoverage?.tier3b).length} covered`);
+    details.push(`   All ${result.covered.length} ACs covered across all 4 test types`);
+    details.push(`   Manual AT Tests expert ACs: ${result.covered.filter(c => c.tierCoverage?.manualATTests).length} covered`);
   }
 
-  return { passed, missing: result.missing.length, weak: result.weak.length, tierGaps: totalTierGaps, details };
+  return { passed, missing: result.missing.length, weak: result.weak.length, testTypeGaps: totalTestTypeGaps, details };
 }
 
 async function main() {
@@ -123,7 +123,7 @@ async function main() {
     console.error('');
     console.error('This gate runs at requirement-engineering stage.');
     console.error('It blocks stories that lack accessibility acceptance criteria.');
-    console.error('Tier 3b (Paid Disabled Experts) is MANDATORY for all frontend features.');
+    console.error('Manual AT Tests (Paid Disabled Experts) is MANDATORY for all frontend features.');
     process.exit(1);
   }
 
@@ -163,7 +163,7 @@ async function main() {
 
   if (allPassed) {
     console.log('Pass: ALL STORIES PASS accessibility triage');
-    console.log('   Ready for development with DoD including Tier 3b');
+    console.log('   Ready for development with DoD including Manual AT Tests');
     process.exit(0);
   } else {
     console.log('Fail: TRIAGE FAILED - Stories need accessibility work');
@@ -171,7 +171,7 @@ async function main() {
     console.log('Required actions:');
     console.log('  1. Run: npx accessible-story-writer fix --story <file> --output <file>-fixed.md');
     console.log('  2. Review missing ACs and add to story');
-    console.log('  3. Ensure Tier 3b expert ACs are included (MANDATORY)');
+    console.log('  3. Ensure Manual AT Tests expert ACs are included (MANDATORY)');
     console.log('  4. Re-run triage before committing');
     process.exit(1);
   }

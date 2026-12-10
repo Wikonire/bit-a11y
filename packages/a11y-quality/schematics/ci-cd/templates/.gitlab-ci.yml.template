@@ -4,8 +4,8 @@
 # Warning: Manual AT Tests (Paid Disabled Experts) is MANDATORY per Feature & Release
 
 stages:
-  - tier1-automated
-  - tier2-screenreader
+  - automated-test-generation
+  - regression-at-tests
   - manual-dev-tests
   - manual-at-tests
 
@@ -13,15 +13,15 @@ variables:
   NODE_VERSION: "<%= nodeVersion %>"
   BASE_URL: "<%= a11yConfig.baseUrl %>"
   PLAYWRIGHT_BROWSERS: "<%= playwrightBrowsers.join(',') %>"
-  TIER1_FAIL_ON: "<%= tier1FailOn.join(',') %>"
+  AUTOMATED_TEST_GENERATION_FAIL_ON: "<%= automatedTestGenerationFailOn.join(',') %>"
   ARTIFACT_RETENTION_DAYS: "<%= artifactRetentionDays %>"
   A11Y_CONFIG: ".a11yrc.json"
 
 # ==========================================
-# Tier 1: Automated (Every Commit)
+# Automated Test Generation (Every Commit)
 # ==========================================
-a11y-tier1:
-  stage: tier1-automated
+a11y-automated-test-generation:
+  stage: automated-test-generation
   image: node:${NODE_VERSION}
   cache:
     key: ${CI_COMMIT_REF_SLUG}-npm
@@ -35,46 +35,46 @@ a11y-tier1:
     - npx playwright install --with-deps <%= playwrightBrowsers.join(' ') %>
   script:
     - |
-      # Run Tier 1 checks using config
+      # Run Automated Test Generation checks using config
       npx tsx packages/a11y-quality/scripts/cli/run-checks.ts \
         --config ${A11Y_CONFIG} \
-        --suite tier1 \
-        --output earl-tier1.json \
+         \
+        --output earl-automated-test-generation.json \
         --tags wcag2aa,wcag21aa \
         --browsers ${PLAYWRIGHT_BROWSERS} \
-        --fail-on ${TIER1_FAIL_ON} \
+        --fail-on ${AUTOMATED_TEST_GENERATION_FAIL_ON} \
         --base-url ${BASE_URL}
     - |
       # Generate reports
       npx tsx packages/a11y-quality/scripts/cli/record-earl.ts report \
-        --input earl-tier1.json \
-        --output-dir reports/tier1 \
+        --input earl-automated-test-generation.json \
+        --output-dir reports/automated-test-generation \
         --format html,json
     - |
       # Fact-check
       npx tsx packages/a11y-quality/scripts/cli/fact-check.ts \
-        --earl earl-tier1.json \
-        --fail-on ${TIER1_FAIL_ON}
+        --earl earl-automated-test-generation.json \
+        --fail-on ${AUTOMATED_TEST_GENERATION_FAIL_ON}
     - |
       # Validate CLI output
-      npx accessible-cli-output validate --file earl-tier1.json || true
+      npx accessible-cli-output validate --file earl-automated-test-generation.json || true
   artifacts:
-    name: earl-tier1
+    name: earl-automated-test-generation
     paths:
-      - earl-tier1.json
-      - reports/tier1/
+      - earl-automated-test-generation.json
+      - reports/automated-test-generation/
     expire_in: ${ARTIFACT_RETENTION_DAYS} days
     reports:
-      sast: earl-tier1.json  # GitLab SAST integration
+      sast: earl-automated-test-generation.json  # GitLab SAST integration
   rules:
     - if: $CI_PIPELINE_SOURCE == "push"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 # ==========================================
-# Tier 2: Screen Reader Regression (Nightly)
+# Regression AT Tests (Nightly)
 # ==========================================
-a11y-tier2-nvda:
-  stage: tier2-screenreader
+a11y-regression-at-tests-nvda:
+  stage: regression-at-tests
   image: mcr.microsoft.com/playwright:v1.40-focal
   tags:
     - windows
@@ -91,33 +91,33 @@ a11y-tier2-nvda:
     - |
       npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts run \
         --sr ${SR} --browser ${BROWSER} --config ${A11Y_CONFIG} \
-        --suite tier2 \
-        --output earl-tier2-${SR}.json \
+         \
+        --output earl-regression-at-tests-${SR}.json \
         --base-url ${BASE_URL}
     - |
       npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts compare \
-        --current earl-tier2-${SR}.json \
+        --current earl-regression-at-tests-${SR}.json \
         --baseline packages/a11y-quality/skills/checking-screen-reader-support/baselines/${SR}.yaml \
         --output baseline-report-${SR}.json
     - |
       npx tsx packages/a11y-quality/scripts/cli/record-earl.ts report \
-        --input earl-tier2-${SR}.json \
-        --output-dir reports/tier2/${SR} --format html,json
-    - npx accessible-cli-output validate --file earl-tier2-${SR}.json || true
+        --input earl-regression-at-tests-${SR}.json \
+        --output-dir reports/regression-at-tests/${SR} --format html,json
+    - npx accessible-cli-output validate --file earl-regression-at-tests-${SR}.json || true
   artifacts:
-    name: earl-tier2-${SR}
+    name: earl-regression-at-tests-${SR}
     paths:
-      - earl-tier2-${SR}.json
+      - earl-regression-at-tests-${SR}.json
       - baseline-report-${SR}.json
-      - reports/tier2/${SR}/
+      - reports/regression-at-tests/${SR}/
     expire_in: ${ARTIFACT_RETENTION_DAYS} days
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
     - if: $CI_PIPELINE_SOURCE == "pipeline"
       when: manual
 
-a11y-tier2-voiceover:
-  stage: tier2-screenreader
+a11y-regression-at-tests-voiceover:
+  stage: regression-at-tests
   image: node:${NODE_VERSION}
   tags:
     - macos
@@ -133,25 +133,25 @@ a11y-tier2-voiceover:
     - |
       npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts run \
         --sr ${SR} --browser ${BROWSER} --config ${A11Y_CONFIG} \
-        --suite tier2 \
-        --output earl-tier2-${SR}.json \
+         \
+        --output earl-regression-at-tests-${SR}.json \
         --base-url ${BASE_URL}
     - |
       npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts compare \
-        --current earl-tier2-${SR}.json \
+        --current earl-regression-at-tests-${SR}.json \
         --baseline packages/a11y-quality/skills/checking-screen-reader-support/baselines/${SR}.yaml \
         --output baseline-report-${SR}.json
     - |
       npx tsx packages/a11y-quality/scripts/cli/record-earl.ts report \
-        --input earl-tier2-${SR}.json \
-        --output-dir reports/tier2/${SR} --format html,json
-    - npx accessible-cli-output validate --file earl-tier2-${SR}.json || true
+        --input earl-regression-at-tests-${SR}.json \
+        --output-dir reports/regression-at-tests/${SR} --format html,json
+    - npx accessible-cli-output validate --file earl-regression-at-tests-${SR}.json || true
   artifacts:
-    name: earl-tier2-${SR}
+    name: earl-regression-at-tests-${SR}
     paths:
-      - earl-tier2-${SR}.json
+      - earl-regression-at-tests-${SR}.json
       - baseline-report-${SR}.json
-      - reports/tier2/${SR}/
+      - reports/regression-at-tests/${SR}/
     expire_in: ${ARTIFACT_RETENTION_DAYS} days
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"

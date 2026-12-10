@@ -38,7 +38,7 @@
         "tools": ["axe-core", "Playwright"],
         "scope": "WCAG 2.2 AA (wcag2aa, wcag21aa tags)",
         "passCriteria": "0 Critical, 0 High violations",
-        "artifact": "earl-tier1.json",
+        "artifact": "earl-automated-test-generation.json",
         "lastRun": null,
         "status": "pending"
       },
@@ -49,7 +49,7 @@
         "tools": ["Guidepup (NVDA, VoiceOver, Orca)"],
         "scope": "Focus, live regions, announcements, semantic structure",
         "passCriteria": "0 regressions vs approved baselines",
-        "artifact": "earl-tier2-{sr}.json",
+        "artifact": "earl-regression-at-tests-{sr}.json",
         "lastRun": null,
         "status": "pending"
       },
@@ -131,7 +131,7 @@
     "publicRegister": true,
     "algorithmWatchCompliant": true,
     "humanFrameworkAligned": true,
-    "monitoring": "tier1-every-commit, tier2-nightly, manual-dev-tests-per-sprint, manual-at-tests-per-release",
+    "monitoring": "automated-test-generation-every-commit, regression-at-tests-nightly, manual-dev-tests-per-sprint, manual-at-tests-per-release",
     "accountability": "manual-at-tests-expert-dod-signoff-required"
   }
 }

@@ -20,7 +20,7 @@ This Definition of Done (DoD) enforces the **Accessibility Test-Type Model** for
 
 ---
 
-## Tier 1: Automated Test Generation (Every Commit)
+## Automated Test Generation (Every Commit)
 
 ### Runs On
 - Every push to `main`/`master`
@@ -36,20 +36,20 @@ This Definition of Done (DoD) enforces the **Accessibility Test-Type Model** for
 - Medium/Low violations documented with suppression register if accepted
 
 ### Artifacts
-- EARL report: `earl-tier1.json`
-- HTML reports: `reports/tier1/`
+- EARL report: `earl-automated-test-generation.json`
+- HTML reports: `reports/automated-test-generation/`
 - GitHub PR comment with summary
 
 ### Local Run
 ```bash
-npm run a11y:tier1
+npm run a11y:automated-test-generation
 # or
-npx tsx packages/a11y-quality/scripts/cli/run-checks.ts --url http://localhost:4200/a11y-test --output earl-tier1.json
+npx tsx packages/a11y-quality/scripts/cli/run-checks.ts --url http://localhost:4200/a11y-test --output earl-automated-test-generation.json
 ```
 
 ---
 
-## 🌙 Tier 2: Screen Reader Regression (Nightly)
+## 🌙 Regression AT Tests (Nightly)
 
 ### Runs On
 - Nightly cron: `0 2 * * *` (02:00 UTC)
@@ -72,9 +72,9 @@ npx tsx packages/a11y-quality/scripts/cli/run-checks.ts --url http://localhost:4
 - Semantic changes flagged for review; formulation changes auto-approved
 
 ### Artifacts
-- EARL per SR: `earl-tier2-nvda.json`, `earl-tier2-voiceover.json`, `earl-tier2-orca.json`
+- EARL per SR: `earl-regression-at-tests-nvda.json`, `earl-regression-at-tests-voiceover.json`, `earl-regression-at-tests-orca.json`
 - Baseline reports: `baseline-report-*.json`
-- HTML reports: `reports/tier2/{sr}/`
+- HTML reports: `reports/regression-at-tests/{sr}/`
 
 ### Baseline Management
 ```bash
@@ -184,8 +184,8 @@ npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts a
 - [ ] Accessibility ACs added via `accessible-story-writer extend`
 - [ ] Test-Type Plan reviewed with team
 
-### During Development (Tier 1)
-- [ ] Tier 1 CI passes on all commits
+### During Development (Automated Test Generation)
+- [ ] Automated Test Generation CI passes on all commits
 - [ ] No Critical/High violations introduced
 
 ### Sprint End (Manual Dev Tests)
@@ -203,7 +203,7 @@ npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts a
 - [ ] Remediation roadmap prioritized by legal basis
 
 ### Release Tag
-- [ ] Merged EARL (Tier 1+2+Manual Dev Tests+Manual AT Tests) attached to release
+- [ ] Merged EARL (Automated Test Generation + Regression AT Tests + Manual Dev Tests + Manual AT Tests) attached to release
 - [ ] HTML reports published
 - [ ] Transparency register entry created
 
@@ -218,7 +218,7 @@ npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts a
 | `scripts/ci/manual-at-tests-contract.sh` | Expert contract & scheduling |
 | `contracts/expert-*.md` | Per-feature/release expert contracts |
 | `contracts/expert-contacts.json` | Expert pool contacts |
-| `.github/workflows/a11y-tier1.yml`, `a11y-tier2.yml`, `a11y-manual-dev-tests.yml`, `a11y-manual-at-tests.yml` | CI workflows |
+| `.github/workflows/a11y-automated-test-generation.yml`, `a11y-regression-at-tests.yml`, `a11y-manual-dev-tests.yml`, `a11y-manual-at-tests.yml` | CI workflows |
 
 ---
 

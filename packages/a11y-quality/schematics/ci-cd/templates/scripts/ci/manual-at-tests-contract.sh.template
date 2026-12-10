@@ -113,7 +113,7 @@ cat > "$CONTRACT_FILE" <<EOF
 
 ## Scope (Mandatory Expert Journeys)
 
-### Manual AT Tests Expert Journeys (Beyond Tier 1/2/Manual Dev Tests)
+### Manual AT Tests Expert Journeys (Beyond Automated Test Generation, Regression AT Tests, Manual Dev Tests)
 - [ ] Screen Reader + Braille: NVDA/JAWS + Braille display navigation
 - [ ] Voice Control: Dragon NaturallySpeaking / Windows Speech Recognition
 - [ ] Switch Control: Single/multiple switch navigation

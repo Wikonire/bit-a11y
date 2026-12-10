@@ -11,7 +11,7 @@ pipeline {
         NODE_VERSION = '<%= nodeVersion %>'
         BASE_URL = '<%= a11yConfig.baseUrl %>'
         PLAYWRIGHT_BROWSERS = '<%= playwrightBrowsers.join(',') %>'
-        TIER1_FAIL_ON = '<%= tier1FailOn.join(',') %>'
+        AUTOMATED_TEST_GENERATION_FAIL_ON = '<%= automatedTestGenerationFailOn.join(',') %>'
         ARTIFACT_RETENTION_DAYS = '<%= artifactRetentionDays %>'
         EXPERT_POOL = '<%= expertPool %>'
         MIN_EXPERTS = '<%= minExperts %>'
@@ -29,9 +29,9 @@ pipeline {
 
     stages {
         // ==========================================
-        // Tier 1: Automated (Every Commit)
+        // Automated Test Generation (Every Commit)
         // ==========================================
-        stage('Tier 1: Automated (axe + Playwright)') {
+        stage('Automated Test Generation (axe + Playwright)') {
             agent { label 'ubuntu && nodejs' }
             options { timeout(time: 30, unit: 'MINUTES') }
             steps {
@@ -44,45 +44,45 @@ pipeline {
                 sh '''
                     npx tsx packages/a11y-quality/scripts/cli/run-checks.ts \
                       --config ${A11Y_CONFIG} \
-                      --suite tier1 \
-                      --output earl-tier1.json \
+                       \
+                      --output earl-automated-test-generation.json \
                       --tags wcag2aa,wcag21aa \
                       --browsers ${PLAYWRIGHT_BROWSERS} \
-                      --fail-on ${TIER1_FAIL_ON} \
+                      --fail-on ${AUTOMATED_TEST_GENERATION_FAIL_ON} \
                       --base-url ${BASE_URL}
                 '''
                 sh '''
                     npx tsx packages/a11y-quality/scripts/cli/record-earl.ts report \
-                      --input earl-tier1.json \
-                      --output-dir reports/tier1 \
+                      --input earl-automated-test-generation.json \
+                      --output-dir reports/automated-test-generation \
                       --format html,json
                 '''
                 sh '''
                     npx tsx packages/a11y-quality/scripts/cli/fact-check.ts \
-                      --earl earl-tier1.json \
-                      --fail-on ${TIER1_FAIL_ON}
+                      --earl earl-automated-test-generation.json \
+                      --fail-on ${AUTOMATED_TEST_GENERATION_FAIL_ON}
                 '''
-                sh 'npx accessible-cli-output validate --file earl-tier1.json || true'
+                sh 'npx accessible-cli-output validate --file earl-automated-test-generation.json || true'
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'earl-tier1.json, reports/tier1/**', fingerprint: true
+                    archiveArtifacts artifacts: 'earl-automated-test-generation.json, reports/automated-test-generation/**', fingerprint: true
                     publishHTML(target: [
                         allowMissing: false,
                         alwaysLinkToLastBuild: true,
                         keepAll: true,
-                        reportDir: 'reports/tier1',
+                        reportDir: 'reports/automated-test-generation',
                         reportFiles: 'index.html',
-                        reportName: 'A11y Tier 1 Report'
+                        reportName: 'A11y Automated Test Generation Report'
                     ])
                 }
                 failure {
                     emailext (
-                        subject: "Alert: A11y Tier 1 Failed: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                        body: '''Tier 1 accessibility checks failed.
+                        subject: "Alert: A11y Automated Test Generation Failed: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                        body: '''Automated Test Generation accessibility checks failed.
 Project: <%= projectName %>
 Build: ${BUILD_URL}
-Violations: Check artifacts for earl-tier1.json and HTML report.
+Violations: Check artifacts for earl-automated-test-generation.json and HTML report.
 ''',
                         to: '${EMAIL_RECIPIENTS}'
                     )
@@ -91,9 +91,9 @@ Violations: Check artifacts for earl-tier1.json and HTML report.
         }
 
         // ==========================================
-        // Tier 2: Screen Reader Regression (Nightly)
+        // Regression AT Tests (Nightly)
         // ==========================================
-        stage('Tier 2: Screen Reader Regression (Nightly)') {
+        stage('Regression AT Tests (Nightly)') {
             when {
                 anyOf {
                     triggeredBy 'TimerTrigger'
@@ -115,26 +115,26 @@ Violations: Check artifacts for earl-tier1.json and HTML report.
                         bat '''
                             npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts run ^
                               --sr nvda --browser chrome --config %A11Y_CONFIG% ^
-                              --suite tier2 ^
-                              --output earl-tier2-nvda.json ^
+                               ^
+                              --output earl-regression-at-tests-nvda.json ^
                               --base-url %BASE_URL%
                         '''
                         bat '''
                             npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts compare ^
-                              --current earl-tier2-nvda.json ^
+                              --current earl-regression-at-tests-nvda.json ^
                               --baseline packages/a11y-quality/skills/checking-screen-reader-support/baselines/nvda.yaml ^
                               --output baseline-report-nvda.json
                         '''
                         bat '''
                             npx tsx packages/a11y-quality/scripts/cli/record-earl.ts report ^
-                              --input earl-tier2-nvda.json ^
-                              --output-dir reports/tier2/nvda --format html,json
+                              --input earl-regression-at-tests-nvda.json ^
+                              --output-dir reports/regression-at-tests/nvda --format html,json
                         '''
-                        bat 'npx accessible-cli-output validate --file earl-tier2-nvda.json || exit 0'
+                        bat 'npx accessible-cli-output validate --file earl-regression-at-tests-nvda.json || exit 0'
                     }
                     post {
                         always {
-                            archiveArtifacts artifacts: 'earl-tier2-nvda.json, baseline-report-nvda.json, reports/tier2/nvda/**', fingerprint: true
+                            archiveArtifacts artifacts: 'earl-regression-at-tests-nvda.json, baseline-report-nvda.json, reports/regression-at-tests/nvda/**', fingerprint: true
                         }
                     }
                 }
@@ -152,26 +152,26 @@ Violations: Check artifacts for earl-tier1.json and HTML report.
                         sh '''
                             npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts run \
                               --sr voiceover --browser safari --config ${A11Y_CONFIG} \
-                              --suite tier2 \
-                              --output earl-tier2-voiceover.json \
+                               \
+                              --output earl-regression-at-tests-voiceover.json \
                               --base-url ${BASE_URL}
                         '''
                         sh '''
                             npx tsx packages/a11y-quality/skills/checking-screen-reader-support/src/cli.ts compare \
-                              --current earl-tier2-voiceover.json \
+                              --current earl-regression-at-tests-voiceover.json \
                               --baseline packages/a11y-quality/skills/checking-screen-reader-support/baselines/voiceover.yaml \
                               --output baseline-report-voiceover.json
                         '''
                         sh '''
                             npx tsx packages/a11y-quality/scripts/cli/record-earl.ts report \
-                              --input earl-tier2-voiceover.json \
-                              --output-dir reports/tier2/voiceover --format html,json
+                              --input earl-regression-at-tests-voiceover.json \
+                              --output-dir reports/regression-at-tests/voiceover --format html,json
                         '''
-                        sh 'npx accessible-cli-output validate --file earl-tier2-voiceover.json || true'
+                        sh 'npx accessible-cli-output validate --file earl-regression-at-tests-voiceover.json || true'
                     }
                     post {
                         always {
-                            archiveArtifacts artifacts: 'earl-tier2-voiceover.json, baseline-report-voiceover.json, reports/tier2/voiceover/**', fingerprint: true
+                            archiveArtifacts artifacts: 'earl-regression-at-tests-voiceover.json, baseline-report-voiceover.json, reports/regression-at-tests/voiceover/**', fingerprint: true
                         }
                     }
                 }
@@ -408,7 +408,7 @@ Check console output and artifacts.
 // Scheduled Nightly Trigger
 // ==========================================
 // Configure in Jenkins:
-// - Job: a11y-tier2-nightly
+// - Job: a11y-regression-at-tests-nightly
 // - Trigger: Build periodically
 // - Schedule: H 2 * * * (02:00 UTC)
 // - Parameters: none

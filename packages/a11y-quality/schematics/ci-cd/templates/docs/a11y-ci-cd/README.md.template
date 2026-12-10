@@ -20,13 +20,13 @@
 
 ### Test-Type Commands
 ```bash
-# Tier 1: Automated Test Generation (every commit)
-npm run a11y:tier1
+# Automated Test Generation (every commit)
+npm run a11y:automated-test-generation
 
-# Tier 2: Screen Reader Regression (nightly)
-npm run a11y:tier2:nvda
-npm run a11y:tier2:voiceover
-npm run a11y:tier2:orca
+# Regression AT Tests (nightly)
+npm run a11y:regression-at-tests:nvda
+npm run a11y:regression-at-tests:voiceover
+npm run a11y:regression-at-tests:orca
 
 # Manual Dev Tests: Developer DoD (per sprint/feature)
 npm run a11y:manual-dev-tests -- --feature "contact-form" --sprint "42"
@@ -59,7 +59,7 @@ npm run a11y:story:fix -- story.md
 
 | File | Location |
 |------|----------|
-| GitHub Actions | `.github/workflows/a11y-tier1.yml`, `a11y-tier2.yml`, `a11y-manual-dev-tests.yml`, `a11y-manual-at-tests.yml` |
+| GitHub Actions | `.github/workflows/a11y-automated-test-generation.yml`, `a11y-regression-at-tests.yml`, `a11y-manual-dev-tests.yml`, `a11y-manual-at-tests.yml` |
 | GitLab CI | `.gitlab-ci.yml` |
 | Jenkins | `Jenkinsfile` |
 | Scripts | `scripts/ci/` |
