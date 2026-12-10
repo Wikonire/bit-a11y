@@ -178,30 +178,36 @@ describe('accessible-cli-output icon mode', () => {
   });
 
   it('formatFinding prefixes [Fail] for critical and high', () => {
-    expect(formatFinding(finding, { iconMode: 'text' }).lines[0]).toMatch(/^\[Fail\] Error:/);
-    expect(formatFinding({ ...finding, severity: 'high' }, { iconMode: 'text' }).lines[0]).toMatch(/^\[Fail\]/);
+    const cfg = { iconMode: 'text' as const, useColor: false };
+    expect(formatFinding(finding, cfg).lines[0]).toMatch(/^\[Fail\] Error:/);
+    expect(formatFinding({ ...finding, severity: 'high' }, cfg).lines[0]).toMatch(/^\[Fail\]/);
   });
 
   it('formatFinding prefixes [Warn] for medium and low', () => {
-    expect(formatFinding({ ...finding, severity: 'medium' }, { iconMode: 'text' }).lines[0]).toMatch(/^\[Warn\] Warning:/);
-    expect(formatFinding({ ...finding, severity: 'low' }, { iconMode: 'text' }).lines[0]).toMatch(/^\[Warn\]/);
+    const cfg = { iconMode: 'text' as const, useColor: false };
+    expect(formatFinding({ ...finding, severity: 'medium' }, cfg).lines[0]).toMatch(/^\[Warn\] Warning:/);
+    expect(formatFinding({ ...finding, severity: 'low' }, cfg).lines[0]).toMatch(/^\[Warn\]/);
   });
 
   it('formatFinding prefixes [Info] for info', () => {
-    expect(formatFinding({ ...finding, severity: 'info' }, { iconMode: 'text' }).lines[0]).toMatch(/^\[Info\] Info:/);
+    const cfg = { iconMode: 'text' as const, useColor: false };
+    expect(formatFinding({ ...finding, severity: 'info' }, cfg).lines[0]).toMatch(/^\[Info\] Info:/);
   });
 
   it('formatProgress prefixes [Step]', () => {
-    expect(formatProgress(progress, { iconMode: 'text' }).lines[0]).toMatch(/^\[Step\] Check page 3 of 12:/);
+    const cfg = { iconMode: 'text' as const, useColor: false };
+    expect(formatProgress(progress, cfg).lines[0]).toMatch(/^\[Step\] Check page 3 of 12:/);
   });
 
   it('formatSummary prefixes [Fail] when critical or high is > 0', () => {
-    expect(formatSummary(summary, { iconMode: 'text' }).lines[0]).toMatch(/^\[Fail\]/);
-    expect(formatSummary({ ...summary, critical: 0, high: 0 }, { iconMode: 'text' }).lines[0]).toMatch(/^\[Pass\]/);
+    const cfg = { iconMode: 'text' as const, useColor: false };
+    expect(formatSummary(summary, cfg).lines[0]).toMatch(/^\[Fail\]/);
+    expect(formatSummary({ ...summary, critical: 0, high: 0 }, cfg).lines[0]).toMatch(/^\[Pass\]/);
   });
 
   it('formatSummary prefixes [Pass] when no critical and no high', () => {
-    const line = formatSummary({ ...summary, critical: 0, high: 0 }, { iconMode: 'text' }).lines[0];
+    const cfg = { iconMode: 'text' as const, useColor: false };
+    const line = formatSummary({ ...summary, critical: 0, high: 0 }, cfg).lines[0];
     expect(line).toMatch(/^\[Pass\] Result: 12 violations/);
   });
 });
