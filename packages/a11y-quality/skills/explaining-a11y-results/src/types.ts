@@ -94,7 +94,7 @@ export const DEFAULT_TEMPLATES: Template[] = [
     audience: 'developer',
     language: 'de',
     type: 'violation',
-    template: `## {criterion} — {rule} — FEHLGESCHLAGEN
+    template: `## {criterion} — {rule} — Fehlgeschlagen:
 
 **Selektor:** \`{selector}\`
 **Modus:** {mode}
@@ -275,18 +275,23 @@ export const DEFAULT_TEMPLATES: Template[] = [
   },
 ];
 
-/** WCAG criterion descriptions (short) */
-export const CRITERION_DESCRIPTIONS: Record<string, { de: string; en: string; fr: string; it: string }> = {
-  '1.1.1': { de: 'Nicht-Text-Inhalte haben Textalternativen', en: 'Non-text content has text alternatives', fr: 'Contenu non-textuel a des alternatives textuelles', it: 'Contenuti non testuali hanno alternative testuali' },
-  '1.2.2': { de: 'Untertitel für Prerecorded-Videos', en: 'Captions for prerecorded videos', fr: 'Sous-titres pour vidéos préenregistrées', it: 'Sottotitoli per video preregistrati' },
-  '1.3.1': { de: 'Informationen und Beziehungen sind programmatisch ermittelbar', en: 'Info and relationships programmatically determinable', fr: 'Info et relations déterminables programmatiquement', it: 'Info e relazioni determinabili programmaticamente' },
-  '1.4.3': { de: 'Kontrastverhältnis mindestens 4,5:1', en: 'Contrast ratio at least 4.5:1', fr: 'Rapport de contraste au moins 4,5:1', it: 'Rapporto di contrasto almeno 4,5:1' },
-  '2.1.1': { de: 'Alle Funktionalität per Tastatur bedienbar', en: 'All functionality keyboard operable', fr: 'Toutes les fonctionnalités opérables au clavier', it: 'Tutte le funzionalità operabili da tastiera' },
-  '2.4.3': { de: 'Fokus-Reihenfolge ist logisch', en: 'Focus order is logical', fr: 'Ordre de focus logique', it: 'Ordine di focus logico' },
-  '2.4.7': { de: 'Fokus sichtbar', en: 'Focus visible', fr: 'Focus visible', it: 'Focus visibile' },
-  '3.3.2': { de: 'Labels und Anweisungen bei Eingaben', en: 'Labels or instructions for input', fr: 'Étiquettes ou instructions pour la saisie', it: 'Etichette o istruzioni per input' },
-  '4.1.1': { de: 'Parsing (entfernt in WCAG 2.2)', en: 'Parsing (removed in WCAG 2.2)', fr: 'Analyse (supprimé dans WCAG 2.2)', it: 'Parsing (rimosso in WCAG 2.2)' },
-  '4.1.2': { de: 'Name, Rolle, Wert programmatisch ermittelbar', en: 'Name, role, value programmatically determinable', fr: 'Nom, rôle, valeur déterminables programmatiquement', it: 'Nome, ruolo, valore determinabili programmaticamente' },
+/** WCAG criterion descriptions (short) with verification status */
+export interface LocalizedText {
+  text: string;
+  status: 'checked' | 'unchecked';
+}
+
+export const CRITERION_DESCRIPTIONS: Record<string, { de: LocalizedText; en: LocalizedText; fr: LocalizedText; it: LocalizedText }> = {
+  '1.1.1': { de: { text: 'Nicht-Text-Inhalte haben Textalternativen', status: 'checked' }, en: { text: 'Non-text content has text alternatives', status: 'checked' }, fr: { text: 'Contenu non-textuel a des alternatives textuelles', status: 'unchecked' }, it: { text: 'Contenuti non testuali hanno alternative testuali', status: 'unchecked' } },
+  '1.2.2': { de: { text: 'Untertitel für Prerecorded-Videos', status: 'checked' }, en: { text: 'Captions for prerecorded videos', status: 'checked' }, fr: { text: 'Sous-titres pour vidéos préenregistrées', status: 'unchecked' }, it: { text: 'Sottotitoli per video preregistrati', status: 'unchecked' } },
+  '1.3.1': { de: { text: 'Informationen und Beziehungen sind programmatisch ermittelbar', status: 'checked' }, en: { text: 'Info and relationships programmatically determinable', status: 'checked' }, fr: { text: 'Info et relations déterminables programmatiquement', status: 'unchecked' }, it: { text: 'Info e relazioni determinabili programmaticamente', status: 'unchecked' } },
+  '1.4.3': { de: { text: 'Kontrastverhältnis mindestens 4,5:1', status: 'checked' }, en: { text: 'Contrast ratio at least 4.5:1', status: 'checked' }, fr: { text: 'Rapport de contraste au moins 4,5:1', status: 'unchecked' }, it: { text: 'Rapporto di contrasto almeno 4,5:1', status: 'unchecked' } },
+  '2.1.1': { de: { text: 'Alle Funktionalität per Tastatur bedienbar', status: 'checked' }, en: { text: 'All functionality keyboard operable', status: 'checked' }, fr: { text: 'Toutes les fonctionnalités opérables au clavier', status: 'unchecked' }, it: { text: 'Tutte le funzionalità operabili da tastiera', status: 'unchecked' } },
+  '2.4.3': { de: { text: 'Fokus-Reihenfolge ist logisch', status: 'checked' }, en: { text: 'Focus order is logical', status: 'checked' }, fr: { text: 'Ordre de focus logique', status: 'unchecked' }, it: { text: 'Ordine di focus logico', status: 'unchecked' } },
+  '2.4.7': { de: { text: 'Fokus sichtbar', status: 'checked' }, en: { text: 'Focus visible', status: 'checked' }, fr: { text: 'Focus visible', status: 'unchecked' }, it: { text: 'Focus visibile', status: 'unchecked' } },
+  '3.3.2': { de: { text: 'Labels und Anweisungen bei Eingaben', status: 'checked' }, en: { text: 'Labels or instructions for input', status: 'checked' }, fr: { text: 'Étiquettes ou instructions pour la saisie', status: 'unchecked' }, it: { text: 'Etichette o istruzioni per input', status: 'unchecked' } },
+  '4.1.1': { de: { text: 'Parsing (entfernt in WCAG 2.2)', status: 'checked' }, en: { text: 'Parsing (removed in WCAG 2.2)', status: 'checked' }, fr: { text: 'Analyse (supprimé dans WCAG 2.2)', status: 'unchecked' }, it: { text: 'Parsing (rimosso in WCAG 2.2)', status: 'unchecked' } },
+  '4.1.2': { de: { text: 'Name, Rolle, Wert programmatisch ermittelbar', status: 'checked' }, en: { text: 'Name, role, value programmatically determinable', status: 'checked' }, fr: { text: 'Nom, rôle, valeur déterminables programmatiquement', status: 'unchecked' }, it: { text: 'Nome, ruolo, valore determinabili programmaticamente', status: 'unchecked' } },
 };
 
 /** Severity mapping by criterion */
@@ -317,19 +322,19 @@ export const CRITERION_LEVEL: Record<string, 'A' | 'AA' | 'AAA'> = {
   '4.1.2': 'A',
 };
 
-/** Fix hints per rule (axe/ACT) */
-export const FIX_HINTS: Record<string, { de: string; en: string; fr: string; it: string }> = {
-  'color-contrast': { de: 'Erhöhen Sie den Kontrast auf mindestens 4,5:1 (Text) oder 3:1 (grosser Text/UI)', en: 'Increase contrast to at least 4.5:1 (text) or 3:1 (large text/UI)', fr: 'Augmenter le contraste à au moins 4,5:1 (texte) ou 3:1 (grand texte/UI)', it: 'Aumentare il contrasto ad almeno 4,5:1 (testo) o 3:1 (testo grande/UI)' },
-  'label': { de: 'Fügen Sie ein <label> oder aria-label/aria-labelledby hinzu', en: 'Add <label> or aria-label/aria-labelledby', fr: 'Ajouter <label> ou aria-label/aria-labelledby', it: 'Aggiungere <label> o aria-label/aria-labelledby' },
-  'button-name': { de: 'Geben Sie dem Button einen zugänglichen Namen (Text, aria-label, aria-labelledby)', en: 'Give button accessible name (text, aria-label, aria-labelledby)', fr: 'Donner un nom accessible au bouton (texte, aria-label, aria-labelledby)', it: 'Dare al pulsante un nome accessibile (testo, aria-label, aria-labelledby)' },
-  'link-name': { de: 'Geben Sie dem Link einen aussagekräftigen Text', en: 'Give link meaningful text', fr: 'Donner un texte significatif au lien', it: 'Dare al link un testo significativo' },
-  'image-alt': { de: 'Fügen Sie alt-Attribut hinzu (leer für dekorative Bilder)', en: 'Add alt attribute (empty for decorative images)', fr: 'Ajouter attribut alt (vide pour images décoratives)', it: 'Aggiungere attributo alt (vuoto per immagini decorative)' },
-  'focus-order': { de: 'Korrigieren Sie die Tab-Reihenfolge (DOM-Reihenfolge = visuelle Reihenfolge)', en: 'Fix tab order (DOM order = visual order)', fr: 'Corriger l\'ordre de tabulation (ordre DOM = ordre visuel)', it: 'Correggere l\'ordine di tab (ordine DOM = ordine visivo)' },
-  'focus-visible': { de: 'Fügen Sie sichtbaren Fokus-Indikator hinzu (:focus-visible { outline: ... })', en: 'Add visible focus indicator (:focus-visible { outline: ... })', fr: 'Ajouter indicateur de focus visible (:focus-visible { outline: ... })', it: 'Aggiungere indicatore di focus visibile (:focus-visible { outline: ... })' },
-  'keyboard': { de: 'Stellen Sie sicher, dass alle interaktiven Elemente per Tastatur erreichbar und bedienbar sind', en: 'Ensure all interactive elements are keyboard reachable and operable', fr: 'S\'assurer que tous les éléments interactifs sont accessibles et opérables au clavier', it: 'Assicurarsi che tutti gli elementi interattivi siano raggiungibili e operabili da tastiera' },
-  'heading-order': { de: 'Korrigieren Sie die Überschriften-Hierarchie (h1 → h2 → h3)', en: 'Fix heading hierarchy (h1 → h2 → h3)', fr: 'Corriger la hiérarchie des titres (h1 → h2 → h3)', it: 'Correggere la gerarchia dei titoli (h1 → h2 → h3)' },
-  'region': { de: 'Fügen Sie Landmark-Regionen hinzu (main, nav, aside, header, footer)', en: 'Add landmark regions (main, nav, aside, header, footer)', fr: 'Ajouter des régions de repère (main, nav, aside, header, footer)', it: 'Aggiungere regioni di riferimento (main, nav, aside, header, footer)' },
-  'video-caption': { de: 'Fügen Sie Untertitel für Videos hinzu', en: 'Add captions for videos', fr: 'Ajouter des sous-titres pour les vidéos', it: 'Aggiungere sottotitoli per i video' },
-  'select-name': { de: 'Fügen Sie dem Select ein Label oder aria-label hinzu', en: 'Add label or aria-label to select', fr: 'Ajouter un label ou aria-label au select', it: 'Aggiungere label o aria-label al select' },
-  'aria-roles': { de: 'Verwenden Sie gültige ARIA-Rollen und -Attribute', en: 'Use valid ARIA roles and attributes', fr: 'Utiliser des rôles et attributs ARIA valides', it: 'Usare ruoli e attributi ARIA validi' },
+/** Fix hints per rule (axe/ACT) with verification status */
+export const FIX_HINTS: Record<string, { de: LocalizedText; en: LocalizedText; fr: LocalizedText; it: LocalizedText }> = {
+  'color-contrast': { de: { text: 'Erhöhen Sie den Kontrast auf mindestens 4,5:1 (Text) oder 3:1 (grosser Text/UI)', status: 'checked' }, en: { text: 'Increase contrast to at least 4.5:1 (text) or 3:1 (large text/UI)', status: 'checked' }, fr: { text: 'Augmenter le contraste à au moins 4,5:1 (texte) ou 3:1 (grand texte/UI)', status: 'unchecked' }, it: { text: 'Aumentare il contrasto ad almeno 4,5:1 (testo) o 3:1 (testo grande/UI)', status: 'unchecked' } },
+  'label': { de: { text: 'Fügen Sie ein <label> oder aria-label/aria-labelledby hinzu', status: 'checked' }, en: { text: 'Add <label> or aria-label/aria-labelledby', status: 'checked' }, fr: { text: 'Ajouter <label> ou aria-label/aria-labelledby', status: 'unchecked' }, it: { text: 'Aggiungere <label> o aria-label/aria-labelledby', status: 'unchecked' } },
+  'button-name': { de: { text: 'Geben Sie dem Button einen zugänglichen Namen (Text, aria-label, aria-labelledby)', status: 'checked' }, en: { text: 'Give button accessible name (text, aria-label, aria-labelledby)', status: 'checked' }, fr: { text: 'Donner un nom accessible au bouton (texte, aria-label, aria-labelledby)', status: 'unchecked' }, it: { text: 'Dare al pulsante un nome accessibile (testo, aria-label, aria-labelledby)', status: 'unchecked' } },
+  'link-name': { de: { text: 'Geben Sie dem Link einen aussagekräftigen Text', status: 'checked' }, en: { text: 'Give link meaningful text', status: 'checked' }, fr: { text: 'Donner un texte significatif au lien', status: 'unchecked' }, it: { text: 'Dare al link un testo significativo', status: 'unchecked' } },
+  'image-alt': { de: { text: 'Fügen Sie alt-Attribut hinzu (leer für dekorative Bilder)', status: 'checked' }, en: { text: 'Add alt attribute (empty for decorative images)', status: 'checked' }, fr: { text: 'Ajouter attribut alt (vide pour images décoratives)', status: 'unchecked' }, it: { text: 'Aggiungere attributo alt (vuoto per immagini decorative)', status: 'unchecked' } },
+  'focus-order': { de: { text: 'Korrigieren Sie die Tab-Reihenfolge (DOM-Reihenfolge = visuelle Reihenfolge)', status: 'checked' }, en: { text: 'Fix tab order (DOM order = visual order)', status: 'checked' }, fr: { text: 'Corriger l\'ordre de tabulation (ordre DOM = ordre visuel)', status: 'unchecked' }, it: { text: 'Correggere l\'ordine di tab (ordine DOM = ordine visivo)', status: 'unchecked' } },
+  'focus-visible': { de: { text: 'Fügen Sie sichtbaren Fokus-Indikator hinzu (:focus-visible { outline: ... })', status: 'checked' }, en: { text: 'Add visible focus indicator (:focus-visible { outline: ... })', status: 'checked' }, fr: { text: 'Ajouter indicateur de focus visible (:focus-visible { outline: ... })', status: 'unchecked' }, it: { text: 'Aggiungere indicatore di focus visibile (:focus-visible { outline: ... })', status: 'unchecked' } },
+  'keyboard': { de: { text: 'Stellen Sie sicher, dass alle interaktiven Elemente per Tastatur erreichbar und bedienbar sind', status: 'checked' }, en: { text: 'Ensure all interactive elements are keyboard reachable and operable', status: 'checked' }, fr: { text: 'S\'assurer que tous les éléments interactifs sont accessibles et opérables au clavier', status: 'unchecked' }, it: { text: 'Assicurarsi che tutti gli elementi interattivi siano raggiungibili e operabili da tastiera', status: 'unchecked' } },
+  'heading-order': { de: { text: 'Korrigieren Sie die Überschriften-Hierarchie (h1 → h2 → h3)', status: 'checked' }, en: { text: 'Fix heading hierarchy (h1 → h2 → h3)', status: 'checked' }, fr: { text: 'Corriger la hiérarchie des titres (h1 → h2 → h3)', status: 'unchecked' }, it: { text: 'Correggere la gerarchia dei titoli (h1 → h2 → h3)', status: 'unchecked' } },
+  'region': { de: { text: 'Fügen Sie Landmark-Regionen hinzu (main, nav, aside, header, footer)', status: 'checked' }, en: { text: 'Add landmark regions (main, nav, aside, header, footer)', status: 'checked' }, fr: { text: 'Ajouter des régions de repère (main, nav, aside, header, footer)', status: 'unchecked' }, it: { text: 'Aggiungere regioni di riferimento (main, nav, aside, header, footer)', status: 'unchecked' } },
+  'video-caption': { de: { text: 'Fügen Sie Untertitel für Videos hinzu', status: 'checked' }, en: { text: 'Add captions for videos', status: 'checked' }, fr: { text: 'Ajouter des sous-titres pour les vidéos', status: 'unchecked' }, it: { text: 'Aggiungere sottotitoli per i video', status: 'unchecked' } },
+  'select-name': { de: { text: 'Fügen Sie dem Select ein Label oder aria-label hinzu', status: 'checked' }, en: { text: 'Add label or aria-label to select', status: 'checked' }, fr: { text: 'Ajouter un label ou aria-label au select', status: 'unchecked' }, it: { text: 'Aggiungere label o aria-label al select', status: 'unchecked' } },
+  'aria-roles': { de: { text: 'Verwenden Sie gültige ARIA-Rollen und -Attribute', status: 'checked' }, en: { text: 'Use valid ARIA roles and attributes', status: 'checked' }, fr: { text: 'Utiliser des rôles et attributs ARIA valides', status: 'unchecked' }, it: { text: 'Usare ruoli e attributi ARIA validi', status: 'unchecked' } },
 };

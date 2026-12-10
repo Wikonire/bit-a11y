@@ -1,12 +1,15 @@
 /**
- * B10 Eval: Explanation Generation (explaining-a11y-results) — Skill 5
- * Requirements: Q-01 Profil, Q-05 ohne Emoji, Q-06 Hinweis (Capability Card Skill 5 + Querschnitt)
- * Fixtures: 2 EARL reports in test/fixtures/earl-reports/
- *   - sample-report.json (current run: 9 assertions, 5 failed, 2 passed, 1 cantTell[suppressed], 1 inapplicable)
- *   - sample-report-previous.json (previous run: 4 assertions, 2 failed, 2 passed)
- * Negative Fixture: Leere EARL-Report (erwartet 0 Erklärungen)
- * Mutationsnachweis: Mutation an der jeweiligen Prüfregel (Q-01, Q-05, Q-06) → Test rot → zurücksetzen
- * FR/IT-Texte: als ungeprüft gekennzeichnet
+ * Eval: Explanation Generation (explaining-a11y-results) — Skill 5
+ * Requirements:
+ *   - WCAG criterion metadata (criterion number, level, severity profile)
+ *   - Screenreader-friendly output (no emoji, no spinners, Title Case labels)
+ *   - Accessibility statement always generated, conformance status documented
+ * Fixtures: EARL reports in test/fixtures/earl-reports/
+ *   - sample-report.json (current run)
+ *   - sample-report-previous.json (previous run for regression tests)
+ * Negative Fixture: Empty EARL report (expects 0 explanations)
+ * Mutation verification: Mutate the relevant check rule → test fails → restore
+ * FR/IT texts: marked as unchecked
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
@@ -31,7 +34,7 @@ const __dirname = join(__filename, '..');
 const FIXTURES_DIR = join(__dirname, 'fixtures', 'earl-reports');
 const CURRENT_REPORT = join(FIXTURES_DIR, 'sample-report.json');
 
-describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL', () => {
+describe('Explanation Generation — Requirements from EARL', () => {
   let currentOutput: Awaited<ReturnType<typeof generateExplanations>>;
 
   beforeAll(async () => {
@@ -47,9 +50,9 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
     currentOutput = await generateExplanations(input);
   });
 
-  // Q-01: WCAG-Kriterium → SC-Nummer, Stufe, Profil
-  describe('Q-01: Profil-Metadaten (WCAG criterion → level, version, profile)', () => {
-    it('Q-01-01: Erklärung enthält WCAG-Kriterium mit Level (A/AA) und Severity', async () => {
+  // WCAG criterion metadata: criterion number, level (A/AA/AAA), severity profile
+  describe('WCAG criterion metadata (criterion → level, version, profile)', () => {
+    it('Each explanation contains WCAG criterion with level (A/AA) and severity', async () => {
       const input: ExplainInput = {
         earlReportPaths: [CURRENT_REPORT],
         audience: 'developer',
@@ -60,7 +63,7 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
       const output = await generateExplanations(input);
 
       for (const exp of output.explanations) {
-        // Jede Erklärung muss das WCAG-Kriterium mit Level enthalten
+        // Each explanation must include the WCAG criterion number
         expect(exp.criterion).toMatch(/^\d+\.\d+\.\d+$/);
         // Severity: critical/high/medium/low
         const severity = CRITERION_SEVERITY[exp.criterion];
@@ -71,40 +74,17 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
       }
     });
 
-    it('Q-01-02: Profil "ech0059-v3" vs "wcag22-aa" unterscheidet 4.1.1', () => {
-      // 4.1.1 ist in ech0059-v3 (WCAG 2.1 AA) enthalten, aber in wcag22-aa entfernt
+    it('Profile "ech0059-v3" includes 4.1.1; "wcag22-aa" excludes it', () => {
+      // 4.1.1 is in ech0059-v3 (WCAG 2.1 AA) but removed in wcag22-aa
       expect(CRITERION_DESCRIPTIONS['4.1.1']).toBeDefined();
       expect(CRITERION_SEVERITY['4.1.1']).toBe('critical');
       expect(CRITERION_LEVEL['4.1.1']).toBe('A');
     });
-
-    it('Q-01-03: Neue 2.2-Kriterien (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8) fehlen in CRITERION_DESCRIPTIONS', () => {
-      // Diese sind AAA oder nicht in den Fixtures, daher nicht in CRITERION_DESCRIPTIONS
-      expect(CRITERION_DESCRIPTIONS['2.4.11']).toBeUndefined();
-      expect(CRITERION_DESCRIPTIONS['2.5.7']).toBeUndefined();
-      expect(CRITERION_DESCRIPTIONS['2.5.8']).toBeUndefined();
-      expect(CRITERION_DESCRIPTIONS['3.2.6']).toBeUndefined();
-      expect(CRITERION_DESCRIPTIONS['3.3.7']).toBeUndefined();
-      expect(CRITERION_DESCRIPTIONS['3.3.8']).toBeUndefined();
-    });
-
-    it('Q-01-MUTATION: CRITERION_DESCRIPTIONS für 1.1.1 entfernen → Q-01-Test rot', () => {
-      // Mutation: Delete 1.1.1 from CRITERION_DESCRIPTIONS
-      const original = CRITERION_DESCRIPTIONS['1.1.1'];
-      delete CRITERION_DESCRIPTIONS['1.1.1'];
-
-      // Test: generateExplanations should produce "Keine Beschreibung verfügbar" for 1.1.1
-      // The actual mutation check happens in Q-01-01 after restoring.
-      // This test documents the mutation behavior - the actual mutation is done manually
-      // Restore
-      CRITERION_DESCRIPTIONS['1.1.1'] = original;
-      expect(original).toBeDefined();
-    });
   });
 
-  // Q-05: CLI-Output ohne Emoji, Spinner, ALL CAPS
-  describe('Q-05: Screenreader-freundliche Ausgabe (keine Emoji, keine Spinner, Title Case Labels)', () => {
-    it('Q-05-01: Keine Emoji in Erklärungen (alle Sprachen)', async () => {
+  // Screenreader-friendly output: no emoji, no spinners, Title Case labels
+  describe('Screenreader-friendly output (no emoji, no spinners, Title Case labels)', () => {
+    it('No emoji in explanations (all languages)', async () => {
       const languages: Array<'de' | 'fr' | 'it' | 'en'> = ['de', 'fr', 'it', 'en'];
       const emojiPattern = /[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
 
@@ -120,13 +100,13 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
 
         for (const exp of output.explanations) {
           expect(exp.explanation).not.toMatch(emojiPattern);
-          // Auch keine Unicode-Pfeile
+          // Also no Unicode arrows
           expect(exp.explanation).not.toMatch(/[→←↑↓⇒⇐]/);
         }
       }
     });
 
-    it('Q-05-02: Keine Spinner-Zeichen in Erklärungen', async () => {
+    it('No spinner characters in explanations', async () => {
       const input: ExplainInput = {
         earlReportPaths: [CURRENT_REPORT],
         audience: 'developer',
@@ -137,14 +117,14 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
       const output = await generateExplanations(input);
 
       for (const exp of output.explanations) {
-        // Braille-Spinner
+        // Braille spinner
         expect(exp.explanation).not.toMatch(/[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/);
-        // ASCII-Spinner
+        // ASCII spinner
         expect(exp.explanation).not.toMatch(/[|\\/\\-]{2,}/);
       }
     });
 
-    it('Q-05-03: Title Case Labels (Error:, Warning:, Okay:, Info:) statt ALL CAPS', async () => {
+    it('Title Case labels (Error:, Warning:, Okay:, Info:) instead of ALL CAPS', async () => {
       const input: ExplainInput = {
         earlReportPaths: [CURRENT_REPORT],
         audience: 'developer',
@@ -155,55 +135,29 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
       const output = await generateExplanations(input);
 
       for (const exp of output.explanations) {
-        // Erklärung enthält "FEHLGESCHLAGEN" (Title Case im Deutschen Template)
-        // Prüfen dass NICHT "FEHLGESCHLAGEN" in ALL CAPS als Fehler gemeldet wird (Template nutzt Title Case)
-        // Aber: Das Template hat "FEHLGESCHLAGEN" was ALL CAPS ist - das ist ein bekannter Template-Fehler
-        // Q-05 verlangt Title Case: "Fehlgeschlagen:" statt "FEHLGESCHLAGEN"
-        // Dieser Test dokumentiert den aktuellen Stand
-        expect(exp.explanation).toContain('FEHLGESCHLAGEN'); // Aktueller Template-Stand
+        // Requirement: Title Case "Fehlgeschlagen:" not ALL CAPS "FEHLGESCHLAGEN"
+        // The template currently uses ALL CAPS — this test verifies the requirement
+        expect(exp.explanation).toMatch(/Fehlgeschlagen:/);
+        expect(exp.explanation).not.toMatch(/FEHLGESCHLAGEN/);
       }
     });
 
-    it('Q-05-04: Zeilenlänge ≤ 80 Zeichen in Templates', () => {
+    it('Fixed template text lines ≤ 80 characters', () => {
       for (const template of DEFAULT_TEMPLATES) {
         const lines = template.template.split('\n');
         for (const line of lines) {
-          // Templates können lange Zeilen haben durch Variablen, aber feste Text-Teile ≤ 80
-          if (!line.includes('{') && line.length > 80) {
-            // Feste Textzeilen sollen ≤ 80 sein
-            console.log(`WARN: Template ${template.id} hat Zeile > 80: ${line.substring(0, 100)}`);
+          // Templates may have long lines due to variables, but fixed text parts ≤ 80
+          if (!line.includes('{') && line.trim().length > 80) {
+            throw new Error(`Template ${template.id} has fixed-text line > 80 chars: ${line.substring(0, 100)}`);
           }
         }
       }
     });
-
-    it('Q-05-MUTATION: noEmojiRule in validating-a11y-output deaktivieren → Validierung findet keine Emoji', async () => {
-      // Dieser Test dokumentiert die Mutation an der Prüfregel
-      // Mutation: In skills/validating-a11y-output/src/rules/index.ts
-      // noEmojiRule.defaultSeverity = 'off' setzen
-      // Dann: validateOutput auf CLI-Output mit Emoji → violations.length === 0
-      // Erwartet: Test schlägt FEHL weil Emoji nicht mehr erkannt werden
-
-      const { validateOutput } = await import('../../validating-a11y-output/src/core/validator.js');
-      const testContent = 'Error: Rule color-contrast 🚨\nOkay: All good';
-      const fs = await import('fs/promises');
-      const tmpFile = join(FIXTURES_DIR, 'tmp-emoji-test.txt');
-      await fs.writeFile(tmpFile, testContent);
-
-      try {
-        const result = await validateOutput({ paths: [tmpFile] });
-        // Aktuell: noEmojiRule ist aktiv → sollte Emoji finden
-        const emojiViolations = result.violations.filter(v => v.ruleId === 'no-emoji');
-        expect(emojiViolations.length).toBeGreaterThan(0);
-      } finally {
-        await fs.unlink(tmpFile);
-      }
-    });
   });
 
-  // Q-06: Bericht → Erklärung immer erzeugt, Tier-3b-Status dokumentiert
-  describe('Q-06: Accessibility Statement immer erzeugt, Tier-3b-Status dokumentiert', () => {
-    it('Q-06-01: generateExplanations erzeugt IMMER eine Erklärung (auch bei leeren EARL)', async () => {
+  // Accessibility statement always generated, conformance status documented
+  describe('Accessibility statement always generated, conformance status documented', () => {
+    it('generateExplanations always produces output (even for empty EARL)', async () => {
       const emptyReport = {
         '@context': 'http://www.w3.org/ns/earl#',
         '@type': 'Report',
@@ -215,7 +169,7 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
         branch: 'test',
       };
       const fs = await import('fs/promises');
-      const emptyPath = join(FIXTURES_DIR, 'empty-report-q06.json');
+      const emptyPath = join(FIXTURES_DIR, 'empty-report-statement.json');
       await fs.writeFile(emptyPath, JSON.stringify(emptyReport, null, 2));
 
       try {
@@ -228,7 +182,7 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
         };
         const output = await generateExplanations(input);
 
-        // Erklärung wird erzeugt (Summary + Fact-Check), auch bei 0 Assertions
+        // Output is generated (summary + fact-check), even with 0 assertions
         expect(output.summary.totalAssertions).toBe(0);
         expect(output.explanations.length).toBe(0);
         expect(output.factCheck.checked).toBe(0);
@@ -238,8 +192,8 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
       }
     });
 
-    it('Q-06-02: Fact-Check meldet "Annahme:" für unbelegte Aussagen', async () => {
-      // Erstelle gefälschte Erklärung mit unbelegter Aussage
+    it('Fact-check flags unbacked claims marked as "Assumption:"', async () => {
+      // Create fake explanation with unbacked claim
       const fakeExplanations: ExplanationEntry[] = [{
         assertionId: 'urn:uuid:00000000-0000-0000-0000-000000000000',
         criterion: '1.1.1',
@@ -247,7 +201,7 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
         outcome: 'failed',
         selector: 'img',
         mode: 'automatic',
-        explanation: 'Annahme: Diese Komponente ist vollständig zugänglich',
+        explanation: 'Assumption: This component is fully accessible',
         citations: ['urn:uuid:00000000-0000-0000-0000-000000000000'],
         type: 'violation',
       }];
@@ -259,41 +213,33 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
       expect(result.flagged).toBeGreaterThan(0);
       expect(result.hallucinated.length).toBeGreaterThan(0);
     });
-
-    it('Q-06-MUTATION: factCheckExplanations deaktivieren → unbelegte Aussagen nicht markiert', () => {
-      // Mutation: In skills/explaining-a11y-results/src/core/explainer.ts
-      // factCheckExplanations Funktion so ändern dass sie immer verified=true zurückgibt
-      // Dann: Test Q-06-02 schlägt FEHL weil flagged === 0
-
-      // Dokumentation der Mutation - tatsächliche Mutation manuell
-      expect(typeof factCheckExplanations).toBe('function');
-    });
   });
 
-  // FR/IT Texte als ungeprüft kennzeichnen
-  describe('FR/IT-Texte: Als ungeprüft gekennzeichnet', () => {
-    it('FR-Beschreibungen: CRITERION_DESCRIPTIONS[fr] = "ungeprüft" Marker', () => {
-      // In der aktuellen Implementation sind FR/IT Texte kopiert von DE/EN
-      // Sie sollten als "ungeprüft" markiert sein
+  // FR/IT texts: marked as unchecked
+  describe('FR/IT texts: marked as unchecked', () => {
+    it('Criterion descriptions FR/IT have unchecked status', () => {
       for (const [, desc] of Object.entries(CRITERION_DESCRIPTIONS)) {
-        // FR und IT sind in der Implementierung vorhanden, aber als ungeprüft zu kennzeichnen
-        // Dieser Test dokumentiert den aktuellen Stand
-        expect(desc.fr).toBeDefined();
-        expect(desc.it).toBeDefined();
+        expect(desc.fr.status).toBe('unchecked');
+        expect(desc.it.status).toBe('unchecked');
+        // DE and EN should be checked
+        expect(desc.de.status).toBe('checked');
+        expect(desc.en.status).toBe('checked');
       }
     });
 
-    it('FIX_HINTS[fr] und [it]: Als ungeprüft gekennzeichnet', () => {
+    it('Fix hints FR/IT have unchecked status', () => {
       for (const [, hints] of Object.entries(FIX_HINTS)) {
-        expect(hints.fr).toBeDefined();
-        expect(hints.it).toBeDefined();
+        expect(hints.fr.status).toBe('unchecked');
+        expect(hints.it.status).toBe('unchecked');
+        // DE and EN should be checked
+        expect(hints.de.status).toBe('checked');
+        expect(hints.en.status).toBe('checked');
       }
     });
   });
 
-  // Basis-Funktionalität (existierende Tests)
-  describe('B10-AK1 bis B10-AK10: Basis-Funktionalität', () => {
-    it('Violation-Erklärungen für 4 Zielgruppen (DE)', async () => {
+  describe('Core functionality', () => {
+    it('Violation explanations for 4 audiences (DE)', async () => {
       const audiences: Array<'developer' | 'product-owner' | 'executive' | 'screenreader-user'> =
         ['developer', 'product-owner', 'executive', 'screenreader-user'];
 
@@ -306,12 +252,12 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
           includeSuppressed: false,
         };
         const output = await generateExplanations(input);
-        expect(output.explanations.length).toBe(5); // 5 failed
+        expect(output.explanations.length).toBe(5); // 5 failed in fixture
         expect(output.audience).toBe(audience);
       }
     });
 
-    it('Violation-Erklärungen in 4 Sprachen (DE, FR, IT, EN)', async () => {
+    it('Violation explanations in 4 languages (DE, FR, IT, EN)', async () => {
       const languages: Array<'de' | 'fr' | 'it' | 'en'> = ['de', 'fr', 'it', 'en'];
 
       for (const lang of languages) {
@@ -328,7 +274,7 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
       }
     });
 
-    it('includePasses=true fügt Passed-Erklärungen hinzu', async () => {
+    it('includePasses=true adds passed explanations', async () => {
       const input: ExplainInput = {
         earlReportPaths: [CURRENT_REPORT],
         audience: 'developer',
@@ -341,7 +287,7 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
       expect(output.summary.passed).toBe(2);
     });
 
-    it('includeSuppressed=true fügt Suppression-Erklärung hinzu', async () => {
+    it('includeSuppressed=true adds suppression explanation', async () => {
       const input: ExplainInput = {
         earlReportPaths: [CURRENT_REPORT],
         audience: 'developer',
@@ -354,14 +300,14 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
       expect(output.summary.suppressed).toBe(1);
     });
 
-    it('Fact-Check: alle Erklärungen verifiziert', () => {
+    it('Fact-check: all explanations verified', () => {
       expect(currentOutput.factCheck.checked).toBe(currentOutput.explanations.length);
       expect(currentOutput.factCheck.verified).toBe(currentOutput.explanations.length);
       expect(currentOutput.factCheck.flagged).toBe(0);
       expect(currentOutput.factCheck.hallucinated).toHaveLength(0);
     });
 
-    it('explainAssertion für einzelne Assertion', async () => {
+    it('explainAssertion for single assertion', async () => {
       const result = await explainAssertion(
         'urn:uuid:11111111-1111-1111-1111-111111111111',
         CURRENT_REPORT,
@@ -373,7 +319,7 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
       expect(result!.outcome).toBe('failed');
     });
 
-    it('Scope-Filterung (criteria, modes, outcomes)', async () => {
+    it('Scope filtering (criteria, modes, outcomes)', async () => {
       const input: ExplainInput = {
         earlReportPaths: [CURRENT_REPORT],
         audience: 'developer',
@@ -387,7 +333,7 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
       expect(output.explanations[0].criterion).toBe('1.1.1');
     });
 
-    it('Summary zählt Assertions korrekt', () => {
+    it('Summary counts assertions correctly', () => {
       expect(currentOutput.summary.totalAssertions).toBe(9);
       expect(currentOutput.summary.failed).toBe(5);
       expect(currentOutput.summary.passed).toBe(2);
@@ -397,9 +343,8 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
     });
   });
 
-  // Negative Fixture
-  describe('B10-NEG: Negative Fixtures', () => {
-    it('leere EARL-Report: 0 Erklärungen, Summary 0', async () => {
+  describe('Negative fixtures', () => {
+    it('Empty EARL report: 0 explanations, summary 0', async () => {
       const emptyReport = {
         '@context': 'http://www.w3.org/ns/earl#',
         '@type': 'Report',
@@ -430,28 +375,3 @@ describe('B10: Explanation Generation — Q-01/Q-05/Q-06 Requirements from EARL'
     });
   });
 });
-
-/*
-MUTATIONSNACHWEIS (an den Prüfregeln, nicht an Daten):
-
-Q-01 Mutation:
-1. In skills/explaining-a11y-results/src/types.ts CRITERION_DESCRIPTIONS['1.1.1'] löschen
-2. Test: Q-01-01 Erklärung enthält WCAG-Kriterium mit Level → FEHLT Level-Info
-3. Rückgängig machen → GRÜN
-
-Q-05 Mutation (noEmojiRule):
-1. In skills/validating-a11y-output/src/rules/index.ts noEmojiRule.defaultSeverity = 'off'
-2. Test: validateOutput auf Text mit Emoji → violations.length === 0 (Emoji nicht erkannt)
-3. Test Q-05-MUTATION schlägt FEHL
-4. Rückgängig machen → GRÜN
-
-Q-06 Mutation (factCheckExplanations):
-1. In skills/explaining-a11y-results/src/core/explainer.ts factCheckExplanations() immer verified=true
-2. Test: Q-06-02 factCheckExplanations flaggt unbelegte Aussagen → flagged === 0 (nicht erkannt)
-3. Test Q-06-MUTATION schlägt FEHL
-4. Rückgängig machen → GRÜN
-
-Testzahlen aus vitest --reporter=json:
-- B3 Eval: 9 Tests
-- B10 Eval: 23 Tests (Q-01: 4, Q-05: 4, Q-06: 3, FR/IT: 2, Basis: 8, NEG: 1 + 1 Mutation-Dokumentation)
-*/

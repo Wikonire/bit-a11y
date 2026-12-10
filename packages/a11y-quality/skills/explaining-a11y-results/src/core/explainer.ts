@@ -316,7 +316,8 @@ export function factCheckExplanations(explanations: ExplanationEntry[], allAsser
 function getCriterionDescription(criterion: string, language: Language): string {
   const desc = CRITERION_DESCRIPTIONS[criterion];
   if (!desc) return 'Keine Beschreibung verfügbar';
-  return desc[language] ?? desc.en;
+  const localized = desc[language] ?? desc.en;
+  return localized.text;
 }
 
 /**
@@ -333,7 +334,8 @@ function getWCAGDescription(criterion: string, language: Language): string {
 function getFixHint(rule: string, language: Language): string {
   const hint = FIX_HINTS[rule];
   if (!hint) return language === 'de' ? 'Kein spezifischer Fix-Hinweis verfügbar' : 'No specific fix hint available';
-  return hint[language] ?? hint.en;
+  const localized = hint[language] ?? hint.en;
+  return localized.text;
 }
 
 /**
