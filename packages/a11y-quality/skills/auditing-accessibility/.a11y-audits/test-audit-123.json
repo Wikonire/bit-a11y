@@ -1,0 +1,43 @@
+{
+  "id": "test-audit-123",
+  "config": {
+    "organization": {
+      "type": "privat",
+      "name": "Test"
+    },
+    "project": {
+      "type": "existing",
+      "scope": "website",
+      "wcagTarget": "2.2-aa",
+      "urls": [
+        "https://example.com"
+      ]
+    },
+    "tiers": {
+      "automated": true,
+      "screenReader": false,
+      "manual": false
+    },
+    "output": {
+      "formats": [
+        "html",
+        "json",
+        "earl"
+      ],
+      "executiveSummary": true,
+      "technicalReport": true,
+      "accessibilityStatement": true,
+      "remediationRoadmap": true
+    }
+  },
+  "input": {
+    "execute": true,
+    "executionOptions": {
+      "headless": true,
+      "timeout": 30000
+    }
+  },
+  "earlReports": [],
+  "metadata": {},
+  "status": "running"
+}

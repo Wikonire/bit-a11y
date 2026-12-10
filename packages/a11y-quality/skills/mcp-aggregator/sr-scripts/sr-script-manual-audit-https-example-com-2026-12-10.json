@@ -1,0 +1,366 @@
+{
+  "metadata": {
+    "scriptId": "sr-script-manual-audit-https-example-com-2026-12-10",
+    "targetUrl": "",
+    "wcagCriteria": [
+      "1.1.1",
+      "1.3.1",
+      "1.4.3",
+      "2.1.1",
+      "2.4.1",
+      "2.4.3",
+      "2.4.7",
+      "3.3.1",
+      "3.3.2",
+      "4.1.2"
+    ],
+    "combinations": [
+      {
+        "screenreader": "nvda",
+        "browser": "chrome",
+        "os": "windows",
+        "priority": "P1",
+        "label": "NVDA + Chrome (Windows)",
+        "announcementNotes": "Baseline reference"
+      },
+      {
+        "screenreader": "voiceover",
+        "browser": "safari",
+        "os": "macos",
+        "priority": "P1",
+        "label": "VoiceOver + Safari (macOS)",
+        "announcementNotes": "Announces fewer elements by default; uses \"Textfeld\" not \"Bearbeitungsfeld\""
+      },
+      {
+        "screenreader": "nvda",
+        "browser": "firefox",
+        "os": "windows",
+        "priority": "P1",
+        "label": "NVDA + Firefox (Windows)",
+        "announcementNotes": "Similar to Chrome; may differ on ARIA support"
+      },
+      {
+        "screenreader": "voiceover",
+        "browser": "chrome",
+        "os": "macos",
+        "priority": "P1",
+        "label": "VoiceOver + Chrome (macOS)",
+        "announcementNotes": "Growing usage; similar to Safari"
+      }
+    ],
+    "createdAt": "2026-12-10T19:17:34.926Z",
+    "author": "a11y-team",
+    "source": "journey",
+    "sourceRef": "manual-audit-https---example-com"
+  },
+  "combinations": [
+    {
+      "combination": {
+        "screenreader": "nvda",
+        "browser": "chrome",
+        "os": "windows",
+        "priority": "P1",
+        "label": "NVDA + Chrome (Windows)",
+        "announcementNotes": "Baseline reference"
+      },
+      "steps": [
+        {
+          "title": "Open Page",
+          "action": "Navigate to target URL",
+          "expectedAnnouncement": "Seitenname, Dokument, 12 Elemente",
+          "expectedRole": "document",
+          "expectedState": "focused",
+          "verification": "Screenreader announces page title and landmark structure",
+          "wcagCriteria": [
+            "2.4.1",
+            "1.3.1"
+          ],
+          "stepNumber": 1
+        },
+        {
+          "title": "Navigate to Main Content",
+          "action": "Press Skip Link or navigate to main landmark",
+          "expectedAnnouncement": "Hauptinhalt, Bereich",
+          "expectedRole": "main",
+          "expectedState": "focused",
+          "verification": "Focus moves to main content; SR announces \"Hauptinhalt\" or \"Main\"",
+          "wcagCriteria": [
+            "2.4.1"
+          ],
+          "stepNumber": 2
+        },
+        {
+          "title": "Tab Through Interactive Elements",
+          "action": "Press Tab repeatedly through all focusable elements",
+          "expectedAnnouncement": "Elementname, Rolle, Zustand",
+          "expectedRole": "various",
+          "expectedState": "focused",
+          "verification": "Focus order is logical; each element announces role, name, state",
+          "wcagCriteria": [
+            "2.4.3",
+            "2.1.1"
+          ],
+          "stepNumber": 3
+        },
+        {
+          "title": "Test Form Interaction",
+          "action": "Fill form fields and submit",
+          "expectedAnnouncement": "Feldname, Bearbeitungsfeld, Zustand",
+          "expectedRole": "textbox",
+          "expectedState": "focused",
+          "verification": "Each field announces label, role, state; errors announced via live region",
+          "wcagCriteria": [
+            "1.3.1",
+            "3.3.2",
+            "4.1.2"
+          ],
+          "stepNumber": 4
+        },
+        {
+          "title": "Test Error Handling",
+          "action": "Submit invalid data",
+          "expectedAnnouncement": "Fehler: Fehlermeldung, Warnung",
+          "expectedRole": "alert",
+          "expectedState": "visible",
+          "verification": "Error message announced immediately via ARIA live region",
+          "wcagCriteria": [
+            "3.3.1",
+            "4.1.3"
+          ],
+          "stepNumber": 5
+        }
+      ]
+    },
+    {
+      "combination": {
+        "screenreader": "voiceover",
+        "browser": "safari",
+        "os": "macos",
+        "priority": "P1",
+        "label": "VoiceOver + Safari (macOS)",
+        "announcementNotes": "Announces fewer elements by default; uses \"Textfeld\" not \"Bearbeitungsfeld\""
+      },
+      "steps": [
+        {
+          "title": "Open Page",
+          "action": "Navigate to target URL",
+          "expectedAnnouncement": "Seitenname, 12 Elemente",
+          "expectedRole": "document",
+          "expectedState": "focused",
+          "verification": "Screenreader announces page title and landmark structure",
+          "wcagCriteria": [
+            "2.4.1",
+            "1.3.1"
+          ],
+          "stepNumber": 1
+        },
+        {
+          "title": "Navigate to Main Content",
+          "action": "Press Skip Link or navigate to main landmark",
+          "expectedAnnouncement": "Hauptinhalt, Bereich",
+          "expectedRole": "main",
+          "expectedState": "focused",
+          "verification": "Focus moves to main content; SR announces \"Hauptinhalt\" or \"Main\"",
+          "wcagCriteria": [
+            "2.4.1"
+          ],
+          "stepNumber": 2
+        },
+        {
+          "title": "Tab Through Interactive Elements",
+          "action": "Press Tab repeatedly through all focusable elements",
+          "expectedAnnouncement": "Elementname, Rolle",
+          "expectedRole": "various",
+          "expectedState": "focused",
+          "verification": "Focus order is logical; each element announces role, name, state",
+          "wcagCriteria": [
+            "2.4.3",
+            "2.1.1"
+          ],
+          "stepNumber": 3
+        },
+        {
+          "title": "Test Form Interaction",
+          "action": "Fill form fields and submit",
+          "expectedAnnouncement": "Feldname, Textfeld",
+          "expectedRole": "textbox",
+          "expectedState": "focused",
+          "verification": "Each field announces label, role, state; errors announced via live region",
+          "wcagCriteria": [
+            "1.3.1",
+            "3.3.2",
+            "4.1.2"
+          ],
+          "stepNumber": 4
+        },
+        {
+          "title": "Test Error Handling",
+          "action": "Submit invalid data",
+          "expectedAnnouncement": "Fehler: Fehlermeldung, Warnung",
+          "expectedRole": "alert",
+          "expectedState": "visible",
+          "verification": "Error message announced immediately via ARIA live region",
+          "wcagCriteria": [
+            "3.3.1",
+            "4.1.3"
+          ],
+          "stepNumber": 5
+        }
+      ]
+    },
+    {
+      "combination": {
+        "screenreader": "nvda",
+        "browser": "firefox",
+        "os": "windows",
+        "priority": "P1",
+        "label": "NVDA + Firefox (Windows)",
+        "announcementNotes": "Similar to Chrome; may differ on ARIA support"
+      },
+      "steps": [
+        {
+          "title": "Open Page",
+          "action": "Navigate to target URL",
+          "expectedAnnouncement": "Seitenname, Dokument, 12 Elemente",
+          "expectedRole": "document",
+          "expectedState": "focused",
+          "verification": "Screenreader announces page title and landmark structure",
+          "wcagCriteria": [
+            "2.4.1",
+            "1.3.1"
+          ],
+          "stepNumber": 1
+        },
+        {
+          "title": "Navigate to Main Content",
+          "action": "Press Skip Link or navigate to main landmark",
+          "expectedAnnouncement": "Hauptinhalt, Bereich",
+          "expectedRole": "main",
+          "expectedState": "focused",
+          "verification": "Focus moves to main content; SR announces \"Hauptinhalt\" or \"Main\"",
+          "wcagCriteria": [
+            "2.4.1"
+          ],
+          "stepNumber": 2
+        },
+        {
+          "title": "Tab Through Interactive Elements",
+          "action": "Press Tab repeatedly through all focusable elements",
+          "expectedAnnouncement": "Elementname, Rolle, Zustand",
+          "expectedRole": "various",
+          "expectedState": "focused",
+          "verification": "Focus order is logical; each element announces role, name, state",
+          "wcagCriteria": [
+            "2.4.3",
+            "2.1.1"
+          ],
+          "stepNumber": 3
+        },
+        {
+          "title": "Test Form Interaction",
+          "action": "Fill form fields and submit",
+          "expectedAnnouncement": "Feldname, Bearbeitungsfeld, Zustand",
+          "expectedRole": "textbox",
+          "expectedState": "focused",
+          "verification": "Each field announces label, role, state; errors announced via live region",
+          "wcagCriteria": [
+            "1.3.1",
+            "3.3.2",
+            "4.1.2"
+          ],
+          "stepNumber": 4
+        },
+        {
+          "title": "Test Error Handling",
+          "action": "Submit invalid data",
+          "expectedAnnouncement": "Fehler: Fehlermeldung, Warnung",
+          "expectedRole": "alert",
+          "expectedState": "visible",
+          "verification": "Error message announced immediately via ARIA live region",
+          "wcagCriteria": [
+            "3.3.1",
+            "4.1.3"
+          ],
+          "stepNumber": 5
+        }
+      ]
+    },
+    {
+      "combination": {
+        "screenreader": "voiceover",
+        "browser": "chrome",
+        "os": "macos",
+        "priority": "P1",
+        "label": "VoiceOver + Chrome (macOS)",
+        "announcementNotes": "Growing usage; similar to Safari"
+      },
+      "steps": [
+        {
+          "title": "Open Page",
+          "action": "Navigate to target URL",
+          "expectedAnnouncement": "Seitenname, 12 Elemente",
+          "expectedRole": "document",
+          "expectedState": "focused",
+          "verification": "Screenreader announces page title and landmark structure",
+          "wcagCriteria": [
+            "2.4.1",
+            "1.3.1"
+          ],
+          "stepNumber": 1
+        },
+        {
+          "title": "Navigate to Main Content",
+          "action": "Press Skip Link or navigate to main landmark",
+          "expectedAnnouncement": "Hauptinhalt, Bereich",
+          "expectedRole": "main",
+          "expectedState": "focused",
+          "verification": "Focus moves to main content; SR announces \"Hauptinhalt\" or \"Main\"",
+          "wcagCriteria": [
+            "2.4.1"
+          ],
+          "stepNumber": 2
+        },
+        {
+          "title": "Tab Through Interactive Elements",
+          "action": "Press Tab repeatedly through all focusable elements",
+          "expectedAnnouncement": "Elementname, Rolle",
+          "expectedRole": "various",
+          "expectedState": "focused",
+          "verification": "Focus order is logical; each element announces role, name, state",
+          "wcagCriteria": [
+            "2.4.3",
+            "2.1.1"
+          ],
+          "stepNumber": 3
+        },
+        {
+          "title": "Test Form Interaction",
+          "action": "Fill form fields and submit",
+          "expectedAnnouncement": "Feldname, Textfeld",
+          "expectedRole": "textbox",
+          "expectedState": "focused",
+          "verification": "Each field announces label, role, state; errors announced via live region",
+          "wcagCriteria": [
+            "1.3.1",
+            "3.3.2",
+            "4.1.2"
+          ],
+          "stepNumber": 4
+        },
+        {
+          "title": "Test Error Handling",
+          "action": "Submit invalid data",
+          "expectedAnnouncement": "Fehler: Fehlermeldung, Warnung",
+          "expectedRole": "alert",
+          "expectedState": "visible",
+          "verification": "Error message announced immediately via ARIA live region",
+          "wcagCriteria": [
+            "3.3.1",
+            "4.1.3"
+          ],
+          "stepNumber": 5
+        }
+      ]
+    }
+  ]
+}

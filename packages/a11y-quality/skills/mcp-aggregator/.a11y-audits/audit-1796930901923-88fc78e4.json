@@ -1,0 +1,1989 @@
+{
+  "id": "audit-1796930901923-88fc78e4",
+  "config": {
+    "organization": {
+      "type": "privat",
+      "name": "test"
+    },
+    "project": {
+      "type": "existing",
+      "scope": "website",
+      "wcagTarget": "2.2-aa",
+      "urls": [
+        "https://example.com"
+      ]
+    },
+    "tiers": {
+      "automated": true,
+      "screenReader": false,
+      "manual": false
+    },
+    "output": {
+      "formats": [
+        "json"
+      ],
+      "executiveSummary": true,
+      "technicalReport": true,
+      "accessibilityStatement": true,
+      "remediationRoadmap": true
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-10T19:28:21.924Z",
+  "phases": [
+    {
+      "phase": "scope",
+      "status": "completed",
+      "startedAt": "2026-12-10T19:28:21.933Z",
+      "completedAt": "2026-12-10T19:28:22.534Z"
+    },
+    {
+      "phase": "scope",
+      "status": "pending",
+      "startedAt": ""
+    },
+    {
+      "phase": "automated",
+      "status": "completed",
+      "startedAt": "2026-12-10T19:28:22.534Z",
+      "completedAt": "2026-12-10T19:28:24.038Z"
+    },
+    {
+      "phase": "analysis",
+      "status": "completed",
+      "startedAt": "2026-12-10T19:28:24.038Z",
+      "completedAt": "2026-12-10T19:28:24.045Z"
+    },
+    {
+      "phase": "explanation",
+      "status": "completed",
+      "startedAt": "2026-12-10T19:28:24.045Z",
+      "completedAt": "2026-12-10T19:28:24.048Z"
+    },
+    {
+      "phase": "validation",
+      "status": "completed",
+      "startedAt": "2026-12-10T19:28:24.048Z",
+      "completedAt": "2026-12-10T19:28:24.066Z"
+    },
+    {
+      "phase": "reporting",
+      "status": "completed",
+      "startedAt": "2026-12-10T19:28:24.066Z",
+      "completedAt": "2026-12-10T19:28:24.074Z"
+    },
+    {
+      "phase": "analysis",
+      "status": "pending",
+      "startedAt": ""
+    },
+    {
+      "phase": "explanation",
+      "status": "pending",
+      "startedAt": ""
+    },
+    {
+      "phase": "validation",
+      "status": "pending",
+      "startedAt": ""
+    },
+    {
+      "phase": "reporting",
+      "status": "pending",
+      "startedAt": ""
+    }
+  ],
+  "currentPhase": "reporting",
+  "earlReports": [
+    "./reports/earl-audit-1796930901923-88fc78e4-https---example-com.json"
+  ],
+  "suppressions": [],
+  "input": {
+    "execute": true,
+    "executionOptions": {
+      "timeout": 30000,
+      "headless": true
+    }
+  },
+  "obligations": {
+    "organization": {
+      "type": "privat",
+      "name": "test"
+    },
+    "project": {
+      "type": "existing",
+      "scope": "website",
+      "wcagTarget": "2.2-aa"
+    },
+    "applicableLaws": [
+      {
+        "srNumber": "eCH-0059",
+        "eliId": "2018/987_654_321",
+        "title": {
+          "de": "eCH-0059 V3 – Zugänglichkeit von Webangeboten",
+          "fr": "eCH-0059 V3 – Accessibilité des offres web",
+          "it": "eCH-0059 V3 – Accessibilità delle offerte web"
+        },
+        "abbreviation": {
+          "de": "eCH-0059",
+          "fr": "eCH-0059",
+          "it": "eCH-0059"
+        },
+        "articles": [
+          {
+            "number": "V3",
+            "title": {
+              "de": "Art. V3",
+              "fr": "",
+              "it": ""
+            },
+            "text": {
+              "de": "",
+              "fr": "",
+              "it": ""
+            },
+            "requirement": "recommended",
+            "wcagMapping": [
+              "1.1.1",
+              "1.2.1",
+              "1.2.2",
+              "1.2.3",
+              "1.2.4",
+              "1.2.5",
+              "1.3.1",
+              "1.3.2",
+              "1.3.3",
+              "1.3.4",
+              "1.3.5",
+              "1.4.1",
+              "1.4.2",
+              "1.4.3",
+              "1.4.4",
+              "1.4.5",
+              "1.4.10",
+              "1.4.11",
+              "1.4.12",
+              "1.4.13",
+              "2.1.1",
+              "2.1.2",
+              "2.1.4",
+              "2.2.1",
+              "2.2.2",
+              "2.3.1",
+              "2.3.2",
+              "2.3.3",
+              "2.4.1",
+              "2.4.2",
+              "2.4.3",
+              "2.4.4",
+              "2.4.5",
+              "2.4.6",
+              "2.4.7",
+              "2.5.1",
+              "2.5.2",
+              "2.5.3",
+              "2.5.4",
+              "2.5.5",
+              "2.5.6",
+              "2.5.7",
+              "2.5.8",
+              "3.1.1",
+              "3.1.2",
+              "3.2.1",
+              "3.2.2",
+              "3.2.3",
+              "3.2.4",
+              "3.2.5",
+              "3.2.6",
+              "3.3.1",
+              "3.3.2",
+              "3.3.3",
+              "3.3.4",
+              "3.3.5",
+              "3.3.6",
+              "3.3.7",
+              "3.3.8",
+              "4.1.1",
+              "4.1.2",
+              "4.1.3"
+            ],
+            "eliId": "https://www.fedlex.admin.ch/eli/cc/2018/987_654_321/de/article_V3"
+          }
+        ],
+        "status": "in_force",
+        "category": "general"
+      },
+      {
+        "srNumber": "151.3",
+        "eliId": "2002/9999_9999_9999",
+        "title": {
+          "de": "Bundesgesetz über die Beseitigung von Benachteiligungen von Menschen mit Behinderungen (BehiG)",
+          "fr": "Loi fédérale sur l'élimination des inégalités frappant les personnes handicapées (LHand)",
+          "it": "Legge federale sull'eliminazione delle disuguaglianze che colpiscono le persone con disabilità (LDis)"
+        },
+        "abbreviation": {
+          "de": "BehiG",
+          "fr": "LHand",
+          "it": "LDis"
+        },
+        "articles": [
+          {
+            "number": "6",
+            "title": {
+              "de": "Art. 6",
+              "fr": "",
+              "it": ""
+            },
+            "text": {
+              "de": "",
+              "fr": "",
+              "it": ""
+            },
+            "requirement": "mandatory",
+            "wcagMapping": [
+              "1.1.1",
+              "1.2.1",
+              "1.3.1",
+              "1.4.3",
+              "2.1.1",
+              "2.4.3",
+              "2.4.6",
+              "3.1.1",
+              "3.2.1",
+              "4.1.2"
+            ],
+            "eliId": "https://www.fedlex.admin.ch/eli/cc/2002/9999_9999_9999/de/article_6"
+          }
+        ],
+        "status": "in_force",
+        "category": "social"
+      }
+    ],
+    "deadlines": [],
+    "requiredCriteria": [
+      {
+        "criterion": "1.1.1",
+        "title": "Non-text Content",
+        "level": "A",
+        "legalBasis": [
+          "151.3 Art. 6"
+        ],
+        "mandatory": true,
+        "sourceArticles": [
+          "151.3 Art. 6"
+        ]
+      },
+      {
+        "criterion": "1.2.1",
+        "title": "Audio-only and Video-only (Prerecorded)",
+        "level": "A",
+        "legalBasis": [
+          "151.3 Art. 6"
+        ],
+        "mandatory": true,
+        "sourceArticles": [
+          "151.3 Art. 6"
+        ]
+      },
+      {
+        "criterion": "1.2.2",
+        "title": "Captions (Prerecorded)",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.2.3",
+        "title": "Audio Description or Media Alternative (Prerecorded)",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.3.1",
+        "title": "Info and Relationships",
+        "level": "A",
+        "legalBasis": [
+          "151.3 Art. 6"
+        ],
+        "mandatory": true,
+        "sourceArticles": [
+          "151.3 Art. 6"
+        ]
+      },
+      {
+        "criterion": "1.3.2",
+        "title": "Meaningful Sequence",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.3.3",
+        "title": "Sensory Characteristics",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.4.1",
+        "title": "Use of Color",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.4.2",
+        "title": "Audio Control",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.1.1",
+        "title": "Keyboard",
+        "level": "A",
+        "legalBasis": [
+          "151.3 Art. 6"
+        ],
+        "mandatory": true,
+        "sourceArticles": [
+          "151.3 Art. 6"
+        ]
+      },
+      {
+        "criterion": "2.1.2",
+        "title": "No Keyboard Trap",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.1.4",
+        "title": "Character Key Shortcuts",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.2.1",
+        "title": "Timing Adjustable",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.2.2",
+        "title": "Pause, Stop, Hide",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.3.1",
+        "title": "Three Flashes or Below Threshold",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.4.1",
+        "title": "Bypass Blocks",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.4.2",
+        "title": "Page Titled",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.4.3",
+        "title": "Focus Order",
+        "level": "A",
+        "legalBasis": [
+          "151.3 Art. 6"
+        ],
+        "mandatory": true,
+        "sourceArticles": [
+          "151.3 Art. 6"
+        ]
+      },
+      {
+        "criterion": "2.4.4",
+        "title": "Link Purpose (In Context)",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.5.1",
+        "title": "Pointer Gestures",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.5.2",
+        "title": "Pointer Cancellation",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.5.3",
+        "title": "Label in Name",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.5.4",
+        "title": "Motion Actuation",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.1.1",
+        "title": "Language of Page",
+        "level": "A",
+        "legalBasis": [
+          "151.3 Art. 6"
+        ],
+        "mandatory": true,
+        "sourceArticles": [
+          "151.3 Art. 6"
+        ]
+      },
+      {
+        "criterion": "3.2.1",
+        "title": "On Focus",
+        "level": "A",
+        "legalBasis": [
+          "151.3 Art. 6"
+        ],
+        "mandatory": true,
+        "sourceArticles": [
+          "151.3 Art. 6"
+        ]
+      },
+      {
+        "criterion": "3.2.2",
+        "title": "On Input",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.2.6",
+        "title": "Consistent Help",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.3.1",
+        "title": "Error Identification",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.3.2",
+        "title": "Labels or Instructions",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.3.7",
+        "title": "Redundant Entry",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "4.1.1",
+        "title": "Parsing",
+        "level": "A",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "4.1.2",
+        "title": "Name, Role, Value",
+        "level": "A",
+        "legalBasis": [
+          "151.3 Art. 6"
+        ],
+        "mandatory": true,
+        "sourceArticles": [
+          "151.3 Art. 6"
+        ]
+      },
+      {
+        "criterion": "1.2.4",
+        "title": "Captions (Live)",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.2.5",
+        "title": "Audio Description (Prerecorded)",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.3.4",
+        "title": "Orientation",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.3.5",
+        "title": "Identify Input Purpose",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.4.3",
+        "title": "Contrast (Minimum)",
+        "level": "AA",
+        "legalBasis": [
+          "151.3 Art. 6"
+        ],
+        "mandatory": true,
+        "sourceArticles": [
+          "151.3 Art. 6"
+        ]
+      },
+      {
+        "criterion": "1.4.4",
+        "title": "Resize Text",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.4.5",
+        "title": "Images of Text",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.4.10",
+        "title": "Reflow",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.4.11",
+        "title": "Non-text Contrast",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.4.12",
+        "title": "Text Spacing",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "1.4.13",
+        "title": "Content on Hover or Focus",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.3.2",
+        "title": "Three Flashes",
+        "level": "AAA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.3.3",
+        "title": "Animation from Interactions",
+        "level": "AAA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.4.5",
+        "title": "Multiple Ways",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.4.6",
+        "title": "Headings and Labels",
+        "level": "AA",
+        "legalBasis": [
+          "151.3 Art. 6"
+        ],
+        "mandatory": true,
+        "sourceArticles": [
+          "151.3 Art. 6"
+        ]
+      },
+      {
+        "criterion": "2.4.7",
+        "title": "Focus Visible",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.5.5",
+        "title": "Target Size",
+        "level": "AAA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.5.6",
+        "title": "Concurrent Input Mechanisms",
+        "level": "AAA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.5.7",
+        "title": "Dragging Movements",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "2.5.8",
+        "title": "Target Size (Minimum)",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.1.2",
+        "title": "Language of Parts",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.2.3",
+        "title": "Consistent Navigation",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.2.4",
+        "title": "Consistent Identification",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.2.5",
+        "title": "Change on Request",
+        "level": "AAA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.3.3",
+        "title": "Error Suggestion",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.3.4",
+        "title": "Error Prevention (Legal, Financial, Data)",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.3.5",
+        "title": "Help",
+        "level": "AAA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.3.6",
+        "title": "Error Prevention (All)",
+        "level": "AAA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "3.3.8",
+        "title": "Accessible Authentication (Minimum)",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      },
+      {
+        "criterion": "4.1.3",
+        "title": "Status Messages",
+        "level": "AA",
+        "legalBasis": [
+          "eCH-0059 Art. V3"
+        ],
+        "mandatory": false,
+        "sourceArticles": [
+          "eCH-0059 Art. V3"
+        ]
+      }
+    ],
+    "gaps": [],
+    "recommendations": [
+      {
+        "priority": "short-term",
+        "action": "Implement 10 mandatory WCAG criteria",
+        "legalBasis": "151.3 Art. 6, 151.3 Art. 6, 151.3 Art. 6, 151.3 Art. 6, 151.3 Art. 6, 151.3 Art. 6, 151.3 Art. 6, 151.3 Art. 6, 151.3 Art. 6, 151.3 Art. 6",
+        "effort": "high",
+        "wcagCriteria": [
+          "1.1.1",
+          "1.2.1",
+          "1.3.1",
+          "2.1.1",
+          "2.4.3",
+          "3.1.1",
+          "3.2.1",
+          "4.1.2",
+          "1.4.3",
+          "2.4.6"
+        ]
+      },
+      {
+        "priority": "medium-term",
+        "action": "Set up three-tier testing (VSR, real SR, manual with experts)",
+        "legalBasis": "W013 Kap. 3, eCH-0059 V3",
+        "effort": "medium"
+      }
+    ],
+    "checkedAt": "2026-12-10T19:28:22.534Z",
+    "language": "de",
+    "dataQuality": "privat-mit-oeffentlicher-aufgabe"
+  },
+  "generatedTestFiles": [
+    {
+      "path": "tests/page.a11y.spec.ts",
+      "type": "component"
+    },
+    {
+      "path": "vsr/page.vsr.spec.ts",
+      "type": "vsr"
+    }
+  ],
+  "metadata": {
+    "automatedTestsGenerated": true,
+    "testFiles": [
+      {
+        "path": "tests/page.a11y.spec.ts",
+        "type": "component"
+      },
+      {
+        "path": "vsr/page.vsr.spec.ts",
+        "type": "vsr"
+      }
+    ],
+    "automatedExecutionCompleted": true,
+    "automatedExecutionPending": false
+  },
+  "earlReportContent": {
+    "@context": "http://www.w3.org/ns/earl#",
+    "@type": "earl:Report",
+    "@id": "urn:uuid:be3164b9-39e4-48b0-95b3-5c6b0a19b397",
+    "@graph": [
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:7e8d4510-84a5-4e0c-a635-0b8e90115542",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/landmark-one-main",
+          "dc:title": "Ensure the document has a main landmark",
+          "dc:description": "Document should have one main landmark",
+          "dct:description": "Document should have one main landmark",
+          "wcagCriterion": null
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:failed",
+          "earl:description": "Document should have one main landmark",
+          "earl:pointer": "html"
+        },
+        "earl:mode": "earl:automatic"
+      },
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:58ed52fa-a3da-42b6-929a-3391072447c0",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/page-has-heading-one",
+          "dc:title": "Ensure that the page, or at least one of its frames contains a level-one heading",
+          "dc:description": "Page should contain a level-one heading",
+          "dct:description": "Page should contain a level-one heading",
+          "wcagCriterion": null
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:failed",
+          "earl:description": "Page should contain a level-one heading",
+          "earl:pointer": "html"
+        },
+        "earl:mode": "earl:automatic"
+      },
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:42cc7ccf-66c8-4e46-bab7-9b8bb1c61b63",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/region",
+          "dc:title": "Ensure all page content is contained by landmarks",
+          "dc:description": "All page content should be contained by landmarks",
+          "dct:description": "All page content should be contained by landmarks",
+          "wcagCriterion": null
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:failed",
+          "earl:description": "All page content should be contained by landmarks",
+          "earl:pointer": "p[lang=\"en\"], p[lang=\"ar\"], p[lang=\"zh\"], p[lang=\"fr\"], p[lang=\"ru\"], p[lang=\"es\"], a"
+        },
+        "earl:mode": "earl:automatic"
+      },
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:f657befc-130a-4875-83a8-b43a5492094a",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/wcag143",
+          "dc:title": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "dct:description": "Elements must meet minimum color contrast ratio thresholds",
+          "wcagCriterion": "1.4.3"
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:passed"
+        },
+        "earl:mode": "earl:automatic"
+      },
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:50cda217-3b2b-406d-80f4-352d89abd13d",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/meta-viewport-large",
+          "dc:title": "Ensure <meta name=\"viewport\"> can scale a significant amount",
+          "dct:description": "Users should be able to zoom and scale the text up to 500%",
+          "wcagCriterion": null
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:passed"
+        },
+        "earl:mode": "earl:automatic"
+      },
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:ce5e124d-2a46-4bd2-a764-07e540b5d244",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/wcag144",
+          "dc:title": "Ensure <meta name=\"viewport\"> does not disable text scaling and zooming",
+          "dct:description": "Zooming and scaling must not be disabled",
+          "wcagCriterion": "1.4.4"
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:passed"
+        },
+        "earl:mode": "earl:automatic"
+      },
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:eee8f809-b7bc-4a54-9148-47058bb82bd4",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/wcag312",
+          "dc:title": "Ensure lang attributes have valid values",
+          "dct:description": "lang attribute must have a valid value",
+          "wcagCriterion": "3.1.2"
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:passed"
+        },
+        "earl:mode": "earl:automatic"
+      }
+    ],
+    "earl:assertedBy": {
+      "@type": "earl:Software",
+      "@id": "https://github.com/bit-a11y/auditing-accessibility",
+      "dc:title": "bit-a11y Auditing Accessibility",
+      "dc:description": "Automated accessibility audit using axe-core"
+    },
+    "earl:subject": {
+      "@type": "earl:WebContent",
+      "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9",
+      "earl:url": "https://example.com"
+    },
+    "earl:assertions": [
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:7e8d4510-84a5-4e0c-a635-0b8e90115542",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/landmark-one-main",
+          "dc:title": "Ensure the document has a main landmark",
+          "dc:description": "Document should have one main landmark",
+          "dct:description": "Document should have one main landmark",
+          "wcagCriterion": null
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:failed",
+          "earl:description": "Document should have one main landmark",
+          "earl:pointer": "html"
+        },
+        "earl:mode": "earl:automatic"
+      },
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:58ed52fa-a3da-42b6-929a-3391072447c0",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/page-has-heading-one",
+          "dc:title": "Ensure that the page, or at least one of its frames contains a level-one heading",
+          "dc:description": "Page should contain a level-one heading",
+          "dct:description": "Page should contain a level-one heading",
+          "wcagCriterion": null
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:failed",
+          "earl:description": "Page should contain a level-one heading",
+          "earl:pointer": "html"
+        },
+        "earl:mode": "earl:automatic"
+      },
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:42cc7ccf-66c8-4e46-bab7-9b8bb1c61b63",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/region",
+          "dc:title": "Ensure all page content is contained by landmarks",
+          "dc:description": "All page content should be contained by landmarks",
+          "dct:description": "All page content should be contained by landmarks",
+          "wcagCriterion": null
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:failed",
+          "earl:description": "All page content should be contained by landmarks",
+          "earl:pointer": "p[lang=\"en\"], p[lang=\"ar\"], p[lang=\"zh\"], p[lang=\"fr\"], p[lang=\"ru\"], p[lang=\"es\"], a"
+        },
+        "earl:mode": "earl:automatic"
+      },
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:f657befc-130a-4875-83a8-b43a5492094a",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/wcag143",
+          "dc:title": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "dct:description": "Elements must meet minimum color contrast ratio thresholds",
+          "wcagCriterion": "1.4.3"
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:passed"
+        },
+        "earl:mode": "earl:automatic"
+      },
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:50cda217-3b2b-406d-80f4-352d89abd13d",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/meta-viewport-large",
+          "dc:title": "Ensure <meta name=\"viewport\"> can scale a significant amount",
+          "dct:description": "Users should be able to zoom and scale the text up to 500%",
+          "wcagCriterion": null
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:passed"
+        },
+        "earl:mode": "earl:automatic"
+      },
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:ce5e124d-2a46-4bd2-a764-07e540b5d244",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/wcag144",
+          "dc:title": "Ensure <meta name=\"viewport\"> does not disable text scaling and zooming",
+          "dct:description": "Zooming and scaling must not be disabled",
+          "wcagCriterion": "1.4.4"
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:passed"
+        },
+        "earl:mode": "earl:automatic"
+      },
+      {
+        "@type": "earl:Assertion",
+        "@id": "urn:uuid:eee8f809-b7bc-4a54-9148-47058bb82bd4",
+        "earl:test": {
+          "@type": "earl:TestCase",
+          "@id": "https://www.w3.org/WAI/WCAG21/Techniques/wcag312",
+          "dc:title": "Ensure lang attributes have valid values",
+          "dct:description": "lang attribute must have a valid value",
+          "wcagCriterion": "3.1.2"
+        },
+        "earl:subject": {
+          "@id": "urn:uuid:7edc95d0-6b45-4094-8777-2603484a74b9"
+        },
+        "earl:result": {
+          "@type": "earl:TestResult",
+          "earl:outcome": "earl:passed"
+        },
+        "earl:mode": "earl:automatic"
+      }
+    ],
+    "dc:date": "2026-12-10T19:28:24.015Z",
+    "dc:title": "Accessibility Audit: https://example.com"
+  },
+  "coverageMatrix": {
+    "categories": [
+      {
+        "category": "automatic",
+        "criteriaCount": 0,
+        "tested": 0,
+        "passed": 0,
+        "failed": 0,
+        "gaps": 0,
+        "criteria": []
+      },
+      {
+        "category": "manual",
+        "criteriaCount": 0,
+        "tested": 0,
+        "passed": 0,
+        "failed": 0,
+        "gaps": 0,
+        "criteria": []
+      },
+      {
+        "category": "screenReader",
+        "criteriaCount": 0,
+        "tested": 0,
+        "passed": 0,
+        "failed": 0,
+        "gaps": 0,
+        "criteria": []
+      },
+      {
+        "category": "mixed",
+        "criteriaCount": 0,
+        "tested": 0,
+        "passed": 0,
+        "failed": 0,
+        "gaps": 0,
+        "criteria": []
+      },
+      {
+        "category": "untested",
+        "criteriaCount": 0,
+        "tested": 0,
+        "passed": 0,
+        "failed": 0,
+        "gaps": 0,
+        "criteria": []
+      }
+    ],
+    "summary": {
+      "totalCriteria": 4,
+      "totalTested": 0,
+      "totalPassed": 0,
+      "totalFailed": 0,
+      "totalGaps": 0,
+      "coveragePercent": 0
+    }
+  },
+  "gaps": [
+    {
+      "criterion": "1.1.1",
+      "title": "Non-text Content",
+      "description": "WCAG 1.1.1 (Non-text Content) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "151.3 Art. 6",
+      "recommendation": "Implement automated and manual tests for WCAG 1.1.1",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.2.1",
+      "title": "Audio-only and Video-only (Prerecorded)",
+      "description": "WCAG 1.2.1 (Audio-only and Video-only (Prerecorded)) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "151.3 Art. 6",
+      "recommendation": "Implement automated and manual tests for WCAG 1.2.1",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.2.2",
+      "title": "Captions (Prerecorded)",
+      "description": "WCAG 1.2.2 (Captions (Prerecorded)) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.2.2",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.2.3",
+      "title": "Audio Description or Media Alternative (Prerecorded)",
+      "description": "WCAG 1.2.3 (Audio Description or Media Alternative (Prerecorded)) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.2.3",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.3.1",
+      "title": "Info and Relationships",
+      "description": "WCAG 1.3.1 (Info and Relationships) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "151.3 Art. 6",
+      "recommendation": "Implement automated and manual tests for WCAG 1.3.1",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.3.2",
+      "title": "Meaningful Sequence",
+      "description": "WCAG 1.3.2 (Meaningful Sequence) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.3.2",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.3.3",
+      "title": "Sensory Characteristics",
+      "description": "WCAG 1.3.3 (Sensory Characteristics) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.3.3",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.4.1",
+      "title": "Use of Color",
+      "description": "WCAG 1.4.1 (Use of Color) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.4.1",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.4.2",
+      "title": "Audio Control",
+      "description": "WCAG 1.4.2 (Audio Control) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.4.2",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.1.1",
+      "title": "Keyboard",
+      "description": "WCAG 2.1.1 (Keyboard) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "151.3 Art. 6",
+      "recommendation": "Implement automated and manual tests for WCAG 2.1.1",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.1.2",
+      "title": "No Keyboard Trap",
+      "description": "WCAG 2.1.2 (No Keyboard Trap) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.1.2",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.1.4",
+      "title": "Character Key Shortcuts",
+      "description": "WCAG 2.1.4 (Character Key Shortcuts) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.1.4",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.2.1",
+      "title": "Timing Adjustable",
+      "description": "WCAG 2.2.1 (Timing Adjustable) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.2.1",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.2.2",
+      "title": "Pause, Stop, Hide",
+      "description": "WCAG 2.2.2 (Pause, Stop, Hide) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.2.2",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.3.1",
+      "title": "Three Flashes or Below Threshold",
+      "description": "WCAG 2.3.1 (Three Flashes or Below Threshold) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.3.1",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.4.1",
+      "title": "Bypass Blocks",
+      "description": "WCAG 2.4.1 (Bypass Blocks) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.4.1",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.4.2",
+      "title": "Page Titled",
+      "description": "WCAG 2.4.2 (Page Titled) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.4.2",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.4.3",
+      "title": "Focus Order",
+      "description": "WCAG 2.4.3 (Focus Order) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "151.3 Art. 6",
+      "recommendation": "Implement automated and manual tests for WCAG 2.4.3",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.4.4",
+      "title": "Link Purpose (In Context)",
+      "description": "WCAG 2.4.4 (Link Purpose (In Context)) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.4.4",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.5.1",
+      "title": "Pointer Gestures",
+      "description": "WCAG 2.5.1 (Pointer Gestures) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.5.1",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.5.2",
+      "title": "Pointer Cancellation",
+      "description": "WCAG 2.5.2 (Pointer Cancellation) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.5.2",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.5.3",
+      "title": "Label in Name",
+      "description": "WCAG 2.5.3 (Label in Name) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.5.3",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.5.4",
+      "title": "Motion Actuation",
+      "description": "WCAG 2.5.4 (Motion Actuation) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.5.4",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.1.1",
+      "title": "Language of Page",
+      "description": "WCAG 3.1.1 (Language of Page) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "151.3 Art. 6",
+      "recommendation": "Implement automated and manual tests for WCAG 3.1.1",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.2.1",
+      "title": "On Focus",
+      "description": "WCAG 3.2.1 (On Focus) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "151.3 Art. 6",
+      "recommendation": "Implement automated and manual tests for WCAG 3.2.1",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.2.2",
+      "title": "On Input",
+      "description": "WCAG 3.2.2 (On Input) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 3.2.2",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.2.6",
+      "title": "Consistent Help",
+      "description": "WCAG 3.2.6 (Consistent Help) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 3.2.6",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.3.1",
+      "title": "Error Identification",
+      "description": "WCAG 3.3.1 (Error Identification) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 3.3.1",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.3.2",
+      "title": "Labels or Instructions",
+      "description": "WCAG 3.3.2 (Labels or Instructions) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 3.3.2",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.3.7",
+      "title": "Redundant Entry",
+      "description": "WCAG 3.3.7 (Redundant Entry) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 3.3.7",
+      "effort": "medium"
+    },
+    {
+      "criterion": "4.1.1",
+      "title": "Parsing",
+      "description": "WCAG 4.1.1 (Parsing) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 4.1.1",
+      "effort": "medium"
+    },
+    {
+      "criterion": "4.1.2",
+      "title": "Name, Role, Value",
+      "description": "WCAG 4.1.2 (Name, Role, Value) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "151.3 Art. 6",
+      "recommendation": "Implement automated and manual tests for WCAG 4.1.2",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.2.4",
+      "title": "Captions (Live)",
+      "description": "WCAG 1.2.4 (Captions (Live)) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.2.4",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.2.5",
+      "title": "Audio Description (Prerecorded)",
+      "description": "WCAG 1.2.5 (Audio Description (Prerecorded)) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.2.5",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.3.4",
+      "title": "Orientation",
+      "description": "WCAG 1.3.4 (Orientation) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.3.4",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.3.5",
+      "title": "Identify Input Purpose",
+      "description": "WCAG 1.3.5 (Identify Input Purpose) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.3.5",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.4.5",
+      "title": "Images of Text",
+      "description": "WCAG 1.4.5 (Images of Text) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.4.5",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.4.10",
+      "title": "Reflow",
+      "description": "WCAG 1.4.10 (Reflow) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.4.10",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.4.11",
+      "title": "Non-text Contrast",
+      "description": "WCAG 1.4.11 (Non-text Contrast) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.4.11",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.4.12",
+      "title": "Text Spacing",
+      "description": "WCAG 1.4.12 (Text Spacing) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.4.12",
+      "effort": "medium"
+    },
+    {
+      "criterion": "1.4.13",
+      "title": "Content on Hover or Focus",
+      "description": "WCAG 1.4.13 (Content on Hover or Focus) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 1.4.13",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.3.2",
+      "title": "Three Flashes",
+      "description": "WCAG 2.3.2 (Three Flashes) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.3.2",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.3.3",
+      "title": "Animation from Interactions",
+      "description": "WCAG 2.3.3 (Animation from Interactions) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.3.3",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.4.5",
+      "title": "Multiple Ways",
+      "description": "WCAG 2.4.5 (Multiple Ways) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.4.5",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.4.6",
+      "title": "Headings and Labels",
+      "description": "WCAG 2.4.6 (Headings and Labels) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "151.3 Art. 6",
+      "recommendation": "Implement automated and manual tests for WCAG 2.4.6",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.4.7",
+      "title": "Focus Visible",
+      "description": "WCAG 2.4.7 (Focus Visible) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.4.7",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.5.5",
+      "title": "Target Size",
+      "description": "WCAG 2.5.5 (Target Size) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.5.5",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.5.6",
+      "title": "Concurrent Input Mechanisms",
+      "description": "WCAG 2.5.6 (Concurrent Input Mechanisms) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.5.6",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.5.7",
+      "title": "Dragging Movements",
+      "description": "WCAG 2.5.7 (Dragging Movements) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.5.7",
+      "effort": "medium"
+    },
+    {
+      "criterion": "2.5.8",
+      "title": "Target Size (Minimum)",
+      "description": "WCAG 2.5.8 (Target Size (Minimum)) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 2.5.8",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.2.3",
+      "title": "Consistent Navigation",
+      "description": "WCAG 3.2.3 (Consistent Navigation) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 3.2.3",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.2.4",
+      "title": "Consistent Identification",
+      "description": "WCAG 3.2.4 (Consistent Identification) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 3.2.4",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.2.5",
+      "title": "Change on Request",
+      "description": "WCAG 3.2.5 (Change on Request) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 3.2.5",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.3.3",
+      "title": "Error Suggestion",
+      "description": "WCAG 3.3.3 (Error Suggestion) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 3.3.3",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.3.4",
+      "title": "Error Prevention (Legal, Financial, Data)",
+      "description": "WCAG 3.3.4 (Error Prevention (Legal, Financial, Data)) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 3.3.4",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.3.5",
+      "title": "Help",
+      "description": "WCAG 3.3.5 (Help) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 3.3.5",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.3.6",
+      "title": "Error Prevention (All)",
+      "description": "WCAG 3.3.6 (Error Prevention (All)) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 3.3.6",
+      "effort": "medium"
+    },
+    {
+      "criterion": "3.3.8",
+      "title": "Accessible Authentication (Minimum)",
+      "description": "WCAG 3.3.8 (Accessible Authentication (Minimum)) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 3.3.8",
+      "effort": "medium"
+    },
+    {
+      "criterion": "4.1.3",
+      "title": "Status Messages",
+      "description": "WCAG 4.1.3 (Status Messages) is legally required but not tested",
+      "severity": "critical",
+      "legalBasis": "eCH-0059 Art. V3",
+      "recommendation": "Implement automated and manual tests for WCAG 4.1.3",
+      "effort": "medium"
+    }
+  ],
+  "explanations": {
+    "generatedAt": "2026-12-10T19:28:24.048Z",
+    "audience": "developer",
+    "language": "de",
+    "summary": {
+      "totalAssertions": 7,
+      "passed": 0,
+      "failed": 0,
+      "cantTell": 0,
+      "inapplicable": 0,
+      "suppressed": 0
+    },
+    "explanations": [],
+    "factCheck": {
+      "checked": 0,
+      "verified": 0,
+      "flagged": 0,
+      "hallucinated": []
+    }
+  },
+  "reports": {
+    "earlReport": "./reports/earl-audit-1796930901923-88fc78e4-https---example-com.json",
+    "executiveSummary": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Executive Summary - test</title>\n  <style>\n    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }\n    h1, h2 { color: #1a1a1a; }\n    .meta { color: #666; font-size: 0.9em; }\n    .status { padding: 0.5rem 1rem; border-radius: 4px; display: inline-block; }\n    .status-completed { background: #e8f5e9; color: #2e7d32; }\n    .status-failed { background: #fce4ec; color: #c62828; }\n    .gap-critical { background: #fce4ec; color: #c62828; padding: 0.25rem 0.5rem; border-radius: 4px; }\n    .gap-high { background: #fff3e0; color: #e65100; padding: 0.25rem 0.5rem; border-radius: 4px; }\n    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }\n    th, td { padding: 0.5rem; border: 1px solid #ddd; text-align: left; }\n    th { background: #f5f5f5; }\n  </style>\n</head>\n<body>\n  <h1>Accessibility Audit - Executive Summary</h1>\n  <p class=\"meta\">Organization: test (privat)</p>\n  <p class=\"meta\">Project: existing website (WCAG 2.2-aa)</p>\n  <p class=\"meta\">Audit ID: audit-1796930901923-88fc78e4</p>\n  <p class=\"meta\">Started: 2026-12-10T19:28:21.924Z | Completed: In Progress</p>\n  <p class=\"meta\">Status: <span class=\"status status-running\">RUNNING</span></p>\n\n  <h2>Legal Compliance</h2>\n  <p>Applicable laws: eCH-0059, 151.3</p>\n\n  <h2>Coverage Overview</h2>\n  <table>\n    <tr><th>Category</th><th>Criteria</th><th>Tested</th><th>Passed</th><th>Failed</th><th>Gaps</th></tr>\n    \n    <tr>\n      <td>automatic</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>manual</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>screenReader</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>mixed</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>untested</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n    </tr>\n    <tr style=\"font-weight: bold;\">\n      <td>TOTAL</td>\n      <td>4</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n      <td>0</td>\n    </tr>\n  </table>\n  <p>Overall Coverage: 0.0%</p>\n\n  <h2>Critical Findings</h2>\n  <p><span class=\"gap-critical\">Critical: 59</span> | <span class=\"gap-high\">High: 0</span></p>\n  \n  <h3>CRITICAL: WCAG 1.1.1 - Non-text Content</h3>\n  <p>WCAG 1.1.1 (Non-text Content) is legally required but not tested</p>\n  <p><strong>Legal Basis:</strong> 151.3 Art. 6</p>\n  <p><strong>Recommendation:</strong> Implement automated and manual tests for WCAG 1.1.1 (Effort: medium)</p>\n  \n  <h3>CRITICAL: WCAG 1.2.1 - Audio-only and Video-only (Prerecorded)</h3>\n  <p>WCAG 1.2.1 (Audio-only and Video-only (Prerecorded)) is legally required but not tested</p>\n  <p><strong>Legal Basis:</strong> 151.3 Art. 6</p>\n  <p><strong>Recommendation:</strong> Implement automated and manual tests for WCAG 1.2.1 (Effort: medium)</p>\n  \n  <h3>CRITICAL: WCAG 1.2.2 - Captions (Prerecorded)</h3>\n  <p>WCAG 1.2.2 (Captions (Prerecorded)) is legally required but not tested</p>\n  <p><strong>Legal Basis:</strong> eCH-0059 Art. V3</p>\n  <p><strong>Recommendation:</strong> Implement automated and manual tests for WCAG 1.2.2 (Effort: medium)</p>\n  \n  <h3>CRITICAL: WCAG 1.2.3 - Audio Description or Media Alternative (Prerecorded)</h3>\n  <p>WCAG 1.2.3 (Audio Description or Media Alternative (Prerecorded)) is legally required but not tested</p>\n  <p><strong>Legal Basis:</strong> eCH-0059 Art. V3</p>\n  <p><strong>Recommendation:</strong> Implement automated and manual tests for WCAG 1.2.3 (Effort: medium)</p>\n  \n  <h3>CRITICAL: WCAG 1.3.1 - Info and Relationships</h3>\n  <p>WCAG 1.3.1 (Info and Relationships) is legally required but not tested</p>\n  <p><strong>Legal Basis:</strong> 151.3 Art. 6</p>\n  <p><strong>Recommendation:</strong> Implement automated and manual tests for WCAG 1.3.1 (Effort: medium)</p>\n  \n\n  <h2>Remediation Priorities</h2>\n  <ol>\n    [object Promise] \n  </ol>\n\n  <h2>Next Steps</h2>\n  <ul>\n    <li>Address critical and high severity gaps immediately</li>\n    <li>Plan remediation for medium/low gaps in upcoming sprints</li>\n    <li>Schedule re-audit after remediation</li>\n    <li>Publish accessibility statement (BehiG Art. 14 Abs. 2, BehiV Art. 10, W013 2.3.1.5 — UNGEPRÜFT)</li>\n    <li>Implement feedback mechanism (W013 2.3.1.6 — UNGEPRÜFT)</li>\n  </ul>\n</body>\n</html>",
+    "technicalReport": "{\n  \"technicalReport\": true,\n  \"details\": \"Full technical report would be here\"\n}",
+    "accessibilityStatement": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Erklärung zur Barrierefreiheit - test</title>\n</head>\n<body>\n  <h1>Erklärung zur Barrierefreiheit</h1>\n  <p><strong>Organisation:</strong> test</p>\n  <p><strong>Geltungsbereich:</strong> https://example.com</p>\n  <p><strong>Konformitätsstatus:</strong> teilweise konform mit WCAG 2.2 AA (Profil wcag22-aa) / eCH-0059 V3 (Profil ech0059-v3)</p>\n  <p><strong>Erstellungsdatum:</strong> 10.12.2026</p>\n  <p><strong>Letzte Überprüfung:</strong> 10.12.2026</p>\n  <p><strong>Rechtsgrundlage:</strong> BehiG Art. 14 Abs. 2 (SR 151.3), BehiV Art. 10 (SR 151.31), EMBAG Art. 3 Abs. 4 (SR 172.019), W013 v1.0 — UNGEPRÜFT</p>\n\n  <h2>Nicht barrierefreie Inhalte</h2>\n  \n  <p>Folgende Inhalte sind nicht vollständig barrierefrei:</p>\n  <ul>\n    \n    <li>WCAG 1.1.1: Non-text Content - WCAG 1.1.1 (Non-text Content) is legally required but not tested</li>\n    \n    <li>WCAG 1.2.1: Audio-only and Video-only (Prerecorded) - WCAG 1.2.1 (Audio-only and Video-only (Prerecorded)) is legally required but not tested</li>\n    \n    <li>WCAG 1.2.2: Captions (Prerecorded) - WCAG 1.2.2 (Captions (Prerecorded)) is legally required but not tested</li>\n    \n    <li>WCAG 1.2.3: Audio Description or Media Alternative (Prerecorded) - WCAG 1.2.3 (Audio Description or Media Alternative (Prerecorded)) is legally required but not tested</li>\n    \n    <li>WCAG 1.3.1: Info and Relationships - WCAG 1.3.1 (Info and Relationships) is legally required but not tested</li>\n    \n    <li>WCAG 1.3.2: Meaningful Sequence - WCAG 1.3.2 (Meaningful Sequence) is legally required but not tested</li>\n    \n    <li>WCAG 1.3.3: Sensory Characteristics - WCAG 1.3.3 (Sensory Characteristics) is legally required but not tested</li>\n    \n    <li>WCAG 1.4.1: Use of Color - WCAG 1.4.1 (Use of Color) is legally required but not tested</li>\n    \n    <li>WCAG 1.4.2: Audio Control - WCAG 1.4.2 (Audio Control) is legally required but not tested</li>\n    \n    <li>WCAG 2.1.1: Keyboard - WCAG 2.1.1 (Keyboard) is legally required but not tested</li>\n    \n    <li>WCAG 2.1.2: No Keyboard Trap - WCAG 2.1.2 (No Keyboard Trap) is legally required but not tested</li>\n    \n    <li>WCAG 2.1.4: Character Key Shortcuts - WCAG 2.1.4 (Character Key Shortcuts) is legally required but not tested</li>\n    \n    <li>WCAG 2.2.1: Timing Adjustable - WCAG 2.2.1 (Timing Adjustable) is legally required but not tested</li>\n    \n    <li>WCAG 2.2.2: Pause, Stop, Hide - WCAG 2.2.2 (Pause, Stop, Hide) is legally required but not tested</li>\n    \n    <li>WCAG 2.3.1: Three Flashes or Below Threshold - WCAG 2.3.1 (Three Flashes or Below Threshold) is legally required but not tested</li>\n    \n    <li>WCAG 2.4.1: Bypass Blocks - WCAG 2.4.1 (Bypass Blocks) is legally required but not tested</li>\n    \n    <li>WCAG 2.4.2: Page Titled - WCAG 2.4.2 (Page Titled) is legally required but not tested</li>\n    \n    <li>WCAG 2.4.3: Focus Order - WCAG 2.4.3 (Focus Order) is legally required but not tested</li>\n    \n    <li>WCAG 2.4.4: Link Purpose (In Context) - WCAG 2.4.4 (Link Purpose (In Context)) is legally required but not tested</li>\n    \n    <li>WCAG 2.5.1: Pointer Gestures - WCAG 2.5.1 (Pointer Gestures) is legally required but not tested</li>\n    \n    <li>WCAG 2.5.2: Pointer Cancellation - WCAG 2.5.2 (Pointer Cancellation) is legally required but not tested</li>\n    \n    <li>WCAG 2.5.3: Label in Name - WCAG 2.5.3 (Label in Name) is legally required but not tested</li>\n    \n    <li>WCAG 2.5.4: Motion Actuation - WCAG 2.5.4 (Motion Actuation) is legally required but not tested</li>\n    \n    <li>WCAG 3.1.1: Language of Page - WCAG 3.1.1 (Language of Page) is legally required but not tested</li>\n    \n    <li>WCAG 3.2.1: On Focus - WCAG 3.2.1 (On Focus) is legally required but not tested</li>\n    \n    <li>WCAG 3.2.2: On Input - WCAG 3.2.2 (On Input) is legally required but not tested</li>\n    \n    <li>WCAG 3.2.6: Consistent Help - WCAG 3.2.6 (Consistent Help) is legally required but not tested</li>\n    \n    <li>WCAG 3.3.1: Error Identification - WCAG 3.3.1 (Error Identification) is legally required but not tested</li>\n    \n    <li>WCAG 3.3.2: Labels or Instructions - WCAG 3.3.2 (Labels or Instructions) is legally required but not tested</li>\n    \n    <li>WCAG 3.3.7: Redundant Entry - WCAG 3.3.7 (Redundant Entry) is legally required but not tested</li>\n    \n    <li>WCAG 4.1.1: Parsing - WCAG 4.1.1 (Parsing) is legally required but not tested</li>\n    \n    <li>WCAG 4.1.2: Name, Role, Value - WCAG 4.1.2 (Name, Role, Value) is legally required but not tested</li>\n    \n    <li>WCAG 1.2.4: Captions (Live) - WCAG 1.2.4 (Captions (Live)) is legally required but not tested</li>\n    \n    <li>WCAG 1.2.5: Audio Description (Prerecorded) - WCAG 1.2.5 (Audio Description (Prerecorded)) is legally required but not tested</li>\n    \n    <li>WCAG 1.3.4: Orientation - WCAG 1.3.4 (Orientation) is legally required but not tested</li>\n    \n    <li>WCAG 1.3.5: Identify Input Purpose - WCAG 1.3.5 (Identify Input Purpose) is legally required but not tested</li>\n    \n    <li>WCAG 1.4.5: Images of Text - WCAG 1.4.5 (Images of Text) is legally required but not tested</li>\n    \n    <li>WCAG 1.4.10: Reflow - WCAG 1.4.10 (Reflow) is legally required but not tested</li>\n    \n    <li>WCAG 1.4.11: Non-text Contrast - WCAG 1.4.11 (Non-text Contrast) is legally required but not tested</li>\n    \n    <li>WCAG 1.4.12: Text Spacing - WCAG 1.4.12 (Text Spacing) is legally required but not tested</li>\n    \n    <li>WCAG 1.4.13: Content on Hover or Focus - WCAG 1.4.13 (Content on Hover or Focus) is legally required but not tested</li>\n    \n    <li>WCAG 2.3.2: Three Flashes - WCAG 2.3.2 (Three Flashes) is legally required but not tested</li>\n    \n    <li>WCAG 2.3.3: Animation from Interactions - WCAG 2.3.3 (Animation from Interactions) is legally required but not tested</li>\n    \n    <li>WCAG 2.4.5: Multiple Ways - WCAG 2.4.5 (Multiple Ways) is legally required but not tested</li>\n    \n    <li>WCAG 2.4.6: Headings and Labels - WCAG 2.4.6 (Headings and Labels) is legally required but not tested</li>\n    \n    <li>WCAG 2.4.7: Focus Visible - WCAG 2.4.7 (Focus Visible) is legally required but not tested</li>\n    \n    <li>WCAG 2.5.5: Target Size - WCAG 2.5.5 (Target Size) is legally required but not tested</li>\n    \n    <li>WCAG 2.5.6: Concurrent Input Mechanisms - WCAG 2.5.6 (Concurrent Input Mechanisms) is legally required but not tested</li>\n    \n    <li>WCAG 2.5.7: Dragging Movements - WCAG 2.5.7 (Dragging Movements) is legally required but not tested</li>\n    \n    <li>WCAG 2.5.8: Target Size (Minimum) - WCAG 2.5.8 (Target Size (Minimum)) is legally required but not tested</li>\n    \n    <li>WCAG 3.2.3: Consistent Navigation - WCAG 3.2.3 (Consistent Navigation) is legally required but not tested</li>\n    \n    <li>WCAG 3.2.4: Consistent Identification - WCAG 3.2.4 (Consistent Identification) is legally required but not tested</li>\n    \n    <li>WCAG 3.2.5: Change on Request - WCAG 3.2.5 (Change on Request) is legally required but not tested</li>\n    \n    <li>WCAG 3.3.3: Error Suggestion - WCAG 3.3.3 (Error Suggestion) is legally required but not tested</li>\n    \n    <li>WCAG 3.3.4: Error Prevention (Legal, Financial, Data) - WCAG 3.3.4 (Error Prevention (Legal, Financial, Data)) is legally required but not tested</li>\n    \n    <li>WCAG 3.3.5: Help - WCAG 3.3.5 (Help) is legally required but not tested</li>\n    \n    <li>WCAG 3.3.6: Error Prevention (All) - WCAG 3.3.6 (Error Prevention (All)) is legally required but not tested</li>\n    \n    <li>WCAG 3.3.8: Accessible Authentication (Minimum) - WCAG 3.3.8 (Accessible Authentication (Minimum)) is legally required but not tested</li>\n    \n    <li>WCAG 4.1.3: Status Messages - WCAG 4.1.3 (Status Messages) is legally required but not tested</li>\n    \n  </ul>\n  \n\n  <h2>Offene Punkte</h2>\n  <p><strong>Hinweis:</strong> Prüfung durch bezahlte Expert*innen mit Behinderung (Manual AT Tests) liegt nicht vor. Dies ist für Frontend-Features verpflichtend.</p>\n\n  <h2>Feedback-Mechanismus</h2>\n  <p>Barrieren melden: [E-Mail/Link gemäß W013 2.3.1.6 — UNGEPRÜFT]</p>\n\n  <h2>Überprüfung</h2>\n  <p>Nächste planmäßige Überprüfung: 10.12.2027</p>\n</body>\n</html>",
+    "remediationRoadmap": "{\n  \"items\": [\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.1.1\"\n      ],\n      \"legalBasis\": [\n        \"151.3 Art. 6\"\n      ],\n      \"effort\": \"high\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.1.1\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.2.1\"\n      ],\n      \"legalBasis\": [\n        \"151.3 Art. 6\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.2.1\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.2.2\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.2.2\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.2.3\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.2.3\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.3.1\"\n      ],\n      \"legalBasis\": [\n        \"151.3 Art. 6\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.3.1\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.3.2\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.3.2\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.3.3\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.3.3\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.4.1\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.4.1\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.4.2\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.4.2\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.1.1\"\n      ],\n      \"legalBasis\": [\n        \"151.3 Art. 6\"\n      ],\n      \"effort\": \"high\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.1.1\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.1.2\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.1.2\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.1.4\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.1.4\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.2.1\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.2.1\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.2.2\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.2.2\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.3.1\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.3.1\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.4.1\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.4.1\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.4.2\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.4.2\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.4.3\"\n      ],\n      \"legalBasis\": [\n        \"151.3 Art. 6\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.4.3\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.4.4\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.4.4\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.5.1\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.5.1\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.5.2\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.5.2\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.5.3\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.5.3\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.5.4\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.5.4\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.1.1\"\n      ],\n      \"legalBasis\": [\n        \"151.3 Art. 6\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.1.1\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.2.1\"\n      ],\n      \"legalBasis\": [\n        \"151.3 Art. 6\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.2.1\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.2.2\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.2.2\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.2.6\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.2.6\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.3.1\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.3.1\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.3.2\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.3.2\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.3.7\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.3.7\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"4.1.1\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 4.1.1\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"4.1.2\"\n      ],\n      \"legalBasis\": [\n        \"151.3 Art. 6\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 4.1.2\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.2.4\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.2.4\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.2.5\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.2.5\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.3.4\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.3.4\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.3.5\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.3.5\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.4.5\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.4.5\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.4.10\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.4.10\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.4.11\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.4.11\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.4.12\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.4.12\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"1.4.13\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 1.4.13\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.3.2\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.3.2\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.3.3\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.3.3\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.4.5\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.4.5\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.4.6\"\n      ],\n      \"legalBasis\": [\n        \"151.3 Art. 6\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.4.6\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.4.7\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.4.7\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.5.5\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.5.5\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.5.6\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.5.6\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.5.7\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.5.7\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"2.5.8\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 2.5.8\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.2.3\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.2.3\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.2.4\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.2.4\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.2.5\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.2.5\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.3.3\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.3.3\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.3.4\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.3.4\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.3.5\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.3.5\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.3.6\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.3.6\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"3.3.8\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 3.3.8\",\n      \"targetDate\": \"2026-12-24\"\n    },\n    {\n      \"priority\": \"critical\",\n      \"criteria\": [\n        \"4.1.3\"\n      ],\n      \"legalBasis\": [\n        \"eCH-0059 Art. V3\"\n      ],\n      \"effort\": \"medium\",\n      \"description\": \"Implement automated and manual tests for WCAG 4.1.3\",\n      \"targetDate\": \"2026-12-24\"\n    }\n  ],\n  \"summary\": {\n    \"critical\": 59,\n    \"high\": 0,\n    \"medium\": 0,\n    \"low\": 0\n  }\n}"
+  },
+  "completedAt": "2026-12-10T19:28:24.074Z"
+}
