@@ -379,6 +379,274 @@ EOF
     }
 
     // ==========================================
+    // Independence Tests - Skill Isolation Validation
+    // ==========================================
+    stage('Independence Tests') {
+        when {
+            anyOf {
+                triggeredBy 'TimerTrigger'
+                triggeredBy 'Manual'
+                branch 'main'
+                branch 'master'
+            }
+        }
+        parallel {
+            // Skill Tests
+            stage('Independence: writing-a11y-tests') {
+                agent { label 'ubuntu && nodejs' }
+                options { timeout(time: 30, unit: 'MINUTES') }
+                steps {
+                    checkout scm
+                    sh '''
+                        npm ci
+                        npx vitest run skills/writing-a11y-tests/test/**/*.test.ts --reporter=json --outputFile=test-results/independence-writing-a11y-tests.json
+                        IMPORTS=$(grep -r "from '@bit-a11y/" skills/writing-a11y-tests/src --include="*.ts" | grep -v "shared" || true)
+                        if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+                        echo "Ok: writing-a11y-tests"
+                    '''
+                }
+                post {
+                    always {
+                        archiveArtifacts artifacts: 'packages/a11y-quality/test-results/independence-writing-a11y-tests.json', fingerprint: true
+                    }
+                }
+            }
+            stage('Independence: checking-screen-reader-support') {
+                agent { label 'ubuntu && nodejs' }
+                options { timeout(time: 30, unit: 'MINUTES') }
+                steps {
+                    checkout scm
+                    sh '''
+                        npm ci
+                        npx vitest run skills/checking-screen-reader-support/test/**/*.test.ts --reporter=json --outputFile=test-results/independence-checking-screen-reader-support.json
+                        IMPORTS=$(grep -r "from '@bit-a11y/" skills/checking-screen-reader-support/src --include="*.ts" | grep -v "shared" || true)
+                        if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+                        echo "Ok: checking-screen-reader-support"
+                    '''
+                }
+                post {
+                    always {
+                        archiveArtifacts artifacts: 'packages/a11y-quality/test-results/independence-checking-screen-reader-support.json', fingerprint: true
+                    }
+                }
+            }
+            stage('Independence: writing-manual-sr-scripts') {
+                agent { label 'ubuntu && nodejs' }
+                options { timeout(time: 30, unit: 'MINUTES') }
+                steps {
+                    checkout scm
+                    sh '''
+                        npm ci
+                        npx vitest run skills/writing-manual-sr-scripts/test/**/*.test.ts --reporter=json --outputFile=test-results/independence-writing-manual-sr-scripts.json
+                        IMPORTS=$(grep -r "from '@bit-a11y/" skills/writing-manual-sr-scripts/src --include="*.ts" | grep -v "shared" || true)
+                        if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+                        echo "Ok: writing-manual-sr-scripts"
+                    '''
+                }
+                post {
+                    always {
+                        archiveArtifacts artifacts: 'packages/a11y-quality/test-results/independence-writing-manual-sr-scripts.json', fingerprint: true
+                    }
+                }
+            }
+            stage('Independence: recording-a11y-results') {
+                agent { label 'ubuntu && nodejs' }
+                options { timeout(time: 30, unit: 'MINUTES') }
+                steps {
+                    checkout scm
+                    sh '''
+                        npm ci
+                        npx vitest run skills/recording-a11y-results/test/**/*.test.ts --reporter=json --outputFile=test-results/independence-recording-a11y-results.json
+                        IMPORTS=$(grep -r "from '@bit-a11y/" skills/recording-a11y-results/src --include="*.ts" | grep -v "shared" || true)
+                        if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+                        echo "Ok: recording-a11y-results"
+                    '''
+                }
+                post {
+                    always {
+                        archiveArtifacts artifacts: 'packages/a11y-quality/test-results/independence-recording-a11y-results.json', fingerprint: true
+                    }
+                }
+            }
+            stage('Independence: explaining-a11y-results') {
+                agent { label 'ubuntu && nodejs' }
+                options { timeout(time: 30, unit: 'MINUTES') }
+                steps {
+                    checkout scm
+                    sh '''
+                        npm ci
+                        npx vitest run skills/explaining-a11y-results/test/**/*.test.ts --reporter=json --outputFile=test-results/independence-explaining-a11y-results.json
+                        IMPORTS=$(grep -r "from '@bit-a11y/" skills/explaining-a11y-results/src --include="*.ts" | grep -v "shared" || true)
+                        if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+                        echo "Ok: explaining-a11y-results"
+                    '''
+                }
+                post {
+                    always {
+                        archiveArtifacts artifacts: 'packages/a11y-quality/test-results/independence-explaining-a11y-results.json', fingerprint: true
+                    }
+                }
+            }
+            stage('Independence: validating-a11y-output') {
+                agent { label 'ubuntu && nodejs' }
+                options { timeout(time: 30, unit: 'MINUTES') }
+                steps {
+                    checkout scm
+                    sh '''
+                        npm ci
+                        npx vitest run skills/validating-a11y-output/test/**/*.test.ts --reporter=json --outputFile=test-results/independence-validating-a11y-output.json
+                        IMPORTS=$(grep -r "from '@bit-a11y/" skills/validating-a11y-output/src --include="*.ts" | grep -v "shared" || true)
+                        if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+                        echo "Ok: validating-a11y-output"
+                    '''
+                }
+                post {
+                    always {
+                        archiveArtifacts artifacts: 'packages/a11y-quality/test-results/independence-validating-a11y-output.json', fingerprint: true
+                    }
+                }
+            }
+            stage('Independence: advising-a11y-obligations') {
+                agent { label 'ubuntu && nodejs' }
+                options { timeout(time: 30, unit: 'MINUTES') }
+                steps {
+                    checkout scm
+                    sh '''
+                        npm ci
+                        npx vitest run skills/advising-a11y-obligations/test/**/*.test.ts --reporter=json --outputFile=test-results/independence-advising-a11y-obligations.json
+                        IMPORTS=$(grep -r "from '@bit-a11y/" skills/advising-a11y-obligations/src --include="*.ts" | grep -v "shared" || true)
+                        if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+                        echo "Ok: advising-a11y-obligations"
+                    '''
+                }
+                post {
+                    always {
+                        archiveArtifacts artifacts: 'packages/a11y-quality/test-results/independence-advising-a11y-obligations.json', fingerprint: true
+                    }
+                }
+            }
+            stage('Independence: auditing-accessibility') {
+                agent { label 'ubuntu && nodejs' }
+                options { timeout(time: 30, unit: 'MINUTES') }
+                steps {
+                    checkout scm
+                    sh '''
+                        npm ci
+                        npx vitest run skills/auditing-accessibility/test/**/*.test.ts --reporter=json --outputFile=test-results/independence-auditing-accessibility.json
+                        IMPORTS=$(grep -r "from '@bit-a11y/" skills/auditing-accessibility/src --include="*.ts" | grep -v "shared" || true)
+                        if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+                        echo "Ok: auditing-accessibility"
+                    '''
+                }
+                post {
+                    always {
+                        archiveArtifacts artifacts: 'packages/a11y-quality/test-results/independence-auditing-accessibility.json', fingerprint: true
+                    }
+                }
+            }
+            stage('Independence: fetching-wcag-source') {
+                agent { label 'ubuntu && nodejs' }
+                options { timeout(time: 30, unit: 'MINUTES') }
+                steps {
+                    checkout scm
+                    sh '''
+                        npm ci
+                        npx vitest run skills/fetching-wcag-source/test/**/*.test.ts --reporter=json --outputFile=test-results/independence-fetching-wcag-source.json
+                        IMPORTS=$(grep -r "from '@bit-a11y/" skills/fetching-wcag-source/src --include="*.ts" | grep -v "shared" || true)
+                        if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+                        echo "Ok: fetching-wcag-source"
+                    '''
+                }
+                post {
+                    always {
+                        archiveArtifacts artifacts: 'packages/a11y-quality/test-results/independence-fetching-wcag-source.json', fingerprint: true
+                    }
+                }
+            }
+            stage('Independence: accessible-cli-output') {
+                agent { label 'ubuntu && nodejs' }
+                options { timeout(time: 30, unit: 'MINUTES') }
+                steps {
+                    checkout scm
+                    sh '''
+                        npm ci
+                        npx vitest run skills/accessible-cli-output/test/**/*.test.ts --reporter=json --outputFile=test-results/independence-accessible-cli-output.json
+                        IMPORTS=$(grep -r "from '@bit-a11y/" skills/accessible-cli-output/src --include="*.ts" | grep -v "shared" || true)
+                        if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+                        echo "Ok: accessible-cli-output"
+                    '''
+                }
+                post {
+                    always {
+                        archiveArtifacts artifacts: 'packages/a11y-quality/test-results/independence-accessible-cli-output.json', fingerprint: true
+                    }
+                }
+            }
+            stage('Independence: accessible-story-writer') {
+                agent { label 'ubuntu && nodejs' }
+                options { timeout(time: 30, unit: 'MINUTES') }
+                steps {
+                    checkout scm
+                    sh '''
+                        npm ci
+                        npx vitest run skills/accessible-story-writer/test/**/*.test.ts --reporter=json --outputFile=test-results/independence-accessible-story-writer.json
+                        IMPORTS=$(grep -r "from '@bit-a11y/" skills/accessible-story-writer/src --include="*.ts" | grep -v "shared" || true)
+                        if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+                        echo "Ok: accessible-story-writer"
+                    '''
+                }
+                post {
+                    always {
+                        archiveArtifacts artifacts: 'packages/a11y-quality/test-results/independence-accessible-story-writer.json', fingerprint: true
+                    }
+                }
+            }
+            // CLI Scripts
+            stage('Independence: CLI Scripts') {
+                agent { label 'ubuntu && nodejs' }
+                options { timeout(time: 30, unit: 'MINUTES') }
+                steps {
+                    checkout scm
+                    sh '''
+                        npm ci
+                        for script in run-checks.ts record-earl.ts fact-check.ts coverage-matrix.ts diff-runs.ts suppression-register.ts eval-act.ts eval-seeded.ts eval-skills.ts eval-oblique-app.ts check-lang-mismatch.ts; do
+                          echo "Testing CLI: $script"
+                          npx tsx scripts/cli/$script --help > /dev/null 2>&1 || { echo "Error: $script --help failed"; exit 1; }
+                          npx tsx scripts/cli/$script --help 2>&1 | npx accessible-cli-output validate --file /dev/stdin || { echo "Error: $script accessibility validation failed"; exit 1; }
+                          echo "Ok: $script"
+                        done
+                    '''
+                }
+            }
+            // Evaluation Fixtures
+            stage('Independence: Evaluation Fixtures') {
+                agent { label 'ubuntu && nodejs' }
+                options { timeout(time: 60, unit: 'MINUTES') }
+                steps {
+                    checkout scm
+                    sh '''
+                        npm ci
+                        echo "Running ACT evaluation..."
+                        npx tsx scripts/eval/eval-act.ts --json > eval-act-results.json 2>&1
+                        cat eval-act-results.json
+                        echo "Running Seeded evaluation..."
+                        npx tsx scripts/eval/eval-seeded.ts --json > eval-seeded-results.json 2>&1
+                        cat eval-seeded-results.json
+                        echo "Running Skills evaluation..."
+                        npx tsx scripts/eval/eval-skills.ts --json > eval-skills-results.json 2>&1
+                        cat eval-skills-results.json
+                    '''
+                }
+                post {
+                    always {
+                        archiveArtifacts artifacts: 'packages/a11y-quality/eval-act-results.json, packages/a11y-quality/eval-seeded-results.json, packages/a11y-quality/eval-skills-results.json', fingerprint: true
+                    }
+                }
+            }
+        }
+    }
+
+    // ==========================================
     // Post Actions
     // ==========================================
     post {

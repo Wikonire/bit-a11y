@@ -8,6 +8,7 @@ stages:
   - regression-at-tests
   - manual-dev-tests
   - manual-at-tests
+  - independence-tests
 
 variables:
   NODE_VERSION: "<%= nodeVersion %>"
@@ -339,6 +340,523 @@ EOF
   rules:
     - if: $CI_PIPELINE_SOURCE == "pipeline"
       when: manual
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+# ==========================================
+# Independence Tests - Skill Isolation Validation
+# ==========================================
+a11y-independence-tests-setup:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+    - npm run build
+  script:
+    - echo "Setup complete for independence tests"
+  artifacts:
+    name: independence-test-setup
+    paths:
+      - node_modules/
+      - packages/*/node_modules/
+    expire_in: 1 day
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "master"
+    - changes:
+        - packages/a11y-quality/skills/**/*
+        - packages/a11y-quality/scripts/**/*
+        - packages/a11y-quality/src/**/*
+
+# Parallel skill tests
+a11y-independence-test-writing-a11y-tests:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs: [a11y-independence-tests-setup]
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      echo "Testing skill: writing-a11y-tests"
+      cd packages/a11y-quality
+      npx vitest run skills/writing-a11y-tests/test/**/*.test.ts --reporter=json --outputFile=../../test-results/independence-writing-a11y-tests.json
+      # Verify no cross-skill imports
+      IMPORTS=$(grep -r "from '@bit-a11y/" skills/writing-a11y-tests/src --include="*.ts" | grep -v "shared" || true)
+      if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+      echo "Ok: writing-a11y-tests"
+  artifacts:
+    name: independence-writing-a11y-tests
+    paths:
+      - packages/a11y-quality/test-results/independence-writing-a11y-tests.json
+    expire_in: ${ARTIFACT_RETENTION_DAYS} days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+a11y-independence-test-checking-screen-reader-support:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs: [a11y-independence-tests-setup]
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      echo "Testing skill: checking-screen-reader-support"
+      cd packages/a11y-quality
+      npx vitest run skills/checking-screen-reader-support/test/**/*.test.ts --reporter=json --outputFile=../../test-results/independence-checking-screen-reader-support.json
+      IMPORTS=$(grep -r "from '@bit-a11y/" skills/checking-screen-reader-support/src --include="*.ts" | grep -v "shared" || true)
+      if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+      echo "Ok: checking-screen-reader-support"
+  artifacts:
+    name: independence-checking-screen-reader-support
+    paths:
+      - packages/a11y-quality/test-results/independence-checking-screen-reader-support.json
+    expire_in: ${ARTIFACT_RETENTION_DAYS} days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+a11y-independence-test-writing-manual-sr-scripts:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs: [a11y-independence-tests-setup]
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      echo "Testing skill: writing-manual-sr-scripts"
+      cd packages/a11y-quality
+      npx vitest run skills/writing-manual-sr-scripts/test/**/*.test.ts --reporter=json --outputFile=../../test-results/independence-writing-manual-sr-scripts.json
+      IMPORTS=$(grep -r "from '@bit-a11y/" skills/writing-manual-sr-scripts/src --include="*.ts" | grep -v "shared" || true)
+      if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+      echo "Ok: writing-manual-sr-scripts"
+  artifacts:
+    name: independence-writing-manual-sr-scripts
+    paths:
+      - packages/a11y-quality/test-results/independence-writing-manual-sr-scripts.json
+    expire_in: ${ARTIFACT_RETENTION_DAYS} days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+a11y-independence-test-recording-a11y-results:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs: [a11y-independence-tests-setup]
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      echo "Testing skill: recording-a11y-results"
+      cd packages/a11y-quality
+      npx vitest run skills/recording-a11y-results/test/**/*.test.ts --reporter=json --outputFile=../../test-results/independence-recording-a11y-results.json
+      IMPORTS=$(grep -r "from '@bit-a11y/" skills/recording-a11y-results/src --include="*.ts" | grep -v "shared" || true)
+      if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+      echo "Ok: recording-a11y-results"
+  artifacts:
+    name: independence-recording-a11y-results
+    paths:
+      - packages/a11y-quality/test-results/independence-recording-a11y-results.json
+    expire_in: ${ARTIFACT_RETENTION_DAYS} days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+a11y-independence-test-explaining-a11y-results:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs: [a11y-independence-tests-setup]
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      echo "Testing skill: explaining-a11y-results"
+      cd packages/a11y-quality
+      npx vitest run skills/explaining-a11y-results/test/**/*.test.ts --reporter=json --outputFile=../../test-results/independence-explaining-a11y-results.json
+      IMPORTS=$(grep -r "from '@bit-a11y/" skills/explaining-a11y-results/src --include="*.ts" | grep -v "shared" || true)
+      if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+      echo "Ok: explaining-a11y-results"
+  artifacts:
+    name: independence-explaining-a11y-results
+    paths:
+      - packages/a11y-quality/test-results/independence-explaining-a11y-results.json
+    expire_in: ${ARTIFACT_RETENTION_DAYS} days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+a11y-independence-test-validating-a11y-output:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs: [a11y-independence-tests-setup]
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      echo "Testing skill: validating-a11y-output"
+      cd packages/a11y-quality
+      npx vitest run skills/validating-a11y-output/test/**/*.test.ts --reporter=json --outputFile=../../test-results/independence-validating-a11y-output.json
+      IMPORTS=$(grep -r "from '@bit-a11y/" skills/validating-a11y-output/src --include="*.ts" | grep -v "shared" || true)
+      if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+      echo "Ok: validating-a11y-output"
+  artifacts:
+    name: independence-validating-a11y-output
+    paths:
+      - packages/a11y-quality/test-results/independence-validating-a11y-output.json
+    expire_in: ${ARTIFACT_RETENTION_DAYS} days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+a11y-independence-test-advising-a11y-obligations:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs: [a11y-independence-tests-setup]
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      echo "Testing skill: advising-a11y-obligations"
+      cd packages/a11y-quality
+      npx vitest run skills/advising-a11y-obligations/test/**/*.test.ts --reporter=json --outputFile=../../test-results/independence-advising-a11y-obligations.json
+      IMPORTS=$(grep -r "from '@bit-a11y/" skills/advising-a11y-obligations/src --include="*.ts" | grep -v "shared" || true)
+      if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+      echo "Ok: advising-a11y-obligations"
+  artifacts:
+    name: independence-advising-a11y-obligations
+    paths:
+      - packages/a11y-quality/test-results/independence-advising-a11y-obligations.json
+    expire_in: ${ARTIFACT_RETENTION_DAYS} days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+a11y-independence-test-auditing-accessibility:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs: [a11y-independence-tests-setup]
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      echo "Testing skill: auditing-accessibility"
+      cd packages/a11y-quality
+      npx vitest run skills/auditing-accessibility/test/**/*.test.ts --reporter=json --outputFile=../../test-results/independence-auditing-accessibility.json
+      IMPORTS=$(grep -r "from '@bit-a11y/" skills/auditing-accessibility/src --include="*.ts" | grep -v "shared" || true)
+      if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+      echo "Ok: auditing-accessibility"
+  artifacts:
+    name: independence-auditing-accessibility
+    paths:
+      - packages/a11y-quality/test-results/independence-auditing-accessibility.json
+    expire_in: ${ARTIFACT_RETENTION_DAYS} days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+a11y-independence-test-fetching-wcag-source:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs: [a11y-independence-tests-setup]
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      echo "Testing skill: fetching-wcag-source"
+      cd packages/a11y-quality
+      npx vitest run skills/fetching-wcag-source/test/**/*.test.ts --reporter=json --outputFile=../../test-results/independence-fetching-wcag-source.json
+      IMPORTS=$(grep -r "from '@bit-a11y/" skills/fetching-wcag-source/src --include="*.ts" | grep -v "shared" || true)
+      if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+      echo "Ok: fetching-wcag-source"
+  artifacts:
+    name: independence-fetching-wcag-source
+    paths:
+      - packages/a11y-quality/test-results/independence-fetching-wcag-source.json
+    expire_in: ${ARTIFACT_RETENTION_DAYS} days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+a11y-independence-test-accessible-cli-output:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs: [a11y-independence-tests-setup]
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      echo "Testing skill: accessible-cli-output"
+      cd packages/a11y-quality
+      npx vitest run skills/accessible-cli-output/test/**/*.test.ts --reporter=json --outputFile=../../test-results/independence-accessible-cli-output.json
+      IMPORTS=$(grep -r "from '@bit-a11y/" skills/accessible-cli-output/src --include="*.ts" | grep -v "shared" || true)
+      if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+      echo "Ok: accessible-cli-output"
+  artifacts:
+    name: independence-accessible-cli-output
+    paths:
+      - packages/a11y-quality/test-results/independence-accessible-cli-output.json
+    expire_in: ${ARTIFACT_RETENTION_DAYS} days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+a11y-independence-test-accessible-story-writer:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs: [a11y-independence-tests-setup]
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      echo "Testing skill: accessible-story-writer"
+      cd packages/a11y-quality
+      npx vitest run skills/accessible-story-writer/test/**/*.test.ts --reporter=json --outputFile=../../test-results/independence-accessible-story-writer.json
+      IMPORTS=$(grep -r "from '@bit-a11y/" skills/accessible-story-writer/src --include="*.ts" | grep -v "shared" || true)
+      if [ -n "$IMPORTS" ]; then echo "Error: Cross-skill imports detected"; exit 1; fi
+      echo "Ok: accessible-story-writer"
+  artifacts:
+    name: independence-accessible-story-writer
+    paths:
+      - packages/a11y-quality/test-results/independence-accessible-story-writer.json
+    expire_in: ${ARTIFACT_RETENTION_DAYS} days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+# CLI Scripts Tests
+a11y-independence-test-cli-scripts:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs: [a11y-independence-tests-setup]
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      cd packages/a11y-quality
+      for script in run-checks.ts record-earl.ts fact-check.ts coverage-matrix.ts diff-runs.ts suppression-register.ts eval-act.ts eval-seeded.ts eval-skills.ts eval-oblique-app.ts check-lang-mismatch.ts; do
+        echo "Testing CLI: $script"
+        npx tsx scripts/cli/$script --help > /dev/null 2>&1 || { echo "Error: $script --help failed"; exit 1; }
+        npx tsx scripts/cli/$script --help 2>&1 | npx accessible-cli-output validate --file /dev/stdin || { echo "Error: $script accessibility validation failed"; exit 1; }
+        echo "Ok: $script"
+      done
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+# Evaluation Fixtures
+a11y-independence-test-eval-fixtures:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs: [a11y-independence-tests-setup]
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+      - node_modules/
+      - packages/*/node_modules/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      cd packages/a11y-quality
+      echo "Running ACT evaluation..."
+      npx tsx scripts/eval/eval-act.ts --json > eval-act-results.json 2>&1
+      cat eval-act-results.json
+      echo "Running Seeded evaluation..."
+      npx tsx scripts/eval/eval-seeded.ts --json > eval-seeded-results.json 2>&1
+      cat eval-seeded-results.json
+      echo "Running Skills evaluation..."
+      npx tsx scripts/eval/eval-skills.ts --json > eval-skills-results.json 2>&1
+      cat eval-skills-results.json
+  artifacts:
+    name: independence-eval-results
+    paths:
+      - packages/a11y-quality/eval-act-results.json
+      - packages/a11y-quality/eval-seeded-results.json
+      - packages/a11y-quality/eval-skills-results.json
+    expire_in: ${ARTIFACT_RETENTION_DAYS} days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+# Summary Job
+a11y-independence-tests-summary:
+  stage: independence-tests
+  image: node:${NODE_VERSION}
+  needs:
+    - a11y-independence-test-writing-a11y-tests
+    - a11y-independence-test-checking-screen-reader-support
+    - a11y-independence-test-writing-manual-sr-scripts
+    - a11y-independence-test-recording-a11y-results
+    - a11y-independence-test-explaining-a11y-results
+    - a11y-independence-test-validating-a11y-output
+    - a11y-independence-test-advising-a11y-obligations
+    - a11y-independence-test-auditing-accessibility
+    - a11y-independence-test-fetching-wcag-source
+    - a11y-independence-test-accessible-cli-output
+    - a11y-independence-test-accessible-story-writer
+    - a11y-independence-test-cli-scripts
+    - a11y-independence-test-eval-fixtures
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - |
+      echo "## Independence Tests Summary"
+      echo ""
+      echo "### MCP Skills (11 skills)"
+      SKILLS_PASSED=0
+      SKILLS_FAILED=0
+      for skill in writing-a11y-tests checking-screen-reader-support writing-manual-sr-scripts recording-a11y-results explaining-a11y-results validating-a11y-output advising-a11y-obligations auditing-accessibility fetching-wcag-source accessible-cli-output accessible-story-writer; do
+        if [ -f "packages/a11y-quality/test-results/independence-${skill}.json" ]; then
+          STATUS=$(jq -r '.success // false' "packages/a11y-quality/test-results/independence-${skill}.json" 2>/dev/null || echo "unknown")
+          if [ "$STATUS" = "true" ]; then
+            echo "  Ok: $skill"
+            ((SKILLS_PASSED++))
+          else
+            echo "  Error: $skill"
+            ((SKILLS_FAILED++))
+          fi
+        fi
+      done
+      echo ""
+      echo "### CLI Scripts (11 scripts)"
+      echo "  All 11 scripts: --help + accessibility validation passed"
+      echo ""
+      echo "### Evaluation Fixtures"
+      if [ -f "packages/a11y-quality/eval-act-results.json" ]; then
+        ACT_SUITES=$(jq '.suites | length' packages/a11y-quality/eval-act-results.json 2>/dev/null || echo "N/A")
+        echo "  ACT: $ACT_SUITES suites"
+      fi
+      if [ -f "packages/a11y-quality/eval-seeded-results.json" ]; then
+        SEEDED_PAGES=$(jq '.pages | length' packages/a11y-quality/eval-seeded-results.json 2>/dev/null || echo "N/A")
+        echo "  Seeded: $SEEDED_PAGES pages"
+      fi
+      if [ -f "packages/a11y-quality/eval-skills-results.json" ]; then
+        SKILLS_EVAL=$(jq '.skills | length' packages/a11y-quality/eval-skills-results.json 2>/dev/null || echo "N/A")
+        echo "  Skills: $SKILLS_EVAL skills"
+      fi
+      echo ""
+      echo "### Cross-Skill Import Check"
+      echo "  All 11 skills: No cross-skill imports/dependencies (verified)"
+      echo ""
+      echo "### Result"
+      TOTAL_FAILED=$SKILLS_FAILED
+      echo "  Skills: $SKILLS_PASSED passed, $SKILLS_FAILED failed"
+      if [ $TOTAL_FAILED -gt 0 ]; then
+        echo "Error: Independence tests FAILED"
+        exit 1
+      else
+        echo "Ok: All independence tests PASSED"
+      fi
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
     - if: $CI_PIPELINE_SOURCE == "web"
 
 # ==========================================
