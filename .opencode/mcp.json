@@ -1,70 +1,9 @@
 {
   "mcpServers": {
-    "advising-a11y-obligations": {
+    "a11y-quality": {
       "command": "node",
-      "args": ["packages/a11y-quality/skills/advising-a11y-obligations/dist/mcp-server.js"],
-      "description": "Checks accessibility legal obligations using Swiss Federal Law (Fedlex) — BehiG, EMBAG, DigiV, W013, cantonal laws"
-    },
-    "auditing-accessibility": {
-      "command": "node",
-      "args": ["packages/a11y-quality/skills/auditing-accessibility/dist/mcp-server.js"],
-      "description": "Orchestrates full accessibility audits using all a11y skills — 8 phases from scope to reporting"
-    },
-    "checking-screen-reader-support": {
-      "command": "node",
-      "args": ["packages/a11y-quality/skills/checking-screen-reader-support/dist/mcp-server.js"],
-      "description": "Real screenreader regression testing (NVDA, VoiceOver via Guidepup fixtures, Orca experimental)"
-    },
-    "explaining-a11y-results": {
-      "command": "node",
-      "args": ["packages/a11y-quality/skills/explaining-a11y-results/dist/mcp-server.js"],
-      "description": "Generates fact-checked explanations from EARL accessibility test results for developers, POs, executives, screenreader users"
-    },
-    "fetching-wcag-source": {
-      "command": "node",
-      "args": ["packages/a11y-quality/skills/fetching-wcag-source/dist/mcp-server.js"],
-      "description": "Fetches and verifies WCAG source documents from W3C GitHub — criteria, understanding docs, techniques"
-    },
-    "recording-a11y-results": {
-      "command": "node",
-      "args": ["packages/a11y-quality/skills/recording-a11y-results/dist/mcp-server.js"],
-      "description": "Records and aggregates accessibility test results into EARL 1.0 JSON-LD — merge, coverage, suppressions"
-    },
-    "validating-a11y-output": {
-      "command": "node",
-      "args": ["packages/a11y-quality/skills/validating-a11y-output/dist/mcp-server.js"],
-      "description": "Validates accessibility of code, documentation, and CLI output — 12 validation rules"
-    },
-    "writing-a11y-tests": {
-      "command": "node",
-      "args": ["packages/a11y-quality/skills/writing-a11y-tests/dist/mcp-server.js"],
-      "description": "Generates accessibility tests from component code, user journeys, or journey.json — Playwright + Guidepup + snapshots"
-    },
-    "a11y-guidepup": {
-      "command": "node",
-      "args": ["packages/a11y-quality/skills/guidepup/dist/mcp-server.js"],
-      "env": { "GUIDEPUP_MODE": "virtual" },
-      "description": "Guidepup screen reader automation (Playwright + Guidepup + virtual SR)"
-    },
-    "writing-manual-sr-scripts": {
-      "command": "node",
-      "args": ["packages/a11y-quality/skills/writing-manual-sr-scripts/dist/mcp-server.js"],
-      "description": "Generates human-executable manual screenreader test scripts for paid expert testers (Manual AT Tests)"
-    },
-    "accessible-cli-output": {
-      "command": "node",
-      "args": ["packages/a11y-quality/skills/accessible-cli-output/dist/mcp-server.js"],
-      "description": "Formats and validates screenreader-accessible CLI output — linear, flat text stream, no Unicode/emoji"
-    },
-    "accessible-story-writer": {
-      "command": "node",
-      "args": ["packages/a11y-quality/skills/accessible-story-writer/dist/mcp-server.js"],
-      "description": "Extends, reviews, fixes, and validates user stories for WCAG 2.2 AA with Four-Test-Type test coverage (shift-left)"
-    },
-    "act-lookup": {
-      "command": "node",
-      "args": ["packages/a11y-quality/skills/act-lookup/dist/mcp-server.js"],
-      "description": "Microsoft Accessibility Considerations Toolkit (ACT) lookup — EN 301 549 clauses, strategies, interaction contexts, checklists"
+      "args": ["packages/a11y-quality/skills/mcp-aggregator/dist/index.js"],
+      "description": "Single MCP server aggregating all 13 a11y-quality skills (31 tools) — namespaced as a11y:<skill>:<tool>"
     }
   }
 }

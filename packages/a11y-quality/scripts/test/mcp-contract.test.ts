@@ -137,33 +137,68 @@ function jsonSchemaToZod(schema: unknown): z.ZodTypeAny {
   }
 }
 
-describe('MCP Contract Tests — All Skills', () => {
+describe('MCP Contract Tests — All Skills (via Aggregator)', () => {
   let config: MCPConfig;
-  const testClients: Map<string, MCPTestClient> = new Map();
-  const toolSchemas: Map<string, ToolSchema[]> = new Map();
+  let aggregatorClient: MCPTestClient;
+  const toolSchemasBySkill: Map<string, ToolSchema[]> = new Map();
 
   beforeAll(async () => {
     config = await loadMCPConfig();
     
-    // Start all servers and collect tool schemas
-    for (const [name, server] of Object.entries(config.mcpServers)) {
-      const testClient = await startMCPServer(server);
-      testClients.set(name, testClient);
+    // Start only the aggregator server
+    const aggregatorConfig = config.mcpServers['a11y-quality'];
+    if (!aggregatorConfig) {
+      throw new Error('Aggregator not found in mcp.json');
+    }
+    
+    aggregatorClient = await startMCPServer(aggregatorConfig);
 
-      const toolsResult = await testClient.client.listTools();
-      const schemas: ToolSchema[] = toolsResult.tools.map(tool => ({
-        name: tool.name,
-        description: tool.description,
-        inputSchema: jsonSchemaToZod(tool.inputSchema),
-        outputSchema: tool.outputSchema ? jsonSchemaToZod(tool.outputSchema) : undefined,
-      }));
-      toolSchemas.set(name, schemas);
+    const toolsResult = await aggregatorClient.client.listTools();
+    
+    // Group tools by skill namespace (a11y:<skill>:<tool>)
+    const grouped: Record<string, ToolSchema[]> = {};
+    for (const tool of toolsResult.tools) {
+      const parts = tool.name.split(':');
+      if (parts.length === 3 && parts[0] === 'a11y') {
+        const skillNamespace = parts[1];
+        if (!grouped[skillNamespace]) {
+          grouped[skillNamespace] = [];
+        }
+        grouped[skillNamespace].push({
+          name: tool.name,
+          description: tool.description,
+          inputSchema: jsonSchemaToZod(tool.inputSchema),
+          outputSchema: tool.outputSchema ? jsonSchemaToZod(tool.outputSchema) : undefined,
+        });
+      }
+    }
+    
+    // Map namespace to display name
+    const namespaceToName: Record<string, string> = {
+      'validate': 'validating-a11y-output',
+      'cli': 'accessible-cli-output',
+      'story': 'accessible-story-writer',
+      'obligations': 'advising-a11y-obligations',
+      'audit': 'auditing-accessibility',
+      'sr-support': 'checking-screen-reader-support',
+      'explain': 'explaining-a11y-results',
+      'wcag': 'fetching-wcag-source',
+      'record': 'recording-a11y-results',
+      'testgen': 'writing-a11y-tests',
+      'sr-scripts': 'writing-manual-sr-scripts',
+      'guidepup': 'a11y-guidepup',
+      'act': 'act-lookup',
+    };
+    
+    for (const [namespace, schemas] of Object.entries(grouped)) {
+      const displayName = namespaceToName[namespace] || namespace;
+      toolSchemasBySkill.set(displayName, schemas);
     }
   }, 120000);
 
   afterAll(async () => {
-    for (const testClient of testClients.values()) {
-      await stopMCPServer(testClient);
+    if (aggregatorClient) {
+      await stopMCPServer(aggregatorClient);
     }
   });
 
@@ -186,13 +221,13 @@ describe('MCP Contract Tests — All Skills', () => {
   for (const skillName of expectedSkills) {
     describe(`${skillName}`, () => {
       it('should have at least one tool', () => {
-        const schemas = toolSchemas.get(skillName);
+        const schemas = toolSchemasBySkill.get(skillName);
         expect(schemas).toBeDefined();
         expect(schemas!.length).toBeGreaterThan(0);
       });
 
       it('each tool should have valid input schema', () => {
-        const schemas = toolSchemas.get(skillName)!;
+        const schemas = toolSchemasBySkill.get(skillName)!;
         for (const tool of schemas) {
           expect(tool.name).toBeTruthy();
           expect(tool.description).toBeTruthy();
@@ -203,8 +238,7 @@ describe('MCP Contract Tests — All Skills', () => {
       });
 
       it('each tool should accept valid input (schema validation)', async () => {
-        const schemas = toolSchemas.get(skillName)!;
-        const testClient = testClients.get(skillName)!;
+        const schemas = toolSchemasBySkill.get(skillName)!;
         
         for (const tool of schemas) {
           // Generate minimal valid input from schema
@@ -213,7 +247,7 @@ describe('MCP Contract Tests — All Skills', () => {
           // This should not throw schema validation errors
           // (may throw business logic errors, which is fine)
           try {
-            await testClient.client.callTool({
+            await aggregatorClient.client.callTool({
               name: tool.name,
               arguments: testInput,
             });
@@ -228,14 +262,13 @@ describe('MCP Contract Tests — All Skills', () => {
       }, 60000);
 
       it('each tool should return structured output', async () => {
-        const schemas = toolSchemas.get(skillName)!;
-        const testClient = testClients.get(skillName)!;
+        const schemas = toolSchemasBySkill.get(skillName)!;
         
         for (const tool of schemas) {
           const testInput = generateTestInput(tool.inputSchema);
           
           try {
-            const result = await testClient.client.callTool({
+            const result = await aggregatorClient.client.callTool({
               name: tool.name,
               arguments: testInput,
             });

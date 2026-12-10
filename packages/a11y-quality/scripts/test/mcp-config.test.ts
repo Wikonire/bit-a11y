@@ -69,81 +69,72 @@ async function stopMCPServer(testClient: MCPTestClient): Promise<void> {
 
 describe('MCP Config Validation', () => {
   let config: MCPConfig;
-  const testClients: Map<string, MCPTestClient> = new Map();
+  let aggregatorClient: MCPTestClient | null = null;
 
   beforeAll(async () => {
     config = await loadMCPConfig();
   });
 
   afterAll(async () => {
-    for (const testClient of testClients.values()) {
-      await stopMCPServer(testClient);
+    if (aggregatorClient) {
+      await stopMCPServer(aggregatorClient);
     }
   });
 
-  it('should have mcpServers object', () => {
+  it('should have mcpServers object with aggregator', () => {
     expect(config.mcpServers).toBeDefined();
     expect(typeof config.mcpServers).toBe('object');
+    expect(config.mcpServers['a11y-quality']).toBeDefined();
   });
 
-  it('should have all 13 expected skills', () => {
-    const expectedSkills = [
-      'advising-a11y-obligations',
-      'auditing-accessibility',
-      'checking-screen-reader-support',
-      'explaining-a11y-results',
-      'fetching-wcag-source',
-      'recording-a11y-results',
-      'validating-a11y-output',
-      'writing-a11y-tests',
-      'a11y-guidepup',
-      'writing-manual-sr-scripts',
-      'accessible-cli-output',
-      'accessible-story-writer',
-      'act-lookup',
+  it('aggregator should use local node path (not npx)', () => {
+    const server = config.mcpServers['a11y-quality'];
+    expect(server.command).toBe('node');
+    expect(server.args[0]).toMatch(/^packages\/a11y-quality\/skills\/mcp-aggregator\/dist\/index\.js$/);
+  });
+
+  it('aggregator binary should exist', async () => {
+    const server = config.mcpServers['a11y-quality'];
+    const binaryPath = join(PROJECT_ROOT, server.args[0]);
+    const fs = await import('fs/promises');
+    await expect(fs.access(binaryPath)).resolves.not.toThrow();
+  });
+
+  it('aggregator should implement MCP protocol (connect + list tools)', async () => {
+    const server = config.mcpServers['a11y-quality'];
+    aggregatorClient = await startMCPServer(server);
+
+    // connect() runs initialization automatically
+    const caps = aggregatorClient.client.getServerCapabilities();
+    expect(caps).toBeDefined();
+
+    // Test list tools
+    const toolsResult = await aggregatorClient.client.listTools();
+    expect(toolsResult.tools).toBeDefined();
+    expect(Array.isArray(toolsResult.tools)).toBe(true);
+    expect(toolsResult.tools.length).toBeGreaterThan(0);
+
+    // Should have tools from all 13 skills (31 tools total)
+    expect(toolsResult.tools.length).toBe(31);
+
+    // Verify each tool has required fields
+    for (const tool of toolsResult.tools) {
+      expect(tool.name).toBeTruthy();
+      expect(tool.description).toBeTruthy();
+      expect(tool.inputSchema).toBeDefined();
+      // Tools should be namespaced: a11y:<skill>:<tool>
+      expect(tool.name).toMatch(/^a11y:[a-z_-]+:[a-z_-]+$/);
+    }
+
+    // Verify all 13 skill namespaces are present
+    const namespaces = new Set(toolsResult.tools.map(t => t.name.split(':')[1]));
+    const expectedNamespaces = [
+      'validate', 'cli', 'story', 'obligations', 'audit',
+      'sr-support', 'explain', 'wcag', 'record', 'testgen',
+      'sr-scripts', 'guidepup', 'act'
     ];
-
-    for (const skill of expectedSkills) {
-      expect(config.mcpServers[skill]).toBeDefined();
+    for (const ns of expectedNamespaces) {
+      expect(namespaces.has(ns)).toBe(true);
     }
-  });
-
-  it('each server should use local node path (not npx)', () => {
-    for (const server of Object.values(config.mcpServers)) {
-      expect(server.command).toBe('node');
-      expect(server.args[0]).toMatch(/^packages\/a11y-quality\/skills\/.*\/dist\/mcp-server\.js$/);
-    }
-  });
-
-  it('each server binary should exist', async () => {
-    for (const server of Object.values(config.mcpServers)) {
-      const binaryPath = join(PROJECT_ROOT, server.args[0]);
-      const fs = await import('fs/promises');
-      await expect(fs.access(binaryPath)).resolves.not.toThrow();
-    }
-  });
-
-  it('each server should implement MCP protocol (connect + list tools)', async () => {
-    for (const [name, server] of Object.entries(config.mcpServers)) {
-      const testClient = await startMCPServer(server);
-      testClients.set(name, testClient);
-
-      // connect() runs initialization automatically
-      const caps = testClient.client.getServerCapabilities();
-      expect(caps).toBeDefined();
-
-      // Test list tools
-      const toolsResult = await testClient.client.listTools();
-      expect(toolsResult.tools).toBeDefined();
-      expect(Array.isArray(toolsResult.tools)).toBe(true);
-      expect(toolsResult.tools.length).toBeGreaterThan(0);
-
-      // Verify each tool has required fields
-      for (const tool of toolsResult.tools) {
-        expect(tool.name).toBeTruthy();
-        expect(tool.description).toBeTruthy();
-        expect(tool.inputSchema).toBeDefined();
-      }
-    }
-  }, 120000); // 2min timeout for all servers
+  }, 60000);
 });
