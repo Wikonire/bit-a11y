@@ -1,25 +1,29 @@
 {
   "$schema": "http://json-schema.org/schema",
   "schematics": {
-    "config": {
-      "description": "Generates .a11yrc.json configuration file for a11y-quality",
-      "factory": "./config/index.js",
-      "schema": "./config/schema.json"
+    "a11y-skills-config": {
+      "description": "Generates .a11yrc.json configuration file for ALL a11y-quality skills",
+      "factory": "./a11y-skills-config/index.js",
+      "schema": "./a11y-skills-config/schema.json",
+      "aliases": ["config"]
     },
-    "ci-config": {
+    "a11y-ci-config": {
       "description": "Generates CI/CD pipeline configuration for three-tier accessibility testing",
-      "factory": "./ci-config/index.js",
-      "schema": "./ci-config/schema.json"
+      "factory": "./a11y-ci-config/index.js",
+      "schema": "./a11y-ci-config/schema.json",
+      "aliases": ["ci-config"]
     },
-    "accessibility-statement": {
+    "a11y-accessibility-statement": {
       "description": "Generates ACCESSIBILITY.md for GitHub accessibility statements",
-      "factory": "./accessibility-statement/index.js",
-      "schema": "./accessibility-statement/schema.json"
+      "factory": "./a11y-accessibility-statement/index.js",
+      "schema": "./a11y-accessibility-statement/schema.json",
+      "aliases": ["accessibility-statement"]
     },
-    "guidepup-tests": {
+    "a11y-guidepup-tests": {
       "description": "Generates Guidepup test files for real screen readers (NVDA, VoiceOver, Orca) from journey.json",
-      "factory": "./guidepup-tests/index.js",
-      "schema": "./guidepup-tests/schema.json"
+      "factory": "./a11y-guidepup-tests/index.js",
+      "schema": "./a11y-guidepup-tests/schema.json",
+      "aliases": ["guidepup-tests"]
     }
   }
 }

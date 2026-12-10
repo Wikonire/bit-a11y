@@ -1,16 +1,16 @@
 /**
- * CI/CD Config Schematic
+ * A11y CI Config Schematic
  * Angular Schematic for generating three-tier CI/CD accessibility pipeline configuration
  */
 
-import type { Rule, SchematicContext, Tree} from '@angular-devkit/schematics';
+import type { Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
 import { apply, url, template, move, mergeWith, chain, MergeStrategy } from '@angular-devkit/schematics';
 import { strings } from '@angular-devkit/core';
 
 // MergeStrategy enum values: Default=0, Error=1, AllowOverwriteConflict=2, Overwrite=14
 // 'ignore' is not a valid strategy - we handle skip manually in the tree operations
 
-export interface CiConfigSchematicOptions {
+export interface A11yCiConfigSchematicOptions {
   ciSystem?: 'github-actions' | 'gitlab-ci' | 'jenkins' | 'all';
   tiers: {
     automated: {
@@ -83,7 +83,7 @@ const DEFAULT_TESTERS: Array<{ role: 'developer' | 'expert'; count: number }> = 
 /**
  * Generates Jenkinsfile content programmatically to avoid template syntax conflicts
  */
-function generateJenkinsfile(options: Required<CiConfigSchematicOptions>): string {
+function generateJenkinsfile(options: Required<A11yCiConfigSchematicOptions>): string {
   const tiers = options.tiers;
   const artifacts = options.artifacts;
   const notifications = options.notifications;
@@ -336,7 +336,6 @@ function generateJenkinsfile(options: Required<CiConfigSchematicOptions>): strin
   lines.push('        always {');
   lines.push('            cleanWs()');
   lines.push('        }');
-  lines.push('    }');
   lines.push('}');
 
   return lines.join('\n');
@@ -345,9 +344,9 @@ function generateJenkinsfile(options: Required<CiConfigSchematicOptions>): strin
 /**
  * Generates CI/CD pipeline configuration for three-tier accessibility testing
  */
-export function ciConfigSchematic(options: CiConfigSchematicOptions): Rule {
+export function a11yCiConfigSchematic(options: A11yCiConfigSchematicOptions): Rule {
   return (tree: Tree, context: SchematicContext) => {
-    const defaultOptions: Required<CiConfigSchematicOptions> = {
+    const defaultOptions: Required<A11yCiConfigSchematicOptions> = {
       ciSystem: options.ciSystem || 'github-actions',
       tiers: {
         automated: {
@@ -440,4 +439,4 @@ export function ciConfigSchematic(options: CiConfigSchematicOptions): Rule {
   };
 }
 
-export default ciConfigSchematic;
+export default a11yCiConfigSchematic;

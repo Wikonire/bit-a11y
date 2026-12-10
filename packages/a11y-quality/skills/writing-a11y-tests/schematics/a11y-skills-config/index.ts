@@ -1,13 +1,13 @@
 /**
- * Config Schematic
- * Angular Schematic for generating .a11yrc.json
+ * A11y Skills Config Schematic
+ * Angular Schematic for generating .a11yrc.json for ALL a11y-quality skills
  */
 
-import type { Rule, SchematicContext, Tree} from '@angular-devkit/schematics';
+import type { Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
 import { apply, url, template, move, mergeWith, chain, MergeStrategy, noop } from '@angular-devkit/schematics';
 import { strings } from '@angular-devkit/core';
 
-export interface ConfigSchematicOptions {
+export interface A11ySkillsConfigSchematicOptions {
   outputDir?: string;
   vsrSeparateFile?: boolean;
   vsrInlineSteps?: boolean;
@@ -23,11 +23,11 @@ export interface ConfigSchematicOptions {
 }
 
 /**
- * Generates .a11yrc.json configuration file
+ * Generates .a11yrc.json configuration file for ALL a11y-quality skills
  */
-export function configSchematic(options: ConfigSchematicOptions): Rule {
+export function a11ySkillsConfigSchematic(options: A11ySkillsConfigSchematicOptions): Rule {
   return (tree: Tree, context: SchematicContext) => {
-    const defaultOptions: Required<ConfigSchematicOptions> = {
+    const defaultOptions: Required<A11ySkillsConfigSchematicOptions> = {
       outputDir: options.outputDir || 'tests/a11y',
       vsrSeparateFile: options.vsrSeparateFile ?? true,
       vsrInlineSteps: options.vsrInlineSteps ?? true,
@@ -46,7 +46,7 @@ export function configSchematic(options: ConfigSchematicOptions): Rule {
     const skipExisting = defaultOptions.skipExisting;
 
     // Check if file exists BEFORE applying template
-    const configPath = '.a11yrc.json.template';
+    const configPath = '.a11yrc.json';
     const fileExisted = tree.exists(configPath);
 
     // If file exists and we should skip, don't generate
@@ -82,4 +82,4 @@ export function configSchematic(options: ConfigSchematicOptions): Rule {
   };
 }
 
-export default configSchematic;
+export default a11ySkillsConfigSchematic;

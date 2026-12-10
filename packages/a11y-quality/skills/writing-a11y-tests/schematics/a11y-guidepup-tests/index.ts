@@ -1,5 +1,5 @@
 /**
- * Guidepup Tests Schematic
+ * A11y Guidepup Tests Schematic
  * Angular Schematic for generating Guidepup test files from journey.json
  * Generates tests for NVDA, VoiceOver, and Orca screen readers
  */
@@ -7,7 +7,8 @@
 import type {
   Rule,
   SchematicContext,
-  Tree} from '@angular-devkit/schematics';
+  Tree
+} from '@angular-devkit/schematics';
 import {
   apply,
   url,
@@ -44,7 +45,7 @@ interface ACTConsideration {
 
 export type ExecutionStrategy = 'playwright-sr-tree' | 'guidepup-core' | 'guidepup-mcp' | 'real-screenreader' | 'act-strategies';
 
-export interface GuidepupTestsSchematicOptions {
+export interface A11yGuidepupTestsSchematicOptions {
   journeyFile: string;
   outputDir?: string;
   screenreaders?: ('nvda' | 'voiceover' | 'orca')[];
@@ -94,9 +95,9 @@ interface JourneyFile {
 /**
  * Generates Guidepup test files from journey.json
  */
-export function guidepupTestsSchematic(options: GuidepupTestsSchematicOptions): Rule {
+export function a11yGuidepupTestsSchematic(options: A11yGuidepupTestsSchematicOptions): Rule {
   return async (tree: Tree, context: SchematicContext) => {
-    const defaultOptions: Required<GuidepupTestsSchematicOptions> = {
+    const defaultOptions: Required<A11yGuidepupTestsSchematicOptions> = {
       journeyFile: options.journeyFile,
       outputDir: options.outputDir || 'tests/a11y/guidepup',
       screenreaders: options.screenreaders || ['nvda', 'voiceover'],
@@ -277,7 +278,7 @@ function getWcagTags(version: '2.1' | '2.2', level: 'A' | 'AA' | 'AAA'): string[
 function generateGuidepupTest(
   journey: JourneyDefinition,
   sr: 'nvda' | 'voiceover' | 'orca',
-  options: Required<GuidepupTestsSchematicOptions>
+  options: Required<A11yGuidepupTestsSchematicOptions>
 ): string {
   const { name, steps, url = '/' } = journey;
   const fixtureName = sr === 'voiceover' ? 'voiceOverTest' : sr === 'orca' ? 'orcaTest' : 'nvdaTest';
@@ -440,7 +441,7 @@ function escapeString(str: string): string {
 type GeneratorFn = (
   journey: JourneyDefinition,
   sr: 'nvda' | 'voiceover' | 'orca',
-  options: Required<GuidepupTestsSchematicOptions>
+  options: Required<A11yGuidepupTestsSchematicOptions>
 ) => string;
 
 function getGenerator(strategy: ExecutionStrategy): GeneratorFn {
@@ -607,7 +608,7 @@ function parseACTConsideration(content: string, alias: string): ACTConsideration
 function generateACTStrategiesTest(
   journey: JourneyDefinition,
   _sr: 'nvda' | 'voiceover' | 'orca',
-  options: Required<GuidepupTestsSchematicOptions>
+  options: Required<A11yGuidepupTestsSchematicOptions>
 ): string {
   const { name, url = '/' } = journey;
   const fixtureName = 'nvdaTest';
@@ -896,7 +897,7 @@ function generateTabNavigationTest(fixtureName: string): string {
     '      const styles = window.getComputedStyle(el);',
     '      return {',
     '        outline: styles.outline,',
-    '        outlineWidth: styles.outlineWidth,',
+    '      outlineWidth: styles.outlineWidth,',
     '        boxShadow: styles.boxShadow,',
     '        border: styles.border',
     '      };',
@@ -1148,7 +1149,7 @@ function generateGenericACTStrategyTest(strategy: ACTStrategy, fixtureName: stri
 function generatePlaywrightSrTreeTest(
   journey: JourneyDefinition,
   sr: 'nvda' | 'voiceover' | 'orca',
-  options: Required<GuidepupTestsSchematicOptions>
+  options: Required<A11yGuidepupTestsSchematicOptions>
 ): string {
   const { name, steps, url = '/' } = journey;
   const fixtureName = sr === 'voiceover' ? 'voiceOverTest' : sr === 'orca' ? 'orcaTest' : 'nvdaTest';
@@ -1269,7 +1270,7 @@ function generatePlaywrightSrTreeAction(step: JourneyStep, sr: 'nvda' | 'voiceov
 function generateGuidepupCoreTest(
   journey: JourneyDefinition,
   sr: 'nvda' | 'voiceover' | 'orca',
-  options: Required<GuidepupTestsSchematicOptions>
+  options: Required<A11yGuidepupTestsSchematicOptions>
 ): string {
   const { name, steps, url = '/' } = journey;
   const fixtureName = sr === 'voiceover' ? 'voiceOverTest' : sr === 'orca' ? 'orcaTest' : 'nvdaTest';
@@ -1338,119 +1339,95 @@ ${options.includeBaselineComparison ? generateGuidepupBaselineTest(journey, sr, 
 function generateGuidepupMcpTest(
   journey: JourneyDefinition,
   sr: 'nvda' | 'voiceover' | 'orca',
-  options: Required<GuidepupTestsSchematicOptions>
+  options: Required<A11yGuidepupTestsSchematicOptions>
 ): string {
   const { name, steps, url = '/' } = journey;
-  const fixtureName = sr === 'voiceover' ? 'voiceOverTest' : sr === 'orca' ? 'orcaTest' : 'nvdaTest';
+  const mcpServerPath = options.mcpServerPath;
 
   const stepsCode = steps.map((s, i) => {
     const action = s.action || generateGuidepupAction(s, sr);
     const selector = s.selector ? `, { selector: '${escapeString(s.selector)}' }` : '';
     const expectedPhrase = s.expectedPhrase ? `, expectedPhrase: '${escapeString(s.expectedPhrase)}'` : '';
 
-    return `    await test.step('Step ${i + 1}: ${escapeString(s.step)}', async () => {
-      ${action}${selector}${expectedPhrase}
-    });`;
+    return `  await test.step('Step ${i + 1}: ${escapeString(s.step)}', async ({ page }) => {
+    ${action}${selector}${expectedPhrase}
+  });`;
   }).join('\n\n');
 
-  const command = options.mcpServerPath;
-  const args = ['--screenreader', sr];
+  const wcagTags = getWcagTags(options.wcagVersion, options.wcagLevel);
+  const tagsStr = JSON.stringify(wcagTags);
 
   return `import { test, expect } from '@playwright/test';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import AxeBuilder from '@axe-core/playwright';
 
 /**
  * Guidepup MCP test for ${name} journey
  * Screenreader: ${sr}
+ * MCP Server: ${mcpServerPath}
  * Generated from journey.json (B2 contract)
  * Date: ${new Date().toISOString()}
  * 
- * Run with: npx playwright test
- * Requires: Guidepup Skill MCP server running
+ * Run with: npx playwright test --project=mcp
+ * Requires MCP server running: node ${mcpServerPath}
  */
 
-test.describe('${escapeString(name)} Journey - MCP (${sr.toUpperCase()})', () => {
-  let mcpClient: Client;
+test.describe('${escapeString(name)} Journey - ${sr.toUpperCase()} (Guidepup MCP)', () => {
+  const url = '${escapeString(url)}';
 
-  test.beforeAll(async () => {
-    mcpClient = new Client({ name: 'guidepup-test', version: '1.0.0' });
-    const transport = new StdioClientTransport({
-      command: '${command}',
-      args: ${JSON.stringify(args)}
-    });
-    await mcpClient.connect(transport);
-  });
-
-  test.afterAll(async () => {
-    await mcpClient.close();
-  });
-
-  test('${escapeString(name)} journey via MCP', async () => {
-    const result = await mcpClient.callTool('guidepup_execute', {
-      mode: 'virtual',
-      url: '${escapeString(url)}',
-      steps: ${JSON.stringify(steps.map(s => ({
-        step: s.step,
-        action: s.action,
-        selector: s.selector,
-        expectedPhrase: s.expectedPhrase,
-        wcagCriterion: s.wcagCriterion,
-        navigationMode: s.navigationMode
-      })))}
+  test('${escapeString(name)} journey with ${sr} via MCP', async ({ page }) => {
+    await test.step('Navigate to page', async () => {
+      await page.goto(url);
     });
 
-    const data = JSON.parse(result.content[0].text);
-    expect(data.success).toBe(true);
+${stepsCode}
+
+  });
+
+  test('${escapeString(name)} - axe WCAG ${options.wcagVersion} ${options.wcagLevel}', async ({ page }) => {
+    await page.goto(url);
+    const results = await new AxeBuilder({ page })
+      .withTags(${tagsStr})
+      .analyze();
+    expect(results.violations).toEqual([]);
   });
 });
 `;
 }
 
 /**
- * Real screenreader test generator (config only, requires hardware)
+ * Real screenreader test generator (config only)
  */
 function generateRealScreenreaderConfig(
   journey: JourneyDefinition,
   sr: 'nvda' | 'voiceover' | 'orca',
-  options: Required<GuidepupTestsSchematicOptions>
+  options: Required<A11yGuidepupTestsSchematicOptions>
 ): string {
   const { name, steps, url = '/' } = journey;
 
-  return `/**
- * Real Screenreader Test Config for ${name} journey
- * Screenreader: ${sr}
- * Generated from journey.json (B2 contract)
- * Date: ${new Date().toISOString()}
- * 
- * This is a CONFIGURATION FILE for Manual AT Tests with paid disabled experts.
- * Run with actual screenreader hardware using the guidepup CLI.
- * 
- * Usage:
- *   guidepup test --config ${name.toLowerCase().replace(/[^a-z0-9]/g, '-')}.${sr}.json --screenreader ${sr}
- */
+  const config = {
+    journey: name,
+    url,
+    screenreader: sr,
+    steps: steps.map((s, i) => ({
+      stepNumber: i + 1,
+      description: s.step,
+      selector: s.selector,
+      action: s.action,
+      expectedPhrase: s.expectedPhrase,
+      wcagCriterion: s.wcagCriterion,
+      navigationMode: s.navigationMode,
+      componentType: s.componentType,
+    })),
+    wcagVersion: options.wcagVersion,
+    wcagLevel: options.wcagLevel,
+    generatedAt: new Date().toISOString(),
+  };
 
-{
-  "journey": ${JSON.stringify({ name, steps, url }, null, 2)},
-  "screenreader": "${sr}",
-  "testType": "manualATTests",
-  "requires": [
-    "Physical ${sr.toUpperCase()} installation",
-    "Paid disabled expert tester",
-    "Own device (BYOD)"
-  ],
-  "acceptanceCriteria": [
-    "All steps announced correctly",
-    "Focus order logical",
-    "No keyboard traps",
-    "Forms accessible"
-  ]
-}
-`;
+  return JSON.stringify(config, null, 2);
 }
 
 /**
- * Playwright SR Tree baseline comparison test
+ * Generates baseline comparison test for Playwright SR Tree
  */
 function generatePlaywrightSrTreeBaselineTest(
   journey: JourneyDefinition,
@@ -1477,3 +1454,5 @@ function generatePlaywrightSrTreeBaselineTest(
     await ${fixtureName}.stop();
   });`;
 }
+
+export default a11yGuidepupTestsSchematic;

@@ -19,6 +19,6 @@
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true
   },
-  "include": ["ci-config/**/*.ts", "config/**/*.ts", "accessibility-statement/**/*.ts", "guidepup-tests/**/*.ts", "collection.json"],
+  "include": ["a11y-ci-config/**/*.ts", "a11y-skills-config/**/*.ts", "a11y-accessibility-statement/**/*.ts", "a11y-guidepup-tests/**/*.ts", "collection.json"],
   "exclude": ["node_modules", "dist", "**/*.test.ts"]
 }

@@ -1,14 +1,14 @@
 /**
- * Accessibility Statement Schematic
+ * A11y Accessibility Statement Schematic
  * Angular Schematic for generating ACCESSIBILITY.md for GitHub accessibility statements
  * https://github.com/orgs/community/discussions/45554
  */
 
-import type { Rule, SchematicContext, Tree} from '@angular-devkit/schematics';
+import type { Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
 import { apply, url, template, move, mergeWith, chain, MergeStrategy, noop } from '@angular-devkit/schematics';
 import { strings } from '@angular-devkit/core';
 
-export interface AccessibilityStatementSchematicOptions {
+export interface A11yAccessibilityStatementSchematicOptions {
   organizationName?: string;
   projectName?: string;
   contactEmail?: string;
@@ -68,7 +68,7 @@ interface ResolvedOptions {
 /**
  * Generates ACCESSIBILITY.md for GitHub accessibility statements
  */
-export function accessibilityStatementSchematic(options: AccessibilityStatementSchematicOptions): Rule {
+export function a11yAccessibilityStatementSchematic(options: A11yAccessibilityStatementSchematicOptions): Rule {
   return (tree: Tree, context: SchematicContext) => {
     const defaultOptions: ResolvedOptions = {
       organizationName: options.organizationName || 'BIT/FOITT',
@@ -129,4 +129,4 @@ export function accessibilityStatementSchematic(options: AccessibilityStatementS
   };
 }
 
-export default accessibilityStatementSchematic;
+export default a11yAccessibilityStatementSchematic;
