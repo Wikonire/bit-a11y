@@ -85,7 +85,7 @@ function jsonSchemaToZod(schema: unknown): z.ZodTypeAny {
   const type = s.type;
   
   switch (type) {
-    case 'string':
+    case 'string': {
       let strSchema = z.string();
       if (typeof s.enum === 'object' && Array.isArray(s.enum)) {
         strSchema = z.enum(s.enum as [string, ...string[]]);
@@ -98,24 +98,27 @@ function jsonSchemaToZod(schema: unknown): z.ZodTypeAny {
         }
       }
       return strSchema;
+    }
     
     case 'number':
-    case 'integer':
+    case 'integer': {
       let numSchema = type === 'integer' ? z.number().int() : z.number();
       if (typeof s.minimum === 'number') numSchema = numSchema.min(s.minimum);
       if (typeof s.maximum === 'number') numSchema = numSchema.max(s.maximum);
       return numSchema;
+    }
     
     case 'boolean':
       return z.boolean();
     
-    case 'array':
+    case 'array': {
       if (s.items && typeof s.items === 'object') {
         return z.array(jsonSchemaToZod(s.items));
       }
       return z.array(z.unknown());
+    }
     
-    case 'object':
+    case 'object': {
       const shape: Record<string, z.ZodTypeAny> = {};
       if (s.properties && typeof s.properties === 'object') {
         for (const [key, value] of Object.entries(s.properties as Record<string, unknown>)) {
@@ -127,6 +130,7 @@ function jsonSchemaToZod(schema: unknown): z.ZodTypeAny {
         return objSchema; // Zod objects are required by default
       }
       return objSchema.partial();
+    }
     
     default:
       return z.unknown();
