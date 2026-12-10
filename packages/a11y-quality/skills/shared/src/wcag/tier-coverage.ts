@@ -1,105 +1,105 @@
 /**
  * @bit-a11y/a11y-quality-shared
- * WCAG Three-Tier Coverage Mapping
- * Deterministic: which tier(s) can verify each criterion
+ * WCAG Test-Type Coverage Mapping
+ * Deterministic: which test type(s) can verify each criterion
  * 
- * Tier 1: Automated (axe-core + Playwright)
- * Tier 2: Screenreader (Guidepup: NVDA/VoiceOver/Orca)
- * Tier 3a: Developers (manual DoD + User Journey)
- * Tier 3b: Paid disabled experts (acceptance-critical)
+ * automatedTestGeneration: Automated (axe-core + Playwright)
+ * regressionATTests: Screenreader regression (Guidepup: NVDA/VoiceOver/Orca)
+ * manualDevTests: Developers (manual DoD + User Journey)
+ * manualATTests: Paid disabled experts (acceptance-critical)
  */
 
 export interface TierCoverage {
-  tier1: boolean;
-  tier2: boolean;
-  tier3a: boolean;
-  tier3b: boolean;
+  automatedTestGeneration: boolean;
+  regressionATTests: boolean;
+  manualDevTests: boolean;
+  manualATTests: boolean;
 }
 
 /**
- * Three-Tier Coverage Mapping per WCAG Criterion
- * Deterministic: which tier(s) can verify each criterion
+ * Test-Type Coverage Mapping per WCAG Criterion
+ * Deterministic: which test type(s) can verify each criterion
  */
 export const WCAG_TIER_COVERAGE: Record<string, TierCoverage> = {
   // Perceivable
-  '1.1.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // alt text - axe + SR + manual
-  '1.2.1': { tier1: false, tier2: false, tier3a: true, tier3b: true }, // media alt - manual
-  '1.2.2': { tier1: false, tier2: true, tier3a: false, tier3b: true }, // captions - SR + expert
-  '1.2.3': { tier1: false, tier2: false, tier3a: true, tier3b: true }, // audio desc - manual
-  '1.2.4': { tier1: false, tier2: true, tier3a: false, tier3b: true }, // live captions - expert
-  '1.2.5': { tier1: false, tier2: false, tier3a: true, tier3b: true }, // audio desc AA - manual
-  '1.3.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // info/relationships - axe (labels, headers) + SR + manual
-  '1.3.2': { tier1: false, tier2: true, tier3a: true, tier3b: true }, // meaningful sequence - SR + manual
-  '1.3.3': { tier1: false, tier2: true, tier3a: true, tier3b: true }, // sensory - SR + manual
-  '1.3.4': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // orientation - axe + manual
-  '1.3.5': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // input purpose - axe (autocomplete) + manual
-  '1.3.6': { tier1: false, tier2: false, tier3a: true, tier3b: true }, // identify purpose AAA - manual
-  '1.4.1': { tier1: true, tier2: false, tier3a: true, tier3b: true },  // use of color - custom axe + manual + expert
-  '1.4.2': { tier1: false, tier2: true, tier3a: true, tier3b: false }, // audio control - SR + manual
-  '1.4.3': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // contrast - axe + manual
-  '1.4.4': { tier1: true, tier2: false, tier3a: true, tier3b: true },  // resize text - axe (zoom) + manual + expert
-  '1.4.5': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // images of text - axe + SR + manual
-  '1.4.10': { tier1: true, tier2: false, tier3a: true, tier3b: true }, // reflow - Playwright zoom 200% + manual + expert
-  '1.4.11': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // non-text contrast - axe + manual
-  '1.4.12': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // text spacing - axe + manual
-  '1.4.13': { tier1: true, tier2: true, tier3a: true, tier3b: false }, // hover/focus - axe + SR + manual
+  '1.1.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // alt text - axe + SR + manual
+  '1.2.1': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true }, // media alt - manual
+  '1.2.2': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: false, manualATTests: true }, // captions - SR + expert
+  '1.2.3': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true }, // audio desc - manual
+  '1.2.4': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: false, manualATTests: true }, // live captions - expert
+  '1.2.5': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true }, // audio desc AA - manual
+  '1.3.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // info/relationships - axe (labels, headers) + SR + manual
+  '1.3.2': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: true, manualATTests: true }, // meaningful sequence - SR + manual
+  '1.3.3': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: true, manualATTests: true }, // sensory - SR + manual
+  '1.3.4': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false }, // orientation - axe + manual
+  '1.3.5': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false }, // input purpose - axe (autocomplete) + manual
+  '1.3.6': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true }, // identify purpose AAA - manual
+  '1.4.1': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: true },  // use of color - custom axe + manual + expert
+  '1.4.2': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: true, manualATTests: false }, // audio control - SR + manual
+  '1.4.3': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false }, // contrast - axe + manual
+  '1.4.4': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: true },  // resize text - axe (zoom) + manual + expert
+  '1.4.5': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // images of text - axe + SR + manual
+  '1.4.10': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: true }, // reflow - Playwright zoom 200% + manual + expert
+  '1.4.11': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false }, // non-text contrast - axe + manual
+  '1.4.12': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false }, // text spacing - axe + manual
+  '1.4.13': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: false }, // hover/focus - axe + SR + manual
 
   // Operable
-  '2.1.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // keyboard - axe + SR + manual + expert
-  '2.1.2': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // no keyboard trap - axe + SR + manual
-  '2.1.4': { tier1: false, tier2: true, tier3a: true, tier3b: true }, // key shortcuts - SR + manual
-  '2.2.1': { tier1: false, tier2: false, tier3a: true, tier3b: true }, // timing - manual
-  '2.2.2': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // pause/stop/hide - axe + SR + manual
-  '2.3.1': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // flashes - axe + manual
-  '2.3.2': { tier1: false, tier2: false, tier3a: true, tier3b: false }, // flashes AAA - manual
-  '2.3.3': { tier1: false, tier2: false, tier3a: true, tier3b: false }, // animation AAA - manual
-  '2.4.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // bypass blocks - axe (skip link) + SR + manual
-  '2.4.2': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // page titled - axe + manual
-  '2.4.3': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // focus order - axe + SR + manual
-  '2.4.4': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // link purpose - axe + SR + manual
-  '2.4.5': { tier1: false, tier2: false, tier3a: true, tier3b: true }, // multiple ways - manual
-  '2.4.6': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // headings/labels - axe + SR + manual
-  '2.4.7': { tier1: true, tier2: true, tier3a: true, tier3b: false }, // focus visible - axe + SR + manual
-  '2.4.11': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // focus not obscured - axe/Playwright + manual
-  '2.4.12': { tier1: false, tier2: false, tier3a: true, tier3b: false }, // focus not obscured AAA - manual
-  '2.4.13': { tier1: false, tier2: false, tier3a: true, tier3b: false }, // focus appearance AAA - manual
-  '2.5.1': { tier1: false, tier2: true, tier3a: true, tier3b: true },  // pointer gestures - SR + manual + expert
-  '2.5.2': { tier1: false, tier2: true, tier3a: true, tier3b: false }, // pointer cancellation - SR + manual
-  '2.5.3': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // label in name - axe + SR + manual
-  '2.5.4': { tier1: false, tier2: true, tier3a: true, tier3b: true },  // motion actuation - SR + manual
-  '2.5.5': { tier1: false, tier2: false, tier3a: true, tier3b: true }, // target size AAA - manual + expert
-  '2.5.6': { tier1: false, tier2: false, tier3a: true, tier3b: false }, // concurrent input AAA - manual
-  '2.5.7': { tier1: false, tier2: true, tier3a: true, tier3b: true },  // dragging - SR + manual + expert
-  '2.5.8': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // target size min - axe + manual
+  '2.1.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // keyboard - axe + SR + manual + expert
+  '2.1.2': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // no keyboard trap - axe + SR + manual
+  '2.1.4': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: true, manualATTests: true }, // key shortcuts - SR + manual
+  '2.2.1': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true }, // timing - manual
+  '2.2.2': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // pause/stop/hide - axe + SR + manual
+  '2.3.1': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false }, // flashes - axe + manual
+  '2.3.2': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: false }, // flashes AAA - manual
+  '2.3.3': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: false }, // animation AAA - manual
+  '2.4.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // bypass blocks - axe (skip link) + SR + manual
+  '2.4.2': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false }, // page titled - axe + manual
+  '2.4.3': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // focus order - axe + SR + manual
+  '2.4.4': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // link purpose - axe + SR + manual
+  '2.4.5': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true }, // multiple ways - manual
+  '2.4.6': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // headings/labels - axe + SR + manual
+  '2.4.7': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: false }, // focus visible - axe + SR + manual
+  '2.4.11': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false }, // focus not obscured - axe/Playwright + manual
+  '2.4.12': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: false }, // focus not obscured AAA - manual
+  '2.4.13': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: false }, // focus appearance AAA - manual
+  '2.5.1': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: true, manualATTests: true },  // pointer gestures - SR + manual + expert
+  '2.5.2': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: true, manualATTests: false }, // pointer cancellation - SR + manual
+  '2.5.3': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // label in name - axe + SR + manual
+  '2.5.4': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: true, manualATTests: true },  // motion actuation - SR + manual
+  '2.5.5': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true }, // target size AAA - manual + expert
+  '2.5.6': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: false }, // concurrent input AAA - manual
+  '2.5.7': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: true, manualATTests: true },  // dragging - SR + manual + expert
+  '2.5.8': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false }, // target size min - axe + manual
 
   // Understandable
-  '3.1.1': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // lang of page - axe + manual
-  '3.1.2': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // lang of parts - axe + manual
-  '3.2.1': { tier1: true, tier2: true, tier3a: true, tier3b: false }, // on focus - axe + SR + manual
-  '3.2.2': { tier1: true, tier2: true, tier3a: true, tier3b: false }, // on input - axe + SR + manual
-  '3.2.3': { tier1: false, tier2: false, tier3a: true, tier3b: true }, // consistent nav - manual
-  '3.2.4': { tier1: false, tier2: false, tier3a: true, tier3b: false }, // consistent ID - manual
-  '3.2.5': { tier1: false, tier2: false, tier3a: true, tier3b: false }, // change on request AAA - manual
-  '3.2.6': { tier1: false, tier2: false, tier3a: true, tier3b: false }, // consistent help - manual
-  '3.3.1': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // error identification - axe + SR + manual + expert
-  '3.3.2': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // labels/instructions - axe + SR + manual + expert
-  '3.3.3': { tier1: false, tier2: true, tier3a: true, tier3b: true }, // error suggestion - SR + manual + expert
-  '3.3.4': { tier1: false, tier2: false, tier3a: true, tier3b: true }, // error prevention - manual + expert
-  '3.3.5': { tier1: false, tier2: false, tier3a: true, tier3b: true }, // error prevention AAA - manual + expert
-  '3.3.6': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // accessible auth - axe + SR + manual
-  '3.3.7': { tier1: true, tier2: false, tier3a: true, tier3b: false }, // redundant entry - axe + manual
-  '3.3.8': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // accessible auth min - axe + SR + manual
+  '3.1.1': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false }, // lang of page - axe + manual
+  '3.1.2': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false }, // lang of parts - axe + manual
+  '3.2.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: false }, // on focus - axe + SR + manual
+  '3.2.2': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: false }, // on input - axe + SR + manual
+  '3.2.3': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true }, // consistent nav - manual
+  '3.2.4': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: false }, // consistent ID - manual
+  '3.2.5': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: false }, // change on request AAA - manual
+  '3.2.6': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: false }, // consistent help - manual
+  '3.3.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // error identification - axe + SR + manual + expert
+  '3.3.2': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // labels/instructions - axe + SR + manual + expert
+  '3.3.3': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: true, manualATTests: true }, // error suggestion - SR + manual + expert
+  '3.3.4': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true }, // error prevention - manual + expert
+  '3.3.5': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true }, // error prevention AAA - manual + expert
+  '3.3.6': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // accessible auth - axe + SR + manual
+  '3.3.7': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false }, // redundant entry - axe + manual
+  '3.3.8': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // accessible auth min - axe + SR + manual
 
   // Robust
-  '4.1.2': { tier1: true, tier2: true, tier3a: true, tier3b: true },  // name/role/value - axe + SR + manual + expert
-  '4.1.3': { tier1: false, tier2: true, tier3a: false, tier3b: true }, // status messages - SR + expert
+  '4.1.2': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },  // name/role/value - axe + SR + manual + expert
+  '4.1.3': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: false, manualATTests: true }, // status messages - SR + expert
 };
 
 /**
  * Gets tier coverage for a criterion
  */
 export function getTierCoverage(criterionId: string): TierCoverage {
-  return WCAG_TIER_COVERAGE[criterionId] ?? { tier1: false, tier2: false, tier3a: true, tier3b: true };
+  return WCAG_TIER_COVERAGE[criterionId] ?? { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true };
 }
 
 /**

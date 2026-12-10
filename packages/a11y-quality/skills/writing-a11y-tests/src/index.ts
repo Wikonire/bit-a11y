@@ -463,8 +463,8 @@ export class WritingA11yTestsSkill {
       journeyDefinition = {
         name: parsed.name,
         steps: parsed.steps,
-        tier3a: false,
-        tier3b: false,
+        manualDevTests: false,
+        manualATTests: false,
         url: parsed.url,
         wcagCriteria: parsed.wcagCriteria,
       };

@@ -54,8 +54,8 @@ export interface JourneyFile {
 export interface JourneyDefinition {
   name: string;
   steps: JourneyStep[];
-  tier3a: boolean;
-  tier3b: boolean;
+  manualDevTests: boolean;
+  manualATTests: boolean;
   url?: string;
   wcagCriteria?: string[];
 }

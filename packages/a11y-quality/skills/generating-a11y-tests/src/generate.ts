@@ -196,10 +196,10 @@ function generateBaselineTests(
       for (const [tier, canVerify] of Object.entries(tierCoverage)) {
         if (!canVerify) continue;
         
-        const tierNum = tier === 'tier1' ? 1 : tier === 'tier2' ? 2 : tier === 'tier3a' ? '3a' : '3b';
+        const tierNum = tier === 'automatedTestGeneration' ? 1 : tier === 'regressionATTests' ? 2 : tier === 'manualDevTests' ? '3a' : '3b';
         if (options.tiers && !options.tiers.includes(tierNum)) continue;
         
-        const testType = tier === 'tier1' ? 'automated' : tier === 'tier2' ? 'screenreader' : 'manual';
+        const testType = tier === 'automatedTestGeneration' ? 'automated' : tier === 'regressionATTests' ? 'screenreader' : 'manual';
         
         tests.push({
           id: '', // assigned later
@@ -436,10 +436,10 @@ function generateContextRuleTests(
       for (const [tier, canVerify] of Object.entries(tierCoverage)) {
         if (!canVerify) continue;
         
-        const tierNum = tier === 'tier1' ? 1 : tier === 'tier2' ? 2 : tier === 'tier3a' ? '3a' : '3b';
+        const tierNum = tier === 'automatedTestGeneration' ? 1 : tier === 'regressionATTests' ? 2 : tier === 'manualDevTests' ? '3a' : '3b';
         if (options.tiers && !options.tiers.includes(tierNum)) continue;
         
-        const testType = tier === 'tier1' ? 'automated' : tier === 'tier2' ? 'screenreader' : 'manual';
+        const testType = tier === 'automatedTestGeneration' ? 'automated' : tier === 'regressionATTests' ? 'screenreader' : 'manual';
         
         for (const compType of rule.impliedComponentTypes) {
           tests.push({

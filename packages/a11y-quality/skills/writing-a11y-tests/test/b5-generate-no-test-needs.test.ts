@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
-import { CodeToTestsGenerator } from '../src/writing-tests-generator.js';
+import { CodeToTestsGenerator } from '../src/generators/index.js';
 import type { WritingTestsSkillConfig, CodeInput } from '../src/types.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -22,6 +22,7 @@ describe('B5: generating-tests-from-code — without test-needs.json (K-04b)', (
     screenreader: 'guidepup',
     defaultProfile: 'wcag22-aa',
     output: { testsDir: 'tests', vsrDir: 'tests' },
+    snapshot: { enabled: true, requireApproval: true, directory: 'snapshots/aria' },
     vsr: { enabled: true, separateFile: true, inlineSteps: true, screenreader: 'vsr', generateJourneyVSR: true, generateSeparateVSRFile: true, includePhraseAssertions: true },
     generator: { includeFocusOrderTest: true, includeReflowTest: true, includeFocusVisibleTest: true, includeAriaSnapshotTest: true, testTimeout: 30000 },
     selectorValidation: { enabled: false, failOnInvalid: false, runtimeCheck: true, customHeuristics: [] },

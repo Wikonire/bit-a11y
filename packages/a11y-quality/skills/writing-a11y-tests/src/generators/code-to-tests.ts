@@ -3,7 +3,7 @@
  * Generates Playwright accessibility tests from component code/selectors
  */
 
-import type { GenerationInput, CodeInput, GeneratedTestFile, WritingTestsSkillConfig } from '../types.js';
+import type { GenerationInput, CodeInput, GeneratedTestFile, WritingTestsSkillConfig, GenerationResult } from '../types.js';
 import { generateComponentTestFile } from '../templates/test-template.js';
 import { rankSelectors } from '@bit-a11y/a11y-quality-shared';
 import { SelectorValidator } from '../validators/selector-validator.js';
@@ -65,6 +65,15 @@ export class CodeToTestsGenerator {
     }
 
     return files;
+  }
+
+  /**
+   * Generates test files from CodeInput (convenience method for tests)
+   * Returns wrapped result with files and warnings
+   */
+  async generateFromCode(input: CodeInput): Promise<GenerationResult> {
+    const files = await this.generate(input);
+    return { files, config: this.config, warnings: [] };
   }
 
   /**

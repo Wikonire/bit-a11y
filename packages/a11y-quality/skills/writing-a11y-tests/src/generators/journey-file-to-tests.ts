@@ -34,8 +34,8 @@ const JourneyStepSchema = z.object({
 const JourneyDefinitionSchema = z.object({
   name: z.string(),
   steps: z.array(JourneyStepSchema),
-  tier3a: z.boolean(),
-  tier3b: z.boolean(),
+  manualDevTests: z.boolean(),
+  manualATTests: z.boolean(),
   url: z.string().optional(),
   wcagCriteria: z.array(z.string()).optional(),
 });
