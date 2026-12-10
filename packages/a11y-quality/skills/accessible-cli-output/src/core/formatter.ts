@@ -555,7 +555,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
     const line = lines[i];
     const lineNum = i + 1;
 
-    // Rule 1: No spinners/animations
+    // No spinners/animations
     for (const pattern of SPINNER_PATTERNS) {
       if (pattern.test(line)) {
         violations.push({
@@ -568,7 +568,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
       }
     }
 
-    // Rule 2: No redraw sequences (in-place updates)
+    // No redraw sequences (in-place updates)
     for (const pattern of REDRAW_PATTERNS) {
       if (pattern.test(line)) {
         violations.push({
@@ -581,7 +581,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
       }
     }
 
-    // Rule 3: No framed tables / ASCII art
+    // No framed tables / ASCII art
     for (const pattern of TABLE_PATTERNS) {
       if (pattern.test(line)) {
         violations.push({
@@ -594,7 +594,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
       }
     }
 
-    // Rule 4: No emoji-only meaning (emoji present without text label)
+    // No emoji-only meaning (emoji present without text label)
     const emojiMatches = line.match(EMOJI_PATTERN);
     if (emojiMatches) {
       // Check if line starts with text label (English or German)
@@ -610,7 +610,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
       }
     }
 
-    // Rule 5: Color-only meaning (heuristic: colored text without label)
+    // Color-only meaning (heuristic: colored text without label)
     // eslint-disable-next-line no-control-regex -- intentional: matches ANSI escape sequences
     if (/\x1b\[[0-9;]*m/.test(line)) {
       const hasLabel = /^(ERROR|WARNING|OK|INFO|CRITICAL|HIGH|MEDIUM|LOW|FEHLER|WARNUNG|KRITISCH|HOCH|MITTEL|NIEDRIG):/i.test(line.trim());
@@ -626,7 +626,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
     }
   }
 
-  // Rule 6: Progress reported (check if any progress-like lines exist for long operations)
+  // Progress reported (check if any progress-like lines exist for long operations)
   const hasProgress = lines.some(l => /Prüfe Seite \d+ von \d+/.test(l) || /Check page \d+ of \d+/.test(l) || /Processing \d+\/\d+/.test(l));
   const hasSummary = lines.some(l => /Ergebnis:|Result:|Summary:|Ergebnis:/.test(l));
 
@@ -640,7 +640,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
     });
   }
 
-  // Rule 7: Important info at end (summary should be in last 3 lines)
+  // Important info at end (summary should be in last 3 lines)
   if (!hasSummary && lines.length > 5) {
     violations.push({
       rule: 'important-at-end',
@@ -651,7 +651,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
     });
   }
 
-  // Rule 8: Long output export (heuristic: >50 lines should have JSON/HTML export mention)
+  // Long output export (heuristic: >50 lines should have JSON/HTML export mention)
   if (lines.length > 50 && !/(--json|--html|\.json|\.html)/.test(text)) {
     violations.push({
       rule: 'long-output-export',
@@ -662,7 +662,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
     });
   }
 
-  // Rule 9: Plain error messages (check for jargon)
+  // Plain error messages (check for jargon)
   const jargonPatterns = [/\bRegex\b/i, /\bSelector\b/i, /\bXPath\b/i, /\bAST\b/i, /\bDOM\b/i];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -681,8 +681,8 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
     }
   }
 
-  // Rule 10: Color opt-out (checked via config/env, not output content)
-  // Rule 11: Numbered menus (not validated here, UI concern)
+  // Color opt-out (checked via config/env, not output content)
+  // Numbered menus (not validated here, UI concern)
 
   const errors = violations.filter(violation => violation.severity === 'error').length;
   const warnings = violations.filter(violation => violation.severity === 'warning').length;
