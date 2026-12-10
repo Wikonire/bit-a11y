@@ -12,7 +12,6 @@ import {
   formatSummary,
   generateJSONReport,
   generateHTMLReport,
-  validateOutput,
   getOutputSchema,
   getAllOutputSchemas,
   getOutputSchemaList,
@@ -27,6 +26,15 @@ import {
 import type {
   ValidationResult,
 } from './types.js';
+
+// Shared validation engine
+import {
+  createValidationEngine,
+  formatFlatOutput,
+  type Violation,
+  type ValidateOutput as SharedValidateOutput,
+  type OutputFormat,
+} from '@bit-a11y/a11y-quality-shared/validation';
 
 // ============================================
 // Zod Schemas for Input Validation
@@ -121,13 +129,34 @@ export class AccessibleCLIOutputSkill {
   public readonly version = '0.1.0';
   public readonly description = 'Formats and validates screenreader-accessible CLI output (linear, flat text stream)';
 
-  // ============================================
-  // MCP Tool: validate_output
-  // ============================================
-
-  async validateOutputTool(args: unknown): Promise<CallToolResult> {
+  async validateCliOutputTool(args: unknown): Promise<CallToolResult> {
     const input = ValidateOutputInputSchema.parse(args);
-    const result = validateOutput(input.text, input.config);
+    
+    // Use shared validation engine with CLI-specific rules
+    const engine = createValidationEngine();
+    const sharedResult = await engine.validate({
+      content: input.text,
+      format: 'flat', // CLI mode uses flat output
+    });
+    
+    // Convert shared result to skill-specific format
+    const violations = sharedResult.violations.map(v => ({
+      rule: v.ruleId as ValidationRuleId,
+      line: v.line ?? 1,
+      column: v.column,
+      message: v.message,
+      severity: v.severity,
+      suggestion: v.fixable ? `Auto-fixable: ${v.replacement}` : undefined,
+    }));
+    
+    const errors = violations.filter(v => v.severity === 'error').length;
+    const warnings = violations.filter(v => v.severity === 'warning').length;
+    
+    const result: ValidationResult = {
+      passed: sharedResult.passed,
+      violations,
+      summary: { errors, warnings },
+    };
 
     return {
       content: [{

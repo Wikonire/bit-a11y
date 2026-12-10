@@ -40,8 +40,39 @@ const server = new Server(
 // Tool definitions
 const TOOLS = [
   {
-    name: 'validate_output',
+    name: 'validate_cli_output',
     description: 'Validate CLI output for accessibility compliance (linear, flat text stream)',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        text: { type: 'string', minLength: 1 },
+        config: {
+          type: 'object',
+          properties: {
+            screenReaderMode: { type: 'boolean' },
+            forceTextOnly: { type: 'boolean' },
+            iconMode: { type: 'string', enum: ['none', 'text'] },
+            labels: {
+              type: 'object',
+              properties: {
+                error: { type: 'string' },
+                warning: { type: 'string' },
+                ok: { type: 'string' },
+                info: { type: 'string' },
+              },
+            },
+            progressTemplate: { type: 'string' },
+            summaryTemplate: { type: 'string' },
+            useColor: { type: 'boolean' },
+          },
+        },
+      },
+      required: ['text'],
+    },
+  },
+  {
+    name: 'validate_output',
+    description: 'Validate CLI output for accessibility compliance (legacy name)',
     inputSchema: {
       type: 'object',
       properties: {
@@ -269,9 +300,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   try {
     switch (name) {
+      case 'validate_cli_output':
       case 'validate_output': {
         const input = ValidateOutputInputSchema.parse(args);
-        const result = await skill.validateOutputTool(input);
+        const result = await skill.validateCliOutputTool(input);
         return result;
       }
       case 'format_finding': {

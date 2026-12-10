@@ -15,6 +15,15 @@ import { ALL_RULES } from '../rules/index.js';
 import { DEFAULT_RULES } from '../types.js';
 import { validateValidateInput, mergeRules, getEffectiveSeverity } from '../config.js';
 
+// Shared validation engine for common rules
+import {
+  createValidationEngine,
+  formatConsoleOutput as sharedFormatConsoleOutput,
+  formatJsonOutput as sharedFormatJsonOutput,
+  formatSarifOutput as sharedFormatSarifOutput,
+  type ValidateOutput as SharedValidateOutput,
+} from '@bit-a11y/a11y-quality-shared/validation';
+
 /**
  * Validate files against accessibility rules
  */
@@ -28,12 +37,40 @@ export async function validateOutput(input: ValidateInput): Promise<ValidateOutp
   let allViolations: Violation[] = [];
   let fixedCount = 0;
 
+  // Use shared engine for shared rules (no-tables-ascii, long-output-export, no-color-only-meaning)
+  const sharedEngine = createValidationEngine();
+  const sharedRuleIds = ['no-tables-ascii', 'long-output-export', 'no-color-only-meaning'];
+
   for (const file of files) {
     const content = await readFile(file, 'utf-8');
     const lines = content.split('\n');
 
-    // Run all applicable rules
+    // 1. Run shared rules via shared engine
+    const sharedResult = await sharedEngine.validate({
+      content,
+      rules: rules.filter(r => sharedRuleIds.includes(r.id)),
+    });
+    
+    // Convert shared violations to local format
+    for (const v of sharedResult.violations) {
+      if (sharedRuleIds.includes(v.ruleId)) {
+        allViolations.push({
+          ruleId: v.ruleId,
+          severity: v.severity,
+          file,
+          line: v.line ?? 1,
+          column: v.column ?? 1,
+          message: v.message,
+          suggestion: v.fixable ? v.replacement : undefined,
+          context: v.snippet,
+        });
+      }
+    }
+
+    // 2. Run local rules (excluding shared ones)
     for (const rule of ALL_RULES) {
+      if (sharedRuleIds.includes(rule.id)) continue; // Skip shared rules
+      
       const severity = getEffectiveSeverity(rules, rule.id);
       if (severity === 'off') continue;
 

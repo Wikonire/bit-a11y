@@ -33,8 +33,23 @@ const server = new Server(
 // Tool definitions
 const TOOLS = [
   {
-    name: 'validate_output',
+    name: 'validate_content',
     description: 'Validate files against accessibility rules',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        paths: { type: 'array', items: { type: 'string' }, minItems: 1 },
+        rules: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, severity: { type: 'string', enum: ['error', 'warning', 'off'] } } } },
+        fix: { type: 'boolean', default: false },
+        format: { type: 'string', enum: ['console', 'json', 'sarif'], default: 'console' },
+        ignorePatterns: { type: 'array', items: { type: 'string' } },
+      },
+      required: ['paths'],
+    },
+  },
+  {
+    name: 'validate_output',
+    description: 'Validate files against accessibility rules (legacy name)',
     inputSchema: {
       type: 'object',
       properties: {
@@ -94,6 +109,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   try {
     switch (name) {
+      case 'validate_content':
       case 'validate_output': {
         const input = ValidateInputSchema.parse(args);
         const result = await skill.validateOutputTool(input);

@@ -11,7 +11,8 @@
     "./wcag": "./dist/wcag/index.js",
     "./config": "./dist/config/index.js",
     "./i18n": "./dist/i18n/index.js",
-    "./utils": "./dist/utils/index.js"
+    "./utils": "./dist/utils/index.js",
+    "./validation": "./dist/validation/index.js"
   },
   "scripts": {
     "build": "tsc",
@@ -19,7 +20,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "zod": "^3.22.4"
+    "zod": "^3.22.4",
+    "glob": "^10.3.0"
   },
   "peerDependencies": {
     "@axe-core/playwright": "^4.8.0",
