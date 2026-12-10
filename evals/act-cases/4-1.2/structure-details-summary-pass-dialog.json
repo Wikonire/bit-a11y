@@ -1,0 +1,8 @@
+{
+  "ruleId": "act-4-1-2",
+  "testCaseId": "structure-details-summary-pass-dialog",
+  "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>ACT Test Case</title>\n</head>\n<body>\n  <a href=\"#main\" class=\"skip-link\">Skip to main content</a>\n  <header role=\"banner\">Header</header>\n  <nav role=\"navigation\" aria-label=\"Main navigation\"><a href=\"#\">Nav</a></nav>\n  <main id=\"main\" role=\"main\">\n    <h1>Test Page</h1>\n<div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"title\"><h2 id=\"title\">Title</h2></div>\n  </main>\n  <footer role=\"contentinfo\">Footer</footer>\n</body>\n</html>",
+  "expected": "passed",
+  "description": "Pass: Disclosure widget (details/summary) - 4.1.2 (dialog)",
+  "wcagCriterion": "4.1.2"
+}

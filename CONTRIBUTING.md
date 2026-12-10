@@ -96,12 +96,28 @@ npm run build
 - **Default = screenreader-accessible**. Icon-friendly only as opt-in (`--icon-friendly`).
 - **WCAG 2.2 AA** (55 criteria, `wcag22-aa` profile) is baseline — extends eCH-0059 V3 (WCAG 2.1 AA, 50 criteria, `ech0059-v3` profile).
 - Criterion 4.1.1 Parsing is **removed** in WCAG 2.2 — respect `removedIn: '2.2'`.
+- **Output validation**: Every CLI output change must pass `accessible-cli-output` validation (Skill 10).
+
+```bash
+# Validate output
+npx accessible-cli-output validate --file output.log
+
+# Format findings (Title Case, not ALL CAPS)
+npx accessible-cli-output format-finding --rule color-contrast --wcag 1.4.3 --level AA --element "#submit" --url "https://example.ch" --severity critical
+
+# Format progress
+npx accessible-cli-output format-progress --current 3 --total 12 --url "https://example.ch/kontakt"
+
+# Format summary
+npx accessible-cli-output format-summary --total 12 --critical 3 --high 4 --medium 3 --low 2 --report report.html
+```
 
 ### Deterministic Only
 
 - **No LLM hallucinations**. All checks are deterministic scripts.
 - Every legal statement **must** cite source, paragraph, date.
 - **EARL 1.0 JSON-LD** = Single Source of Truth for all test results.
+- **Language detection** for WCAG 3.1.1/3.1.2 uses deterministic `franc-min` library with quote stripping (50% threshold) and Swiss language tolerance (de≡gsw, fr, it, rm, en).
 
 ### Human Testing Required
 
@@ -237,7 +253,8 @@ All contributions must meet accessibility standards:
 - Keyboard navigation support
 - Sufficient color contrast
 - Screen reader compatibility
-- **Output validation**: Every output change must pass `accessible-cli-output` validation
+- **Output validation**: Every output change must pass `accessible-cli-output` validation (Skill 10)
+- **Language of Parts** (WCAG 3.1.2): Foreign language segments must be marked with `lang` attribute. Use `check-lang-mismatch.ts` to detect missing/incorrect lang attributes.
 
 ```bash
 # Validate output
@@ -251,6 +268,10 @@ npx accessible-cli-output format-progress --current 3 --total 12 --url "https://
 
 # Format summary
 npx accessible-cli-output format-summary --total 12 --critical 3 --high 4 --medium 3 --low 2 --report report.html
+
+# Check language mismatches (WCAG 3.1.1/3.1.2)
+npx tsx scripts/cli/check-lang-mismatch.ts ./dist --mode chunk
+npx tsx scripts/cli/check-lang-mismatch.ts ./dist --mode element
 ```
 
 ## Legal References
@@ -260,7 +281,9 @@ When adding or modifying legal content:
 - Cite **source, paragraph, date** for every legal statement
 - Use Fedlex (SRU/REST/SPARQL) for Swiss law verification
 - Key laws: BehiG, EMBAG, DigiV (SR 172.019.1), W013 v1.0 (2026-01-01), eCH-0059 V3, cantonal laws
+- **DigiV/W013 marked as "unverified"** — Fedlex links not yet confirmed
 - Federal, Canton, Municipality, Public Enterprise, Private — scope must be explicit
+- Legal citation format: `BehiG Art. 8 (SR 151.3)` — Reasonable accommodations
 
 ## Release Process
 

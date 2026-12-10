@@ -9,10 +9,27 @@
 ## [Unreleased]
 
 ### Added
-- **CONTRIBUTING.md** with Contributor Covenant 3.0 + Mozilla Enforcement Ladder
-- Integration tests: ACT Rules + Seeded Pages + Oblique Test App (end-to-end)
-- `fetching-wcag-source` ↔ `fact-check.ts` CI integration
-- Remediation roadmap priority sorting by legal basis (Skill 8 + subagent)
+- **check-lang-mismatch.ts** — Language mismatch detection for WCAG 3.1.1/3.1.2 with two modes:
+  - **Element mode**: Validates explicit `lang` attributes against detected language
+  - **Chunk mode**: Validates all text chunks using inherited `lang`; finds missing `lang` on language changes
+  - Quote stripping (50% threshold) for reliable foreign text detection
+  - Swiss language tolerance (de≡gsw, fr, it, rm, en) enabled by default
+  - Actionable fix suggestions (wrap foreign segment in `<span lang="xx">` or `<q lang="xx">`)
+- **Context Rules** for language detection (Skill 1):
+  - `html-lang-mismatch-element`: Explicit lang attribute mismatch (high confidence)
+  - `html-lang-mismatch-chunk`: Inherited lang mismatch / missing lang on language change (medium confidence)
+- **45 ACT test cases** for WCAG 3.1.2 in `evals/act-cases/3-1.2/` covering element-mismatch, chunk-mismatch, chunk-list-mismatch, chunk-table-mismatch (pass/fail/inapplicable variants)
+- **Documentation**: `scripts/cli/check-lang-mismatch.md` — complete usage guide with examples, modes, fix suggestions, Swiss tolerance, CI integration
+
+### Changed
+- CLI Scripts: 10 → 11 (added check-lang-mismatch.ts)
+- Context Rules: +2 for Language of Parts (WCAG 3.1.2)
+- WCAG 2.2 AA criteria count corrected: 55 (not 58) — 4.1.1 removed in 2.2
+- Legal references: W013/DigiV marked as "unverified"
+
+### Fixed
+- Test generator: increased maxTests default handling for APG tests
+- Test case tier filtering: use `_internal.tier` property correctly
 
 ---
 

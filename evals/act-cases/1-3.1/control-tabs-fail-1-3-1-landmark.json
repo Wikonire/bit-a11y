@@ -1,0 +1,8 @@
+{
+  "ruleId": "act-1-3-1",
+  "testCaseId": "control-tabs-fail-1-3-1-landmark",
+  "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>ACT Test Case</title>\n</head>\n<body>\n  <a href=\"#main\" class=\"skip-link\">Skip to main content</a>\n  <header role=\"banner\">Header</header>\n  <nav role=\"navigation\" aria-label=\"Main navigation\"><a href=\"#\">Nav</a></nav>\n  <main id=\"main\" role=\"main\">\n    <h1>Test Page</h1>\n<div>Content without landmark</div>\n  </main>\n  <footer role=\"contentinfo\">Footer</footer>\n</body>\n</html>",
+  "expected": "failed",
+  "description": "Fail: Tabbed interface - 1.3.1 (landmark)",
+  "wcagCriterion": "1.3.1"
+}

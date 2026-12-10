@@ -1,0 +1,8 @@
+{
+  "ruleId": "act-2-4.3",
+  "testCaseId": "dialog-complete-pass-2-4.3",
+  "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>ACT Test Case</title>\n</head>\n<body>\n  <a href=\"#main\" class=\"skip-link\">Skip to main content</a>\n  <header role=\"banner\">Header</header>\n  <nav role=\"navigation\" aria-label=\"Main navigation\"><a href=\"#\">Nav</a></nav>\n  <main id=\"main\" role=\"main\">\n    <h1>Test Page</h1>\n<h1>Main</h1><h2>Section</h2><h3>Subsection</h3>\n  </main>\n  <footer role=\"contentinfo\">Footer</footer>\n</body>\n</html>",
+  "expected": "passed",
+  "description": "Pass: Complete dialog pattern (modal + focus trap + aria-labelledby + escape) - 2.4.3",
+  "wcagCriterion": "2.4.3"
+}

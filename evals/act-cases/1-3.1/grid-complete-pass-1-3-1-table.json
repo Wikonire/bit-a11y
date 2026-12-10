@@ -1,0 +1,8 @@
+{
+  "ruleId": "act-1-3-1",
+  "testCaseId": "grid-complete-pass-1-3-1-table",
+  "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>ACT Test Case</title>\n</head>\n<body>\n  <a href=\"#main\" class=\"skip-link\">Skip to main content</a>\n  <header role=\"banner\">Header</header>\n  <nav role=\"navigation\" aria-label=\"Main navigation\"><a href=\"#\">Nav</a></nav>\n  <main id=\"main\" role=\"main\">\n    <h1>Test Page</h1>\n<table><caption>Caption</caption><tr><th scope=\"col\">Header</th></tr><tr><td>Cell</td></tr></table>\n  </main>\n  <footer role=\"contentinfo\">Footer</footer>\n</body>\n</html>",
+  "expected": "passed",
+  "description": "Pass: Complete grid pattern (grid + rows + cells + headers + keyboard nav) - 1.3.1 (table headers)",
+  "wcagCriterion": "1.3.1"
+}

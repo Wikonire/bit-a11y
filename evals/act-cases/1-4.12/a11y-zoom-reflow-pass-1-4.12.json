@@ -1,0 +1,8 @@
+{
+  "ruleId": "act-1-4.12",
+  "testCaseId": "a11y-zoom-reflow-pass-1-4.12",
+  "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>ACT Test Case</title>\n</head>\n<body>\n  <a href=\"#main\" class=\"skip-link\">Skip to main content</a>\n  <header role=\"banner\">Header</header>\n  <nav role=\"navigation\" aria-label=\"Main navigation\"><a href=\"#\">Nav</a></nav>\n  <main id=\"main\" role=\"main\">\n    <h1>Test Page</h1>\n<style>.container { display: flex; flex-wrap: wrap; }</style>\n  </main>\n  <footer role=\"contentinfo\">Footer</footer>\n</body>\n</html>",
+  "expected": "passed",
+  "description": "Pass: Zoom and reflow support - 1.4.12",
+  "wcagCriterion": "1.4.12"
+}

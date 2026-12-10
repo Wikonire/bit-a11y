@@ -1,7 +1,7 @@
 # Workbook — @bit-a11y/a11y-quality
 
 > **Context**: Frontend CoP project — [FECOP-19](https://jira.bit.admin.ch/browse/FECOP-19)  
-> **Last updated**: 2026-12-07 (Reconciled with the git state, see Section 17)
+> **Last updated**: 2026-12-10 (Reconciled with the git state, see Section 17)
 
 ---
 
@@ -12,9 +12,9 @@
 | **Core Package** | 1 | 1 | 0 | 0 |
 | **MCP Skills** | 11 | 11 | 0 | 0 |
 | **Subagent** | 1 | 1 | 0 | 0 |
-| **CLI Scripts** | 10 | 10 | 0 | 0 |
+| **CLI Scripts** | 11 | 11 | 0 | 0 |
 | **Fedlex Integration** | 1 | 1 | 0 | 0 |
-| **Documentation** | 6 | 6 | 0 | 0 |
+| **Documentation** | 7 | 7 | 0 | 0 |
 | **Evaluation** | 4 | 4 | 0 | 0 |
 | **CI/CD Schematic** | 1 | 1 | 0 | 0 |
 
@@ -61,27 +61,29 @@
 - [x] Selector heuristics & runtime validation (`utils/selectors.ts`)
 - [x] Template helpers (`utils/templates.ts`)
 - [x] File utilities (`utils/fs.ts`)
-- [x] **`deriveTestNeeds()` function shared by B1/B5** (`wcag/derive-test-needs.ts`)
+- [x] **`deriveTestNeeds()` function shared by Test Generation from Code / Test Case Generation** (`wcag/derive-test-needs.ts`)
 - [x] **WCAG Criteria Registry** (`wcag/criteria-registry.ts`) — Single Source of Truth
 
 ---
 
 ## 3. MCP Skills (11 Skills)
 
-### Skill 1: `writing-a11y-tests` → B1 + B5 — Code: Done
-- [x] MCP Skill class with 7 tools (incl. `generate_tests_from_journey_file` for B6, `analyze_component` for B1)
+### Skill 1: `writing-a11y-tests` → Test Generation from Code + Test Case Generation — Code: Done
+- [x] MCP Skill class with 7 tools (incl. `generate_tests_from_journey_file` for Tests from Journeys, `analyze_component` for Test Generation from Code)
 - [x] Code-to-tests generator (component selectors to Playwright suite)
 - [x] Journey-to-tests generator (natural language to VSR journey tests)
-- [x] Journey-file-to-tests generator (B6: `journey.json` → Playwright + Guidepup)
-- [x] **B1 `analyze_component`**: Component code → `testbedarf.json` via shared `deriveTestNeeds()` (K-04, Eval `skills/shared/test/derive-test-needs.test.ts`, 6 tests green)
+- [x] Journey-file-to-tests generator (Tests from Journeys: `journey.json` → Playwright + Guidepup)
+- [x] **Test Generation from Code `analyze_component`**: Component code → `testbedarf.json` via shared `deriveTestNeeds()` (K-04, Eval `skills/shared/test/derive-test-needs.test.ts`, 6 tests green)
 - [x] ARIA snapshot management
 - [x] Angular schematic for `.a11yrc.json` generation
 - [x] Configurable VSR output (separate file + inline steps)
 - [x] Selector validation (heuristics + runtime check)
 - [x] Template literals with helpers
-- [x] Optional `testbedarf.json` input for B5 to focus test generation
+- [x] Optional `testbedarf.json` input for Test Case Generation to focus test generation
+- [x] **Context Rule `html-lang-mismatch-element`**: Detects explicit `lang` attribute that does not match actual content language (WCAG 3.1.1, 3.1.2). Triggers on prose patterns like "wrong language", "foreign text", "quote in other language". Maps to component types: text, paragraph, heading, link, button, listitem, cell. Confidence: high.
+- [x] **Context Rule `html-lang-mismatch-chunk`**: Detects inherited `lang` that does not match content language — missing `lang` on language change (WCAG 3.1.1, 3.1.2). Triggers on "multilingual", "translation", "language change", "mixed language", "foreign segment". Maps to component types: text, paragraph, listitem, cell, link, heading, button, label. Scans HTML tags: p, li, td, th, a, span, h1-h6, button, label, div, section, article. Confidence: medium.
 
-### Skill 2: `checking-screen-reader-support` → B4 — Code: Done
+### Skill 2: `checking-screen-reader-support` → Regression AT Tests — Code: Done
 - [x] Guidepup fixtures integration (voiceOverTest, nvdaTest)
 - [x] **`orcaTest` fixture** (experimental, opt-in) — Guidepup provides `orcaTest` (@guidepup/playwright 0.21.0, source: guidepup.dev, class Guidepup, 'Orca for Linux'); `checking-screen-reader-support` re-exports it; Orca results are marked `experimental: true` (K-10)
 - [x] Matrix: NVDA (Win 2022/2025), VoiceOver (macOS 14/15)
@@ -93,7 +95,7 @@
 - [x] APG support check framework
 - [x] GitHub Actions workflow generator
 
-### Skill 3: `writing-manual-sr-scripts` → B7 — Code: Done
+### Skill 3: `writing-manual-sr-scripts` → Manual SR Scripts — Code: Done
 - [x] Standard combinations (P1=4, P2=3, P3=2) based on WebAIM #11
 - [x] SR-specific announcement profiles (NVDA, VO, **JAWS**, TalkBack, Orca)
 - [x] **Default: screenreader-friendly** (no icons, timestamps, explicit labels, 80-col wrap)
@@ -102,7 +104,7 @@
 - [x] MCP tools: generate_script, list_combinations, get_output_formats, preview_script
 - [x] Ethical notes: paid experts, own devices, flexible scheduling
 
-### Skill 4: `recording-a11y-results` → B8 + B9 — Code: Done
+### Skill 4: `recording-a11y-results` → EARL Recording + Coverage Matrix — Code: Done
 - [x] EARL 1.0 creation from axe, Playwright, VSR, SR, manual results
 - [x] WCAG criterion extraction from axe tags (wcag143 to 1.4.3)
 - [x] Merge multiple EARL reports (newest/strict/manual strategies)
@@ -112,7 +114,7 @@
 - [x] MCP tools: create_earl_report, merge_earl_reports, load_earl_report, list_earl_reports, generate_coverage_matrix, add_suppression
 - [x] Diff: comparison key without severity, category `changed` for severity changes — key is `tool|rule|criterion|normalizedLocation|profile`; `DiffResult` now has `changed: DiffChange[]` with before/after; severity is an attribute, not the key (`skills/recording-a11y-results/src/core/diff.ts`). K-07 done (2026-12-07)
 
-### Skill 5: `explaining-a11y-results` → B10 — Code: Done
+### Skill 5: `explaining-a11y-results` → Explaining A11y Results — Code: Done
 - [x] Fact-checked explanations from EARL reports
 - [x] Template-based explanations per criterion (violation, pass, regression, suppression, coverage-gap)
 - [x] Multi-language (DE/FR/IT/EN)
@@ -132,7 +134,7 @@
 - [x] CLI: validate, rules, fix
 - [x] Excludes markdown lists/tables/checkboxes from false positives
 
-### Skill 7: `advising-a11y-obligations` → B11 — Code: Done (17 Fedlex-Tests)
+### Skill 7: `advising-a11y-obligations` → Advising A11y Obligations (Legal Obligations) — Code: Done (17 Fedlex-Tests)
 - [x] Fedlex integration (BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4, eCH-0059 V3)
 - [x] Obligation lookup by org type (federal/Bund, canton/Kanton, municipality/Gemeinde, public enterprise/öffentl. Unternehmen, private/Privat)
 - [x] Deadline tracking (ongoing, upcoming, passed)
@@ -144,7 +146,7 @@
 - [x] CLI: check, deadlines, gap, law, list
 - [x] WCAG 2.2 AA criteria mapped to legal articles (55 A/AA + 4.1.1 only in ech0059-v3)
 
-### Skill 8: `auditing-accessibility` → B3 + B13 — Code: Done
+### Skill 8: `auditing-accessibility` → Automated Test Generation + Remediation Roadmap — Code: Done
 - [x] SKILL.md specification
 - [x] Types (AuditConfig, AuditInput, AuditOutput, CoverageMatrix, RemediationRoadmap, etc.)
 - [x] Configuration (DEFAULT_AUDIT_CONFIG, AUDIT_PHASES, REPORT_TEMPLATES, validation)
@@ -192,7 +194,7 @@
 - [x] All CLI scripts use Title Case labels (Error:, Warning:, Okay:) — no ALL CAPS
 - [x] Rechtsbezug: **WCAG2ICT** (https://www.w3.org/TR/wcag2ict/)
 
-### Skill 11: `accessible-story-writer` → B2 — Code: Done (36 tests)
+### Skill 11: `accessible-story-writer` → Accessible Story Writer (Story Analysis → journey.json) — Code: Done (36 tests)
 - [x] SKILL.md specification
 - [x] 4 Modes: extend, review, fix, validate
 - [x] **10 demand groups** (not 6 disability personas) — `Persona` = screen_reader_navigation … color_independent, default all 10; mapping in `wcag-mapping.ts` (project decision). Eval: `test/b2-default-profile.eval.test.ts`. K-08 done (2026-12-07)
@@ -235,7 +237,7 @@
 
 ---
 
-## 6. CLI Scripts (10 total — all working)
+## 6. CLI Scripts (11 total — all working)
 
 | Script | Purpose |
 |--------|---------|
@@ -249,6 +251,7 @@
 | `eval-seeded.ts` | Evaluate against seeded error pages |
 | `eval-skills.ts` | Skill evaluation runner |
 | `eval-oblique-app.ts` | Oblique Test App evaluation |
+| `check-lang-mismatch.ts` | Detect language mismatches between declared `lang` attributes and actual content language (WCAG 3.1.1/3.1.2). Two modes: **element** (explicit lang attribute validation) and **chunk** (inherited lang, finds missing lang on language changes). Includes quote stripping (50% threshold) and actionable fix suggestions (e.g., wrap foreign segment in `<span lang="en">`). |
 
 ---
 
@@ -287,23 +290,25 @@
 - [x] `CHANGELOG.md` — History of changes (v0.2.0 released)
 - [x] `WORKBOOK.md` — This file
 - [x] `USER_JOURNEY.md` — Complete developer journey from install to release
-- [x] `CONTRIBUTING.md` — **Exists but needs update** (CoC 2.1 + Mozilla Ladder, no emoji, accessible-cli-output, German pronouns)
+- [x] `CONTRIBUTING.md` — Contribution guidelines with CoC 3.0 + Mozilla Ladder, no emoji, accessible-cli-output, German pronouns
 - [x] `SKILL_TO_BLOCK_MAP.md` — Skill to Building Block mapping
 - [x] `SKILL_CAPABILITY_CARDS.md` — 11 capability cards (corrected)
+- [x] `scripts/cli/check-lang-mismatch.md` — Documentation for language mismatch detection tool (element + chunk modes, fix suggestions, Swiss tolerance, CI integration)
 
 ---
 
 ## 9. Evaluation & Quality Gates
 
 ### Evaluation — Code: Done, Evals: **Complete (236 tests passing)**
-- [x] ACT Rules evaluation (`eval-act.ts`) — 9 rule suites, 19 test cases
+- [x] ACT Rules evaluation (`eval-act.ts`) — 9 rule suites, 19 test cases + **45 new cases for 3.1.2**
 - [x] Seeded error pages evaluation (`eval-seeded.ts`) — 3 pages, seeded errors
 - [x] Skill evaluation (`eval-skills.ts`) — scaffold
 - [x] Oblique Test App evaluation (`eval-oblique-app.ts`) — 9 injected errors
 - [x] **All 11 MCP Skills** — eval tests per capability card (Q-requirements)
 - [x] **CLI scripts** — verification tests
 
-**ACT Results (2026-12-07, reproducible via `npm run eval:act`)**: 9 suites, Avg Precision 51.9%, Recall 100%, F1 68.1% — Evidence: `packages/a11y-quality/references/eval-baseline/act-eval.json`
+**ACT Results (2026-12-10, reproducible via `npm run eval:act`)**: 9 suites, Avg Precision 51.9%, Recall 100%, F1 68.1% — Evidence: `packages/a11y-quality/references/eval-baseline/act-eval.json`
+**New 3.1.2 ACT Cases**: 45 test cases in `evals/act-cases/3-1.2/` covering `html-lang-mismatch-element` (element-mismatch) and `html-lang-mismatch-chunk` (chunk-mismatch, chunk-list-mismatch, chunk-table-mismatch) — pass/fail/inapplicable variants.
 **Seeded results**: 3 pages, 10 errors, detection 10% (axe baseline) — Evidence: `packages/a11y-quality/references/eval-baseline/seeded-eval.json`
 **Oblique results**: 9 errors, detection 11.1%, 7 false positives — Evidence: `packages/a11y-quality/references/eval-baseline/oblique-app-eval.json`
 
@@ -380,7 +385,7 @@ All tests pass: `236 passed, 0 failed` (2026-12-08).
 ## 12. Next steps — work packages per functional definition Section 9
 
 > **Rule**: one package = one Building Block or one correction. Eval first. “Implemented” only with a passing Eval.
-> **Order**: recommended K-01..K-12 → B6 → B12. Each package is individually deliverable.
+> **Order**: recommended K-01..K-12 → Tests from Journeys → Check PDFs. Each package is individually deliverable.
 > **Review criteria**: P-01 to P-15 apply to **every** package.
 
 ### Phase 1: corrections to cards and code (K-01 to K-12)
@@ -388,24 +393,24 @@ All tests pass: `236 passed, 0 failed` (2026-12-08).
 | ID | Package | Description | Acceptance (passes when) | Status |
 |----|-------|--------------|------------------------------|--------|
 | **K-01** | WCAG 2.2 list | `fetching-wcag-source` + `wcag-criteria.ts`: 6 new A/AA (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8), 2.4.12/13 as AAA, 4.1.1 only in `ech0059-v3`. Profile: `ech0059-v3`=50, `wcag22-aa`=55. | Eval: `verify_toolkit_criteria` → 0 deviations. Fixture: 4.1.1 only in ech0059-v3. Fixture: 3.3.7/3.3.8 in wcag22-aa. | ✅ **DONE** |
-| **K-02** | Federal legal references | B2, B3, B4, B10, B11 cards + code: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4 (SR 172.019). DigiV/W013 marked as “unverified”. BehiG Art. 8 only as the right to accommodations. | Eval: Fedlex links resolvable. Human: spot check. | ✅ **DONE** |
-| **K-03** | Cantonal law | B11: no Fedlex links for cantons. Reference to the cantonal collections/LexFind. IVG, KVG, BESA, HMiV removed. | Eval: canton ZH → “see cantonal collection”. | ✅ **DONE** |
-| **K-04** | B5 without B1 call | `deriveTestNeeds()` in `shared/`. B1 and B5 both import it. Eval for `deriveTestNeeds()` with its own fixture. Static check (P-06): no B1 import in B5. | Eval: `deriveTestNeeds(Button.tsx)` → target fixture. P-06: import rule green. | ✅ **DONE** (Commit `6c0778b`) |
-| **K-05** | B10 + Q-06 | Statement ALWAYS generated. Without Manual AT Tests findings → open point “testing by disabled experts is missing”. | Eval: EARL without Manual AT Tests → statement with open point. | ✅ **DONE** (2026-12-06, commit `976957f`): eval `b10-explanation-generation.eval.test.ts`, 23 tests green (verified 2026-12-07, `npx vitest run` on the same file). Note: uncommitted changes to `b10-...eval.test.ts`, `explainer.ts`, `types.ts` in the working tree. |
-| **K-06** | B9 without ranking | `testTypes: string[]` per criterion (automatic, screenreader, manual, untested). No ranked `coverage` field. | Eval: matrix lists all found test types. | ✅ **DONE** (2026-12-07): `CoverageEntry.testTypes[]`, no ranking, no `mixed`. Eval `b9-coverage-matrix.eval.test.ts` green. Note: `scripts/cli/coverage-matrix.ts` duplicates the logic (not deduplicated). |
-| **K-07** | B8 comparison key | Key: rule + SC + normalized location + profile. Severity change → category `changed`. | Eval: severity High→Medium → changed=1, new=0, fixed=0. | ✅ **DONE** (2026-12-07): `assertionKey` = `tool|rule|criterion|normalizedLocation|profile`, `changed` in `DiffResult` (shared), severity compared as attribute. Eval `b8-diff-key.eval.test.ts` green. |
-| **K-08** | B2 default profile | Default `wcag22-aa` (WCAG 2.2 AA covers 2.1 AA + 6 new). 10 demand groups (not 6). | Eval: fixture without profile → wcag22-aa. Number of groups = 10. | ✅ **DONE** (2026-12-07): 10 groups + default wcag22-aa (types.ts), tool schema and defaults updated. Eval `b2-default-profile.eval.test.ts` green. Note: mapping is a project decision; `high_contrast`, `reduced_motion`, `color_independent` currently match no ACs. |
-| **K-09** | B3 acceptance | No 30% threshold. For each seeded error: ACT rule checks whether axe can find it. Targeted assertion per error. | Eval: 3 seeded pages, one assertion per error (found/missed documented). | ✅ **DONE** (2026-12-06, commit `d0915c6`): 6 seeded pages + `ACT-RULES-REFERENCE.md`, eval `b3-automated-testing.eval.test.ts`, 9 tests green (verified 2026-12-07, `npx vitest run` on the same file), mutation proofs in `AGENT_STATE.md`. Note: uncommitted changes to the eval test and `ACT-RULES-REFERENCE.md` in the working tree. |
-| **K-10** | B4 fixtures | Baseline: `sr-protokoll.json` (not .yaml). `orcaTest` fixture, experimental. | Eval: baseline `button.sr-protokoll.json` + test → 0 deviations. Orca fixture exists. | ✅ **DONE** (2026-12-07): baselines uniformly `.sr-protokoll.json` (JSON); fixture `button.sr-protokoll.json`; `orcaTest` is Guidepup's fixture (not self-built — previous assumption corrected). Eval `b4-sr-protokoll.eval.test.ts` green. |
-| **K-11** | B7 JAWS | `screenreader` input accepts `jaws`. Eval generates a JAWS script. | Eval: input `jaws` → script with JAWS profile. | ✅ **DONE** (2026-12-07): JAWS input was wired, the eval was missing; `test/b7-jaws.eval.test.ts` (JAWS profiles, markdown label, MCP boundary) green. |
-| **K-12** | B12 PAC contract | PAC not as tool in EARL. `earl:untested` with `description: "manual PAC check open"`. | (Contract for B12, skill comes later) | ✅ **VERIFIED** (2026-12-07): PAC not as a tool in the code (grep, only doc notes). Contract in `SKILL_CAPABILITY_CARDS.md` section B12; B12 skill follows in Phase 2. No code. |
+| **K-02** | Federal legal references | Accessible Story Writer, Automated Test Generation, Regression AT Tests, Explaining A11y Results, Advising A11y Obligations cards + code: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4 (SR 172.019). DigiV/W013 marked as "unverified". BehiG Art. 8 only as the right to accommodations. | Eval: Fedlex links resolvable. Human: spot check. | ✅ **DONE** |
+| **K-03** | Cantonal law | Advising A11y Obligations: no Fedlex links for cantons. Reference to the cantonal collections/LexFind. IVG, KVG, BESA, HMiV removed. | Eval: canton ZH → "see cantonal collection". | ✅ **DONE** |
+| **K-04** | Test Case Generation without Test Generation from Code call | `deriveTestNeeds()` in `shared/`. Test Generation from Code and Test Case Generation both import it. Eval for `deriveTestNeeds()` with its own fixture. Static check (P-06): no Test Generation from Code import in Test Case Generation. | Eval: `deriveTestNeeds(Button.tsx)` → target fixture. P-06: import rule green. | ✅ **DONE** (Commit `6c0778b`) |
+| **K-05** | Explaining A11y Results + Q-06 | Statement ALWAYS generated. Without Manual AT Tests findings → open point "testing by disabled experts is missing". | Eval: EARL without Manual AT Tests → statement with open point. | ✅ **DONE** (2026-12-06, commit `976957f`): eval `b10-explanation-generation.eval.test.ts`, 23 tests green (verified 2026-12-07, `npx vitest run` on the same file). Note: uncommitted changes to `b10-...eval.test.ts`, `explainer.ts`, `types.ts` in the working tree. |
+| **K-06** | Coverage Matrix without ranking | `testTypes: string[]` per criterion (automatic, screenreader, manual, untested). No ranked `coverage` field. | Eval: matrix lists all found test types. | ✅ **DONE** (2026-12-07): `CoverageEntry.testTypes[]`, no ranking, no `mixed`. Eval `b9-coverage-matrix.eval.test.ts` green. Note: `scripts/cli/coverage-matrix.ts` duplicates the logic (not deduplicated). |
+| **K-07** | EARL Recording comparison key | Key: rule + SC + normalized location + profile. Severity change → category `changed`. | Eval: severity High→Medium → changed=1, new=0, fixed=0. | ✅ **DONE** (2026-12-07): `assertionKey` = `tool|rule|criterion|normalizedLocation|profile`, `changed` in `DiffResult` (shared), severity compared as attribute. Eval `b8-diff-key.eval.test.ts` green. |
+| **K-08** | Accessible Story Writer default profile | Default `wcag22-aa` (WCAG 2.2 AA covers 2.1 AA + 6 new). 10 demand groups (not 6). | Eval: fixture without profile → wcag22-aa. Number of groups = 10. | ✅ **DONE** (2026-12-07): 10 groups + default wcag22-aa (types.ts), tool schema and defaults updated. Eval `b2-default-profile.eval.test.ts` green. Note: mapping is a project decision; `high_contrast`, `reduced_motion`, `color_independent` currently match no ACs. |
+| **K-09** | Automated Test Generation acceptance | No 30% threshold. For each seeded error: ACT rule checks whether axe can find it. Targeted assertion per error. | Eval: 3 seeded pages, one assertion per error (found/missed documented). | ✅ **DONE** (2026-12-06, commit `d0915c6`): 6 seeded pages + `ACT-RULES-REFERENCE.md`, eval `b3-automated-testing.eval.test.ts`, 9 tests green (verified 2026-12-07, `npx vitest run` on the same file), mutation proofs in `AGENT_STATE.md`. Note: uncommitted changes to the eval test and `ACT-RULES-REFERENCE.md` in the working tree. |
+| **K-10** | Regression AT Tests fixtures | Baseline: `sr-protokoll.json` (not .yaml). `orcaTest` fixture, experimental. | Eval: baseline `button.sr-protokoll.json` + test → 0 deviations. Orca fixture exists. | ✅ **DONE** (2026-12-07): baselines uniformly `.sr-protokoll.json` (JSON); fixture `button.sr-protokoll.json`; `orcaTest` is Guidepup's fixture (not self-built — previous assumption corrected). Eval `b4-sr-protokoll.eval.test.ts` green. |
+| **K-11** | Manual SR Scripts JAWS | `screenreader` input accepts `jaws`. Eval generates a JAWS script. | Eval: input `jaws` → script with JAWS profile. | ✅ **DONE** (2026-12-07): JAWS input was wired, the eval was missing; `test/b7-jaws.eval.test.ts` (JAWS profiles, markdown label, MCP boundary) green. |
+| **K-12** | Check PDFs PAC contract | PAC not as tool in EARL. `earl:untested` with `description: "manual PAC check open"`. | (Contract for Check PDFs, skill comes later) | ✅ **VERIFIED** (2026-12-07): PAC not as a tool in the code (grep, only doc notes). Contract in `SKILL_CAPABILITY_CARDS.md` section Check PDFs; Check PDFs skill follows in Phase 2. No code. |
 
 ### Phase 2: New Building Blocks
 
 | ID | Package | Description | Acceptance | Status |
 |----|-------|--------------|---------|--------|
-| **B6** | Tests from journeys | `journey.json` → Playwright + Guidepup tests. 3 fixture journeys (form, navigation, dialog). Tests syntactically valid, run against the test page, fail on a seeded error. B6 reads no story, no component code. | 3 fixture journeys: tests run, error detected. P-01..P-15. | **After K-01..K-12** |
-| **B12** | Check PDFs | veraPDF for PDF/UA-1 → `befunde.earl.json`. PAC → `earl:untested` with note. No conformance statement. | Tagged PDF: 0 errors. Untagged: veraPDF errors + untested PAC. | **After B6** |
+| **Tests from Journeys** | Tests from Journeys | `journey.json` → Playwright + Guidepup tests. 3 fixture journeys (form, navigation, dialog). Tests syntactically valid, run against the test page, fail on a seeded error. Tests from Journeys reads no story, no component code. | 3 fixture journeys: tests run, error detected. P-01..P-15. | **Nicht begonnen** (nach K-01..K-12) |
+| **Check PDFs** | Check PDFs | veraPDF for PDF/UA-1 → `befunde.earl.json`. PAC → `earl:untested` with note. No conformance statement. | Tagged PDF: 0 errors. Untagged: veraPDF errors + untested PAC. | **Nicht begonnen** (nach Tests from Journeys) |
 
 ---
 
@@ -413,7 +418,7 @@ All tests pass: `236 passed, 0 failed` (2026-12-08).
 
 | Topic | Status | Next step |
 |-------|--------|------------------|
-| **Evals for all Building Blocks** | Partially done | Eval infrastructure for all 11 skills (commit `29a9b48`). B3 eval (9 tests) and B10 eval (23 tests) green, mutation proofs in `AGENT_STATE.md` (verified 2026-12-07). Open: one eval per requirement (P-03/P-04) consistently proven for all 11 skills |
+| **Evals for all Building Blocks** | Partially done | Eval infrastructure for all 11 skills (commit `29a9b48`). Automated Test Generation eval (9 tests) and Explaining A11y Results eval (23 tests) green, mutation proofs in `AGENT_STATE.md` (verified 2026-12-07). Open: one eval per requirement (P-03/P-04) consistently proven for all 11 skills |
 | **Independence tests CI** | Missing | P-05: every skill in an empty environment with fixtures |
 | **CONTRIBUTING.md** | Outdated | CoC 2.1, Mozilla Ladder, no emoji, accessible-cli-output, Pronomen |
 | **Subagent CI/CD** | Missing | GitHub Actions for `a11y-auditor` |
@@ -485,11 +490,11 @@ overly optimistic in several places (checkmarks without evidence).
 - `Last updated` set to 2026-12-07.
 
 **Open discrepancies (not fixed by this reconciliation):**
-- Working tree has uncommitted changes to B3/B10 evals,
+- Working tree has uncommitted changes to Automated Test Generation / Explaining A11y Results evals,
   `explainer.ts`, `types.ts`, `check-protected.ts`, `package.json`,
   `.gitignore` and others — state of these changes not reviewed.
 - Section 3 skill checkboxes not individually re-verified.
-- `AGENT_STATE.md` lists B11 `dataQuality` as OPEN although commits
+- `AGENT_STATE.md` lists Advising A11y Obligations `dataQuality` as OPEN although commits
   `ceca947`/`9ef8acf` delivered the field and extended tests. Not resolved;
   see AGENT_STATE for details.
 - 136 tracked `earl-*.json` files deleted in the working tree
@@ -500,11 +505,16 @@ overly optimistic in several places (checkmarks without evidence).
 
 ---
 
-**Current focus**: K-06 to K-08, K-10 to K-12 **DONE** (2026-12-07, uncommitted, branch `k06-k12-corrections`). Suite: 223 tests green (previously 199). Pending: complete B11 `dataQuality` (a-d per `AGENT_STATE.md`), K-04b (B5 `generateFromCode` eval without `testbedarf.json`), then B6 and B12 (Phase 2).
+**Current focus**: K-06 to K-08, K-10 to K-12 **DONE** (2026-12-07, uncommitted, branch `k06-k12-corrections`). Suite: 223 tests green (previously 199). Pending: complete Advising A11y Obligations `dataQuality` (a-d per `AGENT_STATE.md`), K-04b (Test Case Generation `generateFromCode` eval without `testbedarf.json`), then Tests from Journeys and Check PDFs (Phase 2).
+**Today (2026-12-10)**: Language mismatch detection — `check-lang-mismatch.ts` (element + chunk mode), Context Rules `html-lang-mismatch-element` / `html-lang-mismatch-chunk`, 45 ACT test cases for 3.1.2, documentation.
 
 ---
 
 ## TODO — Custom Playwright Assertions for Automated Test Generation
+
+**Status**: Nicht begonnen
+
+Extend Automated Test Generation (axe + Playwright) with deterministic custom assertions that close gaps axe cannot test:
 
 Extend Automated Test Generation (axe + Playwright) with deterministic custom assertions that close gaps axe cannot test:
 

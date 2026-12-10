@@ -2,7 +2,7 @@
 
 > **Purpose**: Unified terminology for the entire repository.  
 > **Language**: English (technical terms remain in English)  
-> **Date**: 2026-12-05
+> **Date**: 2026-12-10
 
 ---
 
@@ -68,6 +68,34 @@ Code of Conduct for contributions. Combined with Mozilla Enforcement Ladder for 
 ### Coverage Matrix
 Table: WCAG criterion → Coverage type (`automatic` | `manual` | `screenreader` | `untested`). Generated from EARL reports.  
 → `scripts/cli/coverage-matrix.ts`, `references/methodology.md`
+
+### check-lang-mismatch.ts
+CLI tool for detecting language mismatches between declared `lang` attributes and actual content language (WCAG 3.1.1, 3.1.2).  
+**Two modes**:
+- **Element Mode** (`--mode element`): Validates elements with explicit `lang` attribute against detected language.
+- **Chunk Mode** (`--mode chunk`): Validates all text chunks using inherited `lang` from ancestors; finds missing `lang` on language changes.
+**Features**: Quote stripping (50% threshold), Swiss language tolerance (de≡gsw, fr, it, rm, en), actionable fix suggestions (wrap foreign segment in `<span lang="xx">` or `<q lang="xx">`).  
+→ `scripts/cli/check-lang-mismatch.ts`, `scripts/cli/check-lang-mismatch.md`
+
+### Chunk Mode
+Language detection mode where text content is grouped into chunks by inherited `lang` attribute (from nearest ancestor including `<html lang="...">`). Each chunk is analyzed for language mismatch. Detects missing `lang` attributes on language changes (WCAG 3.1.2).  
+→ `scripts/cli/check-lang-mismatch.ts`
+
+### Element Mode
+Language detection mode that only checks elements with an explicit `lang` attribute. Validates that the declared language matches the actual content language.  
+→ `scripts/cli/check-lang-mismatch.ts`
+
+### Fix Suggestion
+Actionable HTML fix for foreign language segments detected by `check-lang-mismatch.ts`. Output shows `Original:` (problematic text) and `Fixed:` (HTML with proper `lang` attribute). Wrapper tags: `<q>` for quoted text (`"..."`, `«...»`, `„...“`), `<span>` for backticks/single quotes.  
+→ `scripts/cli/check-lang-mismatch.ts`
+
+### html-lang-mismatch-chunk
+Context Rule (Skill 1) for detecting inherited language mismatches. Triggers on prose patterns: "multilingual", "translation", "language change", "mixed language", "foreign segment". Scans HTML tags: p, li, td, th, a, span, h1-h6, button, label, div, section, article. Maps to component types: text, paragraph, listitem, cell, link, heading, button, label. WCAG 3.1.1, 3.1.2. Confidence: medium.  
+→ `skills/writing-a11y-tests/src/generators/test-case-generator/data/context-rules.ts`
+
+### html-lang-mismatch-element
+Context Rule (Skill 1) for detecting explicit `lang` attribute mismatches. Triggers on prose patterns: "lang mismatch", "wrong language", "foreign text", "quote in other language". Maps to component types: text, paragraph, heading, link, button, listitem, cell. WCAG 3.1.1, 3.1.2. Confidence: high.  
+→ `skills/writing-a11y-tests/src/generators/test-case-generator/data/context-rules.ts`
 
 ### CRPD
 **Convention on the Rights of Persons with Disabilities** – UN Convention on the Rights of Persons with Disabilities (UN CRPD).  
@@ -242,6 +270,16 @@ WCAG 1.4.10: Content must be readable at 320px width (≈ 1280px @ 400% zoom) wi
 
 ### Screenreader
 See **AT**. Main tools: NVDA, VoiceOver, JAWS, TalkBack.
+
+### Swiss Language Tolerance
+Language matching tolerance for Swiss context (enabled by default in `check-lang-mismatch.ts`, disable with `--no-swiss`). Accepts these as matches:
+- `de` ≡ `gsw` (Schweizerdeutsch)
+- `fr` ≡ `fr`
+- `it` ≡ `it`
+- `rm` ≡ `rm`
+- `en` ≡ `en`
+Prevents false positives for Swiss German content on German-declared pages.  
+→ `scripts/cli/check-lang-mismatch.ts`
 
 ### Seeded Error Pages
 Intentionally broken HTML test pages with known violations. Serve as ground truth for skill evaluation.  

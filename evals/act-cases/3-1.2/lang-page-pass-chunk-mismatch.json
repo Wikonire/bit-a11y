@@ -1,0 +1,8 @@
+{
+  "ruleId": "act-3-1-2",
+  "testCaseId": "lang-page-pass-chunk-mismatch",
+  "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>ACT Test Case</title>\n</head>\n<body>\n  <a href=\"#main\" class=\"skip-link\">Skip to main content</a>\n  <header role=\"banner\">Header</header>\n  <nav role=\"navigation\" aria-label=\"Main navigation\"><a href=\"#\">Nav</a></nav>\n  <main id=\"main\" role=\"main\">\n    <h1>Test Page</h1>\n<html lang=\"de\"><body><p>Dies ist deutscher Text</p></body></html>\n  </main>\n  <footer role=\"contentinfo\">Footer</footer>\n</body>\n</html>",
+  "expected": "passed",
+  "description": "Pass: Page language declaration - 3.1.2 (chunk-mismatch)",
+  "wcagCriterion": "3.1.2"
+}

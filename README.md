@@ -7,11 +7,11 @@
 
 A comprehensive accessibility quality assurance toolkit for Swiss federal administration (BIT/FOITT) projects, implementing:
 
-- **WCAG 2.2 AA** compliance (58 criteria = 50 from 2.1 AA + 8 new in 2.2 AA)
-- **eCH-0059 V3** compliance (references WCAG 2.1 AA — this toolkit exceeds it)
+- **WCAG 2.2 AA** compliance (55 criteria — 4.1.1 removed in 2.2, only in `ech0059-v3` profile)
+- **eCH-0059 V3** compliance (references WCAG 2.1 AA — this toolkit exceeds it with WCAG 2.2 AA)
 - **CRPD/C/8** guidelines implementation (disability-based violence prevention)
 - **UN GA Resolution A/RES/80/305** on Assistive Technology access
-- **Swiss legal basis**: BehiG, EMBAG, Weisung W013, kantonale ELG, IVG, KVG/HMiV
+- **Swiss legal basis**: BehiG, EMBAG, Weisung W013 (unverified), kantonale ELG, IVG, KVG/HMiV
 
 ## Architecture
 
@@ -19,17 +19,21 @@ A comprehensive accessibility quality assurance toolkit for Swiss federal admini
 packages/
 ├── a11y-quality/                    # Main package (@bit-a11y/a11y-quality)
 │   ├── src/                         # Core types, WCAG registry, exports
-│   ├── scripts/                     # 9 deterministic CLI tools
+│   ├── scripts/                     # 11 deterministic CLI tools
 │   ├── references/                  # Legal, methodology, limits docs
-│   ├── skills/                      # 7 MCP Skills + shared utilities
+│   ├── skills/                      # 11 MCP Skills + shared utilities
 │   │   ├── shared/                  # EARL, WCAG mappings, Config, i18n, Utils
 │   │   ├── writing-a11y-tests/      # Skill 1: Generate tests from code/journey
 │   │   ├── checking-screen-reader-support/  # Skill 2: Real SR regression (NVDA, VO, Orca)
 │   │   ├── writing-manual-sr-scripts/       # Skill 3: Manual SR test scripts
 │   │   ├── recording-a11y-results/          # Skill 4: EARL recording/aggregation
 │   │   ├── explaining-a11y-results/         # Skill 5: Fact-checked explanations
-│   │   ├── advising-a11y-obligations/       # Skill 6: Legal obligations (Fedlex)
-│   │   └── auditing-accessibility/          # Skill 7: Full audit orchestration
+│   │   ├── validating-a11y-output/          # Skill 6: 12 validation rules for CLI output
+│   │   ├── advising-a11y-obligations/       # Skill 7: Legal obligations (Fedlex)
+│   │   ├── auditing-accessibility/          # Skill 8: Full audit orchestration
+│   │   ├── fetching-wcag-source/            # Skill 9: WCAG source verification (GitHub)
+│   │   ├── accessible-cli-output/           # Skill 10: Screenreader-friendly CLI output
+│   │   └── accessible-story-writer/         # Skill 11: Story analysis → journey.json (B2)
 │   └── agents/
 │       └── a11y-auditor.md          # Subagent specification
 └── fedlex-lookup/                   # Fedlex API MCP Skill (SRU, REST, SPARQL, Bulk)
@@ -51,19 +55,23 @@ packages/
 - **Human testing required** — automation supplements, never replaces paid expert testers
 - **Accessibility-first defaults** — screenreader-friendly output by default
 
-## Implemented Skills (4 of 7)
+## Implemented Skills (11 of 11)
 
 | Skill | Status | Description |
 |-------|--------|-------------|
-| `writing-a11y-tests` | ✅ | Generates Playwright tests from component code or user journeys |
-| `checking-screen-reader-support` | ✅ | Real SR regression tests (NVDA, VoiceOver, Orca via Guidepup) |
-| `writing-manual-sr-scripts` | ✅ | Human-executable SR test scripts for paid expert testers |
-| `recording-a11y-results` | ✅ | Records/aggregates results into EARL 1.0, coverage matrix |
-| `explaining-a11y-results` | ⏳ | Fact-checked explanations from EARL |
-| `advising-a11y-obligations` | ⏳ | Legal obligations via Fedlex integration |
-| `auditing-accessibility` | ⏳ | Full audit orchestration |
+| `writing-a11y-tests` | ✅ | Generates Playwright tests from component code or user journeys; Context Rules for WCAG 3.1.1/3.1.2 language detection |
+| `checking-screen-reader-support` | ✅ | Real SR regression tests (NVDA, VoiceOver, Orca via Guidepup fixtures) |
+| `writing-manual-sr-scripts` | ✅ | Human-executable SR test scripts for paid expert testers (10 demand groups) |
+| `recording-a11y-results` | ✅ | Records/aggregates results into EARL 1.0, coverage matrix, suppression register |
+| `explaining-a11y-results` | ✅ | Fact-checked explanations from EARL (4 audiences, DE/FR/IT/EN) |
+| `validating-a11y-output` | ✅ | 12 validation rules for CLI output (no emoji, no ALL CAPS, progress/summary format) |
+| `advising-a11y-obligations` | ✅ | Legal obligations via Fedlex (BehiG, W013, cantonal), gap analysis, deadline tracking |
+| `auditing-accessibility` | ✅ | 8-phase audit orchestration integrating all skills, remediation roadmap |
+| `fetching-wcag-source` | ✅ | WCAG source verification from w3c/wcag (SHA-256, cache, version-aware) |
+| `accessible-cli-output` | ✅ | Screenreader-friendly CLI output by default (Title Case labels, no Unicode), opt-in icon mode |
+| `accessible-story-writer` | ✅ | Story analysis → journey.json (B2), 10 need-based personas, 3-tier DoD validation |
 
-## CLI Tools (9)
+## CLI Tools (11)
 
 ```bash
 # Core testing
@@ -79,6 +87,11 @@ npx tsx scripts/cli/diff-runs.ts baseline.json current.json
 npx tsx scripts/cli/coverage-matrix.ts
 npx tsx scripts/cli/fact-check.ts --explanation.md --earl earl-report.json
 npx tsx scripts/cli/suppression-register.ts list
+
+# Language detection (WCAG 3.1.1/3.1.2)
+npx tsx scripts/cli/check-lang-mismatch.ts ./dist --mode element   # Explicit lang attribute validation
+npx tsx scripts/cli/check-lang-mismatch.ts ./dist --mode chunk    # Inherited lang, finds missing lang on language changes
+npx tsx scripts/cli/check-lang-mismatch.ts ./dist --mode chunk --json  # JSON output for CI
 
 # Evaluation
 npx tsx scripts/eval/eval-act.ts
@@ -138,17 +151,17 @@ const { report, filepath } = await skill4.createReport({
 
 ## Legal Compliance
 
-| Law/Standard | Scope |
-|--------------|-------|
-| **BehiG** (SR 151.3) | Federal disability equality act |
-| **EMBAG** (SR 170.1) | E-Government accessibility |
-| **Weisung W013** | Federal admin website accessibility |
-| **eCH-0059 V3** | Swiss e-gov standard (WCAG 2.1 AA) |
-| **Kantonale ELG** | Cantonal e-gov laws (ZH, BE, VD, GE, TI, etc.) |
-| **IVG** (SR 831.20) | Invalidity insurance — AT funding |
-| **KVG/HMiV** | Health insurance — AT in healthcare |
-| **CRPD/C/8** | UN Committee — violence prevention, digital accessibility |
-| **UN GA A/RES/80/305** | Global AT access |
+| Law/Standard | Scope | Status |
+|--------------|-------|--------|
+| **BehiG** (SR 151.3) | Federal disability equality act | Verified |
+| **EMBAG** (SR 170.1) | E-Government accessibility | Verified |
+| **Weisung W013** | Federal admin website accessibility | **Unverified** |
+| **eCH-0059 V3** | Swiss e-gov standard (WCAG 2.1 AA) | Verified |
+| **Kantonale ELG** | Cantonal e-gov laws (ZH, BE, VD, GE, TI, etc.) | Reference to cantonal collections |
+| **IVG** (SR 831.20) | Invalidity insurance — AT funding | Verified |
+| **KVG/HMiV** | Health insurance — AT in healthcare | Verified |
+| **CRPD/C/8** | UN Committee — violence prevention, digital accessibility | Verified |
+| **UN GA A/RES/80/305** | Global AT access | Verified |
 
 ## Documentation
 
