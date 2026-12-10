@@ -241,8 +241,8 @@ export async function extendStory(input: StoryInput): Promise<ExtendedStory> {
 
   // DoD Checklist
   const dod: DoDChecklist = {
-    tier1: true,
-    tier2: true,
+    automatedTestGeneration: true,
+    regressionATTests: true,
     manualDevTests: true,
     manualATTests: true
   };
@@ -324,31 +324,31 @@ function selectACs(demandCoverage: DemandCoverage[], wcagLevel: string): ACDefin
 function computeTierCoverage(criteria: string[]): TierCoverage {
   const coverage = criteria.map(getTierCoverage);
   return {
-    tier1: coverage.some(c => c.tier1),
-    tier2: coverage.some(c => c.tier2),
+    automatedTestGeneration: coverage.some(c => c.automatedTestGeneration),
+    regressionATTests: coverage.some(c => c.regressionATTests),
     manualDevTests: coverage.some(c => c.manualDevTests),
     manualATTests: coverage.some(c => c.manualATTests)
   };
 }
 
 function buildThreeTierPlan(acs: AccessibilityAC[]): ThreeTierPlan {
-  const tier1Acs = acs.filter(ac => ac.tierCoverage.tier1).map(ac => ac.id);
-  const tier2Acs = acs.filter(ac => ac.tierCoverage.tier2).map(ac => ac.id);
+  const automatedTestGenerationAcs = acs.filter(ac => ac.tierCoverage.automatedTestGeneration).map(ac => ac.id);
+  const regressionATTestsAcs = acs.filter(ac => ac.tierCoverage.regressionATTests).map(ac => ac.id);
   const manualDevTestsAcs = acs.filter(ac => ac.tierCoverage.manualDevTests).map(ac => ac.id);
   const manualATTestsAcs = acs.filter(ac => ac.tierCoverage.manualATTests).map(ac => ac.id);
 
   return {
-    tier1: {
+    automatedTestGeneration: {
       tool: 'axe-core + Playwright',
-      coveredACs: tier1Acs,
+      coveredACs: automatedTestGenerationAcs,
       testApproach: 'Automated: labels, ARIA, contrast, focus-visible, color-only, landmarks, skip-link',
-      automationLevel: tier1Acs.length > 0 ? 'full' : 'partial'
+      automationLevel: automatedTestGenerationAcs.length > 0 ? 'full' : 'partial'
     },
-    tier2: {
+    regressionATTests: {
       tool: 'Guidepup (NVDA/VoiceOver/Orca)',
-      coveredACs: tier2Acs,
+      coveredACs: regressionATTestsAcs,
       testApproach: 'Screenreader: error announcement, focus order, live regions, heading nav, landmark nav',
-      automationLevel: tier2Acs.length > 0 ? 'full' : 'partial'
+      automationLevel: regressionATTestsAcs.length > 0 ? 'full' : 'partial'
     },
     manualDevTests: {
       tool: 'Developers (DoD + User Journey)',

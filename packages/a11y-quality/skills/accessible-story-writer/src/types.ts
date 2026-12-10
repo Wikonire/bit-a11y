@@ -114,15 +114,15 @@ export interface TierTestPlan {
 }
 
 export interface ThreeTierPlan {
-  tier1: TierTestPlan;
-  tier2: TierTestPlan;
+  automatedTestGeneration: TierTestPlan;
+  regressionATTests: TierTestPlan;
   manualDevTests: TierTestPlan;
   manualATTests: TierTestPlan;
 }
 
 export interface DoDChecklist {
-  tier1: boolean;
-  tier2: boolean;
+  automatedTestGeneration: boolean;
+  regressionATTests: boolean;
   manualDevTests: boolean;
   manualATTests: boolean;
 }

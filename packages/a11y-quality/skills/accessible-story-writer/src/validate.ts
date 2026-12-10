@@ -8,7 +8,7 @@ import type { StoryInput, ValidationResult, ValidationItem, DoDVerdict, TierCove
 export async function validateStory(
   input: StoryInput,
   evidence: ValidationEvidence[],
-  dod: { tier1: boolean; tier2: boolean; manualDevTests: boolean; manualATTests: boolean }
+  dod: { automatedTestGeneration: boolean; regressionATTests: boolean; manualDevTests: boolean; manualATTests: boolean }
 ): Promise<ValidationResult> {
   const { existingACs = [] } = input;
 
@@ -84,15 +84,14 @@ function computeTierCoverage(criteria: string[]): TierCoverage {
 function computeDoDVerdict(
   results: ValidationItem[],
   acs: AccessibilityAC[],
-  dod: { tier1: boolean; tier2: boolean; manualDevTests: boolean; manualATTests: boolean }
+  dod: { automatedTestGeneration: boolean; regressionATTests: boolean; manualDevTests: boolean; manualATTests: boolean }
 ): DoDVerdict {
   const tiers: Array<keyof TierCoverage> = ['automatedTestGeneration', 'regressionATTests', 'manualDevTests', 'manualATTests'];
   const verdict: DoDVerdict = { automatedTestGeneration: 'pass', regressionATTests: 'pass', manualDevTests: 'pass', manualATTests: 'pass' };
 
   for (const tier of tiers) {
-    const dodKey = tier === 'automatedTestGeneration' ? 'tier1' : tier === 'regressionATTests' ? 'tier2' : tier;
-    if (!dod[dodKey]) {
-      verdict[tier] = 'pass'; // Tier not required
+    if (!dod[tier]) {
+      verdict[tier] = 'pass'; // Test type not required
       continue;
     }
 

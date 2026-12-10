@@ -90,7 +90,7 @@ export class AccessibleStoryWriter {
   async validate(
     input: StoryInput,
     evidence: ValidationEvidence[],
-    dod: { tier1: boolean; tier2: boolean; manualDevTests: boolean; manualATTests: boolean }
+    dod: { automatedTestGeneration: boolean; regressionATTests: boolean; manualDevTests: boolean; manualATTests: boolean }
   ): Promise<ValidationResult> {
     const { validateStory } = await import('./validate.js');
     return validateStory(input, evidence, dod);
@@ -178,12 +178,12 @@ export const skillDefinition = {
           dod: {
             type: 'object',
             properties: {
-              tier1: { type: 'boolean' },
-              tier2: { type: 'boolean' },
+              automatedTestGeneration: { type: 'boolean' },
+              regressionATTests: { type: 'boolean' },
               manualDevTests: { type: 'boolean' },
               manualATTests: { type: 'boolean' }
             },
-            required: ['tier1', 'tier2', 'manualDevTests', 'manualATTests']
+            required: ['automatedTestGeneration', 'regressionATTests', 'manualDevTests', 'manualATTests']
           }
         },
         required: ['story', 'evidence', 'dod']
