@@ -3,9 +3,12 @@
  * Generates Playwright accessibility tests from natural language journey descriptions
  */
 
-import type { GenerationInput, JourneyInput, ParsedJourney, JourneyStep, GeneratedTestFile, WritingTestsSkillConfig } from '../types.js';
+import type {
+  GenerationInput, JourneyInput, ParsedJourney, JourneyStep, GeneratedTestFile, WritingTestsSkillConfig,
+} from '../types.js';
+import type { Page } from '@playwright/test';
 import { generateJourneyTestFile, generateVSRTestFile } from '../templates/test-template.js';
-import { createJourneyStep, getComponentVSRPattern } from '../templates/vsr-steps.js';
+import { createJourneyStep } from '../templates/vsr-steps.js';
 import { SelectorValidator } from '../validators/selector-validator.js';
 
 /**
@@ -37,13 +40,13 @@ export class JourneyParser {
    */
   private parseDescription(description: string): JourneyStep[] {
     const steps: JourneyStep[] = [];
-    const sentences = description.split(/[.!?]+/).filter(s => s.trim().length > 0);
+    const sentences = description.split(/[.!?]+/).filter(sentence => sentence.trim().length > 0);
 
-    for (let i = 0; i < sentences.length; i++) {
-      const sentence = sentences[i];
+    for (let index = 0; index < sentences.length; index++) {
+      const sentence = sentences[index];
       if (!sentence) continue;
       const trimmed = sentence.trim();
-      const step = this.parseSentence(trimmed, i);
+      const step = this.parseSentence(trimmed, index);
       if (step) {
         steps.push(step);
       }
@@ -203,7 +206,7 @@ export class JourneyToTestsGenerator {
   /**
    * Generates test files for a journey
    */
-  async generate(input: GenerationInput, page?: any): Promise<GeneratedTestFile[]> {
+  async generate(input: GenerationInput, page?: Page): Promise<GeneratedTestFile[]> {
     if (input.type !== 'journey') {
       throw new Error('JourneyToTestsGenerator expects JourneyInput');
     }
@@ -216,7 +219,7 @@ export class JourneyToTestsGenerator {
     const parsedJourney = this.parser.parse(journeyInput);
 
     // Enhance steps with actions
-    const enhancedSteps = parsedJourney.steps.map(s => createJourneyStep(s));
+    const enhancedSteps = parsedJourney.steps.map(step => createJourneyStep(step));
 
     // Create enhanced journey
     const enhancedJourney: ParsedJourney = {
@@ -226,7 +229,7 @@ export class JourneyToTestsGenerator {
 
     // Validate selectors if page provided
     if (page && this.config.selectorValidation.enabled) {
-      const selectors = enhancedSteps.map(s => s.selector).filter(Boolean) as string[];
+      const selectors = enhancedSteps.map(step => step.selector).filter(Boolean) as string[];
       if (selectors.length > 0) {
         const validationResults = await this.validator.validateSelectors(selectors, page);
         for (const result of validationResults) {

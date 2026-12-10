@@ -1,21 +1,22 @@
 /**
  * Journey File to Tests Generator
- * Generates Playwright + Guidepup tests from structured journey.json (B2 contract)
+ * Generates Playwright + Guidepup tests from structured journey.json
  */
 
 import { readFile } from 'fs/promises';
 import { z } from 'zod';
 import type {
   JourneyFileInput,
-  JourneyFile,
   JourneyDefinition,
   JourneyStep,
   GeneratedTestFile,
   GuidepupTestFile,
   WritingTestsSkillConfig,
 } from '../types.js';
+import type { Page } from '@playwright/test';
 import { generateJourneyTestFile, generateVSRTestFile } from '../templates/test-template.js';
-import { createJourneyStep, getComponentVSRPattern } from '../templates/vsr-steps.js';
+import { createJourneyStep } from '../templates/vsr-steps.js';
+import { generateStepAction } from '@bit-a11y/a11y-quality-shared';
 import { SelectorValidator } from '../validators/selector-validator.js';
 
 /**
@@ -70,8 +71,8 @@ export function generatePlaywrightTestsFromJourney(
   // Convert to ParsedJourney format for existing template
   const parsedJourney = {
     name,
-    description: steps.map(s => s.step).join('. '),
-    steps: steps.map(s => createJourneyStep(s as JourneyStep)),
+    description: steps.map(step => step.step).join('. '),
+    steps: steps.map(step => createJourneyStep(step as JourneyStep)),
     wcagCriteria: wcagCriteria || [],
     screenreader: 'vsr' as const,
     url,
@@ -119,12 +120,12 @@ export function generateGuidepupTestsFromJourney(
     const browser = sr === 'voiceover' ? 'safari' : sr === 'orca' ? 'firefox' : 'chrome';
     const os = sr === 'voiceover' ? 'macOS' : sr === 'orca' ? 'Linux' : 'Windows';
 
-    const stepsCode = steps.map((s, i) => {
-      const action = s.action || generateGuidepupAction(s, sr);
-      const selector = s.selector ? `, { selector: '${s.selector.replace(/'/g, "\\'")}' }` : '';
-      const expectedPhrase = s.expectedPhrase ? `, expectedPhrase: '${s.expectedPhrase.replace(/'/g, "\\'")}'` : '';
+    const stepsCode = steps.map((step, index) => {
+      const action = step.action || generateGuidepupAction(step, sr);
+      const selector = step.selector ? `, { selector: '${step.selector.replace(/'/g, "\\'")}' }` : '';
+      const expectedPhrase = step.expectedPhrase ? `, expectedPhrase: '${step.expectedPhrase.replace(/'/g, "\\'")}'` : '';
 
-      return `  await test.step('Step ${i + 1}: ${s.step.replace(/'/g, "\\'")}', async ({ ${fixtureName} }) => {
+      return `  await test.step('Step ${index + 1}: ${step.step.replace(/'/g, "\\'")}', async ({ ${fixtureName} }) => {
     ${action}${selector}${expectedPhrase}
   });`;
     }).join('\n\n');
@@ -136,7 +137,7 @@ import { ${fixtureName} } from '@guidepup/playwright';
  * Guidepup test for ${name} journey
  * Screenreader: ${sr} (${os})
  * Browser: ${browser}
- * Generated from journey.json (B2 contract)
+ * Generated from journey.json
  * 
  * Run with: npx playwright test --project=${sr}
  */
@@ -186,66 +187,25 @@ ${stepsCode}
 }
 
 /**
- * Generates Guidepup action code for a step
- */
-function generateGuidepupAction(step: JourneyStep, sr: 'nvda' | 'voiceover' | 'orca'): string {
-  const { selector, action } = step;
-
-  if (action) {
-    // Check if action already uses guidepup fixture
-    if (action.includes('nvdaTest') || action.includes('voiceOverTest') || action.includes('orcaTest')) {
-      return action;
-    }
-    // Convert Playwright action to Guidepup
-    return convertPlaywrightToGuidepup(action, selector);
-  }
-
-  if (!selector) {
-    return `// No selector provided for step: ${step.step}`;
-  }
-
-  const escaped = selector.replace(/"/g, '\\"');
-  const stepLower = step.step.toLowerCase();
-
-  if (stepLower.includes('click') || stepLower.includes('press') || stepLower.includes('activate')) {
-    return `await ${sr}.page.locator("${escaped}").click();`;
-  }
-
-  if (stepLower.includes('fill') || stepLower.includes('type') || stepLower.includes('enter')) {
-    return `await ${sr}.page.locator("${escaped}").fill('test input');`;
-  }
-
-  if (stepLower.includes('select') || stepLower.includes('choose')) {
-    return `await ${sr}.page.locator("${escaped}").selectOption({ index: 0 });`;
-  }
-
-  if (stepLower.includes('check') || stepLower.includes('tick')) {
-    return `await ${sr}.page.locator("${escaped}").check();`;
-  }
-
-  if (stepLower.includes('hover')) {
-    return `await ${sr}.page.locator("${escaped}").hover();`;
-  }
-
-  if (stepLower.includes('focus')) {
-    return `await ${sr}.page.locator("${escaped}").focus();`;
-  }
-
-  if (stepLower.includes('navigate') || stepLower.includes('go to')) {
-    return `await ${sr}.page.goto('${escaped}');`;
-  }
-
-  return `await ${sr}.page.locator("${escaped}").click();`;
-}
-
-/**
  * Converts Playwright action to Guidepup-compatible action
  */
-function convertPlaywrightToGuidepup(action: string, selector?: string): string {
+function convertPlaywrightToGuidepup(action: string, _selector?: string): string {
   // Replace page.locator with fixture.page.locator
   return action
     .replace(/page\.locator/g, 'sr.page.locator')
     .replace(/await page/g, 'await sr.page');
+}
+
+/**
+ * Generates Guidepup action code for a step
+ * Uses shared utility with Guidepup fixture prefix and action converter
+ */
+function generateGuidepupAction(
+  step: JourneyStep,
+  sr: 'nvda' | 'voiceover' | 'orca'
+): string {
+  const prefix = `${sr}.page`;
+  return generateStepAction(step, prefix, '', convertPlaywrightToGuidepup);
 }
 
 /**
@@ -265,7 +225,7 @@ export class JourneyFileToTestsGenerator {
    */
   async generate(
     input: JourneyFileInput,
-    page?: any
+    page?: Page
   ): Promise<{ playwright: GeneratedTestFile[]; guidepup: GuidepupTestFile[]; warnings: string[] }> {
     const warnings: string[] = [];
 
@@ -294,8 +254,8 @@ export class JourneyFileToTestsGenerator {
       // Validate selectors if page provided
       if (page && this.config.selectorValidation.enabled) {
         const selectors = journey.steps
-          .map(s => s.selector)
-          .filter((s): s is string => Boolean(s));
+          .map(step => step.selector)
+          .filter((selector): selector is string => Boolean(selector));
         if (selectors.length > 0) {
           const validationResults = await this.validator.validateSelectors(selectors, page);
           for (const result of validationResults) {

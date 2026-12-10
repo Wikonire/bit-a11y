@@ -3,8 +3,8 @@
  * Template literals for generating Playwright accessibility tests
  */
 
-import type { SkillConfig, GenerationInput } from '@bit-a11y/a11y-quality-shared';
-import type { ParsedJourney, JourneyStep } from '../types.js';
+import type { GenerationInput } from '@bit-a11y/a11y-quality-shared';
+import type { ParsedJourney } from '../types.js';
 import { getAxeTagsForCriteria } from '@bit-a11y/a11y-quality-shared';
 
 // Local type to avoid import issues
@@ -17,6 +17,12 @@ interface WritingTestsSkillConfig {
     includeReflowTest: boolean;
     includeFocusVisibleTest: boolean;
     includeAriaSnapshotTest: boolean;
+    includeAxeSelectorTests: boolean;
+    testNaming?: {
+      prefix?: string;
+      startNumber?: number;
+      format?: string;
+    };
   };
   output: { baseDir: string; testsDir: string; snapshotsDir: string; journeysDir: string; vsrDir: string; earlDir: string };
   selectorValidation: {
@@ -33,7 +39,7 @@ export const COMMON_IMPORTS = 'import { test, expect } from \'@playwright/test\'
 /**
  * VSR (Virtual Screen Reader) setup import
  */
-export function getVSRSetup(screenreader: 'vsr' | 'nvda' | 'voiceover' = 'vsr'): string {
+export function getVSRSetup(screenreader: 'vsr' | 'nvda' | 'voiceover' | 'orca' = 'vsr'): string {
   if (screenreader !== 'vsr') {
     return '';
   }
@@ -127,6 +133,22 @@ export function generateSelectorValidationCode(selectors: string[]): string {
 }
 
 /**
+ * Formats test name based on config.testNaming
+ */
+function formatTestName(baseName: string, index: number, config: WritingTestsSkillConfig): string {
+  const naming = config.generator.testNaming;
+  if (!naming || !naming.prefix) return baseName;
+  
+  const number = (naming.startNumber || 1) + index;
+  const format = naming.format || '{prefix} {number}: {name}';
+  
+  return format
+    .replace('{prefix}', naming.prefix)
+    .replace('{number}', number.toString())
+    .replace('{name}', baseName);
+}
+
+/**
  * Generates component test file from CodeInput
  */
 export function generateComponentTestFile(input: GenerationInput, config: WritingTestsSkillConfig): string {
@@ -140,14 +162,26 @@ export function generateComponentTestFile(input: GenerationInput, config: Writin
     : config.axe.tags;
 
   const selectorTests = selectors
-    .map((sel) => {
+    .map((sel, index) => {
       const escaped = sel.replace(/"/g, '\\"');
-      return "  test('" + escaped + " has accessible name', async ({ page }) => {\n    await page.goto('" + url + "');\n    await expect(page.locator('" + escaped + "')).toHaveAccessibleName();\n  });";
+      const testName = formatTestName(escaped + ' has accessible name', index, config);
+      return "  test('" + testName + "', async ({ page }) => {\n    await page.goto('" + url + "');\n    await expect(page.locator('" + escaped + "')).toHaveAccessibleName();\n  });";
     })
     .join('\n\n');
 
+  // Per-selector axe-core tests (fail on violations for that element)
+  const axeSelectorTests = config.generator.includeAxeSelectorTests
+    ? selectors
+        .map((sel, index) => {
+          const escaped = sel.replace(/"/g, '\\"');
+          const testName = formatTestName(escaped + ' has no accessibility violations', index, config);
+          return "  test('" + testName + "', async ({ page }) => {\n    await page.goto('" + url + "');\n    const results = await new AxeBuilder({ page })\n      .include('" + escaped + "')\n      .withTags(" + JSON.stringify(tags) + ")\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
+        })
+        .join('\n\n')
+    : '';
+
   const customTests = customChecks && customChecks.length > 0
-    ? '\n\n' + customChecks.map((c) => '  ' + c).join('\n\n')
+    ? '\n\n' + customChecks.map((check) => '  ' + check).join('\n\n')
     : '';
 
   const snapshotTest = config.generator.includeAriaSnapshotTest
@@ -166,7 +200,7 @@ export function generateComponentTestFile(input: GenerationInput, config: Writin
   const describeStart = "test.describe('" + component + " Accessibility', () => {\n";
   const urlLine = "  const url = '" + url + "';\n\n";
   const axeTest = createAxeTest(tags) + '\n\n';
-  const tests = selectorTests + customTests + '\n\n' + focusOrderTest + '\n\n' + reflowTest + '\n\n' + focusVisibleTest + '\n\n' + snapshotTest + '\n\n' + selectorValidationCode;
+  const tests = selectorTests + (axeSelectorTests ? '\n\n' + axeSelectorTests : '') + customTests + '\n\n' + focusOrderTest + '\n\n' + reflowTest + '\n\n' + focusVisibleTest + '\n\n' + snapshotTest + '\n\n' + selectorValidationCode;
   const describeEnd = "\n});";
 
   return imports + describeStart + urlLine + axeTest + tests + describeEnd;
@@ -189,7 +223,7 @@ export function generateJourneyTestFile(
   const vsrBoilerplate = screenreader === 'vsr' ? VSR_BOILERPLATE : '';
 
   const vsrSteps = steps
-    .map((s) => createVSRStep(s.step, s.action || '', s.expectedPhrase))
+    .map((step) => createVSRStep(step.step, step.action || '', step.expectedPhrase))
     .join('\n');
 
   const snapshotTest = config.generator.includeAriaSnapshotTest
@@ -202,7 +236,8 @@ export function generateJourneyTestFile(
   const describeStart = "test.describe('" + name + " Journey', () => {\n";
   const urlLine = "  const url = '" + url + "';\n\n";
   const axeTest = createAxeTest(tags) + '\n\n';
-  const testStart = "  test('" + name + " journey', async ({ page }) => {\n";
+  const formattedTestName = formatTestName(name + ' journey', 0, config);
+  const testStart = "  test('" + formattedTestName + "', async ({ page }) => {\n";
   const boilerplate = vsrBoilerplate + '\n\n';
   const stepsContent = vsrSteps + '\n';
   const testEnd = "  });\n\n";
@@ -218,15 +253,14 @@ export function generateJourneyTestFile(
  */
 export function generateVSRTestFile(
   journey: ParsedJourney,
-  config: WritingTestsSkillConfig
+  _config: WritingTestsSkillConfig
 ): string {
   const { name, screenreader, url = '/', steps } = journey;
-  const testName = name.replace(/[^a-zA-Z0-9]/g, '');
   const vsrSetup = getVSRSetup(screenreader);
   const vsrBoilerplate = screenreader === 'vsr' ? VSR_BOILERPLATE : '';
 
   const vsrSteps = steps
-    .map((s) => createVSRStep(s.step, s.action || '', s.expectedPhrase))
+    .map((step) => createVSRStep(step.step, step.action || '', step.expectedPhrase))
     .join('\n');
 
   const imports = COMMON_IMPORTS + vsrSetup;

@@ -4,6 +4,7 @@
  */
 
 import type { GenerationInput, CodeInput, GeneratedTestFile, WritingTestsSkillConfig, GenerationResult } from '../types.js';
+import type { Page } from '@playwright/test';
 import { generateComponentTestFile } from '../templates/test-template.js';
 import { rankSelectors } from '@bit-a11y/a11y-quality-shared';
 import { SelectorValidator } from '../validators/selector-validator.js';
@@ -23,7 +24,7 @@ export class CodeToTestsGenerator {
   /**
    * Generates test files for a component
    */
-  async generate(input: GenerationInput, page?: any): Promise<GeneratedTestFile[]> {
+  async generate(input: GenerationInput, page?: Page): Promise<GeneratedTestFile[]> {
     if (input.type !== 'code') {
       throw new Error('CodeToTestsGenerator expects CodeInput');
     }
@@ -81,7 +82,6 @@ export class CodeToTestsGenerator {
    */
   private generateVSRTestFile(input: CodeInput): string {
     const { component, selectors, url = '/' } = input;
-    const testName = component.replace(/[^a-zA-Z0-9]/g, '');
 
     // Create basic VSR steps for each selector
     const vsrSteps = selectors

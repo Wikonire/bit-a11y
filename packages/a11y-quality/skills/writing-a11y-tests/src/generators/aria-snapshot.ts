@@ -3,8 +3,8 @@
  * Handles ARIA snapshot creation and approval workflow
  */
 
-import type { WritingTestsSkillConfig, GeneratedTestFile } from '../types.js';
-import { writeFile, ensureDir, generateTestFileName, resolveOutputPaths } from '@bit-a11y/a11y-quality-shared';
+import type { WritingTestsSkillConfig } from '../types.js';
+import { ensureDir, resolveOutputPaths } from '@bit-a11y/a11y-quality-shared';
 
 /**
  * Manages ARIA snapshot creation and approval
@@ -72,8 +72,8 @@ ${approvalComment}
     try {
       const files = await fs.readdir(dir);
       return files
-        .filter(f => f.endsWith('.snap') || f.endsWith('.aria-snapshot'))
-        .map(f => path.parse(f).name);
+        .filter(file => file.endsWith('.snap') || file.endsWith('.aria-snapshot'))
+        .map(file => path.parse(file).name);
     } catch {
       return [];
     }

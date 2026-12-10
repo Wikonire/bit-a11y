@@ -3,8 +3,8 @@
  * Combines heuristic analysis with runtime validation for robust selectors
  */
 
-import type { SelectorHeuristic, SkillConfig } from '@bit-a11y/a11y-quality-shared';
-import type { SelectorValidationResult, WritingTestsSkillConfig } from '../types.js';
+import type { SelectorHeuristic, SelectorValidationResult, WritingTestsSkillConfig } from '../types.js';
+import type { Page } from '@playwright/test';
 import { rankSelectors, validateSelectorOnPage, suggestBetterSelectors, getBestSelector } from '@bit-a11y/a11y-quality-shared';
 
 /**
@@ -22,7 +22,7 @@ export class SelectorValidator {
    */
   async validateSelector(
     selector: string,
-    page?: any // Playwright Page for runtime check
+    page?: Page // Playwright Page for runtime check
   ): Promise<SelectorValidationResult> {
     const warnings: string[] = [];
     const customHeuristics = this.config.selectorValidation.customHeuristics;
@@ -68,7 +68,7 @@ export class SelectorValidator {
    */
   async validateSelectors(
     selectors: string[],
-    page?: any
+    page?: Page
   ): Promise<SelectorValidationResult[]> {
     const results: SelectorValidationResult[] = [];
 
@@ -103,9 +103,9 @@ export class SelectorValidator {
       { pattern: '^\\.', priority: 80, description: 'Class selector' },
       { pattern: '^[a-z]', priority: 90, description: 'Tag selector (least specific)' },
       ...customHeuristics,
-    ].sort((a, b) => a.priority - b.priority);
+    ].sort((heuristicA, heuristicB) => heuristicA.priority - heuristicB.priority);
 
-    return allHeuristics.find((h) => new RegExp(h.pattern).test(selector)) || null;
+    return allHeuristics.find((heuristic) => new RegExp(heuristic.pattern).test(selector)) || null;
   }
 
   /**

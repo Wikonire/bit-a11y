@@ -4,6 +4,7 @@
  */
 
 import type { JourneyStep } from '../types.js';
+import { generateStepAction } from '@bit-a11y/a11y-quality-shared';
 
 /**
  * Common VSR step patterns for journey generation
@@ -61,57 +62,10 @@ export const VSR_STEP_TEMPLATES: Record<string, Omit<JourneyStep, 'action'>> = {
 
 /**
  * Generates VSR step action code for Playwright
+ * Uses shared utility with 'page' prefix
  */
 export function generateVSRAction(step: JourneyStep): string {
-  const { selector, action } = step;
-
-  if (action) {
-    return action;
-  }
-
-  if (!selector) {
-    return `// No selector provided for step: ${step.step}`;
-  }
-
-  const escaped = selector.replace(/"/g, '\\"');
-
-  // Determine action based on step description
-  const stepLower = step.step.toLowerCase();
-
-  if (stepLower.includes('click') || stepLower.includes('press') || stepLower.includes('activate')) {
-    return `    await page.locator("${escaped}").click();`;
-  }
-
-  if (stepLower.includes('fill') || stepLower.includes('type') || stepLower.includes('enter')) {
-    return `    await page.locator("${escaped}").fill('test input');`;
-  }
-
-  if (stepLower.includes('select') || stepLower.includes('choose')) {
-    return `    await page.locator("${escaped}").selectOption({ index: 0 });`;
-  }
-
-  if (stepLower.includes('check') || stepLower.includes('tick')) {
-    return `    await page.locator("${escaped}").check();`;
-  }
-
-  if (stepLower.includes('uncheck')) {
-    return `    await page.locator("${escaped}").uncheck();`;
-  }
-
-  if (stepLower.includes('hover')) {
-    return `    await page.locator("${escaped}").hover();`;
-  }
-
-  if (stepLower.includes('focus')) {
-    return `    await page.locator("${escaped}").focus();`;
-  }
-
-  if (stepLower.includes('navigate') || stepLower.includes('go to')) {
-    return `    await page.goto('${escaped}');`;
-  }
-
-  // Default: click
-  return `    await page.locator("${escaped}").click();`;
+  return generateStepAction(step, 'page');
 }
 
 /**

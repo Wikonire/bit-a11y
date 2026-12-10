@@ -1,7 +1,7 @@
 /**
  * analyzing-components
  * Analyzes component code and produces test-needs.json
- * Independent module - no imports from B5
+ * Independent module - no imports from test generation module
  */
 
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
@@ -12,7 +12,7 @@ import { validateWritingTestsConfig } from './config.js';
 import { deriveTestNeeds, validateTestNeeds, type DeriveTestNeedsInput, type TestNeeds } from '@bit-a11y/a11y-quality-shared';
 
 /**
- * Input schema for analyze_component tool (B1)
+ * Input schema for analyze_component tool
  * Accepts componentPath OR sourceCode (at least one required)
  */
 const AnalyzeComponentInputSchema = z.object({
@@ -25,7 +25,7 @@ const AnalyzeComponentInputSchema = z.object({
 });
 
 /**
- * B1 Analyzer class
+ * Component analyzer class
  */
 export class WritingTestsComponentAnalyzer {
   private config: WritingTestsSkillConfig;
@@ -39,7 +39,7 @@ export class WritingTestsComponentAnalyzer {
   }
 
   /**
-   * Analyzes component code and produces test-needs.json (B1 output contract)
+   * Analyzes component code and produces test-needs.json
    * Uses shared deriveTestNeeds() function
    */
   async analyzeComponent(input: DeriveTestNeedsInput): Promise<TestNeeds> {

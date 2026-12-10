@@ -10,19 +10,12 @@ import type {
   Tree
 } from '@angular-devkit/schematics';
 import {
-  apply,
-  url,
-  template,
-  move,
-  mergeWith,
-  chain,
-  MergeStrategy,
   noop,
 } from '@angular-devkit/schematics';
-import { strings } from '@angular-devkit/core';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
+import { extractCommaSeparated } from '@bit-a11y/a11y-quality-shared';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -64,9 +57,11 @@ export interface A11yGuidepupTestsSchematicOptions {
   actStrategies?: boolean;
   actSource?: 'github' | 'local';
   actLocalPath?: string;
+  // Internal: used to pass ACT strategies data between functions
+  actStrategiesData?: ACTStrategy[];
 }
 
-// Journey file schema (B2 contract)
+// Journey file schema
 interface JourneyStep {
   step: string;
   action?: string;
@@ -115,6 +110,7 @@ export function a11yGuidepupTestsSchematic(options: A11yGuidepupTestsSchematicOp
       actStrategies: options.actStrategies || false,
       actSource: options.actSource || 'github',
       actLocalPath: options.actLocalPath || '',
+      actStrategiesData: options.actStrategiesData || [],
     };
 
     // Add Orca if explicitly requested
@@ -166,7 +162,7 @@ export function a11yGuidepupTestsSchematic(options: A11yGuidepupTestsSchematicOp
     const screenreaders = defaultOptions.screenreaders;
 
     // Copy axe-playwright utilities template (for playwright-sr-tree and guidepup-core strategies)
-    const needsAxeUtils = strategies.some(s => s === 'playwright-sr-tree' || s === 'guidepup-core');
+    const needsAxeUtils = strategies.some((strategy) => strategy === 'playwright-sr-tree' || strategy === 'guidepup-core');
     if (needsAxeUtils) {
       const utilsSourcePath = path.join(__dirname, 'files', 'axe-playwright.ts.template');
       const utilsDestPath = path.join(defaultOptions.outputDir, 'utils', 'axe-playwright.ts');
@@ -264,110 +260,12 @@ function getWcagTags(version: '2.1' | '2.2', level: 'A' | 'AA' | 'AAA'): string[
 
   // Filter by level
   if (level === 'A') {
-    return tags.filter(t => t.includes('a') && !t.includes('aa') && !t.includes('aaa'));
+    return tags.filter((tag) => tag.includes('a') && !tag.includes('aa') && !tag.includes('aaa'));
   } else if (level === 'AA') {
-    return tags.filter(t => t.includes('aa') && !t.includes('aaa'));
+    return tags.filter((tag) => tag.includes('aa') && !tag.includes('aaa'));
   }
 
   return tags;
-}
-
-/**
- * Generates Guidepup test content for a specific screen reader
- */
-function generateGuidepupTest(
-  journey: JourneyDefinition,
-  sr: 'nvda' | 'voiceover' | 'orca',
-  options: Required<A11yGuidepupTestsSchematicOptions>
-): string {
-  const { name, steps, url = '/' } = journey;
-  const fixtureName = sr === 'voiceover' ? 'voiceOverTest' : sr === 'orca' ? 'orcaTest' : 'nvdaTest';
-  const browser = sr === 'voiceover' ? 'safari' : sr === 'orca' ? 'firefox' : 'chrome';
-  const os = sr === 'voiceover' ? 'macOS' : sr === 'orca' ? 'Linux' : 'Windows';
-
-  const stepsCode = steps.map((s, i) => {
-    const action = s.action || generateGuidepupAction(s, sr);
-    const selector = s.selector ? `, { selector: '${escapeString(s.selector)}' }` : '';
-    const expectedPhrase = s.expectedPhrase ? `, expectedPhrase: '${escapeString(s.expectedPhrase)}'` : '';
-
-    return `  await test.step('Step ${i + 1}: ${escapeString(s.step)}', async ({ ${fixtureName} }) => {
-    ${action}${selector}${expectedPhrase}
-  });`;
-  }).join('\n\n');
-
-  const wcagTags = getWcagTags(options.wcagVersion, options.wcagLevel);
-  const tagsStr = JSON.stringify(wcagTags);
-
-  return `import { test, expect } from '@playwright/test';
-import { ${fixtureName} } from '@guidepup/playwright';
-import AxeBuilder from '@axe-core/playwright';
-
-/**
- * Guidepup test for ${name} journey
- * Screenreader: ${sr} (${os})
- * Browser: ${browser}
- * Generated from journey.json (B2 contract)
- * Date: ${new Date().toISOString()}
- * 
- * Run with: npx playwright test --project=${sr}
- */
-
-test.describe('${escapeString(name)} Journey - ${sr.toUpperCase()}', () => {
-  const url = '${escapeString(url)}';
-
-  test('${escapeString(name)} journey with ${sr}', async ({ ${fixtureName} }) => {
-    await test.step('Navigate to page', async () => {
-      await ${fixtureName}.page.goto(url);
-      await ${fixtureName}.start();
-    });
-
-${stepsCode}
-
-    await test.step('Stop screenreader', async () => {
-      await ${fixtureName}.stop();
-    });
-  });
-
-  test('${escapeString(name)} - axe WCAG ${options.wcagVersion} ${options.wcagLevel}', async ({ ${fixtureName} }) => {
-    await ${fixtureName}.page.goto(url);
-    const results = await new AxeBuilder({ page: ${fixtureName}.page })
-      .withTags(${tagsStr})
-      .analyze();
-    expect(results.violations).toEqual([]);
-  });
-
-${options.includeBaselineComparison ? generateGuidepupBaselineTest(journey, sr, fixtureName) : ''}
-});
-`;
-}
-
-/**
- * Generates baseline comparison test for regression testing
- */
-function generateGuidepupBaselineTest(
-  journey: JourneyDefinition,
-  sr: 'nvda' | 'voiceover' | 'orca',
-  fixtureName: string
-): string {
-  const { name, url = '/' } = journey;
-  const testName = name.replace(/[^a-zA-Z0-9]/g, '');
-
-  return `  test('${escapeString(name)} - compare with baseline', async ({ ${fixtureName} }) => {
-    await ${fixtureName}.page.goto('${escapeString(url)}');
-    await ${fixtureName}.start();
-
-    // This test compares spoken phrases with baseline
-    // Baseline must be created first with: npx tsx scripts/save-baseline.ts --sr=${sr} --journey="${name}"
-    const phrases = await ${fixtureName}.getSpokenPhrases();
-    
-    // TODO: Implement baseline comparison
-    // const baseline = await loadBaseline('${testName.toLowerCase()}-${sr}');
-    // expect(phrases).toEqual(baseline);
-    
-    console.log('Spoken phrases:', phrases);
-    
-    await ${fixtureName}.stop();
-  });`;
 }
 
 /**
@@ -501,7 +399,7 @@ async function fetchACTStrategies(source: 'github' | 'local', localPath: string)
         considerations.push(consideration);
         allStrategies.push(...consideration.strategies);
       }
-    } catch (error) {
+    } catch {
       // Silently skip failed considerations
     }
   }
@@ -537,8 +435,7 @@ function parseACTConsideration(content: string, alias: string): ACTConsideration
       const id = strategyTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       
       // Extract mechanisms
-      const mechanismsMatch = strategyContent.match(/\*\*AT Mechanisms\*\*:\s*([^\n]+)/);
-      const mechanisms = mechanismsMatch && mechanismsMatch[1] ? mechanismsMatch[1].split(',').map(m => m.trim()) : [];
+      const mechanisms = extractCommaSeparated('**AT Mechanisms**', strategyContent);
       
       // Extract behavior
       const behaviorMatch = strategyContent.match(/\*\*Behavior\*\*:\s*([^\n]+)/);
@@ -567,7 +464,7 @@ function parseACTConsideration(content: string, alias: string): ACTConsideration
       
       // Extract AT used
       const atMatch = contextContent.match(/\*\*Primary AT\*\*:\s*([^\n]+)/);
-      const uses_at = atMatch && atMatch[1] ? atMatch[1].split(',').map(m => m.trim().toLowerCase().replace(/\s+/g, '-')) : [];
+      const uses_at = atMatch && atMatch[1] ? atMatch[1].split(',').map((atItem) => atItem.trim().toLowerCase().replace(/\s+/g, '-')) : [];
       
       // Extract expects
       const expects: string[] = [];
@@ -585,7 +482,7 @@ function parseACTConsideration(content: string, alias: string): ACTConsideration
 
     // Extract checklist
     const checklist: string[] = [];
-    const evalSection = content.split(/^##\s+/m).find(s => s.toLowerCase().startsWith('evaluation'));
+    const evalSection = content.split(/^##\s+/m).find((section) => section.toLowerCase().startsWith('evaluation'));
     if (evalSection) {
       const lines = evalSection.split('\n');
       for (const line of lines) {
@@ -614,7 +511,7 @@ function generateACTStrategiesTest(
   const fixtureName = 'nvdaTest';
 
   // Read strategies from attached options data
-  const strategies: ACTStrategy[] = (options as any).actStrategiesData || [];
+  const strategies: ACTStrategy[] = options.actStrategiesData || [];
 
   const stepsCode = strategies.map((strategy) => {
     return generateACTStrategyTestStep(strategy, fixtureName);
@@ -1127,7 +1024,7 @@ function generateVoiceCommandNavigationTest(fixtureName: string): string {
  * Generic fallback for unknown ACT strategies
  */
 function generateGenericACTStrategyTest(strategy: ACTStrategy, fixtureName: string): string {
-  const mechanisms = strategy.mechanisms.map(m => "'" + m + "'").join(', ');
+  const mechanisms = strategy.mechanisms.map((mechanism) => "'" + mechanism + "'").join(', ');
   const lines = [
     "  await test.step('ACT Strategy: " + strategy.id + "', async ({ " + fixtureName + " }) => {",
     '    // Strategy: ' + strategy.id,
@@ -1144,6 +1041,27 @@ function generateGenericACTStrategyTest(strategy: ACTStrategy, fixtureName: stri
 }
 
 /**
+ * Build steps code for test generators
+ * Shared logic for Playwright SR Tree, Guidepup Core, and Guidepup MCP generators
+ */
+function buildStepsCode(
+  steps: JourneyStep[],
+  _sr: 'nvda' | 'voiceover' | 'orca',
+  fixtureName: string,
+  actionGenerator: (journeyStep: JourneyStep) => string
+): string {
+  return steps.map((journeyStep, stepIndex) => {
+    const action = journeyStep.action || actionGenerator(journeyStep);
+    const selector = journeyStep.selector ? `, { selector: '${escapeString(journeyStep.selector)}' }` : '';
+    const expectedPhrase = journeyStep.expectedPhrase ? `, expectedPhrase: '${escapeString(journeyStep.expectedPhrase)}'` : '';
+
+    return `  await test.step('Step ${stepIndex + 1}: ${escapeString(journeyStep.step)}', async ({ ${fixtureName} }) => {
+    ${action}${selector}${expectedPhrase}
+  });`;
+  }).join('\n\n');
+}
+
+/**
  * Playwright SR Tree test generator
  */
 function generatePlaywrightSrTreeTest(
@@ -1156,15 +1074,9 @@ function generatePlaywrightSrTreeTest(
   const browser = sr === 'voiceover' ? 'safari' : sr === 'orca' ? 'firefox' : 'chrome';
   const os = sr === 'voiceover' ? 'macOS' : sr === 'orca' ? 'Linux' : 'Windows';
 
-  const stepsCode = steps.map((s, i) => {
-    const action = s.action || generatePlaywrightSrTreeAction(s, sr, fixtureName);
-    const selector = s.selector ? `, { selector: '${escapeString(s.selector)}' }` : '';
-    const expectedPhrase = s.expectedPhrase ? `, expectedPhrase: '${escapeString(s.expectedPhrase)}'` : '';
-
-    return `  await test.step('Step ${i + 1}: ${escapeString(s.step)}', async ({ ${fixtureName} }) => {
-    ${action}${selector}${expectedPhrase}
-  });`;
-  }).join('\n\n');
+  const stepsCode = buildStepsCode(steps, sr, fixtureName, (journeyStep) => 
+    generatePlaywrightSrTreeAction(journeyStep, sr, fixtureName)
+  );
 
   const wcagTags = getWcagTags(options.wcagVersion, options.wcagLevel);
   const tagsStr = JSON.stringify(wcagTags);
@@ -1177,7 +1089,7 @@ import AxeBuilder from '@axe-core/playwright';
  * Playwright SR Tree test for ${name} journey
  * Screenreader: ${sr} (${os})
  * Browser: ${browser}
- * Generated from journey.json (B2 contract)
+ * Generated from journey.json
  * Date: ${new Date().toISOString()}
  * 
  * Run with: npx playwright test --project=${sr}
@@ -1277,15 +1189,9 @@ function generateGuidepupCoreTest(
   const browser = sr === 'voiceover' ? 'safari' : sr === 'orca' ? 'firefox' : 'chrome';
   const os = sr === 'voiceover' ? 'macOS' : sr === 'orca' ? 'Linux' : 'Windows';
 
-  const stepsCode = steps.map((s, i) => {
-    const action = s.action || generateGuidepupAction(s, sr);
-    const selector = s.selector ? `, { selector: '${escapeString(s.selector)}' }` : '';
-    const expectedPhrase = s.expectedPhrase ? `, expectedPhrase: '${escapeString(s.expectedPhrase)}'` : '';
-
-    return `  await test.step('Step ${i + 1}: ${escapeString(s.step)}', async ({ ${fixtureName} }) => {
-    ${action}${selector}${expectedPhrase}
-  });`;
-  }).join('\n\n');
+  const stepsCode = buildStepsCode(steps, sr, fixtureName, (journeyStep) => 
+    generateGuidepupAction(journeyStep, sr)
+  );
 
   const wcagTags = getWcagTags(options.wcagVersion, options.wcagLevel);
   const tagsStr = JSON.stringify(wcagTags);
@@ -1298,7 +1204,7 @@ import AxeBuilder from '@axe-core/playwright';
  * Guidepup Core test for ${name} journey
  * Screenreader: ${sr} (${os})
  * Browser: ${browser}
- * Generated from journey.json (B2 contract)
+ * Generated from journey.json
  * Date: ${new Date().toISOString()}
  * 
  * Run with: npx playwright test --project=${sr}
@@ -1328,7 +1234,7 @@ ${stepsCode}
     expect(results.violations).toEqual([]);
   });
 
-${options.includeBaselineComparison ? generateGuidepupBaselineTest(journey, sr, fixtureName) : ''}
+${options.includeBaselineComparison ? generatePlaywrightSrTreeBaselineTest(journey, sr, fixtureName) : ''}
 });
 `;
 }
@@ -1344,15 +1250,9 @@ function generateGuidepupMcpTest(
   const { name, steps, url = '/' } = journey;
   const mcpServerPath = options.mcpServerPath;
 
-  const stepsCode = steps.map((s, i) => {
-    const action = s.action || generateGuidepupAction(s, sr);
-    const selector = s.selector ? `, { selector: '${escapeString(s.selector)}' }` : '';
-    const expectedPhrase = s.expectedPhrase ? `, expectedPhrase: '${escapeString(s.expectedPhrase)}'` : '';
-
-    return `  await test.step('Step ${i + 1}: ${escapeString(s.step)}', async ({ page }) => {
-    ${action}${selector}${expectedPhrase}
-  });`;
-  }).join('\n\n');
+  const stepsCode = buildStepsCode(steps, sr, 'page', (journeyStep) => 
+    generateGuidepupAction(journeyStep, sr)
+  );
 
   const wcagTags = getWcagTags(options.wcagVersion, options.wcagLevel);
   const tagsStr = JSON.stringify(wcagTags);
@@ -1364,7 +1264,7 @@ import AxeBuilder from '@axe-core/playwright';
  * Guidepup MCP test for ${name} journey
  * Screenreader: ${sr}
  * MCP Server: ${mcpServerPath}
- * Generated from journey.json (B2 contract)
+ * Generated from journey.json
  * Date: ${new Date().toISOString()}
  * 
  * Run with: npx playwright test --project=mcp
@@ -1408,15 +1308,15 @@ function generateRealScreenreaderConfig(
     journey: name,
     url,
     screenreader: sr,
-    steps: steps.map((s, i) => ({
-      stepNumber: i + 1,
-      description: s.step,
-      selector: s.selector,
-      action: s.action,
-      expectedPhrase: s.expectedPhrase,
-      wcagCriterion: s.wcagCriterion,
-      navigationMode: s.navigationMode,
-      componentType: s.componentType,
+    steps: steps.map((journeyStep, stepIndex) => ({
+      stepNumber: stepIndex + 1,
+      description: journeyStep.step,
+      selector: journeyStep.selector,
+      action: journeyStep.action,
+      expectedPhrase: journeyStep.expectedPhrase,
+      wcagCriterion: journeyStep.wcagCriterion,
+      navigationMode: journeyStep.navigationMode,
+      componentType: journeyStep.componentType,
     })),
     wcagVersion: options.wcagVersion,
     wcagLevel: options.wcagLevel,

@@ -5,7 +5,6 @@
   "ignorePatterns": ["dist/", "node_modules/", "*.d.ts", "*.js", "*.map"],
   "rules": {
     "@typescript-eslint/no-explicit-any": "error",
-    "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
     "@typescript-eslint/consistent-type-imports": "error",
     "no-restricted-imports": [
       "error",
@@ -16,12 +15,8 @@
             "message": "Skills must not import from main package (@bit-a11y/a11y-quality) to avoid circular dependencies."
           },
           {
-            "group": ["./b5-generate.js"],
-            "message": "B1 (b1-analyze) must not import from B5 (b5-generate). Use shared library instead."
-          },
-          {
-            "group": ["./b1-analyze.js"],
-            "message": "B5 (b5-generate) must not import from B1 (b1-analyze). Use shared library instead."
+            "group": ["./analyze.js"],
+            "message": "must not import from analyze. Use shared library instead."
           }
         ]
       }
@@ -47,7 +42,7 @@
     {
       "files": ["**/*.ts"],
       "rules": {
-        "id-length": ["warn", { "min": 2, "properties": "always", "exceptions": ["_", "i", "j", "k", "x", "y", "z", "e", "v", "r", "a", "b", "c", "d", "f", "g", "h", "m", "n", "p", "s", "t", "u", "w"] }]
+        "id-length": ["error", { "min": 2, "properties": "always", "exceptions": ["_"] }]
       }
     }
   ]

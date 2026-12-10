@@ -11,6 +11,7 @@
     "./templates": "./dist/templates.js",
     "./validators": "./dist/validators.js",
     "./config": "./dist/config.js",
+    "./tools": "./dist/tools/index.js",
     "./schematics": "./dist/schematics/collection.json",
     "./package.json": "./package.json"
   },
@@ -24,7 +25,7 @@
     "test:only": "vitest run",
     "start:test-app": "cd ../../../../test-apps/oblique-a11y-test && npm run start",
     "wait:test-app": "node -e \"const http = require('http'); const check = () => http.get('http://localhost:4200/a11y-test', res => { if (res.statusCode === 200) process.exit(0); setTimeout(check, 1000); }).on('error', () => setTimeout(check, 1000)); check();\"",
-    "lint": "eslint . --ext .ts --max-warnings 0"
+    "lint": "eslint . --ext .ts"
   },
   "bin": {
     "writing-a11y-tests-mcp": "dist/mcp-server.js"

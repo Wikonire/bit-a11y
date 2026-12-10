@@ -169,9 +169,9 @@ function generateJenkinsfile(options: Required<A11yCiConfigSchematicOptions>): s
 
   if (tiers.screenReader.enabled) {
     const matrix = tiers.screenReader.matrix || DEFAULT_MATRIX;
-    matrix.forEach(m => {
-      lines.push(`        stage('${m.screenreader} / ${m.os} / ${m.browser}') {`);
-      lines.push(`            agent { label '${m.os}' }`);
+    matrix.forEach(stage => {
+      lines.push(`        stage('${stage.screenreader} / ${stage.os} / ${stage.browser}') {`);
+      lines.push(`            agent { label '${stage.os}' }`);
       lines.push('            options {');
       lines.push('                timeout(time: 60, unit: \'MINUTES\')');
       lines.push('            }');
@@ -180,7 +180,7 @@ function generateJenkinsfile(options: Required<A11yCiConfigSchematicOptions>): s
       lines.push("                sh 'npm ci'");
       lines.push("                sh 'npm run build'");
       lines.push('                script {');
-      lines.push(`                    def osType = '${m.os}'.tokenize('-')[0]`);
+      lines.push(`                    def osType = '${stage.os}'.tokenize('-')[0]`);
       lines.push('                    def setupScript = ""');
       lines.push("                    if (osType == 'windows') {");
       lines.push("                        setupScript = \"echo 'Setting up NVDA on Windows...'\"");
@@ -196,9 +196,9 @@ function generateJenkinsfile(options: Required<A11yCiConfigSchematicOptions>): s
       lines.push('                        npx serve -s dist -l 3000 &');
       lines.push('                        sleep 5');
       lines.push('                        npx tsx scripts/cli/run-checks.ts \\');
-      lines.push(`                            --screenreader ${m.screenreader} \\`);
+      lines.push(`                            --screenreader ${stage.screenreader} \\`);
       lines.push('                            --url http://localhost:3000 \\');
-      lines.push(`                            --output earl-reports/sr-${m.screenreader}-${m.os}-${m.browser}.json \\`);
+      lines.push(`                            --output earl-reports/sr-${stage.screenreader}-${stage.os}-${stage.browser}.json \\`);
       lines.push('                            --fail-on-new-violations ${failOnNew} \\');
       lines.push('                            --fail-on-violations ${failOnAny}');
       lines.push('                    """');
@@ -206,14 +206,14 @@ function generateJenkinsfile(options: Required<A11yCiConfigSchematicOptions>): s
       lines.push('            }');
       lines.push('            post {');
       lines.push('                always {');
-      lines.push(`                    archiveArtifacts artifacts: "earl-reports/sr-${m.screenreader}-${m.os}-${m.browser}.json, guidepup-results/**",`);
+      lines.push(`                    archiveArtifacts artifacts: "earl-reports/sr-${stage.screenreader}-${stage.os}-${stage.browser}.json, guidepup-results/**",`);
       lines.push('                                     allowEmptyArchive: true,');
       lines.push('                                     fingerprint: true');
       lines.push('                }');
       if (notifications.enabled && notifications.recipients && notifications.recipients.length > 0) {
         lines.push('                failure {');
-        lines.push(`                    emailext subject: "FAILED: Screen Reader Tests (${m.screenreader}/${m.os}/${m.browser}) - ${'${JOB_NAME}'} #${'${BUILD_NUMBER}'}",`);
-        lines.push(`                               body: "Screen reader tests failed for ${m.screenreader} on ${m.os}.\\nBuild: ${'${BUILD_URL}'}",`);
+        lines.push(`                    emailext subject: "FAILED: Screen Reader Tests (${stage.screenreader}/${stage.os}/${stage.browser}) - ${'${JOB_NAME}'} #${'${BUILD_NUMBER}'}",`);
+        lines.push(`                               body: "Screen reader tests failed for ${stage.screenreader} on ${stage.os}.\\nBuild: ${'${BUILD_URL}'}",`);
         lines.push(`                               to: '${notifications.recipients.join("', '")}'`);
         lines.push('                }');
       }
@@ -303,8 +303,8 @@ function generateJenkinsfile(options: Required<A11yCiConfigSchematicOptions>): s
   }
   if (tiers.screenReader.enabled) {
     const matrix = tiers.screenReader.matrix || DEFAULT_MATRIX;
-    matrix.forEach(m => {
-      lines.push(`                    needsJobs.add('${m.screenreader} / ${m.os} / ${m.browser}')`);
+    matrix.forEach(entry => {
+      lines.push(`                    needsJobs.add('${entry.screenreader} / ${entry.os} / ${entry.browser}')`);
     });
   }
   if (tiers.manual.enabled) {
@@ -403,8 +403,8 @@ export function a11yCiConfigSchematic(options: A11yCiConfigSchematicOptions): Ru
         ...defaultOptions,
         ...strings,
         JSONstringify: (obj: unknown) => JSON.stringify(obj, null, 2),
-        matrixToYaml: (matrix: typeof DEFAULT_MATRIX) => matrix.map(m => `        - screenreader: ${m.screenreader}\n          os: ${m.os}\n          browser: ${m.browser}`).join('\n'),
-        testersToYaml: (testers: typeof DEFAULT_TESTERS) => testers.map(t => `        - role: ${t.role}\n          count: ${t.count}`).join('\n'),
+        matrixToYaml: (matrix: typeof DEFAULT_MATRIX) => matrix.map(sr => `        - screenreader: ${sr.screenreader}\n          os: ${sr.os}\n          browser: ${sr.browser}`).join('\n'),
+        testersToYaml: (testers: typeof DEFAULT_TESTERS) => testers.map(testerRole => `        - role: ${testerRole.role}\n          count: ${testerRole.count}`).join('\n'),
       }),
       move('/'),
     ]);

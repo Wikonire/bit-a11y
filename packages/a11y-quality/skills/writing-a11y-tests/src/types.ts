@@ -8,8 +8,8 @@ import type { TestNeeds } from '@bit-a11y/a11y-quality-shared';
 export type { SelectorHeuristic, TestNeeds } from '@bit-a11y/a11y-quality-shared';
 
 /**
- * Input for generating tests from component code/selectors (B5)
- * Optional test-needs from B1 (analyzing-components) to focus test generation
+ * Input for generating tests from component code/selectors
+ * Optional test-needs from component analysis to focus test generation
  */
 export interface CodeInput {
   type: 'code';
@@ -29,13 +29,13 @@ export interface JourneyInput {
   name: string;
   description: string;
   wcagCriteria?: string[];
-  screenreader?: 'vsr' | 'nvda' | 'voiceover';
+  screenreader?: 'vsr' | 'nvda' | 'voiceover' | 'orca';
   url?: string;
 }
 
 /**
- * Structured journey file input (B2 contract: journey.json)
- * This is the output from accessible-story-writer (B2)
+ * Structured journey file input (journey.json)
+ * This is the output from accessible-story-writer
  */
 export interface JourneyFileInput {
   type: 'journey-file';
@@ -43,7 +43,7 @@ export interface JourneyFileInput {
 }
 
 /**
- * Journey file schema (B2 output contract)
+ * Journey file schema
  */
 export interface JourneyFile {
   version: '1.0';
@@ -63,6 +63,9 @@ export interface JourneyDefinition {
 export interface JourneyStep {
   step: string;
   action?: string;
+  target?: string;
+  value?: string;
+  expected?: string;
   selector?: string;
   expectedPhrase?: string;
   wcagCriterion?: string;
@@ -94,7 +97,13 @@ export interface WritingTestsSkillConfig extends SkillConfig {
     includeReflowTest: boolean;
     includeFocusVisibleTest: boolean;
     includeAriaSnapshotTest: boolean;
+    includeAxeSelectorTests: boolean;  // Per-selector axe-core tests (fail on violations)
     testTimeout: number;
+    testNaming?: {
+      prefix?: string;           // e.g. "Example", "Test", "Case"
+      startNumber?: number;      // default: 1
+      format?: string;           // "{prefix} {number}: {name}" | "{name}" | "{number}. {name}"
+    };
   };
   selectorValidation: {
     enabled: boolean;
@@ -106,20 +115,20 @@ export interface WritingTestsSkillConfig extends SkillConfig {
 
 /**
  * Parsed journey with structured steps (legacy - used by natural language parser)
- * @deprecated Use JourneyFile + JourneyDefinition from B2 contract instead
+ * @deprecated Use JourneyFile + JourneyDefinition instead
  */
 export interface ParsedJourney {
   name: string;
   description: string;
   steps: JourneyStep[];
   wcagCriteria: string[];
-  screenreader: 'vsr' | 'nvda' | 'voiceover';
+  screenreader: 'vsr' | 'nvda' | 'voiceover' | 'orca';
   url: string;
 }
 
 /**
  * Journey step for test generation (legacy - used by natural language parser)
- * @deprecated Use JourneyStep from B2 contract instead
+ * @deprecated Use JourneyStep instead
  */
 export interface LegacyJourneyStep {
   step: string;
