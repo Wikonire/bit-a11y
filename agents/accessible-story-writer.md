@@ -83,10 +83,10 @@ project_context: "BIT/FOITT, Oblique components"
 | **3b** | Paid disabled experts | 2, 3, 6, 8 | Cognitive walkthrough, assistive tech combos, motor impairment |
 
 ### Definition of Done (Accessibility)
-- [ ] Tier 1: CI green (axe-core 0 violations on form page)
-- [ ] Tier 2: Nightly Guidepup green (0 regressions on form workflow)
-- [ ] Tier 3a: Developer tested DoD + User Journey (keyboard, zoom, contrast, focus)
-- [ ] Tier 3b: Expert sign-off (per feature/release defined in DoD)
+- [ ] Automated Test Generation: CI green (axe-core 0 violations on form page)
+- [ ] Regression AT Tests: Nightly Guidepup green (0 regressions on form workflow)
+- [ ] Manual Dev Tests: Developer tested DoD + User Journey (keyboard, zoom, contrast, focus)
+- [ ] Manual AT Tests: Expert sign-off (per feature/release defined in DoD)
 ```
 
 ---
@@ -132,26 +132,26 @@ project_context: "BIT/FOITT, Oblique components"
 
 ### Added AC-A11y-1: "All inputs have programmatically associated labels"
 **Justification**: WCAG 1.3.1 (Info and Relationships), 3.3.2 (Labels or Instructions) — Screenreader users need programmatic label association. Placeholder alone insufficient.
-**Tier Coverage**: Tier 1 (axe: `label`), Tier 3a (Dev keyboard verification)
+**Tier Coverage**: Automated Test Generation (axe: `label`), Manual Dev Tests (Dev keyboard verification)
 
 ### Added AC-A11y-3: "Error messages announced via aria-live='polite' and linked via aria-describedby"
 **Justification**: WCAG 3.3.1 (Error Identification), 4.1.3 (Status Messages) — Dynamic errors must be announced without focus loss.
-**Tier Coverage**: Tier 2 (Guidepup: live region announcement), Tier 3b (Expert: cognitive load)
+**Tier Coverage**: Regression AT Tests (Guidepup: live region announcement), Manual AT Tests (Expert: cognitive load)
 
 ### Added AC-A11y-4: "Visible focus indicator 3px solid #005ea5 on all interactive elements"
 **Justification**: WCAG 2.4.7 (Focus Visible) — Keyboard users must see focus. BIT/FOITT brand blue #005ea5 meets 3:1 contrast.
-**Tier Coverage**: Tier 1 (axe: `focus-visible`), Tier 3a (Dev visual check)
+**Tier Coverage**: Automated Test Generation (axe: `focus-visible`), Manual Dev Tests (Dev visual check)
 
 ### Added AC-A11y-6: "Form works at 200% zoom, no horizontal scroll"
 **Justification**: WCAG 1.4.10 (Reflow) — Low vision users zoom to 200%+.
-**Tier Coverage**: Tier 3a (Dev browser zoom test), Tier 3b (Expert: magnification software)
+**Tier Coverage**: Manual Dev Tests (Dev browser zoom test), Manual AT Tests (Expert: magnification software)
 
 ### Added AC-A11y-7: "Color not sole indicator for required/error state"
 **Justification**: WCAG 1.4.1 (Use of Color) — Colorblind users cannot distinguish red/green alone.
-**Tier Coverage**: Tier 1 (custom axe rule), Tier 3a (Dev high contrast mode)
+**Tier Coverage**: Automated Test Generation (custom axe rule), Manual Dev Tests (Dev high contrast mode)
 
 ### Split vague AC "Form is accessible" into 8 specific ACs
-**Justification**: Untestable vague criterion → Specific testable ACs per WCAG. Enables automation (Tier 1/2) and manual verification (Tier 3a/3b).
+**Justification**: Untestable vague criterion → Specific testable ACs per WCAG. Enables automation (Automated Test Generation / Regression AT Tests) and manual verification (Manual Dev Tests/3b).
 ```
 
 ---
@@ -173,10 +173,10 @@ project_context: "BIT/FOITT, Oblique components"
 | AC-A11y-8 | ⚠️ Partial | Success toast not announced | 2, 3b |
 
 ### DoD Verdict
-- Tier 1: ❌ (2 failures)
-- Tier 2: ⚠️ (2 partial)
-- Tier 3a: ❌ (1 fail)
-- Tier 3b: ⚠️ (2 partial)
+- Automated Test Generation: ❌ (2 failures)
+- Regression AT Tests: ⚠️ (2 partial)
+- Manual Dev Tests: ❌ (1 fail)
+- Manual AT Tests: ⚠️ (2 partial)
 
 **Story NOT ready for release** — Fix AC-A11y-2, AC-A11y-6, complete AC-A11y-3/8
 ```
