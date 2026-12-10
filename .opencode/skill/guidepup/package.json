@@ -1,0 +1,9 @@
+{
+  "name": "@bit-a11y/guidepup-opencode-skill",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "index.js",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  }
+}

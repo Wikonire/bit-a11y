@@ -1,0 +1,15 @@
+{
+  "name": "guidepup",
+  "version": "0.1.0",
+  "description": "Guidepup screen reader automation for OpenCode (MCP wrapper)",
+  "entry": "index.js",
+  "tools": [
+    "guidepup_detect",
+    "guidepup_start",
+    "guidepup_stop",
+    "guidepup_action",
+    "guidepup_query",
+    "guidepup_perform",
+    "guidepup_config"
+  ]
+}

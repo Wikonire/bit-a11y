@@ -1,0 +1,11 @@
+{
+  "root": false,
+  "extends": ["../../.eslintrc.json"],
+  "parserOptions": { "project": ["./tsconfig.eslint.json", "../../tsconfig.eslint.json"] },
+  "ignorePatterns": ["dist/", "node_modules/", "*.d.ts", "*.js", "*.map"],
+  "rules": {
+    "@typescript-eslint/no-explicit-any": "error",
+    "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    "@typescript-eslint/consistent-type-imports": "error"
+  }
+}

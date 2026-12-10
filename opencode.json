@@ -1,0 +1,100 @@
+{
+  "mcp": {
+    "servers": {
+      "a11y-guidepup": {
+        "type": "local",
+        "command": [
+          "node",
+          "packages/a11y-quality/skills/guidepup/dist/mcp-server.js"
+        ],
+        "environment": {
+          "GUIDEPUP_MODE": "virtual"
+        }
+      },
+      "a11y-act-lookup": {
+        "type": "local",
+        "command": [
+          "node",
+          "packages/a11y-quality/skills/act-lookup/dist/mcp-server.js"
+        ]
+      },
+      "a11y-accessible-story-writer": {
+        "type": "local",
+        "command": [
+          "node",
+          "packages/a11y-quality/skills/accessible-story-writer/dist/mcp-server.js"
+        ]
+      },
+      "a11y-writing-a11y-tests": {
+        "type": "local",
+        "command": [
+          "node",
+          "packages/a11y-quality/skills/writing-a11y-tests/dist/mcp-server.js"
+        ]
+      },
+      "a11y-checking-screen-reader-support": {
+        "type": "local",
+        "command": [
+          "node",
+          "packages/a11y-quality/skills/checking-screen-reader-support/dist/mcp-server.js"
+        ]
+      },
+      "a11y-recording-a11y-results": {
+        "type": "local",
+        "command": [
+          "node",
+          "packages/a11y-quality/skills/recording-a11y-results/dist/mcp-server.js"
+        ]
+      },
+      "a11y-explaining-a11y-results": {
+        "type": "local",
+        "command": [
+          "node",
+          "packages/a11y-quality/skills/explaining-a11y-results/dist/mcp-server.js"
+        ]
+      },
+      "a11y-validating-a11y-output": {
+        "type": "local",
+        "command": [
+          "node",
+          "packages/a11y-quality/skills/validating-a11y-output/dist/mcp-server.js"
+        ]
+      },
+      "a11y-advising-a11y-obligations": {
+        "type": "local",
+        "command": [
+          "node",
+          "packages/a11y-quality/skills/advising-a11y-obligations/dist/mcp-server.js"
+        ]
+      },
+      "a11y-auditing-accessibility": {
+        "type": "local",
+        "command": [
+          "node",
+          "packages/a11y-quality/skills/auditing-accessibility/dist/mcp-server.js"
+        ]
+      },
+      "a11y-fetching-wcag-source": {
+        "type": "local",
+        "command": [
+          "node",
+          "packages/a11y-quality/skills/fetching-wcag-source/dist/mcp-server.js"
+        ]
+      },
+      "a11y-writing-manual-sr-scripts": {
+        "type": "local",
+        "command": [
+          "node",
+          "packages/a11y-quality/skills/writing-manual-sr-scripts/dist/mcp-server.js"
+        ]
+      },
+      "a11y-accessible-cli-output": {
+        "type": "local",
+        "command": [
+          "node",
+          "packages/a11y-quality/skills/accessible-cli-output/dist/mcp-server.js"
+        ]
+      }
+    }
+  }
+}

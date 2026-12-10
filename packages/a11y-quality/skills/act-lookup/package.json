@@ -1,0 +1,45 @@
+{
+  "name": "@bit-a11y/act-lookup",
+  "version": "0.1.0",
+  "description": "MCP Skill: Query Microsoft Accessibility Considerations Toolkit (ACT) - EN 301 549 FPS aligned accessibility knowledge",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./schemas": "./dist/schemas.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "lint": "eslint src --ext .ts",
+    "fetch-act": "tsx scripts/fetch-act.ts"
+  },
+  "bin": {
+    "act-lookup-mcp": "dist/mcp-server.js"
+  },
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "act",
+    "en301549",
+    "mcp-skill",
+    "wcag"
+  ],
+  "author": "bit-a11y Team",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0",
+    "tsx": "^4.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
