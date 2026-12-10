@@ -9,7 +9,7 @@ import type { StoryInput } from '../src/types.js';
 describe('extendStory', () => {
   const baseInput: StoryInput = {
     story: `# Story: Contact Form\n**As a** user\n**I want** to submit a contact form\n**So that** I can request support\n\n## Acceptance Criteria\n- Form has name, email, subject, message fields\n- Submit button sends data\n- Success message shown`,
-    personas: ['screen_reader_navigation', 'keyboard_navigation'],
+    demandCoverage: ['screen_reader_navigation', 'keyboard_navigation'],
     wcagLevel: 'wcag22-aa',
     projectContext: 'BIT/FOITT, Oblique components'
   };
@@ -90,15 +90,15 @@ describe('extendStory', () => {
     
     expect(obliqueRefs.length).toBeGreaterThan(0);
     // Real Oblique components from oblique-mcp search
-    expect(obliqueRefs.some(r => r.includes('ob-autocomplete'))).toBe(true);
-    expect(obliqueRefs.some(r => r.includes('ob-file-upload'))).toBe(true);
-    expect(obliqueRefs.some(r => r.includes('ob-button'))).toBe(true);
+    expect(obliqueRefs.some(r => r && r.includes('ob-autocomplete'))).toBe(true);
+    expect(obliqueRefs.some(r => r && r.includes('ob-file-upload'))).toBe(true);
+    expect(obliqueRefs.some(r => r && r.includes('ob-button'))).toBe(true);
   });
 
   it('should handle keyboard-only persona', async () => {
     const input: StoryInput = {
       ...baseInput,
-      personas: ['keyboard_navigation']
+      demandCoverage: ['keyboard_navigation']
     };
     
     const result = await extendStory(input);
@@ -111,7 +111,7 @@ describe('extendStory', () => {
   it('should handle low vision persona', async () => {
     const input: StoryInput = {
       ...baseInput,
-      personas: ['zoom_reflow']
+      demandCoverage: ['zoom_reflow']
     };
     
     const result = await extendStory(input);

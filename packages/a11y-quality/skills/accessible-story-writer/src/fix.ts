@@ -171,7 +171,7 @@ function computeTierCoverage(criteria: string[]): TierCoverage {
 function buildCorrectedStory(originalStory: string, correctedACs: AcceptanceCriterion[]): string {
   // Find AC section and replace
   const lines = originalStory.split('\n');
-  const acStart = lines.findIndex(l => l.toLowerCase().includes('acceptance criteria'));
+  const acStart = lines.findIndex(line => line.toLowerCase().includes('acceptance criteria'));
   
   if (acStart === -1) {
     // No AC section, append at end

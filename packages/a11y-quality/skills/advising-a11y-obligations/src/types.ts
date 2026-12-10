@@ -3,7 +3,7 @@
  * Types for legal obligation checking skill
  */
 
-import type { FedlexArticle, FedlexLawMetadata, FedlexReference } from '@bit-a11y/fedlex-lookup';
+import type { FedlexReference } from '@bit-a11y/fedlex-lookup';
 
 // ============================================
 // Organization Types
@@ -257,4 +257,48 @@ export interface CantonalLawMapping {
   url?: string;
   verified?: boolean;
   note?: string;
+}
+
+// ============================================
+// EARL 1.0 Types (for gap analysis)
+// ============================================
+
+export interface EARLReport {
+  '@context': string | Record<string, string | Record<string, string>>;
+  '@graph': EARLAssertion[];
+}
+
+export interface EARLAssertion {
+  '@type': 'earl:Assertion';
+  '@id'?: string;
+  'earl:subject': EARLSubject;
+  'earl:test': EARLTestCase;
+  'earl:result': EARLResult;
+  'earl:mode': string;
+  'dct:date': string;
+}
+
+export interface EARLSubject {
+  '@type': string;
+  '@id'?: string;
+  'dct:title'?: string;
+  'dct:description'?: string;
+}
+
+export interface EARLTestCase {
+  '@type': 'earl:TestCase';
+  '@id'?: string;
+  'dct:title'?: string;
+  'dct:description'?: string;
+}
+
+export interface EARLResult {
+  '@type': 'earl:TestResult';
+  'earl:outcome': 'earl:passed' | 'earl:failed' | 'earl:cantTell' | 'earl:inapplicable' | 'earl:untested';
+  'earl:pointer'?: string;
+  'earl:info'?: string;
+}
+
+export interface EARLOutcome {
+  'earl:outcome': string;
 }

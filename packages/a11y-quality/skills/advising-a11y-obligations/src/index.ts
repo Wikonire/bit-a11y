@@ -8,7 +8,22 @@ import { z } from 'zod';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import { ObligationChecker } from './core/obligation-checker.js';
+import type { DEFAULT_ADVISING_CONFIG } from './config.js';
 import type {
+  ObligationCheckInput,
+  ObligationResult,
+  DeadlinesInput,
+  DeadlinesResult,
+  GapAnalysisInput,
+  GapAnalysisResult,
+  LawDetailsInput,
+  LawDetailsResult,
+  ListLawsInput,
+  ListLawsResult,
+} from './types.js';
+
+// Re-export types for consumers
+export type {
   ObligationCheckInput,
   DeadlinesInput,
   GapAnalysisInput,
@@ -19,12 +34,21 @@ import type {
   GapAnalysisResult,
   LawDetailsResult,
   ListLawsResult,
+  OrganizationInfo,
+  ProjectInfo,
+  OrganizationType,
+  ProjectType,
+  ProjectScope,
+  WCAGTarget,
   Language,
+  ApplicableArticle,
+  ApplicableLaw,
+  Deadline,
+  WCAGCriterionRef,
   Gap,
   Recommendation,
+  DataQuality,
 } from './types.js';
-
-import { DEFAULT_ADVISING_CONFIG, type AdvisingConfig } from './config.js';
 
 // ============================================
 // Zod Schemas for Input Validation
@@ -355,24 +379,6 @@ export function createAdvisingA11yObligationsSkill(
 
 // ============================================
 // Export Types
-// ============================================
-
-export type {
-  ObligationCheckInput,
-  DeadlinesInput,
-  GapAnalysisInput,
-  LawDetailsInput,
-  ListLawsInput,
-  ObligationResult,
-  DeadlinesResult,
-  GapAnalysisResult,
-  LawDetailsResult,
-  ListLawsResult,
-  Language,
-  Gap,
-  Recommendation,
-} from './types.js';
-
 // Export Zod schemas for MCP server
 export {
   ObligationCheckInputSchema,

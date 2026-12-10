@@ -454,7 +454,7 @@ export function generateHTMLReport(
     },
   };
 
-  const l = labels[lang] || labels.en;
+  const locLabels = labels[lang] || labels.en;
 
   const styles = includeStyles ? `
   <style>
@@ -479,26 +479,26 @@ export function generateHTMLReport(
     <article class="finding ${f.severity}">
       <div class="finding-header">
         <span class="label">${f.severity.toUpperCase()}: </span>
-        ${l.rule} ${f.rule} (WCAG ${f.wcag} ${f.level})
+        ${locLabels.rule} ${f.rule} (WCAG ${f.wcag} ${f.level})
       </div>
-      <div class="meta">Element: <code>${f.element}</code> | ${l.page}: <code>${f.url}</code></div>
+      <div class="meta">Element: <code>${f.element}</code> | ${locLabels.page}: <code>${f.url}</code></div>
       ${f.message ? `<div>${f.message}</div>` : ''}
-      ${f.nextStep ? `<div class="label">${l.nextStep}:</div><div>${f.nextStep}</div>` : ''}
+      ${f.nextStep ? `<div class="label">${locLabels.nextStep}:</div><div>${f.nextStep}</div>` : ''}
     </article>
   `).join('\n');
 
   const summaryHtml = `
     <section class="summary">
-      <h2>${l.summary}</h2>
+      <h2>${locLabels.summary}</h2>
       <table>
-        <tr><th>${l.total}</th><td>${summary.total}</td></tr>
-        <tr><th>${l.critical}</th><td>${summary.critical}</td></tr>
-        <tr><th>${l.high}</th><td>${summary.high}</td></tr>
-        <tr><th>${l.medium}</th><td>${summary.medium}</td></tr>
-        <tr><th>${l.low}</th><td>${summary.low}</td></tr>
-        <tr><th>${l.info}</th><td>${summary.info}</td></tr>
+        <tr><th>${locLabels.total}</th><td>${summary.total}</td></tr>
+        <tr><th>${locLabels.critical}</th><td>${summary.critical}</td></tr>
+        <tr><th>${locLabels.high}</th><td>${summary.high}</td></tr>
+        <tr><th>${locLabels.medium}</th><td>${summary.medium}</td></tr>
+        <tr><th>${locLabels.low}</th><td>${summary.low}</td></tr>
+        <tr><th>${locLabels.info}</th><td>${summary.info}</td></tr>
       </table>
-      ${summary.reportPath ? `<p><strong>${l.report}:</strong> <a href="${summary.reportPath}">${summary.reportPath}</a></p>` : ''}
+      ${summary.reportPath ? `<p><strong>${locLabels.report}:</strong> <a href="${summary.reportPath}">${summary.reportPath}</a></p>` : ''}
     </section>
   `;
 
@@ -511,9 +511,9 @@ export function generateHTMLReport(
 </head>
 <body>
   <h1>${title}</h1>
-  <p>${l.generatedOn}: ${new Date().toLocaleDateString(lang)}</p>
+  <p>${locLabels.generatedOn}: ${new Date().toLocaleDateString(lang)}</p>
   ${summaryHtml}
-  <h2>${l.details}</h2>
+  <h2>${locLabels.details}</h2>
   ${findingsHtml}
 </body>
 </html>`;
@@ -627,8 +627,8 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
   }
 
   // Progress reported (check if any progress-like lines exist for long operations)
-  const hasProgress = lines.some(l => /Prüfe Seite \d+ von \d+/.test(l) || /Check page \d+ of \d+/.test(l) || /Processing \d+\/\d+/.test(l));
-  const hasSummary = lines.some(l => /Ergebnis:|Result:|Summary:|Ergebnis:/.test(l));
+  const hasProgress = lines.some(line => /Prüfe Seite \d+ von \d+/.test(line) || /Check page \d+ of \d+/.test(line) || /Processing \d+\/\d+/.test(line));
+  const hasSummary = lines.some(line => /Ergebnis:|Result:|Summary:|Ergebnis:/.test(line));
 
   if (lines.length > 10 && !hasProgress) {
     violations.push({

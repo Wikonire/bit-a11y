@@ -778,10 +778,10 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
   });
 
   // ----------------------------------------
-  // B11: dataQuality in ObligationResult — Negative Tests
+  // dataQuality in ObligationResult — Negative Tests
   // ----------------------------------------
 
-  describe('B11a: Typ privat ergibt NICHT no-laws-found — BehiG Art. 6 gilt für Private mit öffentlicher Dienstleistung', () => {
+  describe('Private type does not yield no-laws-found — BehiG Art. 6 applies to private entities with public services', () => {
     it('Private ohne canton/mandate liefert BehiG Art. 6 (dataQuality: privat-mit-oeffentlicher-aufgabe)', async () => {
       const result = await skill.checkObligations({
         organization: { type: 'privat', name: 'Private AG' },
@@ -813,7 +813,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
     });
   });
 
-  describe('B11b: missing-canton aufgeteilt in kein-kantonales-gesetz vs kanton-nicht-erfasst', () => {
+  describe('missing-canton split into kein-kantonales-gesetz vs kanton-nicht-erfasst', () => {
     it('Kanton ZH (EBGB April 2026: kein eigenes Gesetz) -> dataQuality: kein-kantonales-gesetz', async () => {
       const result = await skill.checkObligations({
         organization: { type: 'kanton', name: 'Kanton Zürich', canton: 'ZH' },
@@ -865,7 +865,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
     });
   });
 
-  describe('B11c: Bund ohne gefundene Gesetze wirft Fehler', () => {
+  describe('Federal without found laws throws error', () => {
     it('Bund mit Fedlex-Client der keine Gesetze liefert (leere Results) -> Error', async () => {
       const emptyClient = createMockFedlexClient();
       // Mock getLawMetadata to return metadata but getArticle to return null (article not found)
@@ -918,7 +918,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
     });
   });
 
-  describe('B11d: Typ kanton/gemeinde ohne canton wirft Fehler', () => {
+  describe('Type kanton/gemeinde without canton throws error', () => {
     it('kanton ohne canton-Feld -> Error', async () => {
       await expect(skill.checkObligations({
         organization: { type: 'kanton', name: 'Kanton Test' }, // canton fehlt

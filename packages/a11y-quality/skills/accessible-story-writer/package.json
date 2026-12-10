@@ -35,7 +35,8 @@
     "@bit-a11y/a11y-quality-shared": "file:../shared",
     "@bit-a11y/act-lookup": "file:../act-lookup",
     "@modelcontextprotocol/sdk": "^1.0.0",
-    "zod": "^3.22.4"
+    "zod": "^3.22.4",
+    "zod-to-json-schema": "^3.25.2"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",

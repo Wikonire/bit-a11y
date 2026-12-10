@@ -3,6 +3,9 @@
  * MCP Skill for accessible user story processing
  */
 
+import { zodToJsonSchema } from 'zod-to-json-schema';
+import type { ZodObject, ZodTypeAny } from 'zod';
+
 export { extendStory } from './extend.js';
 export { reviewStory } from './review.js';
 export { fixStory } from './fix.js';
@@ -56,6 +59,17 @@ export type {
   ValidationEvidence
 } from './types.js';
 
+// Import Zod schemas (single source of truth)
+import {
+  StoryInputSchema,
+  ValidateStoryInputSchema,
+} from './types.js';
+
+// Generate JSON schemas from Zod schemas (single source of truth)
+function generateInputSchema(zodSchema: ZodObject<Record<string, ZodTypeAny>>): object {
+  return zodToJsonSchema(zodSchema, { target: 'jsonSchema7' }) as object;
+}
+
 /**
  * AccessibleStoryWriter — Main class for programmatic usage
  */
@@ -99,6 +113,7 @@ export class AccessibleStoryWriter {
 
 /**
  * MCP Skill Definition
+ * JSON schemas generated from Zod schemas (single source of truth)
  */
 export const skillDefinition = {
   name: 'accessible-story-writer',
@@ -108,86 +123,22 @@ export const skillDefinition = {
     {
       name: 'extend_story',
       description: 'Add accessibility ACs, WCAG mapping, Three-Tier plan to existing story',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          story: { type: 'string', description: 'Raw story markdown/text' },
-          demandCoverage: { 
-            type: 'array', 
-            items: { type: 'string', enum: ['screen_reader_navigation', 'keyboard_navigation', 'zoom_reflow', 'high_contrast', 'reduced_motion', 'voice_control', 'switch_control', 'cognitive_load', 'captions_transcripts', 'color_independent'] },
-            description: 'WCAG 2.2 AA Demand Coverage Areas (all mandatory, default: all 10 areas). Not personas - no opt-in/out.'
-          },
-          wcagLevel: { type: 'string', enum: ['ech0059-v3', 'wcag22-aa'], default: 'wcag22-aa' },
-          projectContext: { type: 'string', description: 'e.g., BIT/FOITT, Oblique components' },
-          existingACs: { type: 'array', description: 'Existing acceptance criteria' }
-        },
-        required: ['story']
-      }
+      inputSchema: generateInputSchema(StoryInputSchema),
     },
     {
       name: 'review_story',
       description: 'Gap analysis: missing ACs, missing WCAG criteria, weak testability',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          story: { type: 'string' },
-          demandCoverage: { type: 'array', items: { type: 'string' } },
-          wcagLevel: { type: 'string', enum: ['ech0059-v3', 'wcag22-aa'] },
-          projectContext: { type: 'string' },
-          existingACs: { type: 'array' }
-        },
-        required: ['story']
-      }
+      inputSchema: generateInputSchema(StoryInputSchema),
     },
     {
       name: 'fix_story',
       description: 'Correct story with diff and justifications (WCAG + Three-Tier)',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          story: { type: 'string' },
-          demandCoverage: { type: 'array', items: { type: 'string' } },
-          wcagLevel: { type: 'string', enum: ['ech0059-v3', 'wcag22-aa'] },
-          projectContext: { type: 'string' },
-          existingACs: { type: 'array' }
-        },
-        required: ['story']
-      }
+      inputSchema: generateInputSchema(StoryInputSchema),
     },
     {
       name: 'validate_story',
       description: 'Validate story against DoD with evidence',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          story: { type: 'string' },
-          existingACs: { type: 'array' },
-          evidence: {
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                acId: { type: 'string' },
-                source: { type: 'string', enum: ['axe', 'guidepup', 'manual-dev', 'manual-expert', 'unknown'] },
-                details: { type: 'string' },
-                passed: { type: 'boolean' }
-              },
-              required: ['acId', 'source', 'details', 'passed']
-            }
-          },
-          dod: {
-            type: 'object',
-            properties: {
-              automatedTestGeneration: { type: 'boolean' },
-              regressionATTests: { type: 'boolean' },
-              manualDevTests: { type: 'boolean' },
-              manualATTests: { type: 'boolean' }
-            },
-            required: ['automatedTestGeneration', 'regressionATTests', 'manualDevTests', 'manualATTests']
-          }
-        },
-        required: ['story', 'evidence', 'dod']
-      }
+      inputSchema: generateInputSchema(ValidateStoryInputSchema),
     }
   ]
 };

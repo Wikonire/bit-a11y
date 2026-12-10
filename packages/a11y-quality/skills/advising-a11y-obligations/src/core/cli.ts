@@ -5,7 +5,7 @@
 
 import { Command } from 'commander';
 import { createAdvisingA11yObligationsSkill } from '../index.js';
-import type { Language } from '../types.js';
+import type { Language, OrganizationType, ProjectType, ProjectScope, WCAGTarget, OrganizationInfo, ListLawsInput } from '../types.js';
 
 const program = new Command();
 
@@ -33,16 +33,16 @@ program
 
     const input = {
       organization: {
-        type: options.orgType as any,
+        type: options.orgType as OrganizationType,
         name: options.orgName,
         canton: options.canton,
         legalForm: options.legalForm,
         mandate: options.mandate,
       },
       project: {
-        type: options.projectType as any,
-        scope: options.scope as any,
-        wcagTarget: options.wcagTarget as any,
+        type: options.projectType as ProjectType,
+        scope: options.scope as ProjectScope,
+        wcagTarget: options.wcagTarget as WCAGTarget,
       },
       language: options.lang as Language,
     };
@@ -67,7 +67,7 @@ program
   .action(async (options) => {
     const skill = createAdvisingA11yObligationsSkill();
 
-    const input: any = {
+    const input: { language: Language; laws?: string[]; organization?: OrganizationInfo } = {
       language: options.lang as Language,
     };
 
@@ -77,7 +77,7 @@ program
 
     if (options.orgType) {
       input.organization = {
-        type: options.orgType as any,
+        type: options.orgType as OrganizationType,
         name: options.orgName || 'Unknown',
         canton: options.canton,
       };
@@ -110,15 +110,15 @@ program
     const input = {
       earlReportPath: options.earl,
       organization: {
-        type: options.orgType as any,
+        type: options.orgType as OrganizationType,
         name: options.orgName,
         canton: options.canton,
         legalForm: options.legalForm,
       },
       project: {
-        type: options.projectType as any,
-        scope: options.scope as any,
-        wcagTarget: options.wcagTarget as any,
+        type: options.projectType as ProjectType,
+        scope: options.scope as ProjectScope,
+        wcagTarget: options.wcagTarget as WCAGTarget,
       },
       language: options.lang as Language,
     };
@@ -166,8 +166,8 @@ program
   .action(async (options) => {
     const skill = createAdvisingA11yObligationsSkill();
 
-    const input = {
-      category: options.category as any,
+    const input: ListLawsInput = {
+      category: options.category as ListLawsInput['category'],
       language: options.lang as Language,
     };
 

@@ -506,12 +506,12 @@ export function getDeadlinesForOrg(
   });
 }
 
-export function getLawCategory(srNumber: string): 'at-crp' | 'ict' | 'procurement' | 'social' | 'other' {
+export function getLawCategory(srNumber: string): 'at-crp' | 'ict' | 'procurement' | 'social' | 'general' {
   if (srNumber === '172.019' || srNumber === 'W013') return 'ict';
   if (srNumber === '151.3' || srNumber === '151.31') return 'social';
   if (srNumber === '172.019.1') return 'procurement';
-  if (srNumber === 'eCH-0059') return 'other';
-  return 'other';
+  if (srNumber === 'eCH-0059') return 'general';
+  return 'general';
 }
 
 export function getCantonalLaws(canton: string): CantonalLawMapping[] {

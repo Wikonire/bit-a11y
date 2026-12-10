@@ -60,7 +60,8 @@ describe('accessible-cli-output Eval', () => {
     expect(output).not.toMatch(/[✓✗⚠🔴🟡🟢]/u);
     expect(output).not.toContain('|');
     // severity ist im JSON-Teil, nicht im Text
-    expect(result.json?.severity).toBe('critical');
+    const findingJson = result.json as Finding;
+    expect(findingJson.severity).toBe('critical');
   });
 
   it('formatProgress returns flat text with current/total/url', () => {

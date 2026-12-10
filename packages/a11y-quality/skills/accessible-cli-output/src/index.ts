@@ -29,98 +29,18 @@ import type {
   ValidationViolation,
 } from './types.js';
 
-// Shared validation engine
+// Import Zod schemas from types.ts (single source of truth)
 import {
-  createValidationEngine,
-  formatFlatOutput,
-  type Violation,
-  type ValidateOutput as SharedValidateOutput,
-  type OutputFormat,
-} from '@bit-a11y/a11y-quality-shared/validation';
+  ValidateOutputInputSchema,
+  FormatFindingInputSchema,
+  FormatProgressInputSchema,
+  FormatSummaryInputSchema,
+  GenerateJSONReportInputSchema,
+  GenerateHTMLReportInputSchema,
+} from './types.js';
 
-// ============================================
-// Zod Schemas for Input Validation
-// ============================================
-
-const FindingSchema = z.object({
-  rule: z.string().min(1),
-  wcag: z.string().regex(/^\d+\.\d+\.\d+$/),
-  level: z.enum(['A', 'AA', 'AAA']),
-  element: z.string().min(1),
-  url: z.string().url(),
-  severity: z.enum(['critical', 'high', 'medium', 'low', 'info']),
-  message: z.string().optional(),
-  nextStep: z.string().optional(),
-});
-
-const ProgressSchema = z.object({
-  current: z.number().int().positive(),
-  total: z.number().int().positive(),
-  url: z.string().url(),
-  label: z.string().optional(),
-});
-
-const SummarySchema = z.object({
-  total: z.number().int().nonnegative(),
-  critical: z.number().int().nonnegative(),
-  high: z.number().int().nonnegative(),
-  medium: z.number().int().nonnegative(),
-  low: z.number().int().nonnegative(),
-  info: z.number().int().nonnegative(),
-  reportPath: z.string().optional(),
-});
-
-const ConfigSchema = z.object({
-  screenReaderMode: z.boolean().optional(),
-  forceTextOnly: z.boolean().optional(),
-  iconMode: z.enum(['none', 'text']).optional(),
-  labels: z.object({
-    error: z.string(),
-    warning: z.string(),
-    ok: z.string(),
-    info: z.string(),
-  }).optional(),
-  progressTemplate: z.string().optional(),
-  summaryTemplate: z.string().optional(),
-  useColor: z.boolean().optional(),
-});
-
-const ValidateOutputInputSchema = z.object({
-  text: z.string(),
-  config: ConfigSchema.optional(),
-});
-
-const FormatFindingInputSchema = z.object({
-  finding: FindingSchema,
-  config: ConfigSchema.optional(),
-});
-
-const FormatProgressInputSchema = z.object({
-  progress: ProgressSchema,
-  config: ConfigSchema.optional(),
-});
-
-const FormatSummaryInputSchema = z.object({
-  summary: SummarySchema,
-  config: ConfigSchema.optional(),
-});
-
-const GenerateJSONReportInputSchema = z.object({
-  findings: z.array(FindingSchema),
-  summary: SummarySchema,
-  tool: z.string().optional(),
-  version: z.string().optional(),
-});
-
-const GenerateHTMLReportInputSchema = z.object({
-  findings: z.array(FindingSchema),
-  summary: SummarySchema,
-  options: z.object({
-    title: z.string().optional(),
-    lang: z.string().optional(),
-    includeStyles: z.boolean().optional(),
-  }).optional(),
-});
+// Shared validation engine
+import { createValidationEngine } from '@bit-a11y/a11y-quality-shared/validation';
 
 // ============================================
 // Skill Class
@@ -133,14 +53,14 @@ export class AccessibleCLIOutputSkill {
 
   async validateCliOutputTool(args: unknown): Promise<CallToolResult> {
     const input = ValidateOutputInputSchema.parse(args);
-    
+
     // Use shared validation engine with CLI-specific rules
     const engine = createValidationEngine();
     const sharedResult = await engine.validate({
       content: input.text,
       format: 'flat', // CLI mode uses flat output
     });
-    
+
     // Convert shared result to skill-specific format
     // Filter out 'off' severity and map to local types
     const violations: ValidationViolation[] = [];
@@ -155,10 +75,10 @@ export class AccessibleCLIOutputSkill {
         suggestion: v.fixable ? `Auto-fixable: ${v.replacement}` : undefined,
       });
     }
-    
+
     const errors = violations.filter(violation => violation.severity === 'error').length;
     const warnings = violations.filter(violation => violation.severity === 'warning').length;
-    
+
     const result: ValidationResult = {
       passed: sharedResult.passed,
       violations,
@@ -374,7 +294,7 @@ export type {
   ColorPreferences,
 } from './types.js';
 
-// Export Zod schemas for MCP server
+// Export Zod schemas for MCP server (re-export from types.ts)
 export {
   FindingSchema,
   ProgressSchema,
@@ -386,4 +306,16 @@ export {
   FormatSummaryInputSchema,
   GenerateJSONReportInputSchema,
   GenerateHTMLReportInputSchema,
-};
+} from './types.js';
+
+// Re-export formatter functions for external use
+export {
+  formatFinding,
+  formatProgress,
+  formatSummary,
+  generateJSONReport,
+  generateHTMLReport,
+  getOutputSchema,
+  getAllOutputSchemas,
+  getOutputSchemaList,
+} from './core/formatter.js';

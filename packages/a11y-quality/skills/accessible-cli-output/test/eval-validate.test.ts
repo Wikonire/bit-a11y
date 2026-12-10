@@ -51,7 +51,6 @@ Report: report.html`;
     expect(typeof result.summary.errors).toBe('number');
   });
 
-  // Q-05-05: Negativ-Fixture — CLI-Output mit Emoji/Spinner/ALL CAPS → Verstösse
   it('Q-05-05: output with emoji/spinner/all-caps produces violations', () => {
     const outputWithViolations = `
 ERROR: This is an error
@@ -77,15 +76,13 @@ Spinner: Processing...
     expect(rules.some(r => r.includes('table'))).toBe(true);
     expect(rules.some(r => r.includes('important-at-end'))).toBe(true);
 
-    // Jeder Verstoß hat eine Korrektur-Empfehlung (suggestion)
     for (const v of result.violations) {
       expect(v.suggestion).toBeDefined();
       expect(typeof v.suggestion).toBe('string');
-      expect(v.suggestion.length).toBeGreaterThan(0);
+      expect((v.suggestion ?? '').length).toBeGreaterThan(0);
     }
   });
 
-  // Q-05-06: Leere Datei → graceful handling
   it('Q-05-06: empty file handled gracefully (passed=true, errors=0)', () => {
     const emptyOutput = '';
     const result = validateOutput(emptyOutput);

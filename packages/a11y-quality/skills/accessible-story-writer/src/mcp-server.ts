@@ -11,6 +11,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 import { AccessibleStoryWriter, skillDefinition } from './index.js';
+import { StoryInputSchema, ValidateStoryInputSchema, type StoryInput } from './types.js';
 
 // Create skill instance
 const skill = new AccessibleStoryWriter();
@@ -43,28 +44,33 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   try {
     switch (name) {
       case 'extend_story': {
-        const result = await skill.extend(args as any);
+        const input = StoryInputSchema.parse(args);
+        const result = await skill.extend(input);
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
       }
       case 'review_story': {
-        const result = await skill.review(args as any);
+        const input = StoryInputSchema.parse(args);
+        const result = await skill.review(input);
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
       }
       case 'fix_story': {
-        const result = await skill.fix(args as any);
+        const input = StoryInputSchema.parse(args);
+        const result = await skill.fix(input);
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
       }
       case 'validate_story': {
+        const validatedArgs = ValidateStoryInputSchema.parse(args);
+        const storyInput: StoryInput = { story: validatedArgs.story };
         const result = await skill.validate(
-          (args as any).story,
-          (args as any).evidence,
-          (args as any).dod
+          storyInput,
+          validatedArgs.evidence,
+          validatedArgs.dod
         );
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],

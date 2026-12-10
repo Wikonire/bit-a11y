@@ -45,24 +45,27 @@ describe('K-08: default profile wcag22-aa and 10 demand groups', () => {
     for (const group of DEMAND_GROUPS) {
       expect(getDemandCoverageCriteria([group]).length).toBeGreaterThan(0);
     }
-    expect(getDemandCoverageCriteria(['not-a-group'])).toEqual([]);
+    // Test invalid group returns empty array - cast to bypass type check for test
+    expect(getDemandCoverageCriteria(['not-a-group' as any])).toEqual([]);
   });
 
   it('skill definition exposes the 10 groups and wcag22-aa default', () => {
     const extendTool = skillDefinition.tools.find((t) => t.name === 'extend_story');
-    const demandCoverageSchema = (extendTool?.inputSchema.properties.demandCoverage as { items: { enum: string[] } });
-    const wcagLevelSchema = (extendTool?.inputSchema.properties.wcagLevel as { enum: string[]; default: string });
+    const schema = extendTool?.inputSchema as { properties: Record<string, { items?: { enum: string[] }; enum?: string[]; default?: string }> };
+    const demandCoverageSchema = schema.properties['demandCoverage'];
+    const wcagLevelSchema = schema.properties['wcagLevel'];
 
-    expect(demandCoverageSchema.items.enum).toEqual([...DEMAND_GROUPS]);
-    expect(wcagLevelSchema.enum).toEqual(['ech0059-v3', 'wcag22-aa']);
-    expect(wcagLevelSchema.default).toBe('wcag22-aa');
+    expect(demandCoverageSchema?.items?.enum).toEqual([...DEMAND_GROUPS]);
+    expect(wcagLevelSchema?.enum).toEqual(['ech0059-v3', 'wcag22-aa']);
+    expect(wcagLevelSchema?.default).toBe('wcag22-aa');
   });
 
   it('legacy disability personas are not exposed anymore', () => {
     const extendTool = skillDefinition.tools.find((t) => t.name === 'extend_story');
-    const demandCoverageSchema = (extendTool?.inputSchema.properties.demandCoverage as { items: { enum: string[] } });
+    const schema = extendTool?.inputSchema as { properties: Record<string, { items?: { enum: string[] } }> };
+    const demandCoverageSchema = schema.properties['demandCoverage'];
     for (const legacy of ['screen_reader_user', 'keyboard_only_user', 'low_vision_user', 'cognitive_disability_user', 'motor_impairment_user', 'deaf_hoh_user']) {
-      expect(demandCoverageSchema.items.enum).not.toContain(legacy);
+      expect(demandCoverageSchema?.items?.enum).not.toContain(legacy);
     }
   });
 });

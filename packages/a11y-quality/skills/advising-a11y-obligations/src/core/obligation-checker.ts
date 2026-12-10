@@ -4,13 +4,11 @@
  */
 
 import {
-  FedlexClient,
   getDefaultClient,
-  searchLaw,
-  fetchATRelevantLaws,
   type FedlexArticle,
   type FedlexLawMetadata,
   type FedlexReference,
+  type FedlexClient,
 } from '@bit-a11y/fedlex-lookup';
 
 import type {
@@ -34,6 +32,9 @@ import type {
   ListLawsInput,
   ListLawsResult,
   DataQuality,
+  EARLReport,
+  EARLAssertion,
+  EARLTestCase,
 } from '../types.js';
 
 import {
@@ -44,12 +45,11 @@ import {
   DEFAULT_ADVISING_CONFIG,
   type AdvisingConfig,
   type OrganizationType,
-  type ProjectType,
-  type ProjectScope,
 } from '../config.js';
 import { getCriterion } from '@bit-a11y/a11y-quality-shared';
+import { DEADLINE_MAPPINGS, LAW_ARTICLE_MAPPINGS } from '../config.js';
 
-import { format, parseISO, differenceInDays, isPast, isFuture } from 'date-fns';
+import { parseISO, differenceInDays, isPast } from 'date-fns';
 
 // ============================================
 // Obligation Checker Class
@@ -139,7 +139,7 @@ export class ObligationChecker {
 
     // Federal laws found - check if all expected federal laws are present for this org type
     const expectedFederal = ['151.3', '172.019.1', '172.019', 'W013']; // BehiG, DigiV, EMBAG, W013
-    const foundFederal = allLaws.filter(l => expectedFederal.includes(l.srNumber)).map(l => l.srNumber);
+    const foundFederal = allLaws.filter(law => expectedFederal.includes(law.srNumber)).map(law => law.srNumber);
     const missingFederal = expectedFederal.filter(sr => !foundFederal.includes(sr));
 
     if (missingFederal.length > 0 && (organization.type === 'bund' || organization.type === 'oeffentliches-unternehmen')) {
@@ -349,7 +349,7 @@ export class ObligationChecker {
         eliId: a.eliId,
       })),
       status: lawMeta.status === 'not_yet_in_force' ? 'upcoming' : lawMeta.status,
-      category: getLawCategory(srNumber) as any,
+      category: getLawCategory(srNumber),
     };
 
     return {
@@ -360,7 +360,7 @@ export class ObligationChecker {
   }
 
   async listRegisteredLaws(input: ListLawsInput): Promise<ListLawsResult> {
-    const { category, language = this.config.defaultLanguage } = input;
+    const { category } = input;
 
     // Use the FedlexClient to get registered laws
     const client = getDefaultClient();
@@ -391,7 +391,7 @@ export class ObligationChecker {
   /**
    * Get W013 details (internal BIT directive, not in Fedlex)
    */
-  private getW013Details(article?: string, language: Language = 'de'): LawDetailsResult {
+  private getW013Details(article?: string, _language: Language = 'de'): LawDetailsResult {
     const law: ApplicableLaw = {
       srNumber: 'W013',
       eliId: '',
@@ -560,7 +560,7 @@ export class ObligationChecker {
           abbreviation: lawMeta.abbreviation || { de: '', fr: '', it: '' },
           articles,
           status: lawMeta.status === 'not_yet_in_force' ? 'upcoming' : lawMeta.status,
-          category: getLawCategory(srNumber) as any,
+          category: getLawCategory(srNumber),
         });
       }
     }
@@ -618,7 +618,7 @@ export class ObligationChecker {
 
   private extractDeadlines(
     orgType: OrganizationType,
-    project: ProjectInfo | undefined
+    _project: ProjectInfo | undefined
   ): Deadline[] {
     const deadlineMappings = getDeadlinesForOrg(orgType, this.config.includeUpcomingDeadlines);
     const now = new Date();
@@ -668,7 +668,7 @@ export class ObligationChecker {
 
   private determineRequiredCriteria(
     laws: ApplicableLaw[],
-    project: ProjectInfo | undefined
+    _project: ProjectInfo | undefined
   ): WCAGCriterionRef[] {
     const criteriaMap = new Map<string, WCAGCriterionRef>();
 
@@ -712,7 +712,7 @@ export class ObligationChecker {
     deadlines: Deadline[],
     criteria: WCAGCriterionRef[],
     organization: OrganizationInfo,
-    project: ProjectInfo | undefined
+    _project: ProjectInfo | undefined
   ): Recommendation[] {
     const recommendations: Recommendation[] = [];
 
@@ -764,7 +764,7 @@ export class ObligationChecker {
 
   private generateRecommendationsFromGaps(
     gaps: Gap[],
-    laws: ApplicableLaw[]
+    _laws: ApplicableLaw[]
   ): Recommendation[] {
     const recommendations: Recommendation[] = [];
 
@@ -794,28 +794,28 @@ export class ObligationChecker {
     return recommendations;
   }
 
-  private async loadEARLReport(path: string): Promise<any> {
+  private async loadEARLReport(path: string): Promise<EARLReport> {
     const { readFile } = await import('fs/promises');
     const content = await readFile(path, 'utf-8');
-    return JSON.parse(content);
+    return JSON.parse(content) as EARLReport;
   }
 
-  private extractTestedCriteria(earlReport: any): Map<string, { status: string; assertions: any[] }> {
-    const criteriaMap = new Map<string, { status: string; assertions: any[] }>();
+  private extractTestedCriteria(earlReport: EARLReport): Map<string, { status: string; assertions: EARLAssertion[] }> {
+    const criteriaMap = new Map<string, { status: string; assertions: EARLAssertion[] }>();
 
-    if (!earlReport['@graph']) return criteriaMap;
+    if (!earlReport['@graph'] || !Array.isArray(earlReport['@graph'])) return criteriaMap;
 
-    for (const item of earlReport['@graph']) {
-      if (item['@type'] === 'earl:Assertion') {
-        const test = item['earl:test'];
-        const outcome = item['earl:outcome'];
+    for (const assertion of earlReport['@graph']) {
+      if (assertion['@type'] === 'earl:Assertion') {
+        const test = assertion['earl:test'];
+        const outcome = assertion['earl:result'];
         const criterion = this.extractWCAGCriterion(test);
 
         if (criterion) {
           const status = outcome?.['earl:outcome'] || 'unknown';
           const existing = criteriaMap.get(criterion) || { status: 'passed', assertions: [] };
-          existing.assertions.push(item);
-          if (status === 'failed') existing.status = 'failed';
+          existing.assertions.push(assertion);
+          if (status === 'earl:failed') existing.status = 'failed';
           criteriaMap.set(criterion, existing);
         }
       }
@@ -824,16 +824,16 @@ export class ObligationChecker {
     return criteriaMap;
   }
 
-  private extractWCAGCriterion(test: any): string | null {
+  private extractWCAGCriterion(test: EARLTestCase | undefined): string | null {
     if (!test) return null;
 
     // Check for WCAG criterion in test description or ID
-    const testId = test['@id'] || '';
-    const description = test['dct:description'] || '';
+    const testId = (test['@id'] as string) || '';
+    const description = (test['dct:description'] as string) || '';
 
     // Pattern: wcag143, wcag_1_4_3, 1.4.3, etc.
     const patterns = [
-      /wcag[_\-]?(\d+)[_\-]?(\d+)[_\-]?(\d+)/i,
+      /wcag[_-]?(\d+)[_-]?(\d+)[_-]?(\d+)/i,
       /(\d+)\.(\d+)\.(\d+)/,
     ];
 
@@ -889,6 +889,3 @@ export class ObligationChecker {
     }
   }
 }
-
-// Import DEADLINE_MAPPINGS and LAW_ARTICLE_MAPPINGS from config
-import { DEADLINE_MAPPINGS, LAW_ARTICLE_MAPPINGS } from '../config.js';

@@ -3,6 +3,8 @@
  * Type definitions for story accessibility processing
  */
 
+import { z } from 'zod';
+
 // Demand Coverage Areas (need-based, WCAG 2.2 AA mandatory).
 // All 10 areas are mandatory for WCAG 2.2 AA compliance.
 // Not "personas" - no opt-in/out. Full coverage required.
@@ -66,14 +68,6 @@ export interface TierCoverage {
   regressionATTests: boolean;
   manualDevTests: boolean;
   manualATTests: boolean;
-}
-
-export interface StoryInput {
-  story: string;
-  demandCoverage?: DemandCoverage[];
-  wcagLevel?: WCAGLevel;
-  projectContext?: string;
-  existingACs?: AcceptanceCriterion[];
 }
 
 export interface AcceptanceCriterion {
@@ -230,3 +224,68 @@ export interface ValidationResult {
   dodVerdict: DoDVerdict;
   overallPass: boolean;
 }
+
+// ============================================
+// Zod Schemas for MCP Input Validation
+// ============================================
+
+const DemandCoverageSchema = z.enum([
+  'screen_reader_navigation',
+  'keyboard_navigation',
+  'zoom_reflow',
+  'high_contrast',
+  'reduced_motion',
+  'voice_control',
+  'switch_control',
+  'cognitive_load',
+  'captions_transcripts',
+  'color_independent',
+]);
+
+const WCAGLevelSchema = z.enum(['ech0059-v3', 'wcag22-aa']);
+
+const AcceptanceCriterionSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  wcagCriteria: z.array(z.string()).optional(),
+  testable: z.boolean().optional(),
+  tierCoverage: z.object({
+    automatedTestGeneration: z.boolean(),
+    regressionATTests: z.boolean(),
+    manualDevTests: z.boolean(),
+    manualATTests: z.boolean(),
+  }).optional(),
+});
+
+export const StoryInputSchema = z.object({
+  story: z.string().min(1),
+  demandCoverage: z.array(DemandCoverageSchema).optional(),
+  wcagLevel: WCAGLevelSchema.default('wcag22-aa').optional(),
+  projectContext: z.string().optional(),
+  existingACs: z.array(AcceptanceCriterionSchema).optional(),
+});
+
+export type StoryInput = z.infer<typeof StoryInputSchema>;
+
+const ValidationEvidenceSchema = z.object({
+  acId: z.string(),
+  source: z.enum(['axe', 'guidepup', 'manual-dev', 'manual-expert', 'unknown']),
+  details: z.string(),
+  passed: z.boolean(),
+});
+
+const DoDSchema = z.object({
+  automatedTestGeneration: z.boolean(),
+  regressionATTests: z.boolean(),
+  manualDevTests: z.boolean(),
+  manualATTests: z.boolean(),
+});
+
+export const ValidateStoryInputSchema = z.object({
+  story: z.string().min(1),
+  existingACs: z.array(AcceptanceCriterionSchema).optional(),
+  evidence: z.array(ValidationEvidenceSchema),
+  dod: DoDSchema,
+});
+
+export type ValidateStoryInput = z.infer<typeof ValidateStoryInputSchema>;

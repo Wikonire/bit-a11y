@@ -12,7 +12,7 @@ describe('AccessibleStoryWriter Integration', () => {
   
   const testStory: StoryInput = {
     story: `# Story: User Registration\n**As a** new user\n**I want** to register an account\n**So that** I can access the service\n\n## Acceptance Criteria\n- Registration form with email, password, confirm password\n- Submit button creates account\n- Success redirects to dashboard`,
-    personas: ['screen_reader_navigation', 'keyboard_navigation', 'zoom_reflow'],
+    demandCoverage: ['screen_reader_navigation', 'keyboard_navigation', 'zoom_reflow'],
     wcagLevel: 'wcag22-aa',
     projectContext: 'BIT/FOITT, Oblique components'
   };
@@ -82,7 +82,7 @@ describe('Oblique-specific story', () => {
   
   const obliqueStory: StoryInput = {
     story: `# Story: Tax Calculator with Oblique\n**As a** keyboard-only user\n**I want** to calculate tax using ob-autocomplete and ob-file-upload\n**So that** I can complete my tax return\n\n## Acceptance Criteria\n- ob-autocomplete for canton selection\n- ob-file-upload for document upload\n- ob-button for Next/Previous\n- ob-alert shows summary on completion`,
-    personas: ['keyboard_navigation', 'screen_reader_navigation'],
+    demandCoverage: ['keyboard_navigation', 'screen_reader_navigation'],
     wcagLevel: 'wcag22-aa',
     projectContext: 'BIT/FOITT, Oblique components'
   };
@@ -95,10 +95,10 @@ describe('Oblique-specific story', () => {
       .map(ac => ac.obliqueComponent);
     
     // Real Oblique components from oblique-mcp search
-    expect(obliqueRefs.some(r => r.includes('ob-autocomplete'))).toBe(true);
-    expect(obliqueRefs.some(r => r.includes('ob-file-upload'))).toBe(true);
-    expect(obliqueRefs.some(r => r.includes('ob-button'))).toBe(true);
-    expect(obliqueRefs.some(r => r.includes('ob-alert'))).toBe(true);
+    expect(obliqueRefs.some(r => r && r.includes('ob-autocomplete'))).toBe(true);
+    expect(obliqueRefs.some(r => r && r.includes('ob-file-upload'))).toBe(true);
+    expect(obliqueRefs.some(r => r && r.includes('ob-button'))).toBe(true);
+    expect(obliqueRefs.some(r => r && r.includes('ob-alert'))).toBe(true);
   });
 
   it('should map Oblique patterns to correct WCAG criteria', async () => {

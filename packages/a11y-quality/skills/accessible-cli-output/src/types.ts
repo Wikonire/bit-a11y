@@ -1,69 +1,117 @@
 /**
  * @bit-a11y/accessible-cli-output
  * Types for accessible CLI output formatting and validation
+ * Zod schemas are the single source of truth; TS types are inferred from them.
  */
 
-// ============================================
-// Configuration Types
-// ============================================
-
-export interface AccessibleCLIConfig {
-  screenReaderMode: boolean;
-  forceTextOnly: boolean;
-  // Opt-in for deterministic text icons like [Pass], [Fail] (default: 'none')
-  iconMode: 'none' | 'text';
-  labels: {
-    error: string;
-    warning: string;
-    ok: string;
-    info: string;
-  };
-  progressTemplate: string;
-  summaryTemplate: string;
-  useColor: boolean;
-}
-
-export interface ColorPreferences {
-  noColor: boolean;
-  cliColor: boolean;
-  termDumb: boolean;
-  srMode: boolean;
-  useColor: boolean;
-}
+import { z } from 'zod';
 
 // ============================================
-// Finding / Result Types
+// Zod Schemas (Single Source of Truth)
 // ============================================
 
-export type Severity = 'critical' | 'high' | 'medium' | 'low' | 'info';
+export const FindingSchema = z.object({
+  rule: z.string().min(1),
+  wcag: z.string().regex(/^\d+\.\d+\.\d+$/),
+  level: z.enum(['A', 'AA', 'AAA']),
+  element: z.string().min(1),
+  url: z.string().url(),
+  severity: z.enum(['critical', 'high', 'medium', 'low', 'info']),
+  message: z.string().optional(),
+  nextStep: z.string().optional(),
+});
 
-export interface Finding {
-  rule: string;
-  wcag: string;
-  level: 'A' | 'AA' | 'AAA';
-  element: string;
-  url: string;
-  severity: Severity;
-  message?: string;
-  nextStep?: string;
-}
+export const ProgressSchema = z.object({
+  current: z.number().int().positive(),
+  total: z.number().int().positive(),
+  url: z.string().url(),
+  label: z.string().optional(),
+});
 
-export interface ProgressInfo {
-  current: number;
-  total: number;
-  url: string;
-  label?: string;
-}
+export const SummarySchema = z.object({
+  total: z.number().int().nonnegative(),
+  critical: z.number().int().nonnegative(),
+  high: z.number().int().nonnegative(),
+  medium: z.number().int().nonnegative(),
+  low: z.number().int().nonnegative(),
+  info: z.number().int().nonnegative(),
+  reportPath: z.string().optional(),
+});
 
-export interface SummaryInfo {
-  total: number;
-  critical: number;
-  high: number;
-  medium: number;
-  low: number;
-  info: number;
-  reportPath?: string;
-}
+export const ConfigSchema = z.object({
+  screenReaderMode: z.boolean().default(false),
+  forceTextOnly: z.boolean().default(false),
+  iconMode: z.enum(['none', 'text']).default('none'),
+  labels: z.object({
+    error: z.string().default('Error:'),
+    warning: z.string().default('Warning:'),
+    ok: z.string().default('Okay:'),
+    info: z.string().default('Info:'),
+  }).default({}),
+  progressTemplate: z.string().default('Check page {current} of {total}: {url}'),
+  summaryTemplate: z.string().default('Result: {total} violations, {critical} critical. Report: {reportPath}'),
+  useColor: z.boolean().default(true),
+});
+
+export const ValidateOutputInputSchema = z.object({
+  text: z.string(),
+  config: ConfigSchema.optional(),
+});
+
+export const FormatFindingInputSchema = z.object({
+  finding: FindingSchema,
+  config: ConfigSchema.optional(),
+});
+
+export const FormatProgressInputSchema = z.object({
+  progress: ProgressSchema,
+  config: ConfigSchema.optional(),
+});
+
+export const FormatSummaryInputSchema = z.object({
+  summary: SummarySchema,
+  config: ConfigSchema.optional(),
+});
+
+export const GenerateJSONReportInputSchema = z.object({
+  findings: z.array(FindingSchema),
+  summary: SummarySchema,
+  tool: z.string().optional(),
+  version: z.string().optional(),
+});
+
+export const GenerateHTMLReportInputSchema = z.object({
+  findings: z.array(FindingSchema),
+  summary: SummarySchema,
+  options: z.object({
+    title: z.string().optional(),
+    lang: z.string().optional(),
+    includeStyles: z.boolean().optional(),
+  }).optional(),
+});
+
+// ============================================
+// Inferred TypeScript Types (from Zod schemas)
+// ============================================
+
+export type Finding = z.infer<typeof FindingSchema>;
+export type ProgressInfo = z.infer<typeof ProgressSchema>;
+export type SummaryInfo = z.infer<typeof SummarySchema>;
+export type AccessibleCLIConfig = z.infer<typeof ConfigSchema>;
+
+// Severity inferred from FindingSchema
+export type Severity = Finding['severity'];
+
+export type ValidateOutputInput = z.infer<typeof ValidateOutputInputSchema>;
+export type FormatFindingInput = z.infer<typeof FormatFindingInputSchema>;
+export type FormatProgressInput = z.infer<typeof FormatProgressInputSchema>;
+export type FormatSummaryInput = z.infer<typeof FormatSummaryInputSchema>;
+export type GenerateJSONReportInput = z.infer<typeof GenerateJSONReportInputSchema>;
+export type GenerateHTMLReportInput = z.infer<typeof GenerateHTMLReportInputSchema>;
+
+// ============================================
+// Additional Types (not in Zod schemas)
+// ============================================
 
 export interface FormattedOutput {
   lines: string[];
@@ -123,47 +171,6 @@ export interface HTMLReportOptions {
 }
 
 // ============================================
-// MCP Tool Input Types
-// ============================================
-
-export interface ValidateOutputInput {
-  text: string;
-  config?: Partial<AccessibleCLIConfig>;
-}
-
-export interface FormatFindingInput {
-  finding: Finding;
-  config?: Partial<AccessibleCLIConfig>;
-}
-
-export interface FormatProgressInput {
-  progress: ProgressInfo;
-  config?: Partial<AccessibleCLIConfig>;
-}
-
-export interface FormatSummaryInput {
-  summary: SummaryInfo;
-  config?: Partial<AccessibleCLIConfig>;
-}
-
-export interface DetectTTYInput {}
-
-export interface GetEnvColorPrefsInput {}
-
-export interface GenerateJSONReportInput {
-  findings: Finding[];
-  summary: SummaryInfo;
-  tool?: string;
-  version?: string;
-}
-
-export interface GenerateHTMLReportInput {
-  findings: Finding[];
-  summary: SummaryInfo;
-  options?: HTMLReportOptions;
-}
-
-// ============================================
 // Default Configuration
 // ============================================
 
@@ -182,7 +189,7 @@ export const DEFAULT_CONFIG: AccessibleCLIConfig = {
   useColor: true,
 };
 
-export const SEVERITY_LABELS: Record<Severity, string> = {
+export const SEVERITY_LABELS: Record<Finding['severity'], string> = {
   critical: 'Critical',
   high: 'High',
   medium: 'Medium',
@@ -193,6 +200,14 @@ export const SEVERITY_LABELS: Record<Severity, string> = {
 // ============================================
 // Helper Functions
 // ============================================
+
+export interface ColorPreferences {
+  noColor: boolean;
+  cliColor: boolean;
+  termDumb: boolean;
+  srMode: boolean;
+  useColor: boolean;
+}
 
 export function getColorPreferences(): ColorPreferences {
   const noColor = process.env.NO_COLOR !== undefined && process.env.NO_COLOR !== '';

@@ -7,6 +7,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
+import { extractCommaSeparated } from '@bit-a11y/a11y-quality-shared';
 import type {
   ACTConsideration,
   ACTConsiderationStub,
@@ -281,11 +282,11 @@ export class ACTLoader {
     // Parse frontmatter for shared_exclusions
     const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/);
     if (frontmatterMatch) {
-      const fm = frontmatterMatch[1] ?? '';
-      const exclusionsMatch = fm.match(/shared_exclusions:\s*\n((?:\s+- .+\n)*)/);
+      const frontmatter = frontmatterMatch[1] ?? '';
+      const exclusionsMatch = frontmatter.match(/shared_exclusions:\s*\n((?:\s+- .+\n)*)/);
       if (exclusionsMatch && exclusionsMatch[1]) {
         // Simple YAML parsing for the exclusions table
-        const lines = exclusionsMatch[1].split('\n').filter(l => l.trim());
+        const lines = exclusionsMatch[1].split('\n').filter(frontmatterLine => frontmatterLine.trim());
         let currentKey = '';
         for (const line of lines) {
           if (line.match(/^\s+- /)) {
@@ -548,8 +549,7 @@ export class ACTLoader {
       const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       
       // Extract mechanisms (AT Mechanisms line)
-      const mechanismsMatch = contentLines.match(/\*\*AT Mechanisms\*\*:\s*([^\n]+)/);
-      const mechanisms = mechanismsMatch && mechanismsMatch[1] ? mechanismsMatch[1].split(',').map(m => m.trim()) : [];
+      const mechanisms = extractCommaSeparated('**AT Mechanisms**', contentLines);
       
       // Extract behavior
       const behaviorMatch = contentLines.match(/\*\*Behavior\*\*:\s*([^\n]+)/);

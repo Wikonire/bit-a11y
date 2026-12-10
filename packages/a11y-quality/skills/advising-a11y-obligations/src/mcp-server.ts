@@ -11,7 +11,6 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 import { createAdvisingA11yObligationsSkill } from './index.js';
-import type { AdvisingA11yObligationsSkill } from './index.js';
 import {
   ObligationCheckInputSchema,
   DeadlinesInputSchema,
