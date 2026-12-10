@@ -17,9 +17,14 @@
   "schematics": "./dist/schematics/collection.json",
   "scripts": {
     "build": "tsc && npm run build:schematics",
-    "build:schematics": "tsc -p schematics/tsconfig.json && mkdir -p dist/schematics/config/files dist/schematics/ci-config/files dist/schematics/accessibility-statement/files dist/schematics/guidepup-tests/files && cp schematics/config/files/.a11yrc.json.template dist/schematics/config/files/ && cp -r schematics/ci-config/files/* dist/schematics/ci-config/files/ && cp -r schematics/accessibility-statement/files/* dist/schematics/accessibility-statement/files/ && cp schematics/guidepup-tests/files/*.template dist/schematics/guidepup-tests/files/ && cp schematics/ci-config/schema.json dist/schematics/ci-config/ && cp schematics/config/schema.json dist/schematics/config/ && cp schematics/accessibility-statement/schema.json dist/schematics/accessibility-statement/ && cp schematics/guidepup-tests/schema.json dist/schematics/guidepup-tests/ && cp schematics/collection.json dist/schematics/",
+    "build:schematics": "tsc -p schematics/tsconfig.json && mkdir -p dist/schematics/a11y-skills-config/files dist/schematics/a11y-ci-config/files dist/schematics/a11y-accessibility-statement/files dist/schematics/a11y-guidepup-tests/files && cp schematics/a11y-skills-config/files/.a11yrc.json.template dist/schematics/a11y-skills-config/files/ && cp -r schematics/a11y-ci-config/files/* dist/schematics/a11y-ci-config/files/ && cp -r schematics/a11y-accessibility-statement/files/* dist/schematics/a11y-accessibility-statement/files/ && cp schematics/a11y-guidepup-tests/files/*.template dist/schematics/a11y-guidepup-tests/files/ && cp schematics/a11y-ci-config/schema.json dist/schematics/a11y-ci-config/ && cp schematics/a11y-skills-config/schema.json dist/schematics/a11y-skills-config/ && cp schematics/a11y-accessibility-statement/schema.json dist/schematics/a11y-accessibility-statement/ && cp schematics/a11y-guidepup-tests/schema.json dist/schematics/a11y-guidepup-tests/ && cp schematics/collection.json dist/schematics/",
     "dev": "tsc --watch",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:with-server": "concurrently -k -s first \"npm run start:test-app\" \"npm run wait:test-app && npm run test:only\"",
+    "test:only": "vitest run",
+    "start:test-app": "cd ../../../../test-apps/oblique-a11y-test && npm run start",
+    "wait:test-app": "node -e \"const http = require('http'); const check = () => http.get('http://localhost:4200/a11y-test', res => { if (res.statusCode === 200) process.exit(0); setTimeout(check, 1000); }).on('error', () => setTimeout(check, 1000)); check();\"",
+    "lint": "eslint . --ext .ts --max-warnings 0"
   },
   "bin": {
     "writing-a11y-tests-mcp": "dist/mcp-server.js"
@@ -34,6 +39,8 @@
   },
   "devDependencies": {
     "@types/node": "^20.10.0",
+    "concurrently": "^8.2.0",
+    "eslint": "^8.56.0",
     "typescript": "^5.3.0",
     "vitest": "^1.0.0"
   },

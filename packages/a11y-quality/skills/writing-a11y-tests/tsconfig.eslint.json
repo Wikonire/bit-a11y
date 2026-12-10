@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Used by ESLint parser; nothing is emitted
+    "noEmit": true
+  },
+  "include": ["src", "schematics", "test", "**/*.test.ts", "**/*.ts"],
+  "exclude": ["node_modules", "dist", "**/dist/**"]
+}
