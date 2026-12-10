@@ -10,31 +10,38 @@
   },
   "scripts": {
     "build": "tsc",
+    "build:tests": "tsc -p tsconfig.spec.json",
     "dev": "tsc --watch",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix",
+    "typecheck": "npm run build && npm run build:tests"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
     "@bit-a11y/a11y-quality-shared": "file:../shared",
     "@bit-a11y/accessible-cli-output": "file:../accessible-cli-output",
     "@bit-a11y/accessible-story-writer": "file:../accessible-story-writer",
+    "@bit-a11y/act-lookup": "file:../act-lookup",
     "@bit-a11y/advising-a11y-obligations": "file:../advising-a11y-obligations",
     "@bit-a11y/auditing-accessibility": "file:../auditing-accessibility",
     "@bit-a11y/checking-screen-reader-support": "file:../checking-screen-reader-support",
     "@bit-a11y/explaining-a11y-results": "file:../explaining-a11y-results",
     "@bit-a11y/fetching-wcag-source": "file:../fetching-wcag-source",
+    "@bit-a11y/guidepup": "file:../guidepup",
     "@bit-a11y/recording-a11y-results": "file:../recording-a11y-results",
     "@bit-a11y/validating-a11y-output": "file:../validating-a11y-output",
     "@bit-a11y/writing-a11y-tests": "file:../writing-a11y-tests",
     "@bit-a11y/writing-manual-sr-scripts": "file:../writing-manual-sr-scripts",
-    "@bit-a11y/guidepup": "file:../guidepup",
-    "@bit-a11y/act-lookup": "file:../act-lookup",
+    "@modelcontextprotocol/sdk": "^1.0.0",
     "zod": "^3.22.4"
   },
   "devDependencies": {
+    "@types/node": "^20.10.0",
+    "fast-check": "^4.11.0",
     "typescript": "^5.3.0",
-    "vitest": "^1.0.0",
-    "@types/node": "^20.10.0"
+    "vitest": "^1.0.0"
   },
   "engines": {
     "node": ">=18.0.0"

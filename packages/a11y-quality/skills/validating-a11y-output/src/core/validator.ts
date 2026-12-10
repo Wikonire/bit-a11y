@@ -9,20 +9,13 @@ import type {
   ValidateOutput,
   Violation,
   Rule,
-  RuleConfig,
 } from '../types.js';
 import { ALL_RULES } from '../rules/index.js';
 import { DEFAULT_RULES } from '../types.js';
 import { validateValidateInput, mergeRules, getEffectiveSeverity } from '../config.js';
 
 // Shared validation engine for common rules
-import {
-  createValidationEngine,
-  formatConsoleOutput as sharedFormatConsoleOutput,
-  formatJsonOutput as sharedFormatJsonOutput,
-  formatSarifOutput as sharedFormatSarifOutput,
-  type ValidateOutput as SharedValidateOutput,
-} from '@bit-a11y/a11y-quality-shared/validation';
+import { createValidationEngine } from '@bit-a11y/a11y-quality-shared/validation';
 
 /**
  * Validate files against accessibility rules
@@ -34,7 +27,7 @@ export async function validateOutput(input: ValidateInput): Promise<ValidateOutp
   // Find all files to check
   const files = await findFiles(validatedInput.paths, validatedInput.ignorePatterns);
 
-  let allViolations: Violation[] = [];
+  const allViolations: Violation[] = [];
   let fixedCount = 0;
 
   // Use shared engine for shared rules (no-tables-ascii, long-output-export, no-color-only-meaning)
@@ -51,18 +44,18 @@ export async function validateOutput(input: ValidateInput): Promise<ValidateOutp
       rules: rules.filter(r => sharedRuleIds.includes(r.id)),
     });
     
-    // Convert shared violations to local format
+    // Convert shared violations to local format (filter out 'off' severity)
     for (const v of sharedResult.violations) {
-      if (sharedRuleIds.includes(v.ruleId)) {
+      if (sharedRuleIds.includes(v.ruleId) && v.severity !== 'off') {
         allViolations.push({
           ruleId: v.ruleId,
-          severity: v.severity,
+          severity: v.severity as 'error' | 'warning' | 'info',
           file,
           line: v.line ?? 1,
           column: v.column ?? 1,
           message: v.message,
           suggestion: v.fixable ? v.replacement : undefined,
-          context: v.snippet,
+          context: v.snippet ?? '',
         });
       }
     }
@@ -261,7 +254,7 @@ export function formatSarifOutput(output: ValidateOutput): string {
 /**
  * Validate CLI help text
  */
-export async function validateCliHelp(command: string, args: string[] = []): Promise<{
+export async function validateCliHelp(command: string, _args: string[] = []): Promise<{
   command: string;
   helpText: string;
   violations: Violation[];

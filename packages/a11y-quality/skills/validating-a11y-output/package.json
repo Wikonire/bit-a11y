@@ -13,8 +13,13 @@
   },
   "scripts": {
     "build": "tsc",
+    "build:tests": "tsc -p tsconfig.spec.json",
     "dev": "tsc --watch",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src test --ext .ts",
+    "lint:fix": "eslint src test --ext .ts --fix",
+    "typecheck": "npm run build && npm run build:tests"
   },
   "bin": {
     "validating-a11y-output-mcp": "dist/mcp-server.js"

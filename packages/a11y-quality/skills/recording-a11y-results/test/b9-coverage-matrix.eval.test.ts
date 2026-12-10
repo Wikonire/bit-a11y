@@ -34,9 +34,9 @@ describe('K-06: coverage matrix without ranking', () => {
       result.matrix.matrix.map((entry: { criterion: string; testTypes: string[] }) => [entry.criterion, entry])
     );
 
-    expect(byCriterion['1.3.1'].testTypes).toEqual(['automatic', 'manual', 'screenreader']);
-    expect(byCriterion['1.4.3'].testTypes).toEqual(['automatic']);
-    expect(byCriterion['2.1.1'].testTypes).toEqual(['untested']);
+    expect(byCriterion['1.3.1']?.testTypes).toEqual(['automatic', 'manual', 'screenreader']);
+    expect(byCriterion['1.4.3']?.testTypes).toEqual(['automatic']);
+    expect(byCriterion['2.1.1']?.testTypes).toEqual(['untested']);
     expect(JSON.stringify(byCriterion)).not.toContain('mixed');
     expect(JSON.stringify(byCriterion)).not.toContain('"coverage"');
   });
@@ -47,12 +47,16 @@ describe('K-06: coverage matrix without ranking', () => {
 
     // builder covers any tested criterion as 'automatic' (its own rule),
     // here 1.3.1 and 1.4.3 have assertions, 2.1.1 does not
-    expect(matrix.byCoverage.automatic).toBe(2);
-    expect(matrix.byCoverage.manual).toBeUndefined();
-    expect(matrix.byCoverage.screenreader).toBeUndefined();
+    expect(matrix.byCoverage['automatic']).toBe(2);
+    expect(matrix.byCoverage['manual']).toBeUndefined();
+    expect(matrix.byCoverage['screenreader']).toBeUndefined();
 
     const byCriterion = Object.fromEntries(matrix.entries.map((entry) => [entry.wcagCriterion, entry]));
-    expect(byCriterion['1.3.1'].testTypes).toEqual(['automatic']);
-    expect(byCriterion['2.1.1'].testTypes).toEqual([]);
+    const entry131 = byCriterion['1.3.1'];
+    const entry211 = byCriterion['2.1.1'];
+    expect(entry131).toBeDefined();
+    expect(entry211).toBeDefined();
+    if (entry131) expect(entry131.testTypes).toEqual(['automatic']);
+    if (entry211) expect(entry211.testTypes).toEqual([]);
   });
 });

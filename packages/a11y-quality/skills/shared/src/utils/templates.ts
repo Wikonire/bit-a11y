@@ -3,12 +3,6 @@
  * Template literals with helper functions for generating Playwright tests
  */
 
-interface SkillConfig {
-  vsr: { enabled: boolean };
-  axe: { tags: string[] };
-  snapshot: { enabled: boolean; requireApproval: boolean };
-}
-
 /**
  * Common imports for all generated tests
  */

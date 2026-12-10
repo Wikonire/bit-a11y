@@ -6,10 +6,10 @@
  * - wcag22-aa: WCAG 2.2 AA (55 criteria), voluntary, exceeds eCH-0059 V3
  * Source: W3C WCAG 2.2 (https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/)
  * 
- * Relevanz-Modell (siehe relevance.ts):
- * - profil: Kriterium gehört zum gewählten Profil
- * - projekt: Für dieses Projekt verpflichtend (erfordert grundlage)
- * - freiwillig: Zusätzliche Prüfung ohne Pflicht
+ * Relevance model (see relevance.ts):
+ * - profile: Criterion belongs to selected profile
+ * - project: Mandatory for this project (requires rationale)
+ * - voluntary: Additional testing without obligation
  */
 
 // Local type definitions to avoid circular dependency and index signature issues

@@ -1,13 +1,14 @@
 /**
  * File System Utilities
- * Safe file writing with directory creation
+ * Safe file writing with directory creation (sync + async)
  */
 
 import { writeFileSync, mkdirSync, existsSync } from 'fs';
-import { join, dirname, resolve } from 'path';
+import { readFile, writeFile as writeFilePromises, mkdir, access } from 'fs/promises';
+import { dirname, resolve } from 'path';
 
 /**
- * Ensures directory exists
+ * Ensures directory exists (sync)
  */
 export function ensureDir(dirPath: string): void {
   if (!existsSync(dirPath)) {
@@ -16,11 +17,37 @@ export function ensureDir(dirPath: string): void {
 }
 
 /**
- * Writes file with automatic directory creation
+ * Ensures directory exists (async)
+ */
+export async function ensureDirAsync(dirPath: string): Promise<void> {
+  try {
+    await access(dirPath);
+  } catch {
+    await mkdir(dirPath, { recursive: true });
+  }
+}
+
+/**
+ * Writes file with automatic directory creation (sync)
  */
 export function writeFile(filePath: string, content: string): void {
   ensureDir(dirname(filePath));
   writeFileSync(filePath, content, 'utf-8');
+}
+
+/**
+ * Writes file with automatic directory creation (async)
+ */
+export async function writeFileAsync(filePath: string, content: string): Promise<void> {
+  await ensureDirAsync(dirname(filePath));
+  await writeFilePromises(filePath, content, 'utf-8');
+}
+
+/**
+ * Reads file as string (async)
+ */
+export async function readFileAsync(filePath: string, encoding: 'utf-8' = 'utf-8'): Promise<string> {
+  return readFile(filePath, encoding);
 }
 
 /**

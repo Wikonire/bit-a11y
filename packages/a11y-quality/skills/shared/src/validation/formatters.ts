@@ -72,32 +72,32 @@ export function formatSarifOutput(output: ValidateOutput): string {
         },
       },
       results: output.violations.map(violation => ({
-        ruleId: v.ruleId,
-        level: v.severity === 'error' ? 'error' : v.severity === 'warning' ? 'warning' : 'note',
-        message: { text: v.message },
-        locations: v.file ? [{
+        ruleId: violation.ruleId,
+        level: violation.severity === 'error' ? 'error' : violation.severity === 'warning' ? 'warning' : 'note',
+        message: { text: violation.message },
+        locations: violation.file ? [{
           physicalLocation: {
-            artifactLocation: { uri: v.file },
-            region: v.line ? {
-              startLine: v.line,
-              startColumn: v.column ?? 1,
-              endLine: v.endOffset ? undefined : v.line,
-              endColumn: v.endOffset ? undefined : (v.column ?? 1) + (v.snippet?.length ?? 0),
+            artifactLocation: { uri: violation.file },
+            region: violation.line ? {
+              startLine: violation.line,
+              startColumn: violation.column ?? 1,
+              endLine: violation.endOffset ? undefined : violation.line,
+              endColumn: violation.endOffset ? undefined : (violation.column ?? 1) + (violation.snippet?.length ?? 0),
             } : undefined,
           },
         }] : [],
-        fix: v.fixable && v.replacement ? {
-          description: { text: `Replace with: ${v.replacement}` },
-          artifactChanges: v.file ? [{
-            artifactLocation: { uri: v.file },
+        fix: violation.fixable && violation.replacement ? {
+          description: { text: `Replace with: ${violation.replacement}` },
+          artifactChanges: violation.file ? [{
+            artifactLocation: { uri: violation.file },
             replacements: [{
-              deletedRegion: v.line ? {
-                startLine: v.line,
-                startColumn: v.column ?? 1,
-                endLine: v.line,
-                endColumn: (v.column ?? 1) + (v.snippet?.length ?? 0),
+              deletedRegion: violation.line ? {
+                startLine: violation.line,
+                startColumn: violation.column ?? 1,
+                endLine: violation.line,
+                endColumn: (violation.column ?? 1) + (violation.snippet?.length ?? 0),
               } : undefined,
-              insertedContent: { text: v.replacement },
+              insertedContent: { text: violation.replacement },
             }],
           }] : [],
         } : undefined,

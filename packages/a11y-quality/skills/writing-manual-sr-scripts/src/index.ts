@@ -9,12 +9,8 @@ import { z } from 'zod';
 import type {
   ManualSRScript,
   ManualSRScriptInput,
-  SRScriptMetadata,
   SRCombination,
   OutputFormatConfig,
-  ScreenreaderName,
-  BrowserName,
-  OSName,
   Priority,
 } from './types.js';
 import {
@@ -26,7 +22,7 @@ import {
   ICON_FRIENDLY_FORMAT,
 } from './types.js';
 import { generateManualSRScript } from './core/generator.js';
-import { mergeOutputFormat, getDefaultFormat, getIconFriendlyFormat, getStandardCombinations } from './config.js';
+import { getStandardCombinations } from './config.js';
 
 const ManualSRScriptInputSchema = z.object({
   source: z.enum(['journey', 'component', 'diff']),
@@ -49,16 +45,6 @@ const ManualSRScriptInputSchema = z.object({
     explicitLabels: z.boolean().optional(),
     lineLength: z.number().int().positive().optional(),
   }).optional(),
-});
-
-const OutputFormatConfigSchema = z.object({
-  verbosity: z.enum(['compact', 'standard', 'verbose', 'screenreader-friendly']).default('standard'),
-  iconMode: z.enum(['emoji', 'text', 'none', 'sr-only']).default('text'),
-  useHeadings: z.boolean().default(true),
-  includeTimestamps: z.boolean().default(false),
-  includeStepNumbers: z.boolean().default(true),
-  explicitLabels: z.boolean().default(true),
-  lineLength: z.number().int().positive().optional(),
 });
 
 export class WritingManualSRScriptsSkill {
@@ -101,11 +87,11 @@ export class WritingManualSRScriptsSkill {
    * Get output format configurations
    */
   getDefaultFormat(): OutputFormatConfig {
-    return getDefaultFormat();
+    return DEFAULT_OUTPUT_FORMAT;
   }
 
   getIconFriendlyFormat(): OutputFormatConfig {
-    return getIconFriendlyFormat();
+    return ICON_FRIENDLY_FORMAT;
   }
 
   /**

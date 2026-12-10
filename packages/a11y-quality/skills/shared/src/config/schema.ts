@@ -71,9 +71,9 @@ export const ProjectConfigSchema = z.object({
 export type ProjectConfig = z.infer<typeof ProjectConfigSchema>;
 
 /**
- * Output configuration
+ * Skill output directory configuration
  */
-export const OutputConfigSchema = z.object({
+export const SkillOutputDirsConfigSchema = z.object({
   baseDir: z.string().default('tests/a11y').describe('Base output directory'),
   testsDir: z.string().default('tests').describe('Generated tests directory'),
   snapshotsDir: z.string().default('snapshots').describe('ARIA snapshots directory'),
@@ -83,13 +83,13 @@ export const OutputConfigSchema = z.object({
   earlDir: z.string().default('earl-reports').describe('EARL reports directory'),
 });
 
-export type OutputConfig = z.infer<typeof OutputConfigSchema>;
+export type SkillOutputDirsConfig = z.infer<typeof SkillOutputDirsConfigSchema>;
 
 /**
  * Main Skill Configuration
  */
 export const SkillConfigSchema = z.object({
-  output: OutputConfigSchema.default({}),
+  output: SkillOutputDirsConfigSchema.default({}),
   vsr: VSRConfigSchema.default({}),
   snapshot: SnapshotConfigSchema.default({}),
   axe: AxeConfigSchema.default({}),

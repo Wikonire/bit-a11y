@@ -1,11 +1,11 @@
 /**
  * @bit-a11y/a11y-quality-shared
- * deriveTestNeeds - Shared library function for B1 and B5
+ * deriveTestNeeds - Shared library function
  * Analyzes component code and determines accessibility test needs
- * Used by both B1 (analyzing-components) and B5 (generating-tests-from-code)
+ * Used by both component analysis and test generation
  */
 
-import { getCriterionMapping, CRITERION_MAPPINGS, type WCAGProfile } from './criteria-map.js';
+import { getCriterionMapping, type WCAGProfile } from './criteria-map.js';
 import { WCAG_CRITERIA, getCriteriaByProfile } from './criteria-registry.js';
 
 /**
@@ -140,7 +140,7 @@ export type TestType = 'automatic' | 'screenreader' | 'manual' | 'untestable';
 export type NavigationMode = 'tab' | 'virtual-cursor' | 'screenreader-cursor' | 'touch-swipe';
 
 /**
- * Complete test-needs output (matches B1 output contract)
+ * Complete test-needs output
  */
 export interface TestNeeds {
   version: '1.0';
@@ -287,8 +287,6 @@ export function getTestTypesForCriterion(criterionId: string): TestType[] {
  * Detect component role from code using heuristics
  */
 function detectComponentRole(code: string): ComponentRole {
-  const lowerCode = code.toLowerCase();
-
   // Check each heuristic in order (more specific first)
   for (const heuristic of ROLE_HEURISTICS) {
     if (heuristic.pattern.test(code)) {
@@ -320,7 +318,7 @@ function getCriteriaForRole(role: ComponentRole, profile: WCAGProfile): string[]
 
 /**
  * Derive test needs from component code
- * This is the shared function used by both B1 and B5
+ * This is the shared function used by both component analysis and test generation
  */
 export function deriveTestNeeds(input: DeriveTestNeedsInput): TestNeeds {
   const { componentCode, componentPath, profile = 'ech0059-v3' } = input;

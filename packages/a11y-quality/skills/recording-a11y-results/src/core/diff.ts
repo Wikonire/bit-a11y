@@ -1,5 +1,5 @@
 /**
- * Diff of two EARL reports (B8)
+ * Diff of two EARL reports
  * Identifies new, fixed, changed and flaky findings.
  *
  * Comparison key: tool | rule | criterion | normalizedLocation | profile
@@ -8,7 +8,7 @@
  */
 
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
+import { join } from 'path';
 import { randomUUID } from 'crypto';
 import type {
   EARLAssertion,

@@ -45,7 +45,7 @@ export function rankSelectors(
  * Validates a selector against the page at runtime
  */
 export async function validateSelectorOnPage(
-  page: any, // Playwright Page
+  page: { locator: (selector: string) => { count: () => Promise<number> } },
   selector: string,
   options: { expectedCount?: number; exactMatch?: boolean } = {}
 ): Promise<{ valid: boolean; count: number; warning?: string }> {
@@ -114,7 +114,7 @@ export function getBestSelector(
  */
 export function suggestBetterSelectors(
   selector: string,
-  customHeuristics: SelectorHeuristic[] = []
+  _customHeuristics: SelectorHeuristic[] = []
 ): string[] {
   const suggestions: string[] = [];
 

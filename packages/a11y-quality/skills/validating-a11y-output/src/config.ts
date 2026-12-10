@@ -3,7 +3,7 @@
  */
 
 import { z } from 'zod';
-import type { ValidateInput, RuleConfig, Severity, OutputFormat } from './types.js';
+import type { RuleConfig, Severity } from './types.js';
 
 export const ValidateInputSchema = z.object({
   paths: z.array(z.string()).min(1),

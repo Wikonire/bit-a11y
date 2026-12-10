@@ -144,8 +144,8 @@ export const PATTERNS = {
   // CLI spinners
   spinner: /[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏|/\\-]/g,
 
-  // Status with icons only
-  iconStatus: /^[✅❌⚠️ℹ️🔄⏳🐛♻️📝♿]/g,
+  // Status with icons only (emoji are surrogate pairs - match with \u{...} notation)
+  iconStatus: /^[\u2705\u274C\u26A0\u2139\u23F0\u23F3\u1F41B\u267B\u1F4DD\u267F]/gu,
 
   // HTML in markdown
   htmlTags: /<[^>]+>/g,
@@ -158,7 +158,8 @@ export const PATTERNS = {
   boxDrawing: /[┌┐└┘├┤┬┴┼│─━┃┄┅┆┇┈┉┊┋┎┏┐┑┒┓└┕┖┗┘┙┚┛├┝┞┟┠┡┢┣┤┥┦┧┨┩┪┫┬┭┮┯┰┱┲┳┴┵┶┷┸┹┺┻┼┽┾┿]/g,
 
   // ANSI color codes
-  ansiColor: /\x1b\[[0-9;]*m/g,
+  // eslint-disable-next-line no-control-regex
+  ansiColor: /\u001b\[[0-9;]*m/g,
 
   // Text labels that should prefix lines
   textLabel: /^(ERROR|WARNING|OKAY|INFO|CRITICAL|HIGH|MEDIUM|LOW):/i,
@@ -173,10 +174,11 @@ export const PATTERNS = {
   jargonPatterns: /\b(Regex|Selector|XPath|AST|DOM|CSS|HTML|JSON|YAML|Config|Parameter|Argument|Callback|Promise|Async|Await)\b/gi,
 
   // Numbered menu pattern
-  numberedMenu: /^\s*\d+[\).]\s+/m,
+  numberedMenu: /^\s*\d+[.)]\s+/m,
 
   // Arrow key menu indicators (redraw sequences)
-  redrawSequence: /\x1b\[[0-9;]*[HJK]|\x1b\[2J|\x1b\[K/g,
+  // eslint-disable-next-line no-control-regex
+  redrawSequence: /\u001b\[[0-9;]*[HJK]|\u001b\[2J|\u001b\[K/g,
 };
 
 /** Replacements for auto-fix */

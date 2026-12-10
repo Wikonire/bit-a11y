@@ -6,10 +6,6 @@
 import type {
   EARLAssertion,
   EARLReport,
-  EARLTestSubject,
-  EARLTestCriterion,
-  EARLResult,
-  EARLAgent,
   EARLOutcome,
   TestCoverageType,
   TestRun,

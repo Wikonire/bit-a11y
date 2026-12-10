@@ -3,14 +3,13 @@
  * Core validation engine shared by accessible-cli-output and validating-a11y-output.
  */
 
-import { readFile, writeFile, stat } from 'fs/promises';
-import { join, resolve, extname } from 'path';
+import { readFile, writeFile } from 'fs/promises';
+import { extname } from 'path';
 import { glob } from 'glob';
 import type {
   Rule,
   RuleConfig,
   Violation,
-  ValidationResult,
   ValidateInput,
   ValidateOutput,
   ValidationEngine,
@@ -19,7 +18,6 @@ import type {
 import { SHARED_RULES } from './rules/shared.js';
 
 const ALL_RULES = [...SHARED_RULES];
-const RULE_MAP = new Map(ALL_RULES.map(rule => [rule.id, rule]));
 
 function getDefaultRules(_cliMode: boolean): RuleConfig[] {
   return SHARED_RULES.map(rule => ({
@@ -119,7 +117,7 @@ export class ValidationEngineImpl implements ValidationEngine {
     const cliMode = !paths.length && !!content;
     const effectiveRules = mergeRules(getDefaultRules(cliMode), ruleConfigs);
     
-    let allViolations: Violation[] = [];
+    const allViolations: Violation[] = [];
     const fixedFiles: string[] = [];
     let fileCount = 0;
 
@@ -129,10 +127,8 @@ export class ValidationEngineImpl implements ValidationEngine {
       const violations = this.validateString(content, effectiveRules);
       allViolations.push(...violations);
       
-      if (fix && violations.some(v => v.fixable)) {
-        const fixed = this.fix(content, violations);
-        // Note: For CLI strings, we don't write back - just return fixed content in violations
-      }
+      // Note: For CLI strings, fix is not applied (no file to write back to)
+      // Callers can re-run with fix=true on files to apply fixes
     } else {
       // Validate files
       const files = await this.resolveFiles(paths, ignorePatterns);

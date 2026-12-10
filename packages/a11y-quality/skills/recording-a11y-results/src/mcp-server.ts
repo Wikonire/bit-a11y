@@ -10,9 +10,7 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-import { createRecordingA11yResultsSkill } from './index.js';
-import type { RecordingA11yResultsSkill } from './index.js';
-import { RecordingInputSchema, SuppressionEntrySchema } from './index.js';
+import { createRecordingA11yResultsSkill, RecordingInputSchema, SuppressionEntrySchema } from './index.js';
 import { z } from 'zod';
 
 // Create skill instance

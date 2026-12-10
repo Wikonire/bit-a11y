@@ -10,9 +10,7 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-import { createWritingManualSRScriptsSkill } from './index.js';
-import type { WritingManualSRScriptsSkill } from './index.js';
-import { ManualSRScriptInputSchema } from './index.js';
+import { createWritingManualSRScriptsSkill, ManualSRScriptInputSchema } from './index.js';
 import { z } from 'zod';
 
 // Create skill instance

@@ -4,7 +4,6 @@
 
 import { randomUUID } from 'crypto';
 import { writeFile, ensureDir } from '@bit-a11y/a11y-quality-shared';
-import * as yaml from 'yaml';
 import path from 'path';
 
 import type {
@@ -14,17 +13,21 @@ import type {
   TestCriterion,
   Result,
   Agent,
-  TestEnvironment,
   CoverageSummary,
   RecordingInput,
-  SuppressionEntry,
   TestMode,
   AgentType,
-  EARLOutcome,
+  SuppressionEntry,
+  CoverageMatrix,
 } from '../types.js';
 import {
   SOURCE_TO_MODE,
   SOURCE_TO_AGENT,
+  isAxeResult,
+  isPlaywrightResults,
+  isSRResults,
+  isManualResults,
+  isEARLAssertions,
 } from '../types.js';
 
 /**
@@ -62,13 +65,12 @@ export async function createEARLReport(options: {
  * Convert tool-specific raw results to EARL assertions
  */
 function convertToEARLAssertions(
-  rawResults: any,
+  rawResults: unknown,
   source: RecordingInput['source'],
   context: RecordingInput['context']
 ): EARLAssertion[] {
   const mode = SOURCE_TO_MODE[source];
   const agentInfo = SOURCE_TO_AGENT[source];
-  const assertions: EARLAssertion[] = [];
 
   // Handle different source formats
   switch (source) {
@@ -94,14 +96,16 @@ function convertToEARLAssertions(
  * Convert axe-core results to EARL
  */
 function convertAxeResults(
-  rawResults: any,
+  rawResults: unknown,
   context: RecordingInput['context'],
   mode: TestMode,
   agentInfo: { name: string; type: AgentType }
 ): EARLAssertion[] {
+  if (!isAxeResult(rawResults)) return [];
   const assertions: EARLAssertion[] = [];
+  const axeResults = rawResults; // narrowed to AxeResult
 
-  if (!rawResults?.violations) return assertions;
+  if (!axeResults?.violations) return assertions;
 
   // Helper to extract WCAG criterion from axe tags
   function extractWCAGCriterion(tags: string[]): string {
@@ -118,7 +122,7 @@ function convertAxeResults(
     return 'unknown';
   }
 
-  for (const violation of rawResults.violations) {
+  for (const violation of axeResults.violations) {
     const wcagCriterion = extractWCAGCriterion(violation.tags);
 
     for (const node of violation.nodes) {
@@ -140,8 +144,8 @@ function convertAxeResults(
   }
 
   // Also add passes if available
-  if (rawResults?.passes) {
-    for (const pass of rawResults.passes) {
+  if (axeResults?.passes) {
+    for (const pass of axeResults.passes) {
       const wcagCriterion = extractWCAGCriterion(pass.tags);
 
       for (const node of pass.nodes) {
@@ -170,15 +174,14 @@ function convertAxeResults(
  * Convert Playwright results to EARL
  */
 function convertPlaywrightResults(
-  rawResults: any,
+  rawResults: unknown,
   context: RecordingInput['context'],
   mode: TestMode,
   agentInfo: { name: string; type: AgentType }
 ): EARLAssertion[] {
+  if (!isPlaywrightResults(rawResults)) return [];
   const assertions: EARLAssertion[] = [];
-
-  // Expected format: array of test results
-  const tests = Array.isArray(rawResults) ? rawResults : rawResults?.tests ?? [];
+  const tests = rawResults; // narrowed to PlaywrightTestResult[]
 
   for (const test of tests) {
     const outcome = test.passed ? 'passed' : 'failed';
@@ -207,16 +210,15 @@ function convertPlaywrightResults(
  * Convert Screen Reader results to EARL
  */
 function convertSRResults(
-  rawResults: any,
+  rawResults: unknown,
   context: RecordingInput['context'],
   mode: TestMode,
   agentInfo: { name: string; type: AgentType },
   source: string
 ): EARLAssertion[] {
+  if (!isSRResults(rawResults)) return [];
   const assertions: EARLAssertion[] = [];
-
-  // Expected format: array of SRTestResult
-  const results = Array.isArray(rawResults) ? rawResults : rawResults?.results ?? [];
+  const results = rawResults; // narrowed to SRTestResult[]
 
   for (const result of results) {
     const outcome = result.passed ? 'passed' : 'failed';
@@ -228,8 +230,8 @@ function convertSRResults(
       result: {
         outcome,
         description: outcome === 'passed'
-          ? `Screenreader announced: ${result.spokenPhraseLog?.map((p: any) => p.phrase).join(', ') ?? 'N/A'}`
-          : `Screenreader announcement mismatch: expected ${result.expectedAnnouncement}, got ${result.spokenPhraseLog?.map((p: any) => p.phrase).join(', ') ?? 'N/A'}`,
+          ? `Screenreader announced: ${result.spokenPhraseLog?.map((p: { phrase: string }) => p.phrase).join(', ') ?? 'N/A'}`
+          : `Screenreader announcement mismatch: expected ${result.expectedAnnouncement}, got ${result.spokenPhraseLog?.map((p: { phrase: string }) => p.phrase).join(', ') ?? 'N/A'}`,
         pointer: result.selector,
         confidence: 0.9,
       },
@@ -247,14 +249,13 @@ function convertSRResults(
  * Convert Manual test results to EARL
  */
 function convertManualResults(
-  rawResults: any,
+  rawResults: unknown,
   context: RecordingInput['context'],
   agentInfo: { name: string; type: AgentType }
 ): EARLAssertion[] {
+  if (!isManualResults(rawResults)) return [];
   const assertions: EARLAssertion[] = [];
-
-  // Expected format: array of manual test results with tester info
-  const results = Array.isArray(rawResults) ? rawResults : rawResults?.results ?? [];
+  const results = rawResults; // narrowed to ManualTestResult[]
 
   for (const result of results) {
     const outcome = result.passed ? 'passed' : result.partial ? 'cantTell' : 'failed';
@@ -287,14 +288,11 @@ function convertManualResults(
  * Convert Merged results (already in EARL format)
  */
 function convertMergedResults(
-  rawResults: any,
-  context: RecordingInput['context']
+  rawResults: unknown,
+  _context: RecordingInput['context']
 ): EARLAssertion[] {
-  // If already EARL assertions, return as-is
-  if (Array.isArray(rawResults) && rawResults[0]?.['@type'] === 'Assertion') {
-    return rawResults;
-  }
-  return [];
+  if (!isEARLAssertions(rawResults)) return [];
+  return rawResults; // narrowed to EARLAssertion[]
 }
 
 /**
@@ -534,12 +532,13 @@ function deduplicateAssertions(
           existing.result.description = `Conflict: ${existing.result.outcome} vs ${assertion.result.outcome}`;
         }
         break;
-      case 'manual':
+      case 'manual': {
         // Keep both with suffix
         const newKey = `${key}-${randomUUID().slice(0, 4)}`;
         const cloned = { ...assertion, assertionId: `urn:uuid:${randomUUID()}` };
         seen.set(newKey, cloned);
         break;
+      }
     }
   }
 
@@ -562,17 +561,46 @@ function getAssertionKey(assertion: EARLAssertion): string {
 export async function loadEARLReport(filepath: string): Promise<EARLReport> {
   const fs = await import('fs/promises');
   const content = await fs.readFile(filepath, 'utf-8');
-  const report = JSON.parse(content) as EARLReport;
+  const rawReport = JSON.parse(content);
 
-  // Basic validation
-  if (report['@type'] !== 'Report') {
+  // Basic validation - accept both 'Report' and 'earl:Report'
+  const reportType = rawReport['@type'];
+  if (reportType !== 'Report' && reportType !== 'earl:Report') {
     throw new Error('Invalid EARL report: missing @type Report');
   }
-  if (!Array.isArray(report.assertions)) {
+
+  // Handle both 'assertions' and 'earl:assertions' (EARL 1.0 JSON-LD uses prefixed properties)
+  const rawAssertions = rawReport.assertions ?? rawReport['earl:assertions'] ?? rawReport['@graph'];
+  if (!Array.isArray(rawAssertions)) {
     throw new Error('Invalid EARL report: missing assertions array');
   }
 
-  return report;
+  // Normalize assertions: convert EARL 1.0 prefixed properties to internal format
+  const assertions = rawAssertions.map((assertion: any) => {
+    const test = assertion['earl:test'] ?? assertion.test;
+    const result = assertion['earl:result'] ?? assertion.result;
+    const mode = assertion['earl:mode'] ?? assertion.mode;
+    const subject = assertion['earl:subject'] ?? assertion.subject;
+    const assertionId = assertion['@id'] ?? assertion.assertionId;
+
+    return {
+      '@type': assertion['@type'] ?? 'Assertion',
+      assertionId,
+      subject,
+      test,
+      result,
+      mode,
+      date: assertion['dc:date'] ?? assertion.date,
+      testedBy: assertion['earl:testedBy'] ?? assertion.testedBy,
+    };
+  });
+
+  // Return normalized report with standard property names
+  return {
+    ...rawReport,
+    '@type': 'Report',
+    assertions,
+  } as EARLReport;
 }
 
 /**
@@ -602,7 +630,7 @@ export async function generateCoverageMatrix(options: {
   wcagBaseline: string[];
   outputPath?: string;
   projectRoot?: string;
-}): Promise<{ matrix: any; filepath: string }> {
+}): Promise<{ matrix: CoverageMatrix; filepath: string }> {
   const { earlReports, wcagBaseline, outputPath, projectRoot = process.cwd() } = options;
 
   let allAssertions: EARLAssertion[] = [];

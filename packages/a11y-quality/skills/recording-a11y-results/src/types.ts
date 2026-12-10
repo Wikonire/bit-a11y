@@ -86,7 +86,7 @@ export interface CoverageSummary {
 
 export interface RecordingInput {
   source: 'axe' | 'playwright' | 'vsr' | 'nvda' | 'voiceover' | 'orca' | 'manual' | 'merged';
-  rawResults?: any;
+  rawResults?: unknown;
   context: {
     url: string;
     commit: string;
@@ -129,6 +129,20 @@ export interface CoverageMatrixOptions {
   projectRoot?: string;
 }
 
+export interface CoverageMatrix {
+  generatedAt: string;
+  wcagBaseline: string[];
+  totalAssertions: number;
+  summary: CoverageSummary;
+  matrix: Array<{
+    criterion: string;
+    testTypes: Array<'automatic' | 'manual' | 'screenreader' | 'untested'>;
+    automatic: number;
+    manual: number;
+    screenreader: number;
+  }>;
+}
+
 /** Source type to mode mapping */
 export const SOURCE_TO_MODE: Record<RecordingInput['source'], TestMode> = {
   axe: 'automatic',
@@ -152,3 +166,92 @@ export const SOURCE_TO_AGENT: Record<RecordingInput['source'], { name: string; t
   manual: { name: 'Manual Tester', type: 'Person' },
   merged: { name: 'Merged', type: 'Software' },
 };
+
+// ============================================
+// Raw Results Type Guards
+// ============================================
+
+/** axe-core result shape */
+export interface AxeViolation {
+  help: string;
+  id: string;
+  tags: string[];
+  nodes: Array<{ target?: string[] }>;
+}
+
+export interface AxeResult {
+  violations?: AxeViolation[];
+  passes?: AxeViolation[];
+}
+
+/** Playwright test result shape */
+export interface PlaywrightTestResult {
+  passed: boolean;
+  wcagCriterion?: string;
+  selector: string;
+  title: string;
+  description?: string;
+  message?: string;
+}
+
+/** Screen reader test result shape */
+export interface SRTestResult {
+  passed: boolean;
+  wcagCriterion?: string;
+  selector: string;
+  spokenPhraseLog?: Array<{ phrase: string }>;
+  expectedAnnouncement?: string;
+  version?: string;
+}
+
+/** Manual test result shape */
+export interface ManualTestResult {
+  passed: boolean;
+  partial?: boolean;
+  wcagCriterion?: string;
+  title: string;
+  description?: string;
+  selector: string;
+  notes?: string;
+  confidence?: number;
+  testerName?: string;
+  testerDescription?: string;
+}
+
+/** Type guard: axe-core results */
+export function isAxeResult(value: unknown): value is AxeResult {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'violations' in value &&
+    Array.isArray((value as AxeResult).violations)
+  );
+}
+
+/** Type guard: Playwright test results */
+export function isPlaywrightResults(value: unknown): value is PlaywrightTestResult[] {
+  return Array.isArray(value) && value.every(v =>
+    typeof v === 'object' && v !== null && 'passed' in v && 'selector' in v
+  );
+}
+
+/** Type guard: Screen reader results (vsr, nvda, voiceover, orca) */
+export function isSRResults(value: unknown): value is SRTestResult[] {
+  return Array.isArray(value) && value.every(v =>
+    typeof v === 'object' && v !== null && 'passed' in v && 'selector' in v
+  );
+}
+
+/** Type guard: Manual test results */
+export function isManualResults(value: unknown): value is ManualTestResult[] {
+  return Array.isArray(value) && value.every(v =>
+    typeof v === 'object' && v !== null && 'passed' in v && 'title' in v && 'selector' in v
+  );
+}
+
+/** Type guard: Merged EARL assertions */
+export function isEARLAssertions(value: unknown): value is EARLAssertion[] {
+  return Array.isArray(value) && value.every(v =>
+    typeof v === 'object' && v !== null && '@type' in v && v['@type'] === 'Assertion'
+  );
+}

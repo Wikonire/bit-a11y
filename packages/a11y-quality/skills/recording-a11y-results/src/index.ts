@@ -8,16 +8,8 @@ import { z } from 'zod';
 
 import type {
   EARLReport,
-  EARLAssertion,
   RecordingInput,
-  SuppressionEntry,
-  TestMode,
-  AgentType,
-  CoverageSummary,
-} from './types.js';
-import {
-  SOURCE_TO_MODE,
-  SOURCE_TO_AGENT,
+  CoverageMatrix,
 } from './types.js';
 import {
   createEARLReport,
@@ -34,7 +26,25 @@ export {
   normalizeLocation,
 } from './core/diff.js';
 export type { DiffChange, DiffResult } from '@bit-a11y/a11y-quality-shared';
-import { validateRecordingInput, validateSuppressionEntry, validateMergeOptions } from './config.js';
+import { validateRecordingInput, validateMergeOptions } from './config.js';
+
+// Re-export types for consumers
+export type {
+  EARLReport,
+  RecordingInput,
+  CoverageMatrix,
+  SuppressionEntry,
+  EARLAssertion,
+  EARLOutcome,
+  TestMode,
+  AgentType,
+  TestSubject,
+  TestCriterion,
+  Result,
+  Agent,
+  TestEnvironment,
+  CoverageSummary,
+} from './types.js';
 
 const RecordingInputSchema = z.object({
   source: z.enum(['axe', 'playwright', 'vsr', 'nvda', 'voiceover', 'orca', 'manual', 'merged']),
@@ -77,12 +87,6 @@ const SuppressionEntrySchema = z.object({
   status: z.enum(['active', 'expired', 'revoked']),
 });
 
-const MergeOptionsSchema = z.object({
-  deduplicate: z.boolean().default(true),
-  strategy: z.enum(['newest', 'strict', 'manual']).default('newest'),
-  outputPath: z.string().optional(),
-});
-
 export class RecordingA11yResultsSkill {
   public readonly name = 'recording-a11y-results';
   public readonly version = '0.1.0';
@@ -121,7 +125,7 @@ export class RecordingA11yResultsSkill {
   /**
    * Generate coverage matrix from EARL reports
    */
-  async generateCoverageMatrix(reportPaths: string[], wcagBaseline: string[], outputPath?: string): Promise<{ matrix: any; filepath: string }> {
+  async generateCoverageMatrix(reportPaths: string[], wcagBaseline: string[], outputPath?: string): Promise<{ matrix: CoverageMatrix; filepath: string }> {
     return generateCoverageMatrix({ earlReports: reportPaths, wcagBaseline, outputPath });
   }
 

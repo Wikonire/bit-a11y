@@ -12,12 +12,10 @@ import type {
   OutputFormatConfig,
 } from '../types.js';
 import {
-  STANDARD_COMBINATIONS,
   STANDARD_P1_COMBINATIONS,
-  SR_ANNOUNCEMENT_PROFILES,
   type SRAnnouncementProfile,
 } from '../types.js';
-import { generateScriptId, getAnnouncementProfile, mergeOutputFormat, wrapText, formatStep, formatHeading, formatKeyValue, formatBullet, formatIcon } from '../config.js';
+import { generateScriptId, getAnnouncementProfile, mergeOutputFormat, formatStep, formatHeading, formatKeyValue, formatBullet, formatIcon } from '../config.js';
 import { writeFile, ensureDir } from '@bit-a11y/a11y-quality-shared';
 import * as yaml from 'yaml';
 import path from 'path';
@@ -76,7 +74,7 @@ export async function generateManualSRScript(
 async function generateStepsForCombination(
   combo: SRCombination,
   input: ManualSRScriptInput,
-  metadata: SRScriptMetadata
+  _metadata: SRScriptMetadata
 ): Promise<SRScriptStep[]> {
   const profile = getAnnouncementProfile(combo.screenreader);
 
@@ -94,7 +92,7 @@ async function generateStepsForCombination(
 function generateTemplateSteps(
   combo: SRCombination,
   profile: SRAnnouncementProfile,
-  sourceRef: string
+  _sourceRef: string
 ): SRScriptStep[] {
   // This is a simplified template - real implementation would parse the source
   const baseSteps: Omit<SRScriptStep, 'stepNumber'>[] = [
@@ -157,7 +155,7 @@ function generateTemplateSteps(
 function getExpectedAnnouncement(
   screenreader: SRCombination['screenreader'],
   scenario: string,
-  profile: SRAnnouncementProfile
+  _profile: SRAnnouncementProfile
 ): string {
   const announcements: Record<string, Record<string, string>> = {
     page_load: {

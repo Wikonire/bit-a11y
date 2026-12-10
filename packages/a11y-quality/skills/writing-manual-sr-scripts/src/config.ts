@@ -5,12 +5,11 @@
 import { z } from 'zod';
 import type {
   OutputFormatConfig,
-  OutputVerbosity,
   IconMode,
   SRCombination,
-  ManualSRScriptInput,
+  Priority,
 } from './types.js';
-import { DEFAULT_OUTPUT_FORMAT, ICON_FRIENDLY_FORMAT, STANDARD_COMBINATIONS } from './types.js';
+import { DEFAULT_OUTPUT_FORMAT, ICON_FRIENDLY_FORMAT, STANDARD_COMBINATIONS, SR_ANNOUNCEMENT_PROFILES } from './types.js';
 
 /** Zod schema for OutputFormatConfig */
 export const OutputFormatConfigSchema = z.object({
@@ -157,9 +156,6 @@ export function generateScriptId(sourceRef: string): string {
   const sanitized = sourceRef.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   return `sr-script-${sanitized}-${date}`;
 }
-
-import { SR_ANNOUNCEMENT_PROFILES } from './types.js';
-import type { Priority } from './types.js';
 
 export function getAnnouncementProfile(screenreader: SRCombination['screenreader']) {
   return SR_ANNOUNCEMENT_PROFILES[screenreader];

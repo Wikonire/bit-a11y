@@ -3,7 +3,7 @@
  * Rules used by both accessible-cli-output and validating-a11y-output.
  */
 
-import type { Rule, Violation, RuleContext } from '../types.js';
+import type { Rule, Violation } from '../types.js';
 
 /**
  * Rule: no-tables-ascii

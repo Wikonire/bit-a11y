@@ -9,10 +9,9 @@
 
 import { readFileSync, existsSync } from 'fs';
 import { join, resolve, dirname } from 'path';
-import { fileURLToPath } from 'url';
-import { SkillConfig, DEFAULT_SKILL_CONFIG, CodeInput, JourneyInput, GenerationInput } from './schema.js';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
+import { DEFAULT_SKILL_CONFIG } from './schema.js';
+import type { SkillConfig, CodeInput, JourneyInput, GenerationInput } from './schema.js';
+import { deepMerge } from '../utils/objects.js';
 
 /**
  * Finds project root by looking for package.json
@@ -57,31 +56,6 @@ function loadPackageJsonConfig(projectRoot: string): Partial<SkillConfig> | null
   } catch {
     return null;
   }
-}
-
-/**
- * Deep merges two objects (target gets source properties)
- */
-function deepMerge<T extends Record<string, any>>(target: T, source: Partial<T>): T {
-  const result = { ...target };
-  for (const key of Object.keys(source) as (keyof T)[]) {
-    const sourceValue = source[key];
-    const targetValue = target[key];
-
-    if (
-      sourceValue !== null &&
-      typeof sourceValue === 'object' &&
-      !Array.isArray(sourceValue) &&
-      targetValue !== null &&
-      typeof targetValue === 'object' &&
-      !Array.isArray(targetValue)
-    ) {
-      result[key] = deepMerge(targetValue, sourceValue);
-    } else if (sourceValue !== undefined) {
-      result[key] = sourceValue as T[keyof T];
-    }
-  }
-  return result;
 }
 
 /**

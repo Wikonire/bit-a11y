@@ -4,18 +4,14 @@
  */
 
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { z } from 'zod';
 
 import type {
   ValidateInput,
   ValidateOutput,
-  Violation,
   Rule,
-  RuleConfig,
 } from './types.js';
-import { DEFAULT_RULES } from './types.js';
-import { validateValidateInput, mergeRules, getEffectiveSeverity } from './config.js';
-import { validateOutput, formatConsoleOutput, formatJsonOutput, formatSarifOutput, getRules } from './core/index.js';
+import { validateValidateInput } from './config.js';
+import { validateOutput, formatConsoleOutput, getRules } from './core/index.js';
 
 export class ValidatingA11yOutputSkill {
   public readonly name = 'validating-a11y-output';
@@ -96,7 +92,7 @@ export class ValidatingA11yOutputSkill {
    * MCP Tool: validate_cli_help
    */
   async validateCliHelpTool(args: unknown): Promise<CallToolResult> {
-    const { command, args: cliArgs } = args as { command: string; args?: string[] };
+    const { command } = args as { command: string; args?: string[] };
 
     // This would need to actually run the command
     // For now, return placeholder

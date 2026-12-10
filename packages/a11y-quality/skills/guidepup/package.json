@@ -8,8 +8,7 @@
     "guidepup-mcp": "dist/mcp-server.js"
   },
   "scripts": {
-    "build": "tsc && npm run copy:guidepup-mcp",
-    "copy:guidepup-mcp": "cp -r node_modules/guidepup-mcp/dist dist/guidepup-mcp",
+    "build": "tsc",
     "build:tests": "tsc -p tsconfig.spec.json",
     "dev": "tsx watch src/mcp-server.ts",
     "test": "vitest run",

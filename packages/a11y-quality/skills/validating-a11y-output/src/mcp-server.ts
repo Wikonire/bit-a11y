@@ -11,7 +11,6 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 import { createValidatingA11yOutputSkill } from './index.js';
-import type { ValidatingA11yOutputSkill } from './index.js';
 import { ValidateInputSchema } from './config.js';
 
 // Create skill instance
