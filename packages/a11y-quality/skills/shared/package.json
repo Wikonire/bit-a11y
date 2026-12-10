@@ -7,11 +7,11 @@
   "types": "dist/index.d.ts",
   "exports": {
     ".": "./dist/index.js",
-    "./earl": "./dist/earl.js",
-    "./wcag": "./dist/wcag.js",
-    "./config": "./dist/config.js",
-    "./i18n": "./dist/i18n.js",
-    "./utils": "./dist/utils.js"
+    "./earl": "./dist/earl/index.js",
+    "./wcag": "./dist/wcag/index.js",
+    "./config": "./dist/config/index.js",
+    "./i18n": "./dist/i18n/index.js",
+    "./utils": "./dist/utils/index.js"
   },
   "scripts": {
     "build": "tsc",
@@ -20,6 +20,10 @@
   },
   "dependencies": {
     "zod": "^3.22.4"
+  },
+  "peerDependencies": {
+    "@axe-core/playwright": "^4.8.0",
+    "@playwright/test": "^1.40.0"
   },
   "devDependencies": {
     "typescript": "^5.3.0",

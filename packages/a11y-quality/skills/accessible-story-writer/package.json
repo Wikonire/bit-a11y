@@ -33,6 +33,7 @@
   "license": "MIT",
   "dependencies": {
     "@bit-a11y/a11y-quality-shared": "file:../shared",
+    "@bit-a11y/act-lookup": "file:../act-lookup",
     "@modelcontextprotocol/sdk": "^1.0.0",
     "zod": "^3.22.4"
   },

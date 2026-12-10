@@ -39,6 +39,7 @@
   "license": "MIT",
   "dependencies": {
     "@bit-a11y/a11y-quality-shared": "file:../shared",
+    "@bit-a11y/act-lookup": "file:../act-lookup",
     "@bit-a11y/fedlex-lookup": "file:../../../fedlex-lookup",
     "@modelcontextprotocol/sdk": "^1.0.0",
     "commander": "^12.0.0",
