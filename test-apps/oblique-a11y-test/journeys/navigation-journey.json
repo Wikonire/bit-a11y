@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "journeys": [
+    {
+      "name": "Main Navigation",
+      "url": "http://localhost:4200/a11y-test",
+      "steps": [
+        {
+          "step": "Navigate to accessibility test page",
+          "action": "navigate",
+          "selector": "app-a11y-test",
+          "wcagCriterion": "2.4.1"
+        },
+        {
+          "step": "Verify main landmark exists",
+          "action": "act",
+          "selector": "main[role='main']",
+          "wcagCriterion": "1.3.1"
+        },
+        {
+          "step": "Verify navigation landmark exists",
+          "action": "act",
+          "selector": "nav[aria-label='Main navigation']",
+          "wcagCriterion": "1.3.1"
+        },
+        {
+          "step": "Navigate to Home link",
+          "action": "click",
+          "selector": "nav a[routerLink='/']",
+          "wcagCriterion": "2.4.4"
+        },
+        {
+          "step": "Navigate to Contact link",
+          "action": "click",
+          "selector": "nav a[routerLink='/contact']",
+          "wcagCriterion": "2.4.4"
+        },
+        {
+          "step": "Navigate to Services link",
+          "action": "click",
+          "selector": "nav a[routerLink='/services']",
+          "wcagCriterion": "2.4.4"
+        },
+        {
+          "step": "Verify heading hierarchy (h1 then h2s)",
+          "action": "act",
+          "selector": "h1#page-title",
+          "wcagCriterion": "1.3.1"
+        },
+        {
+          "step": "Verify footer landmark",
+          "action": "act",
+          "selector": "footer[role='contentinfo']",
+          "wcagCriterion": "1.3.1"
+        }
+      ],
+      "manualDevTests": true,
+      "manualATTests": true,
+      "wcagCriteria": ["1.3.1", "2.4.1", "2.4.4", "2.4.6"]
+    }
+  ],
+  "criticalFlows": ["Main Navigation"]
+}

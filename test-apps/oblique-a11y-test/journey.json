@@ -1,0 +1,14 @@
+{
+  "version": "1.0",
+  "journeys": [
+    {
+      "name": "Home Page",
+      "url": "http://localhost:4200/home",
+      "steps": [
+        { "step": "1", "action": "next", "expectedPhrase": "Accessibility in a nutshell" },
+        { "step": "2", "action": "next", "expectedPhrase": "What accessibility means" }
+      ]
+    }
+  ],
+  "criticalFlows": ["Home Page"]
+}

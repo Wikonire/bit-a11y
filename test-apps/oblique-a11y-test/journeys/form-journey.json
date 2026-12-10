@@ -1,0 +1,65 @@
+{
+  "version": "1.0",
+  "journeys": [
+    {
+      "name": "Contact Form Submission",
+      "url": "http://localhost:4200/a11y-test",
+      "steps": [
+        {
+          "step": "Navigate to accessibility test page",
+          "action": "navigate",
+          "selector": "app-a11y-test",
+          "wcagCriterion": "2.4.1"
+        },
+        {
+          "step": "Focus skip link and verify it works",
+          "action": "focus",
+          "selector": "a.skip-link",
+          "wcagCriterion": "2.4.1"
+        },
+        {
+          "step": "Fill name field",
+          "action": "fill",
+          "selector": "input[name='name']",
+          "wcagCriterion": "1.3.1",
+          "expectedPhrase": "Full Name"
+        },
+        {
+          "step": "Fill email field (missing label - should fail)",
+          "action": "fill",
+          "selector": "input[name='email']",
+          "wcagCriterion": "1.3.1",
+          "expectedPhrase": "Email address"
+        },
+        {
+          "step": "Select subject",
+          "action": "click",
+          "selector": "mat-select[name='subject']",
+          "wcagCriterion": "4.1.2"
+        },
+        {
+          "step": "Choose general enquiry option",
+          "action": "click",
+          "selector": "mat-option[value='general']",
+          "wcagCriterion": "4.1.2"
+        },
+        {
+          "step": "Fill message",
+          "action": "fill",
+          "selector": "textarea[name='message']",
+          "wcagCriterion": "1.3.1"
+        },
+        {
+          "step": "Submit form (low contrast button)",
+          "action": "click",
+          "selector": "button[type='submit']",
+          "wcagCriterion": "1.4.3"
+        }
+      ],
+      "manualDevTests": true,
+      "manualATTests": true,
+      "wcagCriteria": ["1.1.1", "1.3.1", "1.4.3", "2.1.1", "2.4.1", "3.3.2", "4.1.2"]
+    }
+  ],
+  "criticalFlows": ["Contact Form Submission"]
+}

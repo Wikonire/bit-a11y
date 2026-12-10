@@ -1,0 +1,22 @@
+{
+  "journey": "Home Page",
+  "screenReader": "voiceover",
+  "mode": "real",
+  "url": "http://localhost:4200/home",
+  "steps": [
+    {
+      "step": "1",
+      "action": "next",
+      "expectedPhrase": "Accessibility in a nutshell"
+    },
+    {
+      "step": "2",
+      "action": "next",
+      "expectedPhrase": "What accessibility means"
+    }
+  ],
+  "wcagLevel": "AA",
+  "wcagVersion": "2.2",
+  "generated": "2026-12-09T16:13:09.359Z",
+  "description": "Real screenreader test config for Home Page journey. Execute with Guidepup Skill: guidepup_execute { mode: \"real\", screenReader: \"voiceover\", ... }"
+}
