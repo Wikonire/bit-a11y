@@ -6,6 +6,13 @@
 import type { GenerationInput } from '@bit-a11y/a11y-quality-shared';
 import type { ParsedJourney } from '../types.js';
 import { getAxeTagsForCriteria } from '@bit-a11y/a11y-quality-shared';
+import {
+  escapeForJSString,
+  escapeForSelector,
+  escapeForURL,
+  escapeForTestName,
+  escapeForStepName,
+} from '@bit-a11y/a11y-quality-shared';
 
 // Local type to avoid import issues
 interface WritingTestsSkillConfig {
@@ -59,15 +66,16 @@ export function createVSRStep(
   action: string,
   expectedPhrase?: string
 ): string {
-  const stepStart = "  await test.step('" + stepName + "', async () => {\n";
+  const safeStepName = escapeForStepName(stepName);
+  const stepStart = "  await test.step('" + safeStepName + "', async () => {\n";
   const actionPart = action + '\n';
   let phraseCheck = '';
 
   if (!expectedPhrase) {
     phraseCheck = "    const phrases = await vsr.getSpokenPhrases();\n    console.log('VSR phrases:', phrases);";
   } else {
-    const escapedPhrase = expectedPhrase.replace(/'/g, "\\'");
-    phraseCheck = "    const phrases = await vsr.getSpokenPhrases();\n    expect(phrases.some(p => p.includes('" + escapedPhrase + "'))).toBeTruthy();";
+    const safePhrase = escapeForJSString(expectedPhrase);
+    phraseCheck = "    const phrases = await vsr.getSpokenPhrases();\n    expect(phrases.some(p => p.includes('" + safePhrase + "'))).toBeTruthy();";
   }
 
   const stepEnd = "\n  });";
@@ -123,9 +131,9 @@ export function generateSelectorValidationCode(selectors: string[]): string {
 
   const checks = selectors
     .map((sel) => {
-      const escaped = sel.replace(/"/g, '\\"');
-      const safeName = escaped.replace(/[^a-zA-Z0-9_]/g, '_');
-      return '    const count_' + safeName + ' = await page.locator("' + escaped + '").count();\n    if (count_' + safeName + ' === 0) {\n      throw new Error(`Selector "' + escaped + '" not found on page`);\n    }\n    if (count_' + safeName + ' > 1) {\n      console.warn(`Selector "' + escaped + '" matches ${count_' + safeName + '} elements`);\n    }';
+      const safeSelector = escapeForSelector(sel);
+      const safeName = safeSelector.replace(/[^a-zA-Z0-9_]/g, '_');
+      return '    const count_' + safeName + ' = await page.locator("' + safeSelector + '").count();\n    if (count_' + safeName + ' === 0) {\n      throw new Error(`Selector "' + safeSelector + '" not found on page`);\n    }\n    if (count_' + safeName + ' > 1) {\n      console.warn(`Selector "' + safeSelector + '" matches ${count_' + safeName + '} elements`);\n    }';
     })
     .join('\n\n');
 
@@ -163,9 +171,9 @@ export function generateComponentTestFile(input: GenerationInput, config: Writin
 
   const selectorTests = selectors
     .map((sel, index) => {
-      const escaped = sel.replace(/"/g, '\\"');
-      const testName = formatTestName(escaped + ' has accessible name', index, config);
-      return "  test('" + testName + "', async ({ page }) => {\n    await page.goto('" + url + "');\n    await expect(page.locator('" + escaped + "')).toHaveAccessibleName();\n  });";
+      const safeSelector = escapeForSelector(sel);
+      const testName = formatTestName(safeSelector + ' has accessible name', index, config);
+      return "  test('" + testName + "', async ({ page }) => {\n    await page.goto('" + escapeForURL(url) + "');\n    await expect(page.locator('" + safeSelector + "')).toHaveAccessibleName();\n  });";
     })
     .join('\n\n');
 
@@ -173,9 +181,9 @@ export function generateComponentTestFile(input: GenerationInput, config: Writin
   const axeSelectorTests = config.generator.includeAxeSelectorTests
     ? selectors
         .map((sel, index) => {
-          const escaped = sel.replace(/"/g, '\\"');
-          const testName = formatTestName(escaped + ' has no accessibility violations', index, config);
-          return "  test('" + testName + "', async ({ page }) => {\n    await page.goto('" + url + "');\n    const results = await new AxeBuilder({ page })\n      .include('" + escaped + "')\n      .withTags(" + JSON.stringify(tags) + ")\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
+          const safeSelector = escapeForSelector(sel);
+          const testName = formatTestName(safeSelector + ' has no accessibility violations', index, config);
+          return "  test('" + testName + "', async ({ page }) => {\n    await page.goto('" + escapeForURL(url) + "');\n    const results = await new AxeBuilder({ page })\n      .include('" + safeSelector + "')\n      .withTags(" + JSON.stringify(tags) + ")\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
         })
         .join('\n\n')
     : '';
@@ -197,8 +205,10 @@ export function generateComponentTestFile(input: GenerationInput, config: Writin
     : '';
 
   const imports = COMMON_IMPORTS + getVSRConfig(config);
-  const describeStart = "test.describe('" + component + " Accessibility', () => {\n";
-  const urlLine = "  const url = '" + url + "';\n\n";
+  const safeComponent = escapeForTestName(component);
+  const safeUrl = escapeForURL(url);
+  const describeStart = "test.describe('" + safeComponent + " Accessibility', () => {\n";
+  const urlLine = "  const url = '" + safeUrl + "';\n\n";
   const axeTest = createAxeTest(tags) + '\n\n';
   const tests = selectorTests + (axeSelectorTests ? '\n\n' + axeSelectorTests : '') + customTests + '\n\n' + focusOrderTest + '\n\n' + reflowTest + '\n\n' + focusVisibleTest + '\n\n' + snapshotTest + '\n\n' + selectorValidationCode;
   const describeEnd = "\n});";
@@ -218,7 +228,9 @@ export function generateJourneyTestFile(
     ? getAxeTagsForCriteria(wcagCriteria)
     : config.axe.tags;
 
-  const testName = name.replace(/[^a-zA-Z0-9]/g, '');
+  const safeName = escapeForTestName(name);
+  const safeUrl = escapeForURL(url);
+  const testName = safeName.replace(/[^a-zA-Z0-9]/g, '');
   const vsrSetup = getVSRSetup(screenreader);
   const vsrBoilerplate = screenreader === 'vsr' ? VSR_BOILERPLATE : '';
 
@@ -233,8 +245,8 @@ export function generateJourneyTestFile(
   const focusOrderTest = config.generator.includeFocusOrderTest ? FOCUS_ORDER_TEST : '';
 
   const imports = COMMON_IMPORTS + vsrSetup;
-  const describeStart = "test.describe('" + name + " Journey', () => {\n";
-  const urlLine = "  const url = '" + url + "';\n\n";
+  const describeStart = "test.describe('" + safeName + " Journey', () => {\n";
+  const urlLine = "  const url = '" + safeUrl + "';\n\n";
   const axeTest = createAxeTest(tags) + '\n\n';
   const formattedTestName = formatTestName(name + ' journey', 0, config);
   const testStart = "  test('" + formattedTestName + "', async ({ page }) => {\n";
@@ -256,6 +268,8 @@ export function generateVSRTestFile(
   _config: WritingTestsSkillConfig
 ): string {
   const { name, screenreader, url = '/', steps } = journey;
+  const safeName = escapeForTestName(name);
+  const safeUrl = escapeForURL(url);
   const vsrSetup = getVSRSetup(screenreader);
   const vsrBoilerplate = screenreader === 'vsr' ? VSR_BOILERPLATE : '';
 
@@ -264,8 +278,8 @@ export function generateVSRTestFile(
     .join('\n');
 
   const imports = COMMON_IMPORTS + vsrSetup;
-  const describeStart = "test.describe('" + name + " VSR Regression', () => {\n";
-  const urlLine = "  const url = '" + url + "';\n\n";
+  const describeStart = "test.describe('" + safeName + " VSR Regression', () => {\n";
+  const urlLine = "  const url = '" + safeUrl + "';\n\n";
   const testStart = "  test('VSR announcement sequence matches baseline', async ({ page }) => {\n";
   const boilerplate = vsrBoilerplate + '\n\n';
   const stepsContent = vsrSteps + '\n';

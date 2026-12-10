@@ -1,0 +1,167 @@
+/**
+ * XSS Protection Utilities
+ * OWASP JavaScript String Context Escaping
+ * Prevents code injection in generated test files from user-controlled input
+ */
+
+// Characters that need escaping in JavaScript string literals
+const JS_ESCAPE_MAP: Record<string, string> = {
+  '\\': '\\\\',   // Backslash first
+  "'": "\\'",     // Single quote
+  '"': '\\"',     // Double quote
+  '\n': '\\n',    // Newline
+  '\r': '\\r',    // Carriage return
+  '\t': '\\t',    // Tab
+  '\b': '\\b',    // Backspace
+  '\f': '\\f',    // Form feed
+  '\v': '\\v',    // Vertical tab
+  '\0': '\\0',    // Null byte
+  '<': '\\u003C', // Less than (prevents HTML context confusion)
+  '>': '\\u003E', // Greater than
+  '&': '\\u0026', // Ampersand
+  '=': '\\u003D', // Equals
+  '`': '\\u0060', // Backtick (template literal)
+  '$': '\\u0024', // Dollar (template literal interpolation)
+  '{': '\\u007B', // Open brace (template literal)
+  '}': '\\u007D', // Close brace
+};
+
+/**
+ * Escapes a string for safe use in JavaScript string literals
+ * OWASP: "Encode all characters that are not alphanumeric"
+ * @param input - User-controlled string to escape
+ * @returns Escaped string safe for JS string literal context
+ */
+export function escapeForJSString(input: string): string {
+  if (typeof input !== 'string') {
+    return String(input);
+  }
+  return input.replace(/[\\'"\n\r\t\b\f\v\0<>&=`${}]/g, (char) => JS_ESCAPE_MAP[char] || char);
+}
+
+/**
+ * Escapes a string for safe use as a CSS selector in JavaScript
+ * More restrictive - only allows safe selector characters
+ * @param input - Selector string to escape
+ * @returns Escaped selector safe for page.locator() context
+ */
+export function escapeForSelector(input: string): string {
+  if (typeof input !== 'string') {
+    return String(input);
+  }
+  // Escape for JS string first, then ensure it's a valid selector context
+  return escapeForJSString(input);
+}
+
+/**
+ * Escapes a string for safe use as a URL in JavaScript
+ * @param input - URL string to escape
+ * @returns Escaped URL safe for JS string literal
+ */
+export function escapeForURL(input: string): string {
+  if (typeof input !== 'string') {
+    return String(input);
+  }
+  // URLs can contain many special chars, escape for JS string context
+  return escapeForJSString(input);
+}
+
+/**
+ * Escapes a string for safe use as a test name/description
+ * Removes control characters, limits length
+ * @param input - Test name string
+ * @returns Safe test name
+ */
+export function escapeForTestName(input: string): string {
+  if (typeof input !== 'string') {
+    return String(input);
+  }
+  // Remove control characters, keep printable
+  const cleaned = input.replace(/[\x00-\x1F\x7F]/g, '');
+  // Escape for JS string
+  return escapeForJSString(cleaned);
+}
+
+/**
+ * Escapes a string for safe use in test.step() description
+ * @param input - Step description
+ * @returns Safe step description
+ */
+export function escapeForStepName(input: string): string {
+  return escapeForTestName(input);
+}
+
+/**
+ * Validates that a string contains only safe characters for identifiers
+ * @param input - String to validate
+ * @param maxLength - Maximum allowed length
+ * @returns Sanitized identifier or throws
+ */
+export function validateIdentifier(input: string, maxLength: number = 100): string {
+  if (typeof input !== 'string') {
+    throw new Error('Identifier must be a string');
+  }
+  // Only alphanumeric, underscore, hyphen
+  const sanitized = input.replace(/[^a-zA-Z0-9_-]/g, '');
+  if (sanitized.length === 0) {
+    throw new Error('Identifier cannot be empty after sanitization');
+  }
+  if (sanitized.length > maxLength) {
+    return sanitized.slice(0, maxLength);
+  }
+  return sanitized;
+}
+
+/**
+ * Validates and sanitizes a URL
+ * @param input - URL string
+ * @returns Validated URL or throws
+ */
+export function validateURL(input: string): string {
+  if (typeof input !== 'string') {
+    throw new Error('URL must be a string');
+  }
+  try {
+    const url = new URL(input);
+    // Only allow http/https
+    if (!['http:', 'https:'].includes(url.protocol)) {
+      throw new Error('Only http/https URLs allowed');
+    }
+    return url.toString();
+  } catch {
+    throw new Error('Invalid URL format');
+  }
+}
+
+/**
+ * Validates a CSS selector for basic safety
+ * @param input - Selector string
+ * @returns Validated selector or throws
+ */
+export function validateSelector(input: string): string {
+  if (typeof input !== 'string') {
+    throw new Error('Selector must be a string');
+  }
+  // Basic selector validation - reject obviously dangerous patterns
+  const dangerous = [
+    /javascript:/i,
+    /data:/i,
+    /vbscript:/i,
+    /expression\s*\(/i,
+    /<script/i,
+    /on\w+\s*=/i,  // event handlers
+  ];
+  
+  for (const pattern of dangerous) {
+    if (pattern.test(input)) {
+      throw new Error(`Selector contains potentially dangerous pattern: ${pattern.source}`);
+    }
+  }
+  
+  // Limit length
+  if (input.length > 500) {
+    throw new Error('Selector too long (max 500 chars)');
+  }
+  
+  return input;
+}

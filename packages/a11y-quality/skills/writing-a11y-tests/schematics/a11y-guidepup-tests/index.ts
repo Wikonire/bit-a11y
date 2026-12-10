@@ -15,7 +15,14 @@ import {
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
-import { extractCommaSeparated } from '@bit-a11y/a11y-quality-shared';
+import { 
+  extractCommaSeparated,
+  escapeForJSString,
+  escapeForSelector,
+  escapeForURL,
+  escapeForTestName,
+  escapeForStepName,
+} from '@bit-a11y/a11y-quality-shared';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -282,42 +289,42 @@ function generateGuidepupAction(step: JourneyStep, sr: 'nvda' | 'voiceover' | 'o
   }
 
   if (!selector) {
-    return `// No selector provided for step: ${escapeString(step.step)}`;
+    return `// No selector provided for step: ${escapeStepName(step.step)}`;
   }
 
-  const escaped = escapeString(selector);
+  const safeSelector = escapeSelector(selector);
   const stepLower = step.step.toLowerCase();
 
   if (stepLower.includes('click') || stepLower.includes('press') || stepLower.includes('activate')) {
-    return `await ${sr}.page.locator("${escaped}").click();`;
+    return `await ${sr}.page.locator("${safeSelector}").click();`;
   }
 
   if (stepLower.includes('fill') || stepLower.includes('type') || stepLower.includes('enter')) {
-    return `await ${sr}.page.locator("${escaped}").fill('test input');`;
+    return `await ${sr}.page.locator("${safeSelector}").fill('test input');`;
   }
 
   if (stepLower.includes('select') || stepLower.includes('choose')) {
-    return `await ${sr}.page.locator("${escaped}").selectOption({ index: 0 });`;
+    return `await ${sr}.page.locator("${safeSelector}").selectOption({ index: 0 });`;
   }
 
   if (stepLower.includes('check') || stepLower.includes('tick')) {
-    return `await ${sr}.page.locator("${escaped}").check();`;
+    return `await ${sr}.page.locator("${safeSelector}").check();`;
   }
 
   if (stepLower.includes('hover')) {
-    return `await ${sr}.page.locator("${escaped}").hover();`;
+    return `await ${sr}.page.locator("${safeSelector}").hover();`;
   }
 
   if (stepLower.includes('focus')) {
-    return `await ${sr}.page.locator("${escaped}").focus();`;
+    return `await ${sr}.page.locator("${safeSelector}").focus();`;
   }
 
   if (stepLower.includes('navigate') || stepLower.includes('go to')) {
-    return `await ${sr}.page.goto('${escaped}');`;
+    return `await ${sr}.page.goto('${escapeURL(safeSelector)}');`;
   }
 
   // Default: click
-  return `await ${sr}.page.locator("${escaped}").click();`;
+  return `await ${sr}.page.locator("${safeSelector}").click();`;
 }
 
 /**
@@ -330,10 +337,39 @@ function convertPlaywrightToGuidepup(action: string, _selector?: string): string
 }
 
 /**
- * Escapes string for template generation
+ * Escapes string for template generation - OWASP JS String Context
+ * Replaced with proper XSS protection from shared utilities
  */
 function escapeString(str: string): string {
-  return str.replace(/'/g, "\\'").replace(/\\/g, '\\\\');
+  return escapeForJSString(str);
+}
+
+/**
+ * Escapes a selector for use in page.locator()
+ */
+function escapeSelector(str: string): string {
+  return escapeForSelector(str);
+}
+
+/**
+ * Escapes a URL for use in JavaScript string
+ */
+function escapeURL(str: string): string {
+  return escapeForURL(str);
+}
+
+/**
+ * Escapes a test name for use in test.describe()
+ */
+function escapeTestName(str: string): string {
+  return escapeForTestName(str);
+}
+
+/**
+ * Escapes a step name for use in test.step()
+ */
+function escapeStepName(str: string): string {
+  return escapeForStepName(str);
 }
 
 type GeneratorFn = (
@@ -509,6 +545,8 @@ function generateACTStrategiesTest(
 ): string {
   const { name, url = '/' } = journey;
   const fixtureName = 'nvdaTest';
+  const safeName = escapeTestName(name);
+  const safeUrl = escapeURL(url);
 
   // Read strategies from attached options data
   const strategies: ACTStrategy[] = options.actStrategiesData || [];
@@ -522,7 +560,7 @@ function generateACTStrategiesTest(
     "import { " + fixtureName + " } from '@guidepup/playwright';",
     '',
     '/**',
-    ' * ACT Strategies test for ' + name + ' journey',
+    ' * ACT Strategies test for ' + safeName + ' journey',
     ' * Strategy: ACT Strategies (Microsoft Accessibility Considerations Toolkit)',
     ' * Generated from ACT considerations',
     ' * Date: ' + new Date().toISOString(),
@@ -540,8 +578,8 @@ function generateACTStrategiesTest(
     ' * Run with: npx playwright test --project=nvda',
     ' */',
     '',
-    "test.describe('" + escapeString(name) + " Journey - ACT Strategies', () => {",
-    "  const url = '" + escapeString(url) + "';",
+    "test.describe('" + safeName + " Journey - ACT Strategies', () => {",
+    "  const url = '" + safeUrl + "';",
     '',
     "  test('ACT exploration strategies', async ({ " + fixtureName + " }) => {",
     "    await test.step('Navigate to page', async () => {",
@@ -1052,10 +1090,10 @@ function buildStepsCode(
 ): string {
   return steps.map((journeyStep, stepIndex) => {
     const action = journeyStep.action || actionGenerator(journeyStep);
-    const selector = journeyStep.selector ? `, { selector: '${escapeString(journeyStep.selector)}' }` : '';
-    const expectedPhrase = journeyStep.expectedPhrase ? `, expectedPhrase: '${escapeString(journeyStep.expectedPhrase)}'` : '';
+    const selector = journeyStep.selector ? `, { selector: '${escapeSelector(journeyStep.selector)}' }` : '';
+    const expectedPhrase = journeyStep.expectedPhrase ? `, expectedPhrase: '${escapeForJSString(journeyStep.expectedPhrase)}'` : '';
 
-    return `  await test.step('Step ${stepIndex + 1}: ${escapeString(journeyStep.step)}', async ({ ${fixtureName} }) => {
+    return `  await test.step('Step ${stepIndex + 1}: ${escapeStepName(journeyStep.step)}', async ({ ${fixtureName} }) => {
     ${action}${selector}${expectedPhrase}
   });`;
   }).join('\n\n');
@@ -1080,13 +1118,15 @@ function generatePlaywrightSrTreeTest(
 
   const wcagTags = getWcagTags(options.wcagVersion, options.wcagLevel);
   const tagsStr = JSON.stringify(wcagTags);
+  const safeName = escapeTestName(name);
+  const safeUrl = escapeURL(url);
 
   return `import { test, expect } from '@playwright/test';
 import { ${fixtureName} } from '@guidepup/playwright';
 import AxeBuilder from '@axe-core/playwright';
 
 /**
- * Playwright SR Tree test for ${name} journey
+ * Playwright SR Tree test for ${safeName} journey
  * Screenreader: ${sr} (${os})
  * Browser: ${browser}
  * Generated from journey.json
@@ -1095,10 +1135,10 @@ import AxeBuilder from '@axe-core/playwright';
  * Run with: npx playwright test --project=${sr}
  */
 
-test.describe('${escapeString(name)} Journey - ${sr.toUpperCase()} (Playwright SR Tree)', () => {
-  const url = '${escapeString(url)}';
+test.describe('${safeName} Journey - ${sr.toUpperCase()} (Playwright SR Tree)', () => {
+  const url = '${safeUrl}';
 
-  test('${escapeString(name)} journey with ${sr}', async ({ ${fixtureName} }) => {
+  test('${safeName} journey with ${sr}', async ({ ${fixtureName} }) => {
     await test.step('Navigate to page', async () => {
       await ${fixtureName}.page.goto(url);
       await ${fixtureName}.start();
@@ -1111,7 +1151,7 @@ ${stepsCode}
     });
   });
 
-  test('${escapeString(name)} - axe WCAG ${options.wcagVersion} ${options.wcagLevel}', async ({ ${fixtureName} }) => {
+  test('${safeName} - axe WCAG ${options.wcagVersion} ${options.wcagLevel}', async ({ ${fixtureName} }) => {
     await ${fixtureName}.page.goto(url);
     const results = await new AxeBuilder({ page: ${fixtureName}.page })
       .withTags(${tagsStr})
@@ -1138,42 +1178,42 @@ function generatePlaywrightSrTreeAction(step: JourneyStep, sr: 'nvda' | 'voiceov
   }
 
   if (!selector) {
-    return `// No selector provided for step: ${escapeString(step.step)}`;
+    return `// No selector provided for step: ${escapeStepName(step.step)}`;
   }
 
-  const escaped = escapeString(selector);
+  const safeSelector = escapeSelector(selector);
   const stepLower = step.step.toLowerCase();
 
   if (stepLower.includes('click') || stepLower.includes('press') || stepLower.includes('activate')) {
-    return `await ${fixtureName}.page.locator("${escaped}").click();`;
+    return `await ${fixtureName}.page.locator("${safeSelector}").click();`;
   }
 
   if (stepLower.includes('fill') || stepLower.includes('type') || stepLower.includes('enter')) {
-    return `await ${fixtureName}.page.locator("${escaped}").fill('test input');`;
+    return `await ${fixtureName}.page.locator("${safeSelector}").fill('test input');`;
   }
 
   if (stepLower.includes('select') || stepLower.includes('choose')) {
-    return `await ${fixtureName}.page.locator("${escaped}").selectOption({ index: 0 });`;
+    return `await ${fixtureName}.page.locator("${safeSelector}").selectOption({ index: 0 });`;
   }
 
   if (stepLower.includes('check') || stepLower.includes('tick')) {
-    return `await ${fixtureName}.page.locator("${escaped}").check();`;
+    return `await ${fixtureName}.page.locator("${safeSelector}").check();`;
   }
 
   if (stepLower.includes('hover')) {
-    return `await ${fixtureName}.page.locator("${escaped}").hover();`;
+    return `await ${fixtureName}.page.locator("${safeSelector}").hover();`;
   }
 
   if (stepLower.includes('focus')) {
-    return `await ${fixtureName}.page.locator("${escaped}").focus();`;
+    return `await ${fixtureName}.page.locator("${safeSelector}").focus();`;
   }
 
   if (stepLower.includes('navigate') || stepLower.includes('go to')) {
-    return `await ${fixtureName}.page.goto('${escaped}');`;
+    return `await ${fixtureName}.page.goto('${escapeURL(safeSelector)}');`;
   }
 
   // Default: click
-  return `await ${fixtureName}.page.locator("${escaped}").click();`;
+  return `await ${fixtureName}.page.locator("${safeSelector}").click();`;
 }
 
 /**
@@ -1195,13 +1235,15 @@ function generateGuidepupCoreTest(
 
   const wcagTags = getWcagTags(options.wcagVersion, options.wcagLevel);
   const tagsStr = JSON.stringify(wcagTags);
+  const safeName = escapeTestName(name);
+  const safeUrl = escapeURL(url);
 
   return `import { test, expect } from '@playwright/test';
 import { ${fixtureName} } from '@guidepup/playwright';
 import AxeBuilder from '@axe-core/playwright';
 
 /**
- * Guidepup Core test for ${name} journey
+ * Guidepup Core test for ${safeName} journey
  * Screenreader: ${sr} (${os})
  * Browser: ${browser}
  * Generated from journey.json
@@ -1210,10 +1252,10 @@ import AxeBuilder from '@axe-core/playwright';
  * Run with: npx playwright test --project=${sr}
  */
 
-test.describe('${escapeString(name)} Journey - ${sr.toUpperCase()} (Guidepup Core)', () => {
-  const url = '${escapeString(url)}';
+test.describe('${safeName} Journey - ${sr.toUpperCase()} (Guidepup Core)', () => {
+  const url = '${safeUrl}';
 
-  test('${escapeString(name)} journey with ${sr}', async ({ ${fixtureName} }) => {
+  test('${safeName} journey with ${sr}', async ({ ${fixtureName} }) => {
     await test.step('Navigate to page', async () => {
       await ${fixtureName}.page.goto(url);
       await ${fixtureName}.start();
@@ -1226,7 +1268,7 @@ ${stepsCode}
     });
   });
 
-  test('${escapeString(name)} - axe WCAG ${options.wcagVersion} ${options.wcagLevel}', async ({ ${fixtureName} }) => {
+  test('${safeName} - axe WCAG ${options.wcagVersion} ${options.wcagLevel}', async ({ ${fixtureName} }) => {
     await ${fixtureName}.page.goto(url);
     const results = await new AxeBuilder({ page: ${fixtureName}.page })
       .withTags(${tagsStr})
@@ -1256,12 +1298,14 @@ function generateGuidepupMcpTest(
 
   const wcagTags = getWcagTags(options.wcagVersion, options.wcagLevel);
   const tagsStr = JSON.stringify(wcagTags);
+  const safeName = escapeTestName(name);
+  const safeUrl = escapeURL(url);
 
   return `import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 /**
- * Guidepup MCP test for ${name} journey
+ * Guidepup MCP test for ${safeName} journey
  * Screenreader: ${sr}
  * MCP Server: ${mcpServerPath}
  * Generated from journey.json
@@ -1271,10 +1315,10 @@ import AxeBuilder from '@axe-core/playwright';
  * Requires MCP server running: node ${mcpServerPath}
  */
 
-test.describe('${escapeString(name)} Journey - ${sr.toUpperCase()} (Guidepup MCP)', () => {
-  const url = '${escapeString(url)}';
+test.describe('${safeName} Journey - ${sr.toUpperCase()} (Guidepup MCP)', () => {
+  const url = '${safeUrl}';
 
-  test('${escapeString(name)} journey with ${sr} via MCP', async ({ page }) => {
+  test('${safeName} journey with ${sr} via MCP', async ({ page }) => {
     await test.step('Navigate to page', async () => {
       await page.goto(url);
     });
@@ -1283,7 +1327,7 @@ ${stepsCode}
 
   });
 
-  test('${escapeString(name)} - axe WCAG ${options.wcagVersion} ${options.wcagLevel}', async ({ page }) => {
+  test('${safeName} - axe WCAG ${options.wcagVersion} ${options.wcagLevel}', async ({ page }) => {
     await page.goto(url);
     const results = await new AxeBuilder({ page })
       .withTags(${tagsStr})
@@ -1335,14 +1379,16 @@ function generatePlaywrightSrTreeBaselineTest(
   fixtureName: string
 ): string {
   const { name, url = '/' } = journey;
-  const testName = name.replace(/[^a-zA-Z0-9]/g, '');
+  const safeName = escapeTestName(name);
+  const safeUrl = escapeURL(url);
+  const testName = safeName.replace(/[^a-zA-Z0-9]/g, '');
 
-  return `  test('${escapeString(name)} - compare with baseline', async ({ ${fixtureName} }) => {
-    await ${fixtureName}.page.goto('${escapeString(url)}');
+  return `  test('${safeName} - compare with baseline', async ({ ${fixtureName} }) => {
+    await ${fixtureName}.page.goto('${safeUrl}');
     await ${fixtureName}.start();
 
     // This test compares spoken phrases with baseline
-    // Baseline must be created first with: npx tsx scripts/save-baseline.ts --sr=${sr} --journey="${name}"
+    // Baseline must be created first with: npx tsx scripts/save-baseline.ts --sr=${sr} --journey="${safeName}"
     const phrases = await ${fixtureName}.getSpokenPhrases();
     
     // TODO: Implement baseline comparison
