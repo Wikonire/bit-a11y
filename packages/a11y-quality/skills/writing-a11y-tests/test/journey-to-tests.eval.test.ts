@@ -1,8 +1,7 @@
 /**
- * B6 Eval: journey.json → Playwright + Guidepup tests
+ * Eval: journey.json → Playwright + Guidepup tests
  * 3 fixture journeys: form, navigation, dialog
  * Tests syntactically valid, run against test app, detect seeded errors
- * Requirements: B6-01, B6-02, B6-03, B6-04
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
