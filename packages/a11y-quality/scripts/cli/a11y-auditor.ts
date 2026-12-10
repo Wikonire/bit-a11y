@@ -13,10 +13,11 @@ import {
   createAuditingAccessibilitySkill,
   type RunAuditInput,
   type AuditConfig,
-  type TiersConfig,
-  type OutputConfig,
   type GenerateReportInput,
+  type TiersConfig,
 } from '@bit-a11y/auditing-accessibility';
+
+import type { AuditReportOutputConfig } from '@bit-a11y/auditing-accessibility';
 
 import {
   createAdvisingA11yObligationsSkill,
@@ -45,7 +46,8 @@ import {
 import {
   formatProgress,
   formatSummary,
-} from '../../skills/accessible-cli-output/src/core/formatter.js';
+} from '@bit-a11y/accessible-cli-output';
+import {parseJsonResult, getTextContentOrEmpty} from '@bit-a11y/a11y-quality-shared';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -74,7 +76,7 @@ interface AuditorConfig {
     generateOnly?: boolean;
     outputDir?: string;
   };
-  output?: OutputConfig;
+  output?: AuditReportOutputConfig;
 }
 
 const DEFAULT_SELECTORS = [
@@ -142,14 +144,10 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
     organization: config.organization,
     project: config.project,
   });
+
+  const obligationsData = parseJsonResult<{ requiredCriteria?: { criterion: string }[]; applicableLaws?: unknown[]; deadlines?: unknown[] }>(obligations);
   
-  const obligationsData = JSON.parse(
-    typeof obligations.content === 'string' 
-      ? obligations.content 
-      : obligations.content[0]?.text || '{}'
-  );
-  
-  const requiredCriteria = obligationsData.requiredCriteria?.map((c: { criterion?: string }) => c.criterion) || [];
+  const requiredCriteria = (obligationsData.requiredCriteria?.map((c: { criterion?: string }) => c.criterion).filter((c): c is string => typeof c === 'string') || []);
   console.log(`   Required WCAG criteria: ${requiredCriteria.length}`);
   console.log(`   Applicable laws: ${obligationsData.applicableLaws?.length || 0}`);
   console.log(`   Deadlines: ${obligationsData.deadlines?.length || 0}`);
@@ -172,11 +170,7 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
         url,
       });
       
-      const generated = JSON.parse(
-        typeof result.content === 'string'
-          ? result.content
-          : result.content[0]?.text || '{}'
-      );
+      const generated = parseJsonResult<{ files?: string[] }>(result);
       
       if (generated.files) {
         console.log(`   Generated ${generated.files.length} test files for ${url}`);
@@ -231,11 +225,7 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
         },
       });
       
-      const script = JSON.parse(
-        typeof result.content === 'string'
-          ? result.content
-          : result.content[0]?.text || '{}'
-      );
+      const script = parseJsonResult<{ scriptId: string; combinations: number; totalSteps: number }>(result);
       
       console.log(`   Script generated: ${script.scriptId} (${script.combinations} combinations, ${script.totalSteps} steps)`);
     }
@@ -251,7 +241,7 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
     organization: config.organization,
     project: {
       ...config.project,
-      wcagCriteria: config.project.wcagCriteria || requiredCriteria,
+      wcagCriteria: config.project.wcagCriteria || requiredCriteria || [],
     },
     tiers: config.tiers,
     output: config.output || {
@@ -270,22 +260,13 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
   };
 
   const auditResult = await auditor.runAuditTool(auditInput);
-  const auditResultData = JSON.parse(
-    typeof auditResult.content === 'string'
-      ? auditResult.content
-      : auditResult.content[0]?.text || '{}'
-  );
-  
+  const auditResultData = parseJsonResult<{ auditId: string; status: string }>(auditResult);
   const auditId = auditResultData.auditId;
   console.log(`   Audit started: ${auditId} (${auditResultData.status})`);
 
   // Poll for completion
   let auditRun = await auditor.getAuditStatusTool({ auditId });
-  let auditRunData = JSON.parse(
-    typeof auditRun.content === 'string'
-      ? auditRun.content
-      : auditRun.content[0]?.text || '{}'
-  );
+  let auditRunData = parseJsonResult<{ status: string; currentPhase?: string; phases?: { phase: string; status: string }[]; earlReports?: string[]; reports?: Record<string, string>; coverageMatrix?: { summary: { totalCriteria: number } }; gaps?: { severity?: string }[]; error?: string }>(auditRun);
   
   let pollCount = 0;
   const maxPolls = 30; // 5 minutes max
@@ -293,11 +274,7 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
   while (auditRunData && auditRunData.status === 'running' && pollCount < maxPolls) {
     await new Promise(resolve => setTimeout(resolve, 10000));
     auditRun = await auditor.getAuditStatusTool({ auditId });
-    auditRunData = JSON.parse(
-      typeof auditRun.content === 'string'
-        ? auditRun.content
-        : auditRun.content[0]?.text || '{}'
-    );
+    auditRunData = parseJsonResult<{ status: string; currentPhase?: string; phases?: { phase: string; status: string }[]; earlReports?: string[]; reports?: Record<string, string>; coverageMatrix?: { summary: { totalCriteria: number } }; gaps?: { severity?: string }[]; error?: string }>(auditRun);
     pollCount++;
     
     if (auditRunData) {
@@ -334,11 +311,7 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
       includeSuppressed: true,
     });
     
-    const explanations = JSON.parse(
-      typeof explainResult.content === 'string'
-        ? explainResult.content
-        : explainResult.content[0]?.text || '{}'
-    );
+    const explanations = parseJsonResult<{ explanations?: unknown[]; factCheck?: { verified: number; checked: number } }>(explainResult);
     
     console.log(`   Explanations generated: ${explanations.explanations?.length || 0} entries`);
     console.log(`   Fact-check: ${explanations.factCheck?.verified || 0}/${explanations.factCheck?.checked || 0} verified`);
@@ -356,14 +329,10 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
         format: 'console',
       });
       
-      const validation = JSON.parse(
-        typeof validateResult.content === 'string'
-          ? validateResult.content
-          : validateResult.content[0]?.text || '{}'
-      );
+      const validation = parseJsonResult<{ summary?: { errors: number } }>(validateResult);
       
-      if (validation.summary?.errors > 0) {
-        console.log(`   Validation errors in ${reportPath}: ${validation.summary.errors}`);
+      if ((validation.summary?.errors ?? 0) > 0) {
+        console.log(`   Validation errors in ${reportPath}: ${validation.summary?.errors}`);
       } else {
         console.log(`   ${reportPath}: OK`);
       }
@@ -384,7 +353,7 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
     
     if (reportResult) {
       const reportPath = join(outputDir, `${auditId}-${type}.html`);
-      await writeFile(reportPath, typeof reportResult.content === 'string' ? reportResult.content : reportResult.content[0]?.text || '');
+      await writeFile(reportPath, getTextContentOrEmpty(reportResult));
       console.log(`   ${type}: ${reportPath}`);
     }
   }
@@ -398,7 +367,7 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
   
   if (remediationJson) {
     const reportPath = join(outputDir, `${auditId}-remediation.json`);
-    await writeFile(reportPath, typeof remediationJson.content === 'string' ? remediationJson.content : remediationJson.content[0]?.text || '');
+    await writeFile(reportPath, getTextContentOrEmpty(remediationJson));
     console.log(`   remediation (JSON): ${reportPath}`);
   }
 
@@ -409,11 +378,7 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
   });
   
   if (finalResult) {
-    const finalResultData = JSON.parse(
-      typeof finalResult.content === 'string'
-        ? finalResult.content
-        : finalResult.content[0]?.text || '{}'
-    );
+    const finalResultData = parseJsonResult<Record<string, unknown>>(finalResult);
     const jsonPath = join(outputDir, `${auditId}-full-report.json`);
     await writeFile(jsonPath, JSON.stringify(finalResultData, null, 2));
     console.log(`   Full report (JSON): ${jsonPath}`);
@@ -482,7 +447,8 @@ program
   .argument('<auditId>', 'Audit ID to check')
   .action(async (auditId) => {
     const auditor = createAuditingAccessibilitySkill();
-    const run = await auditor.getAuditStatus({ auditId });
+    const runResult = await auditor.getAuditStatusTool({ auditId });
+    const run = parseJsonResult<{ id: string; status: string; startedAt: string; completedAt?: string; currentPhase?: string; phases?: { phase: string; status: string; startedAt: string; completedAt?: string }[] }>(runResult);
     
     if (!run) {
       console.log('Audit not found');
@@ -515,11 +481,13 @@ program
     const type = options.type || 'all';
     const format = options.format || 'html';
     
-    const report = await auditor.generateReport({
+    const reportResult = await auditor.generateReportTool({
       auditId,
       type: type as GenerateReportInput['type'],
       format: format as GenerateReportInput['format'],
     });
+    
+    const report = getTextContentOrEmpty(reportResult);
     
     if (!report) {
       console.error('Report not available (audit may not be completed)');
@@ -550,7 +518,7 @@ program
       },
       organization: {
         type: 'bund',
-        name: 'Bundesamt für Informatik und Telekommunikation',
+        name: 'Federal Office of Information Technology, Systems and Telecommunication',
       },
       tiers: {
         automated: true,

@@ -402,13 +402,13 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
     }, 'Cantonal laws have no Fedlex links. Use a reference to the cantonal collection of laws/LexFind.');
   }
 
-  // R-15: deriveTestNeeds() shared import, no B1 import in B5
+  // R-15: deriveTestNeeds() shared import, no component analysis import in test generation
   if (artifacts.gitDiff.includes('b1-analyze') && artifacts.gitDiff.includes('b5-generate')) {
     addFinding('blocking', 'K-04', {
       type: 'file',
       path: 'diff',
       quote: 'Import from b1-analyze in b5-generate'
-    }, 'B5 must not import B1. Use the shared function deriveTestNeeds() from @bit-a11y/a11y-quality-shared.');
+    }, 'Test generation must not import component analysis. Use the shared function deriveTestNeeds() from @bit-a11y/a11y-quality-shared.');
   }
 
   // Summary

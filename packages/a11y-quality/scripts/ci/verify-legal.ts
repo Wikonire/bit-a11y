@@ -660,18 +660,18 @@ async function main() {
     console.log('');
     console.log(`Summary: checked ${checked}, verified ${verified}, unverified ${unchecked}, failed ${failed}`);
 
-    // Exit 1 if any B11-relevant entry is unchecked and not marked as unchecked in output
-    // B11 outputs all register entries. If any is not VERIFIED and not explicitly marked as unchecked (PROXY-LIMITED/JS-RENDERED/PLACEHOLDER)
+    // Exit 1 if any legal-advisory-relevant entry is unchecked and not marked as unchecked in output
+    // The legal advisory skill outputs all register entries. If any is not VERIFIED and not explicitly marked as unchecked (PROXY-LIMITED/JS-RENDERED/PLACEHOLDER)
     // then exit 1. Since we mark them, we only exit 1 if there are actual failures (network/extraction errors)
     // OR if a required check (article+title+number) was not VERIFIED.
     
-    // Actually: Exit 1 if any legal basis that B11 outputs is unchecked (i.e., not VERIFIED)
+    // Actually: Exit 1 if any legal basis that the legal advisory skill outputs is unchecked (i.e., not VERIFIED)
     // But PROXY-LIMITED and JS-RENDERED are explicitly marked as unchecked in output.
-    // The requirement says: "Exit 1 if a legal basis that B11 outputs is unchecked and not marked as unchecked."
+    // The requirement says: "Exit 1 if a legal basis that the legal advisory skill outputs is unchecked and not marked as unchecked."
     // Since we mark PROXY-LIMITED and JS-RENDERED as unchecked in output, only truly failed ones or unmarked ones trigger Exit 1.
     // For safety: if any unchecked (including PROXY-LIMITED, JS-RENDERED) AND they are not explicitly marked... but we do mark them.
     // Let's interpret as: Exit 1 if unchecked > 0 and any of them is NOT one of the explicitly categorized types.
-    // Actually simpler: Exit 1 if there are any entries that are not VERIFIED (since B11 requires verified entries).
+    // Actually simpler: Exit 1 if there are any entries that are not VERIFIED (since the legal advisory skill requires verified entries).
     // But the spec says "not marked as unchecked" - so if we output PROXY-LIMITED/JS-RENDERED as unchecked, it's OK.
     // We'll exit 1 only on actual failures (network/extraction) or if there are unchecked entries that we failed to categorize.
     if (failed > 0) {

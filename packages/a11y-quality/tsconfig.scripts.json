@@ -1,9 +1,36 @@
 {
-  "extends": "./tsconfig.json",
   "compilerOptions": {
-    "outDir": "./dist/scripts",
-    "rootDir": "./scripts"
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@bit-a11y/a11y-quality-shared": ["skills/shared/src"],
+      "@bit-a11y/accessible-cli-output": ["skills/accessible-cli-output/src"],
+      "@bit-a11y/accessible-story-writer": ["skills/accessible-story-writer/src"],
+      "@bit-a11y/advising-a11y-obligations": ["skills/advising-a11y-obligations/src"],
+      "@bit-a11y/auditing-accessibility": ["skills/auditing-accessibility/src"],
+      "@bit-a11y/checking-screen-reader-support": ["skills/checking-screen-reader-support/src"],
+      "@bit-a11y/explaining-a11y-results": ["skills/explaining-a11y-results/src"],
+      "@bit-a11y/fetching-wcag-source": ["skills/fetching-wcag-source/src"],
+      "@bit-a11y/generating-a11y-tests": ["skills/generating-a11y-tests/src"],
+      "@bit-a11y/recording-a11y-results": ["skills/recording-a11y-results/src"],
+      "@bit-a11y/validating-a11y-output": ["skills/validating-a11y-output/src"],
+      "@bit-a11y/writing-a11y-tests": ["skills/writing-a11y-tests/src"],
+      "@bit-a11y/writing-manual-sr-scripts": ["skills/writing-manual-sr-scripts/src"],
+      "@bit-a11y/act-lookup": ["skills/act-lookup/src"],
+      "@bit-a11y/guidepup": ["skills/guidepup/src"]
+    }
   },
-  "include": ["scripts/**/*", "review/evals/**/*"],
-  "exclude": ["node_modules", "dist", "**/*.test.ts"]
+  "include": ["scripts/**/*"]
 }

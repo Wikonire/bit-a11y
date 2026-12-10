@@ -114,8 +114,8 @@ describe('MCP Config Validation', () => {
     expect(Array.isArray(toolsResult.tools)).toBe(true);
     expect(toolsResult.tools.length).toBeGreaterThan(0);
 
-    // Should have tools from all 13 skills (31 tools total)
-    expect(toolsResult.tools.length).toBe(31);
+    // Should have tools from all 13 skills (33 tools total: testgen has 2 tools, plus check-lang-mismatch CLI)
+    expect(toolsResult.tools.length).toBe(33);
 
     // Verify each tool has required fields
     for (const tool of toolsResult.tools) {

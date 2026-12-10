@@ -17,20 +17,18 @@ async function main() {
   const args = process.argv.slice(2);
 
   if (args.includes('--help') || args.includes('-h')) {
-    console.log(`
-Usage:
-  tsx scripts/cli/run-checks.ts --url <url> [options]
-
-Options:
-  --url <url>              Target URL to test (required)
-  --viewport <wxh>         Viewport size (default: 1280x720)
-  --mode <mode>            automatic | manual | screenreader | semiAuto (default: automatic)
-  --screenreader <sr>      nvda | voiceover (for regression tests)
-  --output-dir <dir>       Output directory for EARL reports
-  --fail-on-violations     Exit code 1 if violations found
-  --tags <tags>            axe-core tags (comma-separated, default: wcag2aa)
-  --help, -h               Show this help
-`);
+    console.log('Usage:');
+    console.log('  tsx scripts/cli/run-checks.ts --url <url> [options]');
+    console.log('');
+    console.log('Options:');
+    console.log('  --url <url>              Target URL to test (required)');
+    console.log('  --viewport <wxh>         Viewport size (default: 1280x720)');
+    console.log('  --mode <mode>            automatic | manual | screenreader | semiAuto (default: automatic)');
+    console.log('  --screenreader <sr>      nvda | voiceover (for regression tests)');
+    console.log('  --output-dir <dir>       Output directory for EARL reports');
+    console.log('  --fail-on-violations     Exit code 1 if violations found');
+    console.log('  --tags <tags>            axe-core tags (comma-separated, default: wcag2aa)');
+    console.log('  --help, -h               Show this help');
     return;
   }
 

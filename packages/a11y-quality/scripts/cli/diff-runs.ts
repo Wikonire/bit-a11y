@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * diff-runs.ts
- * Thin CLI wrapper around the B8 diff logic in the recording-a11y-results skill.
+ * Thin CLI wrapper around the diff logic in the recording-a11y-results skill.
  */
 
 import { join } from 'path';

@@ -288,17 +288,15 @@ async function main() {
   const args = process.argv.slice(2);
 
   if (args.includes('--help') || args.includes('-h')) {
-    console.log(`
-Usage:
-  tsx scripts/cli/fact-check.ts --explanation <file> --earl <file> [options]
-
-Options:
-  --explanation <file>    Explanation file to validate (required)
-  --earl <file>           EARL report JSON file (required)
-  --output <file>         Output fact-check result as JSON
-  --strict                Exit code 1 on errors (default: true)
-  --help, -h              Show this help
-`);
+    console.log('Usage:');
+    console.log('  tsx scripts/cli/fact-check.ts --explanation <file> --earl <file> [options]');
+    console.log('');
+    console.log('Options:');
+    console.log('  --explanation <file>    Explanation file to validate (required)');
+    console.log('  --earl <file>           EARL report JSON file (required)');
+    console.log('  --output <file>         Output fact-check result as JSON');
+    console.log('  --strict                Exit code 1 on errors (default: true)');
+    console.log('  --help, -h              Show this help');
     return;
   }
 

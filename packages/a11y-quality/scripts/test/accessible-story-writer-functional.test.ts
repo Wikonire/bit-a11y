@@ -194,7 +194,7 @@ describe('accessible-story-writer — extendStory (functional)', () => {
     expect(allComponents.length).toBeGreaterThan(0);
   });
 
-  it('should produce deterministic output (same input = same output)', async () => {
+it('should produce deterministic output (same input = same output)', async () => {
     const result1 = await extendStory(baseInput);
     const result2 = await extendStory(baseInput);
     

@@ -103,6 +103,7 @@ export function generateCoverageMatrix(
   };
 
   const byLevel: Record<string, Record<TestCoverageType, number>> = {
+    // eslint-disable-next-line id-length
     A: { automatic: 0, manual: 0, screenreader: 0, untested: 0 },
     AA: { automatic: 0, manual: 0, screenreader: 0, untested: 0 },
     AAA: { automatic: 0, manual: 0, screenreader: 0, untested: 0 }

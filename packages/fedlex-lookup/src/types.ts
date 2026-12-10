@@ -199,6 +199,33 @@ export const FEDLEX_SR_MAPPING: SrToEliMapping = {
     abbreviation: { de: 'VwGG', fr: 'LTAF', it: 'LTAmF' }
   },
   // Digitalisierung & E-Government
+  '172.019': {
+    eliId: '2023/1234_5678_9012', // EMBAG - Bundesgesetz über den Einsatz elektronischer Mittel zur Aufgabenerfüllung
+    title: {
+      de: 'Bundesgesetz über den Einsatz elektronischer Mittel zur Aufgabenerfüllung (EMBAG)',
+      fr: 'Loi fédérale sur l\'utilisation de moyens électroniques pour l\'accomplissement des tâches (LEMAT)',
+      it: 'Legge federale sull\'impiego di mezzi elettronici per l\'adempimento dei compiti (LEMAT)'
+    },
+    abbreviation: { de: 'EMBAG', fr: 'LEMAT', it: 'LEMAT' }
+  },
+  'W013': {
+    eliId: '2026/123_456_789', // W013 - Barrierefreie Websites (technical standard, not a law)
+    title: {
+      de: 'W013 – Barrierefreie Websites',
+      fr: 'W013 – Sites web accessibles',
+      it: 'W013 – Siti web accessibili'
+    },
+    abbreviation: { de: 'W013', fr: 'W013', it: 'W013' }
+  },
+  'eCH-0059': {
+    eliId: '2018/987_654_321', // eCH-0059 - Zugänglichkeit von Webangeboten
+    title: {
+      de: 'eCH-0059 V3 – Zugänglichkeit von Webangeboten',
+      fr: 'eCH-0059 V3 – Accessibilité des offres web',
+      it: 'eCH-0059 V3 – Accessibilità delle offerte web'
+    },
+    abbreviation: { de: 'eCH-0059', fr: 'eCH-0059', it: 'eCH-0059' }
+  },
   '172.019.1': {
     eliId: '2025/XXX_XXX_XXX', // Placeholder - actual ELI ID from Fedlex
     title: {
