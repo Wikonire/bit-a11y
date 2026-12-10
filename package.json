@@ -1,5 +1,8 @@
 {
   "devDependencies": {
+    "franc-min": "^6.2.0",
+    "iso-639-3": "^3.0.1",
+    "jsdom": "^31.1.0",
     "pdf-parse": "^1.1.1",
     "undici": "^8.14.1"
   }
