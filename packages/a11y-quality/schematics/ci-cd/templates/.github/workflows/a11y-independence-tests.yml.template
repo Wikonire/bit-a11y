@@ -259,18 +259,26 @@ jobs:
         run: |
           echo "Running ACT evaluation..."
           cd packages/a11y-quality
-          npx tsx scripts/eval/eval-act.ts --json > eval-act-results.json 2>&1
-          EXIT_CODE=$?
-          cat eval-act-results.json
+          npx tsx scripts/eval/eval-act.ts 2>&1 | tee eval-act-output.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          ACT_JSON=$(ls -t eval-results/act-eval-*.json 2>/dev/null | head -1)
+          if [ -n "$ACT_JSON" ]; then
+            cp "$ACT_JSON" eval-act-results.json
+            cat eval-act-results.json
+          fi
           exit $EXIT_CODE
 
       - name: Run Seeded evaluation (eval-seeded.ts)
         run: |
           echo "Running Seeded evaluation..."
           cd packages/a11y-quality
-          npx tsx scripts/eval/eval-seeded.ts --json > eval-seeded-results.json 2>&1
-          EXIT_CODE=$?
-          cat eval-seeded-results.json
+          npx tsx scripts/eval/eval-seeded.ts 2>&1 | tee eval-seeded-output.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          SEEDED_JSON=$(ls -t eval-results/seeded-eval-*.json 2>/dev/null | head -1)
+          if [ -n "$SEEDED_JSON" ]; then
+            cp "$SEEDED_JSON" eval-seeded-results.json
+            cat eval-seeded-results.json
+          fi
           exit $EXIT_CODE
 
       - name: Run Oblique evaluation (eval-oblique-app.ts)
@@ -282,16 +290,24 @@ jobs:
           if [ -d "test-apps/oblique-a11y-test" ]; then
             cd test-apps/oblique-a11y-test && npm ci && npm run build && cd ../..
           fi
-          npx tsx scripts/eval/eval-oblique-app.ts --json > eval-oblique-results.json 2>&1 || true
-          cat eval-oblique-results.json
+          npx tsx scripts/eval/eval-oblique-app.ts 2>&1 | tee eval-oblique-output.log || true
+          OBLIQUE_JSON=$(ls -t eval-results/oblique-eval-*.json 2>/dev/null | head -1)
+          if [ -n "$OBLIQUE_JSON" ]; then
+            cp "$OBLIQUE_JSON" eval-oblique-results.json
+            cat eval-oblique-results.json
+          fi
 
       - name: Run Skills evaluation (eval-skills.ts)
         run: |
           echo "Running Skills evaluation..."
           cd packages/a11y-quality
-          npx tsx scripts/eval/eval-skills.ts --json > eval-skills-results.json 2>&1
-          EXIT_CODE=$?
-          cat eval-skills-results.json
+          npx tsx scripts/eval/eval-skills.ts 2>&1 | tee eval-skills-output.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          SKILLS_JSON=$(ls -t eval-results/skills-eval-*.json 2>/dev/null | head -1)
+          if [ -n "$SKILLS_JSON" ]; then
+            cp "$SKILLS_JSON" eval-skills-results.json
+            cat eval-skills-results.json
+          fi
           exit $EXIT_CODE
 
       - name: Verify evaluation results
@@ -299,21 +315,21 @@ jobs:
           echo "Verifying evaluation results..."
           cd packages/a11y-quality
           
-          # Check ACT results have expected structure
+          # Check ACT results have expected structure (array of suites)
           if [ -f eval-act-results.json ]; then
-            ACT_SUITES=$(jq '.suites | length' eval-act-results.json 2>/dev/null || echo 0)
+            ACT_SUITES=$(jq 'length' eval-act-results.json 2>/dev/null || echo 0)
             echo "ACT suites: $ACT_SUITES"
           fi
           
-          # Check Seeded results
+          # Check Seeded results (array of pages)
           if [ -f eval-seeded-results.json ]; then
-            SEEDED_PAGES=$(jq '.pages | length' eval-seeded-results.json 2>/dev/null || echo 0)
+            SEEDED_PAGES=$(jq 'length' eval-seeded-results.json 2>/dev/null || echo 0)
             echo "Seeded pages: $SEEDED_PAGES"
           fi
           
-          # Check Skills eval results
+          # Check Skills eval results (array of skills)
           if [ -f eval-skills-results.json ]; then
-            SKILLS_TESTED=$(jq '.skills | length' eval-skills-results.json 2>/dev/null || echo 0)
+            SKILLS_TESTED=$(jq 'length' eval-skills-results.json 2>/dev/null || echo 0)
             echo "Skills evaluated: $SKILLS_TESTED"
           fi
 
@@ -379,9 +395,9 @@ jobs:
           done
           echo ""
           echo "### Evaluation Fixtures"
-          echo "  ACT: $(cat artifacts/eval-act-results.json 2>/dev/null | jq -r '.suites | length' 2>/dev/null || echo 'N/A') suites"
-          echo "  Seeded: $(cat artifacts/eval-seeded-results.json 2>/dev/null | jq -r '.pages | length' 2>/dev/null || echo 'N/A') pages"
-          echo "  Skills: $(cat artifacts/eval-skills-results.json 2>/dev/null | jq -r '.skills | length' 2>/dev/null || echo 'N/A') skills"
+          echo "  ACT: $(cat artifacts/eval-act-results.json 2>/dev/null | jq -r 'length' 2>/dev/null || echo 'N/A') suites"
+          echo "  Seeded: $(cat artifacts/eval-seeded-results.json 2>/dev/null | jq -r 'length' 2>/dev/null || echo 'N/A') pages"
+          echo "  Skills: $(cat artifacts/eval-skills-results.json 2>/dev/null | jq -r 'length' 2>/dev/null || echo 'N/A') skills"
           echo ""
           echo "### Cross-Skill Import Check"
           echo "  All 11 skills: No cross-skill imports/dependencies (verified)"
@@ -441,15 +457,15 @@ jobs:
             summary += `### Evaluation Fixtures\n`;
             if (fs.existsSync('artifacts/eval-act-results.json')) {
               const act = JSON.parse(fs.readFileSync('artifacts/eval-act-results.json', 'utf8'));
-              summary += `  ACT: ${act.suites?.length || 'N/A'} suites\n`;
+              summary += `  ACT: ${act.length || 'N/A'} suites\n`;
             }
             if (fs.existsSync('artifacts/eval-seeded-results.json')) {
               const seeded = JSON.parse(fs.readFileSync('artifacts/eval-seeded-results.json', 'utf8'));
-              summary += `  Seeded: ${seeded.pages?.length || 'N/A'} pages\n`;
+              summary += `  Seeded: ${seeded.length || 'N/A'} pages\n`;
             }
             if (fs.existsSync('artifacts/eval-skills-results.json')) {
               const skills = JSON.parse(fs.readFileSync('artifacts/eval-skills-results.json', 'utf8'));
-              summary += `  Skills: ${skills.skills?.length || 'N/A'} skills\n`;
+              summary += `  Skills: ${skills.length || 'N/A'} skills\n`;
             }
             summary += `\n`;
             
