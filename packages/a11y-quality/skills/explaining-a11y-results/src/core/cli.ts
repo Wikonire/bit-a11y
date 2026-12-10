@@ -14,7 +14,7 @@ program
   .description('Generate fact-checked explanations from EARL accessibility test results')
   .version('0.1.0');
 
-const explainCmd = program
+program
   .command('explain')
   .description('Generate explanations from EARL report(s)')
   .requiredOption('-r, --reports <paths...>', 'EARL report file paths')
@@ -59,7 +59,7 @@ const explainCmd = program
     }
   });
 
-const explainAssertionCmd = program
+program
   .command('explain-assertion')
   .description('Explain a single assertion by ID')
   .requiredOption('-i, --assertion-id <id>', 'Assertion ID')

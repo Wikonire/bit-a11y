@@ -3,7 +3,7 @@
  */
 
 import { z } from 'zod';
-import type { ExplainInput, Audience, Language, ExplanationType } from './types.js';
+import type { Audience, Language } from './types.js';
 
 export const ExplainInputSchema = z.object({
   earlReportPaths: z.array(z.string()).min(1),

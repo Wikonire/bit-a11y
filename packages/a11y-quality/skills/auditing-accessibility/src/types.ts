@@ -3,14 +3,13 @@
  * Types for accessibility audit orchestration skill
  */
 
-import type { Language } from '@bit-a11y/advising-a11y-obligations';
-import type { SuppressionEntry, CoverageSummary } from '@bit-a11y/recording-a11y-results';
+import type { SuppressionEntry } from '@bit-a11y/recording-a11y-results';
 import type { ExplanationOutput } from '@bit-a11y/explaining-a11y-results';
-import type { Gap, Recommendation } from '@bit-a11y/advising-a11y-obligations';
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import type { Gap, Recommendation, ObligationResult } from '@bit-a11y/advising-a11y-obligations/types';
 
 // Re-export Gap and Recommendation for consumers
-export type { Gap, Recommendation };
+export type { Gap, Recommendation, ObligationResult };
+export type { ExplanationOutput } from '@bit-a11y/explaining-a11y-results';
 
 // ============================================
 // Configuration Types
@@ -69,7 +68,7 @@ export interface ScheduleConfig {
   manualFrequency?: 'pre-release' | 'quarterly';
 }
 
-export interface OutputConfig {
+export interface AuditReportOutputConfig {
   formats: OutputFormat[];
   executiveSummary: boolean;
   technicalReport: boolean;
@@ -82,7 +81,7 @@ export interface AuditConfig {
   project: ProjectInfo;
   tiers: TiersConfig;
   schedule?: ScheduleConfig;
-  output: OutputConfig;
+  output: AuditReportOutputConfig;
 }
 
 // ============================================
@@ -107,6 +106,7 @@ export interface AuditOutput {
   suppressions: SuppressionEntry[];
   reports: AuditReports;
   explanations: ExplanationOutput;
+  obligations?: ObligationResult;
 }
 
 export interface AuditPhaseResult {
@@ -125,6 +125,7 @@ export interface AuditReports {
   accessibilityStatement?: string;
   remediationRoadmap?: string;
   earlReport: string;
+  earlReportContent?: any; // Inline EARL content for environments without filesystem
   sarifReport?: string;
 }
 
@@ -189,6 +190,13 @@ export interface RunAuditInput {
   config: AuditConfig;
   existingEarlReports?: string[];
   suppressions?: SuppressionEntry[];
+  execute?: boolean;  // If true, actually run Playwright/axe-core/Guidepup tests inline
+  executionOptions?: {
+    timeout?: number;        // Test timeout in ms (default: 60000)
+    headless?: boolean;      // Run headless (default: true)
+    workers?: number;        // Parallel workers (default: 1)
+    retries?: number;        // Retry failed tests (default: 0)
+  };
 }
 
 export interface GetAuditStatusInput {
@@ -235,13 +243,17 @@ export interface AuditRun {
   phases: AuditPhaseResult[];
   currentPhase?: AuditPhase;
   earlReports: string[];
+  earlReportContent?: any; // Inline EARL report content for environments without filesystem
   suppressions: SuppressionEntry[];
   coverageMatrix?: CoverageMatrix;
   gaps?: Gap[];
   explanations?: ExplanationOutput;
   reports?: AuditReports;
   error?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
+  // Extended properties for audit orchestration
+  obligations?: ObligationResult;
+  generatedTestFiles?: string[];
 }
 
 // ============================================

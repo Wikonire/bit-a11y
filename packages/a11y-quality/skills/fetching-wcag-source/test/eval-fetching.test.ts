@@ -1,19 +1,19 @@
 /**
  * Eval: fetching-wcag-source — Core fetching & verification functions (OFFLINE)
- * Requirements: Q-01-01..Q-01-05, Q-02-01..Q-02-05 (Capability Card)
  * Fixtures: expected JSON files in test/fixtures/ + HTML in test/fixtures/html/
  * Uses mocked fetch — no network calls
  */
 
-import { describe, it, expect, beforeAll } from 'vitest';
+import {describe, it, expect, beforeAll, afterAll} from 'vitest';
 import type { FetchingWCAGSourceSkill } from '../src/index.js';
 import { createFetchingWCAGSourceSkill } from '../src/index.js';
 import { WCAGSourceFetcher } from '../src/core/fetcher.js';
-import type { FetchAllCriteriaResult, CacheStatus } from '../src/types.js';
+import type { FetchAllCriteriaResult, CacheStatus, CheckUpdatesResult, WCAGUnderstandingDoc } from '../src/types.js';
 import { readFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { tmpdir } from 'os';
+import { parseJsonResult } from '../../shared/src/utils';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = join(__filename, '..');
@@ -113,7 +113,6 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     }
   });
 
-  // Q-01-01: fetch_criterion 1.4.3 → liefert SC mit level=AA
   it('Q-01-01: fetchCriterion returns SC 1.4.3 with level=AA', async () => {
     const result = await fetcher.fetchCriterion({
       version: '2.2',
@@ -132,8 +131,6 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     expect(result.errors).toHaveLength(0);
   });
 
-  // Q-01-02 & Q-01-03 & Q-01-04 & Q-01-05: fetchAllCriteria
-  // Only criteria with real fixtures succeed; others return errors
   it('Q-01-02/03/04/05: fetchAllCriteria AA returns criteria with available fixtures', async () => {
     const result = await fetcher.fetchAllCriteria({
       version: '2.2',
@@ -147,26 +144,25 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     const numbers = result.criteria.map(c => c.number).sort();
     expect(numbers).toEqual(['1.1.1', '1.4.3']);
 
-    // Q-01-03: 4.1.1 should NOT be in AA (removed in 2.2) - verified by not being in results
+    // 4.1.1 removed in WCAG 2.2
     expect(numbers).not.toContain('4.1.1');
 
-    // Q-01-04: 2.4.12, 2.4.13 are AAA, not in AA
+    // 2.4.12, 2.4.13 are AAA only
     expect(numbers).not.toContain('2.4.12');
     expect(numbers).not.toContain('2.4.13');
 
-    // Q-01-05: 3.3.7, 3.3.8 are new A/AA in 2.2 - but no fixtures, so in errors
+    // 3.3.7, 3.3.8 new in 2.2 — no fixtures yet
     expect(result.errors.some(e => e.includes('3.3.7'))).toBe(true);
     expect(result.errors.some(e => e.includes('3.3.8'))).toBe(true);
 
     // All criteria should have level A or AA
     const levels = result.criteria.map(c => c.level);
-    expect(levels.every(l => l === 'AA' || l === 'A')).toBe(true);
+    expect(levels.every(level => level === 'AA' || level === 'A')).toBe(true);
   });
 
-  // Q-02-01: fetch_all_criteria AA via Tool
   it('Q-02-01: fetchAllCriteriaTool returns criteria with available fixtures', async () => {
     const toolResult = await skill.fetchAllCriteriaTool({ version: '2.2', level: 'AA' });
-    const parsed = JSON.parse(toolResult.content[0].text) as FetchAllCriteriaResult;
+    const parsed = parseJsonResult<FetchAllCriteriaResult>(toolResult);
 
     expect(parsed.level).toBe('AA');
     expect(parsed.criteria.length).toBe(2);
@@ -175,10 +171,9 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     expect(parsed.errors.length).toBe(53);
   });
 
-  // Q-02-02: fetch_understanding 1.4.3
   it('Q-02-02: fetchUnderstandingTool returns Understanding doc with sections', async () => {
     const toolResult = await skill.fetchUnderstandingTool({ criterion: '1.4.3', version: '2.2' });
-    const parsed = JSON.parse(toolResult.content[0].text);
+    const parsed = parseJsonResult<WCAGUnderstandingDoc>(toolResult);
 
     expect(parsed.criterionNumber).toBe('1.4.3');
     expect(parsed.criterionHandle).toBe('contrast-minimum');
@@ -189,10 +184,9 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     expect(parsed.sections[0]).toHaveProperty('content');
   });
 
-  // Q-02-03: check_updates
   it('Q-02-03: checkUpdatesTool returns hasUpdates boolean and updatedCriteria array', async () => {
     const toolResult = await skill.checkUpdatesTool({ version: '2.2' });
-    const parsed = JSON.parse(toolResult.content[0].text);
+    const parsed = parseJsonResult<CheckUpdatesResult>(toolResult);
 
     expect(parsed).toHaveProperty('version', '2.2');
     expect(typeof parsed.hasUpdates).toBe('boolean');
@@ -200,10 +194,9 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     expect(parsed).toHaveProperty('checkedAt');
   });
 
-  // Q-02-04: get_cache_status
   it('Q-02-04: getCacheStatusTool returns cache metrics', async () => {
     const toolResult = await skill.getCacheStatusTool({ version: '2.2' });
-    const parsed = JSON.parse(toolResult.content[0].text) as CacheStatus;
+    const parsed = parseJsonResult<CacheStatus>(toolResult);
 
     expect(parsed.version).toBe('2.2');
     expect(typeof parsed.criteriaCount).toBe('number');
@@ -212,8 +205,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     expect(parsed.cacheDir).toContain('wcag-source');
   });
 
-  // Q-02-05: Negativ-Test — ungültiges Kriterium 9.9.9
-  // FIXED: Now throws WcagSourceError (criterion not found)
+  // Fixed: throws WcagSourceError for unknown criterion
   it('Q-02-05: fetchCriterion with non-existent criterion (9.9.9) throws WcagSourceError', async () => {
     await expect(fetcher.fetchCriterion({
       version: '2.2',
@@ -222,20 +214,15 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     })).rejects.toThrow(/Criterion not found: 9\.9\.9/);
   });
 
-  // Negativ-Test: fetchCriterionTool with invalid criterion format (Zod validation)
-  // FIXED: Returns isError: true instead of throwing
+  // Fixed: Zod validation returns isError instead of throwing
   it('Q-02-05-continued: fetchCriterionTool with invalid criterion format returns isError=true', async () => {
     const result = await skill.fetchCriterionTool({ criterion: 'invalid', version: '2.2' });
     expect(result.isError).toBe(true);
-    const parsed = JSON.parse(result.content[0].text);
+    const textContent = result.content.find((c): c is { type: 'text'; text: string } => c.type === 'text');
+    const parsed = JSON.parse(textContent?.text ?? '{}');
     expect(parsed).toHaveProperty('error');
   });
 
-  // ============================================
-  // SOLLVERHALTEN — jetzt implementiert (regular tests)
-  // ============================================
-
-  // SOLL: level Feld ist "AA" nicht "Level AA"
   it('SOLL-Q-01-01: fetchCriterion returns level="AA" not "Level AA"', async () => {
     const result = await fetcher.fetchCriterion({
       version: '2.2',
@@ -261,7 +248,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
   // Expected: fetchAllCriteriaTool returns criteria with fixtures for AA
   it('EXPECTED-Q-02-01: fetchAllCriteriaTool returns criteria with available fixtures', async () => {
     const toolResult = await skill.fetchAllCriteriaTool({ version: '2.2', level: 'AA' });
-    const parsed = JSON.parse(toolResult.content[0].text) as FetchAllCriteriaResult;
+    const parsed = parseJsonResult<FetchAllCriteriaResult>(toolResult);
     expect(parsed.criteria.length).toBe(2);
     expect(parsed.criteria.map((c: { number: string }) => c.number).sort()).toEqual(['1.1.1', '1.4.3']);
     expect(parsed.errors.length).toBe(53);
@@ -280,7 +267,8 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
   it('EXPECTED-Q-02-05-continued: fetchCriterionTool with invalid criterion format returns isError=true', async () => {
     const result = await skill.fetchCriterionTool({ criterion: 'invalid', version: '2.2' });
     expect(result.isError).toBe(true);
-    const parsed = JSON.parse(result.content[0].text);
+    const resultContent = result.content.find((value) => value.type === 'text')
+    const parsed = JSON.parse(resultContent.text);
     expect(parsed).toHaveProperty('error');
   });
 

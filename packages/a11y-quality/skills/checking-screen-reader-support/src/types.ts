@@ -109,6 +109,55 @@ export interface APGSupportReport {
   entries: APGSupportEntry[];
 }
 
+export interface EARLAssertion {
+  '@context': string;
+  '@type': 'Assertion';
+  assertionId: string;
+  subject: {
+    '@type': 'TestSubject';
+    title: string;
+    url: string;
+    snippet: string;
+  };
+  test: {
+    '@type': 'TestCriterion';
+    title: string;
+    description: string;
+  };
+  result: {
+    '@type': 'Result';
+    outcome: string;
+    description: string;
+    pointer: string;
+    confidence: number;
+  };
+  mode: 'screenreader';
+  testedBy: {
+    '@type': 'Agent';
+    name: string;
+    type: 'Software';
+    version: string;
+    experimental?: boolean;
+  };
+  date: string;
+}
+
+export interface EARLReport {
+  '@context': string;
+  '@type': 'Report';
+  assertions: EARLAssertion[];
+  generatedAt: string;
+  generatedBy: {
+    '@type': 'Agent';
+    name: string;
+    type: 'Software';
+    version: string;
+  };
+  toolVersions: Record<string, string>;
+  commit: string | undefined;
+  branch: string;
+}
+
 export interface SRCheckConfig {
   baselineDir: string;
   resultsDir: string;

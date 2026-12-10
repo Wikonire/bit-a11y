@@ -1,10 +1,10 @@
 /**
- * B3 Eval: Automatische Prüfung (automated-testing) — Skill 8
- * Requirements: B3-AK1, B3-AK2, B3-AK3 (Capability Card Skill 8)
+ * Automated testing eval — Skill 8
+ * Requirements: automated testing AK1, AK2, AK3 (Capability Card Skill 8)
  * Fixtures: 6 Seeded Pages in test/fixtures/seeded-pages/
- * Quelle: ACT-Regeln (W3C ACT Rules, Commit 1255390731136befaf5935642af5e53d778739df aus w3c/act-rules) + WCAG-Kriterium
- * Negative Fixture: Seite ohne Fehler für spezifisches Kriterium
- * Mutationsnachweis: Kommentiere Prüflogik in mapAxeRuleToWCAG für eine Regel aus → Test rot → zurücksetzen
+ * Source: ACT Rules (W3C ACT Rules, Commit 1255390731136befaf5935642af5e53d778739df from w3c/act-rules) + WCAG criterion
+ * Negative fixture: Page without errors for specific criterion
+ * Mutation test: Comment out check logic in mapAxeRuleToWCAG for a rule → test fails → restore
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
@@ -16,7 +16,7 @@ const ACT_COMMIT_SHA = '1255390731136befaf5935642af5e53d778739df';
 const ACT_REPO = 'w3c/act-rules';
 
 import { runAxeOnFixture, closeBrowser } from '../../../scripts/cli/axe-runner.js';
-import { mapAxeRuleToWCAG } from '../../../scripts/cli/automated-checks.js';
+import { mapAxeRuleToWCAG, type AxeResult } from '../../../scripts/cli/automated-checks.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = join(__filename, '..');
@@ -29,16 +29,6 @@ interface AxeViolation {
   description: string;
   help: string;
   helpUrl: string;
-}
-
-interface AxeResult {
-  violations: AxeViolation[];
-  passes: Array<{ id: string }>;
-  incomplete: Array<{ id: string }>;
-  inapplicable: Array<{ id: string }>;
-  timestamp: string;
-  url: string;
-  toolOptions: { tags: string[] };
 }
 
 interface ExpectedFinding {
@@ -81,7 +71,7 @@ function findViolationsForCriterion(violations: AxeViolation[], criterion: strin
   return violations.filter(v => mapAxeRuleToWCAG(v.id) === criterion).reduce((sum, v) => sum + v.nodes.length, 0);
 }
 
-describe(`B3: automated-testing — Seeded Pages mit ACT-Regel-Referenz (Commit ${ACT_COMMIT_SHA} aus ${ACT_REPO})`, () => {
+describe(`Automated testing — Seeded Pages with ACT rule reference (Commit ${ACT_COMMIT_SHA} from ${ACT_REPO})`, () => {
   const pageResults: Record<string, AxeResult> = {};
 
   beforeAll(async () => {
@@ -98,7 +88,7 @@ describe(`B3: automated-testing — Seeded Pages mit ACT-Regel-Referenz (Commit 
   });
 
   for (const [pageName, expectedFindings] of Object.entries(EXPECTED_FINDINGS)) {
-    it(`B3-AK1: ${pageName} — findet erwartete Verstöße gemäß ACT-Regeln`, () => {
+    it(`${pageName} — finds expected violations per ACT rules`, () => {
       const result = pageResults[pageName];
       expect(result).toBeDefined();
 
@@ -109,7 +99,7 @@ describe(`B3: automated-testing — Seeded Pages mit ACT-Regel-Referenz (Commit 
     });
   }
 
-  it('B3-AK2: mapAxeRuleToWCAG Mapping stimmt mit ACT-Regel-Referenz überein', () => {
+  it('mapAxeRuleToWCAG mapping matches ACT rule reference', () => {
     const mappingTests = [
       { axeRule: 'image-alt', expectedWCAG: '1.1.1', actRule: 'ACT-R1' },
       { axeRule: 'color-contrast', expectedWCAG: '1.4.3', actRule: 'ACT-R4' },
@@ -134,13 +124,13 @@ describe(`B3: automated-testing — Seeded Pages mit ACT-Regel-Referenz (Commit 
     }
   });
 
-  it('B3-AK3: test-needs.json focuses check on button selector (via axe rule select-name)', () => {
+  it('test-needs.json focuses check on button selector (via axe rule select-name)', () => {
     const result = pageResults['page-5-forms-landmarks.html'];
     const selectViolations = result.violations.filter(v => v.id === 'select-name');
     expect(selectViolations.length).toBeGreaterThan(0);
   });
 
-  it('B3-NEG: Seite ohne 1.1.1-Fehler meldet keine 1.1.1-Verstöße', async () => {
+  it('Page without 1.1.1 errors reports no 1.1.1 violations', async () => {
     const cleanHtml = `
 <!DOCTYPE html>
 <html lang="de">
@@ -167,24 +157,3 @@ describe(`B3: automated-testing — Seeded Pages mit ACT-Regel-Referenz (Commit 
     }
   });
 });
-
-/*
-MUTATIONSNACHWEIS (an der Prüflogik, nicht an einer Tabelle):
-
-1. In scripts/cli/automated-checks.ts die Prüflogik für 'image-alt' in mapAxeRuleToWCAG ändern:
-   - Ändere: 'image-alt': '1.1.1',
-   - Zu: 'image-alt': 'unknown',  // Bricht die Zuordnung zur ACT-R1
-
-2. Test ausführen:
-   npm run test -- skills/auditing-accessibility/test/b3-automated-testing.eval.test.ts
-
-3. Erwartung:
-   - Test "B3-AK2: mapAxeRuleToWCAG Mapping" schlägt FEHL mit: expected 'unknown' to be '1.1.1'
-   - Test "B3-AK1: page-1-missing-alt.html" schlägt FEHL weil 1.1.1-Verstöße nicht gefunden werden (count 0).
-
-4. Änderung rückgängig machen.
-
-5. Test erneut ausführen → GRÜN (Exit 0, 9 Tests).
-
-Dokumentation im AGENT_STATE.md und Commit.
-*/

@@ -5,7 +5,6 @@
 
 import { readFile, writeFile, mkdir, stat, readdir } from 'fs/promises';
 import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 import * as cheerio from 'cheerio';
 
 import type {
@@ -20,7 +19,6 @@ import type {
   CheckUpdatesResult,
   CacheStatus,
   CacheManifest,
-  CacheEntry,
   GitHubFile,
 } from '../types.js';
 import { WcagSourceError, isWcagSourceError } from '../types.js';
@@ -33,17 +31,12 @@ import {
   WCAG_22_AA_CRITERIA,
   WCAG_22_ALL_CRITERIA,
   HTTP_HEADERS,
-  RATE_LIMITS,
   ERROR_MESSAGES,
   criterionNumberToHandle,
   getCriterionSourceVersion,
   isCriterionRemovedInVersion,
   criterionExistsInVersion,
-  WCAG_22_REMOVED_CRITERIA,
 } from '../config.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 
 // ============================================
 // Cache Manager
@@ -184,9 +177,9 @@ interface FetchOptions {
 // ============================================
 
 function parseSuccessCriterion(html: string, handle: string, number: string): WCAGSuccessCriterion | null {
-  const $ = cheerio.load(html);
+  const $doc = cheerio.load(html);
 
-  const scSection = $('section.sc').first();
+  const scSection = $doc('section.sc').first();
   if (!scSection.length) {
     return null;
   }
@@ -202,7 +195,7 @@ function parseSuccessCriterion(html: string, handle: string, number: string): WC
   // Main text: first <p> that's not .conformance-level, .change, or .note
   let mainText = '';
   scSection.find('p').each((_, el) => {
-    const $el = $(el);
+    const $el = $doc(el);
     if (!$el.hasClass('conformance-level') && !$el.hasClass('change') && !$el.hasClass('note') && !mainText) {
       mainText = $el.text().trim();
     }
@@ -210,8 +203,8 @@ function parseSuccessCriterion(html: string, handle: string, number: string): WC
 
   // Sub-points from <dl>
   const subPoints: WCAGSuccessCriterion['subPoints'] = [];
-  scSection.find('dl > dt').each((_, dt) => {
-    const $dt = $(dt);
+  scSection.find('dl > dt').each((_idx, dt) => {
+    const $dt = $doc(dt);
     const $dd = $dt.next('dd');
     subPoints.push({
       handle: $dt.text().trim(),
@@ -222,7 +215,7 @@ function parseSuccessCriterion(html: string, handle: string, number: string): WC
   // Notes
   const notes: string[] = [];
   scSection.find('p.note').each((_, el) => {
-    notes.push($(el).text().trim());
+    notes.push($doc(el).text().trim());
   });
 
   // Techniques would be linked from understanding doc, not in SC itself
@@ -243,11 +236,11 @@ function parseSuccessCriterion(html: string, handle: string, number: string): WC
 }
 
 function parseUnderstandingDoc(html: string): WCAGUnderstandingDoc['sections'] {
-  const $ = cheerio.load(html);
+  const $doc = cheerio.load(html);
   const sections: WCAGUnderstandingDoc['sections'] = [];
 
-  $('section[id]').each((_, el) => {
-    const $el = $(el);
+  $doc('section[id]').each((_idx, el) => {
+    const $el = $doc(el);
     const id = $el.attr('id') || '';
     const title = $el.find('h1, h2, h3').first().text().trim();
     // Clone and remove instructions
@@ -431,7 +424,7 @@ export class WCAGSourceFetcher {
     };
   }
 
-  async fetchTechniques(input: { criterion: string; version?: WCAGVersion; technologies?: string[] }): Promise<WCAGSuccessCriterion['techniques']> {
+  async fetchTechniques(_input: { criterion: string; version?: WCAGVersion; technologies?: string[] }): Promise<WCAGSuccessCriterion['techniques']> {
     // Techniques are listed in the Understanding document
     // For now, return empty - would need to parse understanding doc for technique links
     // or fetch from techniques/ directory
@@ -440,7 +433,7 @@ export class WCAGSourceFetcher {
 
   async verifyToolkit(input: { version?: WCAGVersion; level?: 'A' | 'AA' | 'AAA' } = {}): Promise<VerifyToolkitResult> {
     // Import toolkit's criteria from shared package (avoids circular dependency)
-    const { WCAG_CRITERIA, getCriteriaByProfile } = await import('@bit-a11y/a11y-quality-shared');
+    const { getCriteriaByProfile } = await import('@bit-a11y/a11y-quality-shared');
 
     const version = input.version || FETCH_DEFAULTS.version;
     const sourceResult = await this.fetchAllCriteria(input);
@@ -578,8 +571,6 @@ export class WCAGSourceFetcher {
     const handle = criterionNumberToHandle(number);
     const sourceFolder = getCriterionSourceVersion(number);
     const url = `${GITHUB_RAW_BASE}/guidelines/sc/${sourceFolder}/${handle}.html`;
-    const cachePath = this.cache.getScPath(handle);
-    const ttl = CACHE_CONFIG.ttl.sc;
 
     let html: string | null = null;
 

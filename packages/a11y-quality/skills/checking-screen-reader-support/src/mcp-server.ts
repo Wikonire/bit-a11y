@@ -10,9 +10,7 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-import { createCheckingScreenReaderSupportSkill } from './index.js';
-import type { CheckingScreenReaderSupportSkill } from './index.js';
-import { SRCheckInputSchema } from './index.js';
+import { createCheckingScreenReaderSupportSkill, SRCheckInputSchema } from './index.js';
 import { z } from 'zod';
 
 // Create skill instance

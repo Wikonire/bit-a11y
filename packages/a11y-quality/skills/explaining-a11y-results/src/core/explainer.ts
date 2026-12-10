@@ -6,7 +6,6 @@ import { loadEARLReport } from '@bit-a11y/recording-a11y-results';
 import type {
   EARLReport,
   EARLAssertion,
-  TestMode,
 } from '@bit-a11y/recording-a11y-results';
 import type {
   ExplainInput,
@@ -47,7 +46,7 @@ export async function generateExplanations(input: ExplainInput): Promise<Explana
   }
 
   // Filter by scope
-  let filteredAssertions = filterAssertions(allAssertions, validatedInput.scope);
+  const filteredAssertions = filterAssertions(allAssertions, validatedInput.scope);
 
   // Separate by outcome
   const failed = filteredAssertions.filter(a => a.result.outcome === 'failed');

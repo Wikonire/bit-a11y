@@ -4,7 +4,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { createCheckingScreenReaderSupportSkill, CheckingScreenReaderSupportSkill } from '../src/index.js';
-import type { ScreenReaderConfig } from '../src/config.js';
+import type { SRCheckConfig } from '../src/config.js';
 
 describe('checking-screen-reader-support Eval', () => {
   it('factory function creates skill instance', () => {
@@ -20,7 +20,7 @@ describe('checking-screen-reader-support Eval', () => {
   });
 
   it('skill class accepts config parameter', () => {
-    const config: Partial<ScreenReaderConfig> = {};
+    const config: Partial<SRCheckConfig> = {};
     const skill = new CheckingScreenReaderSupportSkill(config);
     expect(skill.name).toBe('checking-screen-reader-support');
   });

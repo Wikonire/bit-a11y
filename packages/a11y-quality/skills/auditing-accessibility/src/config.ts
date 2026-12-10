@@ -3,14 +3,8 @@
  * Configuration for audit orchestration
  */
 
-import type {
-  AuditConfig,
-  OrganizationType,
-  ProjectType,
-  ProjectScope,
-  AuditTier,
-  OutputFormat,
-} from './types.js';
+import type { AuditConfig, AuditTier } from './types.js';
+import { deepMerge } from '@bit-a11y/a11y-quality-shared';
 
 // ============================================
 // Default Configuration
@@ -238,30 +232,15 @@ export const LEGAL_REQUIREMENT_TEMPLATES = {
 // ============================================
 
 export function mergeAuditConfig(userConfig: Partial<AuditConfig>): AuditConfig {
-  return deepMerge(DEFAULT_AUDIT_CONFIG, userConfig);
-}
-
-function deepMerge<T extends Record<string, any>>(target: T, source: Partial<T>): T {
-  const result = { ...target };
-  for (const key of Object.keys(source)) {
-    const sourceValue = source[key];
-    const targetValue = target[key];
-    if (isObject(sourceValue) && isObject(targetValue)) {
-      (result as any)[key] = deepMerge(targetValue, sourceValue);
-    } else if (sourceValue !== undefined) {
-      (result as any)[key] = sourceValue;
-    }
-  }
-  return result;
-}
-
-function isObject(value: any): value is Record<string, any> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
+  return deepMerge(
+    DEFAULT_AUDIT_CONFIG as unknown as Record<string, unknown>,
+    userConfig as unknown as Record<string, unknown>
+  ) as unknown as AuditConfig;
 }
 
 export function getPhasesForTiers(tiers: { automated: boolean; screenReader: boolean; manual: boolean }): string[] {
   return AUDIT_PHASES
-    .filter(phase => phase.requiredTiers.every(tier => tiers[tier]))
+    .filter(phase => phase.requiredTiers.every(tier => tiers[tier as keyof typeof tiers]))
     .map(phase => phase.phase);
 }
 

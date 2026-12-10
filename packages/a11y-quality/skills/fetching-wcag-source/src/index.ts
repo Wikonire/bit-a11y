@@ -8,21 +8,15 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import { WCAGSourceFetcher, type FetcherOptions } from './core/fetcher.js';
 import type {
-  FetchInput,
-  FetchResult,
-  FetchAllCriteriaResult,
-  VerifyToolkitResult,
-  CheckUpdatesResult,
-  CacheStatus,
-  WCAGVersion,
   FetchCriterionInput,
-  FetchAllCriteriaInputMCP,
   FetchUnderstandingInputMCP,
   FetchTechniquesInputMCP,
   VerifyToolkitInputMCP,
   CheckUpdatesInputMCP,
   GetCacheStatusInputMCP,
-  WcagSourceError,
+  FetchResult,
+  VerifyToolkitResult,
+  CacheStatus,
 } from './types.js';
 import { isWcagSourceError } from './types.js';
 

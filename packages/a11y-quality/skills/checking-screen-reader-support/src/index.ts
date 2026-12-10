@@ -11,13 +11,13 @@ import type {
   SRCheckConfig,
   SRTestResult,
   SRDiffReport,
-  SRDiffEntry,
   ScreenreaderName,
   OSName,
   BrowserName,
   SRSnapshot,
+  EARLReport,
 } from './types.js';
-import { mergeSRCheckConfig, validateSRCheckConfig, generateMatrixCombinations, getFixtureName, getOSDisplayName, getBrowserDisplayName } from './config.js';
+import { validateSRCheckConfig, generateMatrixCombinations, getFixtureName } from './config.js';
 import {
   runSRCheck,
   generateDiffReport,
@@ -26,8 +26,8 @@ import {
   writeOutputs,
   loadBaseline,
   saveBaseline,
+  type SRFixture,
 } from './core/runner.js';
-import { writeFile, ensureDir, resolveOutputPaths } from '@bit-a11y/a11y-quality-shared';
 export { orcaTest } from './orca-test.js';
 
 const SRCheckInputSchema = z.object({
@@ -41,20 +41,6 @@ const SRCheckInputSchema = z.object({
   baselineDir: z.string().optional(),
   resultsDir: z.string().optional(),
   earlDir: z.string().optional(),
-});
-
-const SRConfigSchema = z.object({
-  baselineDir: z.string().default('sr-snapshots'),
-  resultsDir: z.string().default('sr-results'),
-  snapshotsDir: z.string().default('sr-snapshots'),
-  earlDir: z.string().default('earl-reports'),
-  matrix: z.object({
-    screenreaders: z.array(z.enum(['nvda', 'voiceover', 'orca'])).default(['nvda', 'voiceover']),
-    os: z.array(z.enum(['macos-14', 'macos-15', 'windows-2022', 'windows-2025', 'linux'])).default(['macos-14', 'macos-15', 'windows-2022', 'windows-2025']),
-    browsers: z.array(z.enum(['chrome', 'edge', 'safari', 'firefox'])).default(['chrome', 'edge', 'safari', 'firefox']),
-  }).optional(),
-  tccCheckEnabled: z.boolean().default(true),
-  approvalRequired: z.boolean().default(true),
 });
 
 export class CheckingScreenReaderSupportSkill {
@@ -94,10 +80,10 @@ export class CheckingScreenReaderSupportSkill {
    * Run screenreader checks
    * Note: This must be called from within a Playwright test with Guidepup fixtures
    */
-  async runChecks(input: SRCheckInput, fixture: any): Promise<{
+  async runChecks(input: SRCheckInput, fixture: SRFixture): Promise<{
     results: SRTestResult[];
     diffReport: SRDiffReport;
-    earlReport: any;
+    earlReport: EARLReport;
   }> {
     const results: SRTestResult[] = [];
 

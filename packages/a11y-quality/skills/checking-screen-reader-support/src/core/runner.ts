@@ -3,9 +3,8 @@
  * Executes real SR tests using Guidepup fixtures
  */
 
-import { test as baseTest, type TestInfo, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import type {
-  SRCheckInput,
   SRTestResult,
   SRSnapshot,
   SRDiffEntry,
@@ -14,12 +13,11 @@ import type {
   ScreenreaderName,
   OSName,
   BrowserName,
-  SRElementCheck,
+  EARLReport,
+  APGSupportReport,
+  EARLAssertion,
 } from '../types.js';
 import {
-  mergeSRCheckConfig,
-  generateMatrixCombinations,
-  getFixtureName,
   getOSDisplayName,
   getBrowserDisplayName,
 } from '../config.js';
@@ -38,7 +36,7 @@ export function baselineName(selector: string): string {
 /**
  * Guidepup fixture types (simplified for compilation)
  */
-interface SRFixture {
+export interface SRFixture {
   page: Page;
   start(): Promise<void>;
   stop(): Promise<void>;
@@ -57,7 +55,7 @@ export async function runSRCheck(
   screenreader: ScreenreaderName,
   os: OSName,
   browser: BrowserName,
-  config: SRCheckConfig
+  _config: SRCheckConfig
 ): Promise<SRTestResult> {
   await fixture.start();
 
@@ -281,32 +279,32 @@ export async function saveBaseline(
 /**
  * Generate EARL report from results
  */
-export function generateEARLReport(results: SRTestResult[]): any {
-  const assertions = results.map(r => ({
+export function generateEARLReport(results: SRTestResult[]): EARLReport {
+  const assertions: EARLAssertion[] = results.map(r => ({
     '@context': 'http://www.w3.org/ns/earl#',
-    '@type': 'Assertion',
+    '@type': 'Assertion' as const,
     assertionId: `urn:uuid:${randomUUID()}`,
     subject: {
-      '@type': 'TestSubject',
+      '@type': 'TestSubject' as const,
       title: `Element: ${r.selector}`,
       url: r.url,
       snippet: r.selector,
     },
     test: {
-      '@type': 'TestCriterion',
+      '@type': 'TestCriterion' as const,
       title: 'SR Announcement',
       description: `Screenreader announcement for ${r.selector}`,
     },
     result: {
-      '@type': 'Result',
-      outcome: 'passed',
+      '@type': 'Result' as const,
+      outcome: 'passed' as const,
       description: 'Screenreader announced element',
       pointer: r.selector,
       confidence: 0.9,
     },
     mode: 'screenreader' as const,
     testedBy: {
-      '@type': 'Agent',
+      '@type': 'Agent' as const,
       name: r.screenreader,
       type: 'Software' as const,
       version: r.version,
@@ -322,13 +320,13 @@ export function generateEARLReport(results: SRTestResult[]): any {
 
   return {
     '@context': 'http://www.w3.org/ns/earl#',
-    '@type': 'Report',
+    '@type': 'Report' as const,
     assertions,
     generatedAt: new Date().toISOString(),
     generatedBy: {
-      '@type': 'Agent',
+      '@type': 'Agent' as const,
       name: '@bit-a11y/checking-screen-reader-support',
-      type: 'Software',
+      type: 'Software' as const,
       version: '0.1.0',
     },
     toolVersions,
@@ -340,12 +338,12 @@ export function generateEARLReport(results: SRTestResult[]): any {
 /**
  * Generate APG Support Report
  */
-export async function generateAPGSupportReport(): Promise<any> {
+export async function generateAPGSupportReport(): Promise<APGSupportReport> {
   // This would fetch and check against W3C APG Support Tables
   // For now, return a structure
   return {
     generatedAt: new Date().toISOString(),
-    entries: [] as any[],
+    entries: [],
   };
 }
 
@@ -355,8 +353,8 @@ export async function generateAPGSupportReport(): Promise<any> {
 export async function writeOutputs(
   results: SRTestResult[],
   diffReport: SRDiffReport,
-  earlReport: any,
-  apgReport: any,
+  earlReport: EARLReport,
+  apgReport: APGSupportReport,
   config: SRCheckConfig,
   projectRoot: string
 ): Promise<void> {

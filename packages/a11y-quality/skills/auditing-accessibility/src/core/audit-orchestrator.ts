@@ -4,24 +4,15 @@
  */
 
 import { randomUUID } from 'crypto';
-import { writeFile, mkdir, readFile } from 'fs/promises';
+import { mkdir, readFile, writeFile, readdir, stat } from 'fs/promises';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import type {
-  AuditInput,
   AuditOutput,
-  AuditPhaseResult,
   AuditStatus,
   PhaseStatus,
-  AuditConfig,
-  CoverageMatrix,
-  CoverageCategory,
-  Gap,
-  RemediationRoadmap,
-  RemediationItem,
-  Priority,
-  Effort,
   AuditRun,
   RunAuditInput,
   GetAuditStatusInput,
@@ -30,20 +21,76 @@ import type {
   GenerateReportInput,
   ListAuditsInput,
   CancelAuditInput,
+  AuditPhase,
+  Gap,
+  CoverageMatrix,
+  RemediationItem,
+  RemediationRoadmap,
+  Priority,
+  Effort,
 } from '../types.js';
 
 import {
-  AUDIT_PHASES,
-  REPORT_TEMPLATES,
-  PRIORITY_ORDER,
-  LEGAL_REQUIREMENT_TEMPLATES,
-  DEFAULT_AUDIT_CONFIG,
   mergeAuditConfig,
   getPhasesForTiers,
   validateAuditConfig,
 } from '../config.js';
 
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+// ============================================
+// File-based Persistence
+// ============================================
+
+const DEFAULT_STORAGE_DIR = join(process.cwd(), '.a11y-audits');
+
+async function ensureStorageDir(storageDir: string): Promise<void> {
+  await mkdir(storageDir, { recursive: true });
+}
+
+async function saveAuditRun(run: AuditRun, storageDir: string): Promise<void> {
+  const filePath = join(storageDir, `${run.id}.json`);
+  await writeFile(filePath, JSON.stringify(run, null, 2));
+}
+
+async function loadAuditRun(auditId: string, storageDir: string): Promise<AuditRun | null> {
+  const filePath = join(storageDir, `${auditId}.json`);
+  try {
+    const content = await readFile(filePath, 'utf-8');
+    return JSON.parse(content) as AuditRun;
+  } catch {
+    return null;
+  }
+}
+
+async function listAuditRuns(storageDir: string): Promise<AuditRun[]> {
+  try {
+    const files = await readdir(storageDir);
+    const runs: AuditRun[] = [];
+    for (const file of files) {
+      if (file.endsWith('.json')) {
+        const run = await loadAuditRun(file.replace('.json', ''), storageDir);
+        if (run) runs.push(run);
+      }
+    }
+    // Sort by startedAt descending (newest first)
+    runs.sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
+    return runs;
+  } catch {
+    return [];
+  }
+}
+
+async function deleteAuditRun(auditId: string, storageDir: string): Promise<boolean> {
+  const filePath = join(storageDir, `${auditId}.json`);
+  try {
+    await import('fs/promises').then(fs => fs.unlink(filePath));
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 // ============================================
 // Helper Functions
@@ -103,9 +150,43 @@ async function getWritingManualSRSkill() {
 export class AuditOrchestrator {
   private runs: Map<string, AuditRun> = new Map();
   private readonly reportsDir: string;
+  private readonly storageDir: string;
+  private initialized = false;
 
-  constructor(reportsDir: string = './audit-reports') {
+  constructor(reportsDir: string = './audit-reports', storageDir?: string) {
     this.reportsDir = reportsDir;
+    this.storageDir = storageDir || DEFAULT_STORAGE_DIR;
+  }
+
+  private async init(): Promise<void> {
+    if (this.initialized) return;
+    await ensureStorageDir(this.storageDir);
+    // Load existing runs from disk into memory
+    const runs = await listAuditRuns(this.storageDir);
+    for (const run of runs) {
+      this.runs.set(run.id, run);
+    }
+    this.initialized = true;
+  }
+
+  private async getRun(auditId: string): Promise<AuditRun | null> {
+    await this.init();
+    // Check memory first
+    let run: AuditRun | undefined = this.runs.get(auditId);
+    if (run) return run;
+    // Fallback to disk
+    const diskRun = await loadAuditRun(auditId, this.storageDir);
+    if (diskRun) {
+      this.runs.set(auditId, diskRun);
+      return diskRun;
+    }
+    return null;
+  }
+
+  private async setRun(run: AuditRun): Promise<void> {
+    await this.init();
+    this.runs.set(run.id, run);
+    await saveAuditRun(run, this.storageDir);
   }
 
   // ============================================
@@ -124,7 +205,7 @@ export class AuditOrchestrator {
 
     // Determine which phases to run
     const phasesToRun = getPhasesForTiers(mergedConfig.tiers);
-    const allPhases = ['scope', ...phasesToRun, 'analysis', 'explanation', 'validation', 'reporting'];
+    const allPhases: AuditPhase[] = ['scope', ...phasesToRun.map(p => p as AuditPhase), 'analysis', 'explanation', 'validation', 'reporting'];
 
     // Create audit run
     const run: AuditRun = {
@@ -133,7 +214,7 @@ export class AuditOrchestrator {
       status: 'running',
       startedAt: new Date().toISOString(),
       phases: allPhases.map(phase => ({
-        phase: phase as any,
+        phase,
         status: 'pending' as PhaseStatus,
         startedAt: '',
       })),
@@ -141,16 +222,24 @@ export class AuditOrchestrator {
       earlReports: [...(input.existingEarlReports || [])],
       suppressions: input.suppressions || [],
     };
+    
+    // Store execute options for inline execution
+    (run as any).input = {
+      execute: input.execute,
+      executionOptions: input.executionOptions,
+    };
 
     this.runs.set(auditId, run);
+    await this.setRun(run);
 
     // Start async execution
-    this.executeAudit(auditId).catch(err => {
+    this.executeAudit(auditId).catch(async err => {
       const r = this.runs.get(auditId);
       if (r) {
         r.status = 'failed';
         r.error = err.message;
         r.completedAt = new Date().toISOString();
+        await this.setRun(r);
       }
     });
 
@@ -158,18 +247,18 @@ export class AuditOrchestrator {
   }
 
   async getAuditStatus(input: GetAuditStatusInput): Promise<AuditRun | null> {
-    return this.runs.get(input.auditId) || null;
+    return this.getRun(input.auditId);
   }
 
   async getAuditResults(input: GetAuditResultsInput): Promise<AuditOutput | null> {
-    const run = this.runs.get(input.auditId);
+    const run = await this.getRun(input.auditId);
     if (!run || run.status !== 'completed') return null;
 
     return this.buildAuditOutput(run);
   }
 
   async getGaps(input: GetGapsInput): Promise<Gap[]> {
-    const run = this.runs.get(input.auditId);
+    const run = await this.getRun(input.auditId);
     if (!run || !run.gaps) return [];
 
     let gaps = run.gaps;
@@ -244,7 +333,7 @@ export class AuditOrchestrator {
           project: run.config.project,
         });
         // Store obligations for later phases
-        (run as any).obligations = JSON.parse(extractText(obligations));
+        run.obligations = JSON.parse(extractText(obligations));
       });
 
       // Phase 2: Automated Testing
@@ -267,20 +356,20 @@ export class AuditOrchestrator {
             // Store generated test file paths for later execution
             const generated = JSON.parse(extractText(result));
             if (generated.files) {
-              (run as any).generatedTestFiles = (run as any).generatedTestFiles || [];
-              (run as any).generatedTestFiles.push(...generated.files);
+              run.generatedTestFiles = run.generatedTestFiles || [];
+              run.generatedTestFiles.push(...generated.files);
             }
           }
 
-          // Note: Actual test execution (axe-core + VSR) happens via CLI: npx tsx scripts/cli/run-checks.ts
-          // The generated test files are written to tests/a11y/ and can be executed in CI
-          // For now, we record that tests were generated and need to be executed
           run.metadata = run.metadata || {};
           run.metadata.automatedTestsGenerated = true;
-          run.metadata.testFiles = (run as any).generatedTestFiles || [];
+          run.metadata.testFiles = run.generatedTestFiles || [];
           
-          // If existing EARL reports were provided, use them; otherwise note that execution is pending
-          if (run.earlReports.length === 0) {
+          // If execute=true, actually run the tests inline with Playwright + axe-core
+          const executeInline = (run as any).input?.execute === true;
+          if (executeInline && run.earlReports.length === 0) {
+            await this.executeAutomatedTests(run);
+          } else if (run.earlReports.length === 0) {
             run.metadata.automatedExecutionPending = true;
           }
         });
@@ -326,7 +415,7 @@ export class AuditOrchestrator {
           
           // Generate manual SR test scripts for each URL
           const urls = run.config.project.urls || [];
-          const scripts: any[] = [];
+          const scripts: string[] = [];
           
           for (const url of urls) {
             const result = await writingManualSRSkill.generateScriptTool({
@@ -426,18 +515,20 @@ export class AuditOrchestrator {
 
       run.status = 'completed';
       run.completedAt = new Date().toISOString();
+      await this.setRun(run);
 
     } catch (error) {
       run.status = 'failed';
       run.error = error instanceof Error ? error.message : 'Unknown error';
       run.completedAt = new Date().toISOString();
+      await this.setRun(run);
       throw error;
     }
   }
 
   private async runPhase(
     run: AuditRun,
-    phase: string,
+    phase: AuditPhase,
     executor: () => Promise<void>
   ): Promise<void> {
     const phaseResult = run.phases.find(p => p.phase === phase);
@@ -445,7 +536,7 @@ export class AuditOrchestrator {
 
     phaseResult.status = 'running';
     phaseResult.startedAt = new Date().toISOString();
-    run.currentPhase = phase as any;
+    run.currentPhase = phase;
 
     try {
       await executor();
@@ -483,7 +574,10 @@ export class AuditOrchestrator {
       coverageMatrix: run.coverageMatrix || this.createEmptyCoverageMatrix(),
       gaps: run.gaps || [],
       suppressions: run.suppressions,
-      reports: run.reports || { earlReport: run.earlReports[0] || '' },
+      reports: run.reports || { 
+        earlReport: run.earlReports[0] || '',
+        earlReportContent: run.earlReportContent, // Inline EARL content
+      },
       explanations: run.explanations || {
         generatedAt: new Date().toISOString(),
         audience: 'developer' as const,
@@ -492,6 +586,7 @@ export class AuditOrchestrator {
         explanations: [],
         factCheck: { checked: 0, verified: 0, flagged: 0, hallucinated: [] },
       },
+      obligations: run.obligations,
     };
   }
 
@@ -509,11 +604,9 @@ export class AuditOrchestrator {
   }
 
   private async generateAllReports(output: AuditOutput): Promise<AuditOutput['reports']> {
-    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const baseName = `audit-${output.auditId}-${timestamp}`;
-
     const reports: AuditOutput['reports'] = {
       earlReport: output.reports.earlReport,
+      earlReportContent: output.reports.earlReportContent,
     };
 
     if (output.config.output.executiveSummary) {
@@ -533,7 +626,7 @@ export class AuditOrchestrator {
   }
 
   private async generateExecutiveSummary(output: AuditOutput, format: string): Promise<string> {
-    const { config, coverageMatrix, gaps, phases, startedAt, completedAt } = output;
+    const { config, coverageMatrix, gaps, startedAt, completedAt } = output;
     const criticalGaps = gaps.filter(g => g.severity === 'critical').length;
     const highGaps = gaps.filter(g => g.severity === 'high').length;
 
@@ -566,7 +659,7 @@ export class AuditOrchestrator {
   <p class="meta">Status: <span class="status status-${output.status}">${output.status.toUpperCase()}</span></p>
 
   <h2>Legal Compliance</h2>
-  <p>Applicable laws: ${(output as any).obligations?.applicableLaws?.map((l: any) => l.srNumber).join(', ') || 'Not determined'}</p>
+  <p>Applicable laws: ${output.obligations?.applicableLaws?.map((law: { srNumber: string }) => law.srNumber).join(', ') || 'Not determined'}</p>
 
   <h2>Coverage Overview</h2>
   <table>
@@ -625,13 +718,13 @@ export class AuditOrchestrator {
     return JSON.stringify({ executiveSummary: true }, null, 2);
   }
 
-  private async generateTechnicalReport(output: AuditOutput, format: string): Promise<string> {
+  private async generateTechnicalReport(_output: AuditOutput, _format: string): Promise<string> {
     // Simplified - would generate detailed technical report
     return JSON.stringify({ technicalReport: true, details: 'Full technical report would be here' }, null, 2);
   }
 
-  private async generateAccessibilityStatement(output: AuditOutput, format: string): Promise<string> {
-    const { config, coverageMatrix, gaps } = output;
+  private async generateAccessibilityStatement(output: AuditOutput, _format: string): Promise<string> {
+    const { config, gaps } = output;
     const nonAccessible = gaps.filter(g => g.severity === 'critical' || g.severity === 'high').length;
     const compliance = nonAccessible === 0 ? 'vollständig konform' : 'teilweise konform';
 
@@ -672,12 +765,12 @@ export class AuditOrchestrator {
 </html>`;
   }
 
-  private async generateRemediationRoadmap(output: AuditOutput, format: string): Promise<string> {
-    const { gaps, config } = output;
+  private async generateRemediationRoadmap(output: AuditOutput, _format: string): Promise<string> {
+    const { gaps } = output;
 
     const roadmap: RemediationRoadmap = {
       items: gaps.map(gap => {
-        let priority: Priority = gap.severity as Priority;
+        const priority: Priority = gap.severity as Priority;
         let effort: Effort = 'medium';
 
         // Adjust effort based on criterion
@@ -701,11 +794,11 @@ export class AuditOrchestrator {
       },
     };
 
-    if (format === 'json') {
+    if (_format === 'json') {
       return JSON.stringify(roadmap, null, 2);
     }
 
-    return roadmap.items.map(item => `
+    return roadmap.items.map((item: RemediationItem) => `
 ## ${item.priority.toUpperCase()}: ${item.criteria.join(', ')}
 - **Legal Basis**: ${item.legalBasis.join(', ')}
 - **Effort**: ${item.effort}
@@ -720,12 +813,12 @@ export class AuditOrchestrator {
     return new Date(now.getTime() + days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
   }
 
-  private async saveReports(run: AuditRun): Promise<void> {
+  private async saveReports(_run: AuditRun): Promise<void> {
     await mkdir(this.reportsDir, { recursive: true });
     // Reports are stored in memory; could write to disk here
   }
 
-  private extractEarlPath(result: any): string | null {
+  private extractEarlPath(result: CallToolResult): string | null {
     // Parse EARL path from tool result
     try {
       const text = extractText(result);
@@ -736,7 +829,7 @@ export class AuditOrchestrator {
     }
   }
 
-  private parseCoverageMatrix(result: any, wcagCriteria: string[]): CoverageMatrix {
+  private parseCoverageMatrix(result: CallToolResult, wcagCriteria: string[]): CoverageMatrix {
     try {
       const text = extractText(result);
       const data = JSON.parse(text);
@@ -821,5 +914,210 @@ export class AuditOrchestrator {
     } catch {
       return this.createEmptyCoverageMatrix();
     }
+  }
+
+  /**
+   * Execute automated accessibility tests inline using Playwright + axe-core
+   */
+  private async executeAutomatedTests(run: any): Promise<void> {
+    try {
+      // Dynamic import to avoid dependency issues if Playwright not installed
+      const { chromium } = await import('playwright');
+      const AxeBuilder = (await import('@axe-core/playwright')).default;
+      
+      const urls = run.config.project.urls || [];
+      const timeout = (run as any).input?.executionOptions?.timeout || 60000;
+      const headless = (run as any).input?.executionOptions?.headless !== false;
+      
+      const earlReports: string[] = [];
+      
+      for (const url of urls) {
+        const browser = await chromium.launch({ headless });
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        
+        try {
+          // Check if URL is reachable before running full audit
+          let response;
+          try {
+            response = await page.goto(url, { waitUntil: 'networkidle', timeout });
+          } catch (gotoErr) {
+            const msg = gotoErr instanceof Error ? gotoErr.message : String(gotoErr);
+            if (msg.includes('ERR_CONNECTION_REFUSED') || msg.includes('ECONNREFUSED')) {
+              throw new Error(
+                `Connection refused: ${url}. ` +
+                `No server reachable. Start the development server first (e.g., \`ng serve\`, \`npm run dev\`, \`vite\`, \`python -m http.server\`).`
+              );
+            }
+            if (msg.includes('ERR_NAME_NOT_RESOLVED') || msg.includes('ENOTFOUND')) {
+              throw new Error(
+                `Host not found: ${url}. ` +
+                `Check the URL (typo? VPN? /etc/hosts?).`
+              );
+            }
+            if (msg.includes('ERR_CONNECTION_TIMED_OUT') || msg.includes('ETIMEDOUT')) {
+              throw new Error(
+                `Timeout: ${url} did not respond within ${timeout}ms. ` +
+                `Server overloaded or firewall blocking.`
+              );
+            }
+            throw gotoErr;
+          }
+          
+          if (!response || response.status() >= 400) {
+            throw new Error(
+              `URL not reachable: ${url} (HTTP ${response?.status() || 'no response'}). ` +
+              `Ensure the server is running (e.g., \`ng serve\`, \`npm run dev\`, \`python -m http.server\`).`
+            );
+          }
+          
+          if (!response || response.status() >= 400) {
+            throw new Error(
+              `URL nicht erreichbar: ${url} (HTTP ${response?.status() || 'keine Antwort'}). ` +
+              `Stellen Sie sicher, dass der Server läuft (z. B. \`ng serve\`, \`npm run dev\`, \`python -m http.server\`).`
+            );
+          }
+          
+          // Run axe-core analysis
+          const results = await new AxeBuilder({ page })
+            .withTags(['wcag2aa', 'wcag21aa', 'best-practice'])
+            .analyze();
+          
+          // Convert to EARL format
+          const earlReport = await this.convertAxeToEarl(results, url, run);
+          const reportPath = `./reports/earl-${run.id}-${url.replace(/[^a-zA-Z0-9]/g, '-')}.json`;
+          
+          const { writeFile } = await import('fs/promises');
+          const { mkdir } = await import('fs/promises');
+          const { dirname } = await import('path');
+          
+          await mkdir(dirname(reportPath), { recursive: true });
+          await writeFile(reportPath, JSON.stringify(earlReport, null, 2));
+          
+          earlReports.push(reportPath);
+          run.earlReports = earlReports;
+          // Store EARL content inline for environments without filesystem access
+          run.earlReportContent = earlReport;
+          
+        } catch (err) {
+          console.error(`Failed to audit ${url}:`, err);
+          run.metadata = run.metadata || {};
+          run.metadata.errors = run.metadata.errors || [];
+          run.metadata.errors.push({ url, error: err instanceof Error ? err.message : String(err) });
+          throw err; // Re-throw to fail the automated phase
+        } finally {
+          await browser.close();
+        }
+      }
+      
+      run.metadata.automatedExecutionCompleted = true;
+      run.metadata.automatedExecutionPending = false;
+      
+    } catch (err) {
+      // Playwright or axe-core not available
+      run.metadata = run.metadata || {};
+      run.metadata.automatedExecutionError = err instanceof Error ? err.message : String(err);
+      console.warn('Inline automated execution failed:', err);
+    }
+  }
+  
+  /**
+   * Convert axe-core results to EARL 1.0 JSON-LD format
+   */
+  private async convertAxeToEarl(axeResults: any, url: string, run: any): Promise<any> {
+    const { randomUUID } = await import('crypto');
+    const reportId = randomUUID();
+    const subjectId = randomUUID();
+    
+    // Extract WCAG criterion from axe-core tags (e.g., "wcag143" -> "1.4.3")
+    function extractWcagCriterion(tags: string[]): string | null {
+      for (const tag of tags) {
+        const match = tag.match(/^wcag(\d)(\d)(\d)$/i);
+        if (match) {
+          return `${match[1]}.${match[2]}.${match[3]}`;
+        }
+      }
+      return null;
+    }
+    
+    // Build assertions for @graph format (compatible with gap analysis)
+    const assertions: any[] = [];
+    
+    for (const violation of axeResults.violations) {
+      const wcagCriterion = extractWcagCriterion(violation.tags || []);
+      const testId = wcagCriterion 
+        ? `https://www.w3.org/WAI/WCAG21/Techniques/wcag${wcagCriterion.replace(/\./g, '')}`
+        : `https://www.w3.org/WAI/WCAG21/Techniques/${violation.id}`;
+      
+      assertions.push({
+        '@type': 'earl:Assertion',
+        '@id': `urn:uuid:${randomUUID()}`,
+        'earl:test': {
+          '@type': 'earl:TestCase',
+          '@id': testId,
+          'dc:title': violation.description,
+          'dc:description': violation.help,
+          'dct:description': violation.help,
+          // Include wcagCriterion for recording skill compatibility
+          'wcagCriterion': wcagCriterion,
+        },
+        'earl:subject': { '@id': `urn:uuid:${subjectId}` },
+        'earl:result': {
+          '@type': 'earl:TestResult',
+          'earl:outcome': 'earl:failed',
+          'earl:description': violation.help,
+          'earl:pointer': violation.nodes.map((n: any) => n.target).join(', '),
+        },
+        'earl:mode': 'earl:automatic',
+      });
+    }
+    
+    for (const pass of axeResults.passes) {
+      const wcagCriterion = extractWcagCriterion(pass.tags || []);
+      const testId = wcagCriterion 
+        ? `https://www.w3.org/WAI/WCAG21/Techniques/wcag${wcagCriterion.replace(/\./g, '')}`
+        : `https://www.w3.org/WAI/WCAG21/Techniques/${pass.id}`;
+      
+      assertions.push({
+        '@type': 'earl:Assertion',
+        '@id': `urn:uuid:${randomUUID()}`,
+        'earl:test': {
+          '@type': 'earl:TestCase',
+          '@id': testId,
+          'dc:title': pass.description,
+          'dct:description': pass.help,
+          // Include wcagCriterion for recording skill compatibility
+          'wcagCriterion': wcagCriterion,
+        },
+        'earl:subject': { '@id': `urn:uuid:${subjectId}` },
+        'earl:result': {
+          '@type': 'earl:TestResult',
+          'earl:outcome': 'earl:passed',
+        },
+        'earl:mode': 'earl:automatic',
+      });
+    }
+    
+    return {
+      '@context': 'http://www.w3.org/ns/earl#',
+      '@type': 'earl:Report',
+      '@id': `urn:uuid:${reportId}`,
+      '@graph': assertions,
+      'earl:assertedBy': {
+        '@type': 'earl:Software',
+        '@id': 'https://github.com/bit-a11y/auditing-accessibility',
+        'dc:title': 'bit-a11y Auditing Accessibility',
+        'dc:description': 'Automated accessibility audit using axe-core',
+      },
+      'earl:subject': {
+        '@type': 'earl:WebContent',
+        '@id': `urn:uuid:${subjectId}`,
+        'earl:url': url,
+      },
+      // Also include earl:assertions for recording skill compatibility
+      'earl:assertions': assertions,
+      'dc:date': new Date().toISOString(),
+      'dc:title': `Accessibility Audit: ${url}`,
+    };
   }
 }

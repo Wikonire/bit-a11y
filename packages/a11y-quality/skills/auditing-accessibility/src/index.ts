@@ -8,6 +8,41 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import { AuditOrchestrator } from './core/audit-orchestrator.js';
 import type {
+  AuditRun,
+  AuditOutput,
+} from './types.js';
+
+// Re-export types for consumers
+export type {
+  AuditRun,
+  AuditOutput,
+  AuditInput,
+  AuditConfig,
+  OrganizationInfo,
+  ProjectInfo,
+  JourneyDefinition,
+  JourneyStep,
+  TiersConfig,
+  ScheduleConfig,
+  AuditReportOutputConfig,
+  OrganizationType,
+  ProjectType,
+  ProjectScope,
+  WCAGTarget,
+  AuditTier,
+  OutputFormat,
+  AuditStatus,
+  PhaseStatus,
+  AuditPhase,
+  AuditPhaseResult,
+  CoverageMatrix,
+  CoverageCategory,
+  Gap,
+  Recommendation,
+  Priority,
+  Effort,
+  RemediationItem,
+  RemediationRoadmap,
   RunAuditInput,
   GetAuditStatusInput,
   GetAuditResultsInput,
@@ -15,9 +50,6 @@ import type {
   GenerateReportInput,
   ListAuditsInput,
   CancelAuditInput,
-  AuditRun,
-  AuditOutput,
-  AuditConfig,
 } from './types.js';
 
 // ============================================
@@ -25,16 +57,16 @@ import type {
 // ============================================
 
 const OrganizationSchema = z.object({
-  type: z.enum(['bund', 'kanton', 'gemeinde', 'oeffentliches-unternehmen', 'privat']),
+  type: z.enum(['bund', 'kanton', 'gemeinde', 'oeffentliches-unternehmen', 'privat']).default('privat'),
   name: z.string().min(1),
   canton: z.string().optional(),
   legalForm: z.string().optional(),
 });
 
 const ProjectSchema = z.object({
-  type: z.enum(['new', 'existing', 'redesign']),
-  scope: z.enum(['website', 'webapp', 'mobile', 'document', 'kiosk', 'mixed']),
-  wcagTarget: z.literal('2.2-aa'),
+  type: z.enum(['new', 'existing', 'redesign']).default('existing'),
+  scope: z.enum(['website', 'webapp', 'mobile', 'document', 'kiosk', 'mixed']).default('website'),
+  wcagTarget: z.literal('2.2-aa').default('2.2-aa'),
   urls: z.array(z.string().url()).min(1),
   components: z.array(z.string()).optional(),
   journeys: z.array(z.object({
@@ -50,29 +82,35 @@ const ProjectSchema = z.object({
 });
 
 const TiersSchema = z.object({
-  automated: z.boolean(),
-  screenReader: z.boolean(),
-  manual: z.boolean(),
+  automated: z.boolean().default(true),
+  screenReader: z.boolean().default(true),
+  manual: z.boolean().default(true),
 });
 
 const OutputSchema = z.object({
-  formats: z.array(z.enum(['html', 'pdf', 'json', 'earl', 'sarif'])),
-  executiveSummary: z.boolean(),
-  technicalReport: z.boolean(),
-  accessibilityStatement: z.boolean(),
-  remediationRoadmap: z.boolean(),
+  formats: z.array(z.enum(['html', 'pdf', 'json', 'earl', 'sarif'])).default(['html', 'json', 'earl']),
+  executiveSummary: z.boolean().default(true),
+  technicalReport: z.boolean().default(true),
+  accessibilityStatement: z.boolean().default(true),
+  remediationRoadmap: z.boolean().default(true),
 });
 
 const AuditConfigSchema = z.object({
   organization: OrganizationSchema,
   project: ProjectSchema,
-  tiers: TiersSchema,
+  tiers: TiersSchema.optional().default({ automated: true, screenReader: true, manual: true }),
   schedule: z.object({
     automatedFrequency: z.enum(['commit', 'daily', 'weekly']).optional(),
     screenReaderFrequency: z.enum(['nightly', 'weekly']).optional(),
     manualFrequency: z.enum(['pre-release', 'quarterly']).optional(),
   }).optional(),
-  output: OutputSchema,
+  output: OutputSchema.optional().default({ 
+    formats: ['html', 'json', 'earl'], 
+    executiveSummary: true, 
+    technicalReport: true, 
+    accessibilityStatement: true, 
+    remediationRoadmap: true 
+  }),
 });
 
 const RunAuditInputSchema = z.object({
@@ -89,6 +127,13 @@ const RunAuditInputSchema = z.object({
     expiresAt: z.string().optional(),
     status: z.enum(['active', 'expired', 'revoked']),
   })).optional(),
+  execute: z.boolean().optional(),
+  executionOptions: z.object({
+    timeout: z.number().optional(),
+    headless: z.boolean().optional(),
+    workers: z.number().optional(),
+    retries: z.number().optional(),
+  }).optional(),
 });
 
 const GetAuditStatusInputSchema = z.object({
@@ -171,6 +216,7 @@ export class AuditingAccessibilitySkill {
       };
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { earlReports, suppressions, coverageMatrix, gaps, explanations, reports, error, ...status } = run;
     return {
       content: [{
@@ -404,23 +450,6 @@ export class AuditingAccessibilitySkill {
 export function createAuditingAccessibilitySkill(reportsDir?: string): AuditingAccessibilitySkill {
   return new AuditingAccessibilitySkill(reportsDir);
 }
-
-// ============================================
-// Export Types
-// ============================================
-
-export type {
-  RunAuditInput,
-  GetAuditStatusInput,
-  GetAuditResultsInput,
-  GetGapsInput,
-  GenerateReportInput,
-  ListAuditsInput,
-  CancelAuditInput,
-  AuditRun,
-  AuditOutput,
-  AuditConfig,
-} from './types.js';
 
 // Export Zod schemas for MCP server
 export {

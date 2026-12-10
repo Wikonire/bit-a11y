@@ -5,6 +5,7 @@
 
 import { Command } from 'commander';
 import { createFetchingWCAGSourceSkill } from '../index.js';
+import type { WCAGVersion, ConformanceLevel } from '../types.js';
 
 const program = new Command();
 
@@ -28,7 +29,7 @@ program
 
     const result = await skill.fetchCriterionTool({
       criterion: options.criterion,
-      version: options.version as any,
+      version: options.version as WCAGVersion,
       includeUnderstanding: options.understanding,
     });
 
@@ -52,8 +53,8 @@ program
     await skill.initialize();
 
     const result = await skill.fetchAllCriteriaTool({
-      version: options.version as any,
-      level: options.level as any,
+      version: options.version as WCAGVersion,
+      level: options.level as ConformanceLevel,
       forceRefresh: options.force,
     });
 
@@ -77,7 +78,7 @@ program
 
     const result = await skill.fetchUnderstandingTool({
       criterion: options.criterion,
-      version: options.version as any,
+      version: options.version as WCAGVersion,
     });
 
     const content = result.content[0];
@@ -98,8 +99,8 @@ program
     await skill.initialize();
 
     const result = await skill.verifyToolkitCriteriaTool({
-      version: options.version as any,
-      level: options.level as any,
+      version: options.version as WCAGVersion,
+      level: options.level as ConformanceLevel,
     });
 
     const content = result.content[0];
@@ -120,7 +121,7 @@ program
     await skill.initialize();
 
     const result = await skill.checkUpdatesTool({
-      version: options.version as any,
+      version: options.version as WCAGVersion,
     });
 
     const content = result.content[0];
@@ -149,7 +150,7 @@ program
     await skill.initialize();
 
     const result = await skill.getCacheStatusTool({
-      version: options.version as any,
+      version: options.version as WCAGVersion,
     });
 
     const content = result.content[0];

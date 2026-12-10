@@ -2,12 +2,7 @@
  * Type definitions for explaining-a11y-results skill
  */
 
-import type {
-  EARLAssertion,
-  EARLReport,
-  EARLOutcome,
-  TestMode,
-} from '@bit-a11y/recording-a11y-results';
+import type { TestMode } from '@bit-a11y/recording-a11y-results';
 
 // Re-export TestMode for use in ExplainInput
 export type { TestMode } from '@bit-a11y/recording-a11y-results';

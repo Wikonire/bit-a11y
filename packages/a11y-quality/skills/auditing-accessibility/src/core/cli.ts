@@ -5,7 +5,7 @@
 
 import { Command } from 'commander';
 import { createAuditingAccessibilitySkill } from '../index.js';
-import type { AuditConfig } from '../types.js';
+import type { AuditConfig, OrganizationType, ProjectType, ProjectScope, OutputFormat, Priority, AuditStatus } from '../types.js';
 
 const program = new Command();
 
@@ -37,14 +37,14 @@ program
 
     const config: AuditConfig = {
       organization: {
-        type: options.orgType as any,
+        type: options.orgType as OrganizationType,
         name: options.orgName,
         canton: options.canton,
         legalForm: options.legalForm,
       },
       project: {
-        type: options.projectType as any,
-        scope: options.scope as any,
+        type: options.projectType as ProjectType,
+        scope: options.scope as ProjectScope,
         wcagTarget: '2.2-aa',
         urls: options.urls || [],
       },
@@ -54,7 +54,7 @@ program
         manual: options.tiers?.includes('manual') ?? true,
       },
       output: {
-        formats: (options.outputFormats as any) || ['html', 'json', 'earl'],
+        formats: (options.outputFormats as OutputFormat[]) || ['html', 'json', 'earl'],
         executiveSummary: options.executiveSummary ?? true,
         technicalReport: options.technicalReport ?? true,
         accessibilityStatement: options.accessibilityStatement ?? true,
@@ -95,7 +95,7 @@ program
   .action(async (options) => {
     const skill = createAuditingAccessibilitySkill();
 
-    const result = await skill.getAuditResultsTool({ auditId: options.auditId, format: options.format as any });
+    const result = await skill.getAuditResultsTool({ auditId: options.auditId, format: options.format as 'json' | 'summary' });
     const content = result.content[0];
     if (content && 'text' in content) {
       console.log(content.text);
@@ -112,7 +112,7 @@ program
   .action(async (options) => {
     const skill = createAuditingAccessibilitySkill();
 
-    const result = await skill.getGapsTool({ auditId: options.auditId, severity: options.severity as any });
+    const result = await skill.getGapsTool({ auditId: options.auditId, severity: options.severity as Priority[] });
     const content = result.content[0];
     if (content && 'text' in content) {
       console.log(content.text);
@@ -132,8 +132,8 @@ program
 
     const result = await skill.generateReportTool({
       auditId: options.auditId,
-      type: options.type as any,
-      format: options.format as any,
+      type: options.type as 'executive' | 'technical' | 'accessibility-statement' | 'remediation' | 'all',
+      format: options.format as OutputFormat,
     });
     const content = result.content[0];
     if (content && 'text' in content) {
@@ -154,7 +154,7 @@ program
     const skill = createAuditingAccessibilitySkill();
 
     const result = await skill.listAuditsTool({
-      status: options.status as any,
+      status: options.status as AuditStatus,
       organization: options.organization,
       limit: parseInt(options.limit, 10),
       offset: parseInt(options.offset, 10),

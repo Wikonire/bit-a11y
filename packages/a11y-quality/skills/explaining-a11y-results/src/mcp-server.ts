@@ -11,7 +11,6 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 import { createExplainingA11yResultsSkill } from './index.js';
-import type { ExplainingA11yResultsSkill } from './index.js';
 import { ExplainInputSchema, ExplainAssertionInputSchema } from './config.js';
 
 // Create skill instance

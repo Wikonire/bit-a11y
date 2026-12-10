@@ -5,16 +5,6 @@
 
 import { Command } from 'commander';
 import { mergeSRCheckConfig, generateMatrixCombinations } from '../config.js';
-import {
-  runSRCheck,
-  generateDiffReport,
-  generateEARLReport,
-  generateAPGSupportReport,
-  writeOutputs,
-  loadBaseline,
-  saveBaseline,
-} from './runner.js';
-import type { SRTestResult, SRCheckConfig, SRCheckInput } from '../types.js';
 
 const program = new Command();
 

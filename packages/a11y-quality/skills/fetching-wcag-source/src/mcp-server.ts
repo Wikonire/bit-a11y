@@ -11,7 +11,6 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 import { createFetchingWCAGSourceSkill } from './index.js';
-import type { FetchingWCAGSourceSkill } from './index.js';
 import {
   FetchCriterionInputSchema,
   FetchAllCriteriaInputSchema,

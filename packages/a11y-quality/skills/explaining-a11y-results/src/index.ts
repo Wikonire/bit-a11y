@@ -4,7 +4,7 @@
  */
 
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { z } from 'zod';
+import type { EARLAssertion } from '@bit-a11y/recording-a11y-results';
 
 import type {
   ExplainInput,
@@ -17,7 +17,21 @@ import type {
 } from './types.js';
 import { DEFAULT_TEMPLATES } from './types.js';
 import { validateExplainInput, validateExplainAssertionInput, getAudienceDisplayName, getLanguageDisplayName } from './config.js';
-import { generateExplanations, explainAssertion, factCheckExplanations } from './core/index.js';
+import { generateExplanations, explainAssertion } from './core/index.js';
+
+// Re-export types for consumers
+export type {
+  ExplainInput,
+  ExplanationOutput,
+  ExplanationEntry,
+  ExplainAssertionInput,
+  Audience,
+  Language,
+  ExplanationType,
+  Severity,
+  Template,
+  FactCheckResult,
+} from './types.js';
 
 export class ExplainingA11yResultsSkill {
   public readonly name = 'explaining-a11y-results';
@@ -68,7 +82,7 @@ export class ExplainingA11yResultsSkill {
     message: string;
   }> {
     const { loadEARLReport } = await import('@bit-a11y/recording-a11y-results');
-    const allAssertions: any[] = [];
+    const allAssertions: EARLAssertion[] = [];
 
     for (const path of earlReportPaths) {
       const report = await loadEARLReport(path);

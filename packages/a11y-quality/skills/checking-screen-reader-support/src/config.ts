@@ -5,6 +5,8 @@
 import { z } from 'zod';
 import type { SRCheckConfig, SRCheckConfigInput, SRMatrixConfig, ScreenreaderName, OSName, BrowserName } from './types.js';
 
+export type { SRCheckConfigInput, SRCheckConfig } from './types.js';
+
 const SRMatrixConfigSchema = z.object({
   screenreaders: z.array(z.enum(['nvda', 'voiceover', 'orca'])).default(['nvda', 'voiceover']),
   os: z.array(z.enum(['macos-14', 'macos-15', 'windows-2022', 'windows-2025', 'linux'])).default(['macos-14', 'macos-15', 'windows-2022', 'windows-2025']),
@@ -22,12 +24,6 @@ const SRCheckConfigSchema = z.object({
 });
 
 export type SRCheckConfigSchemaType = z.infer<typeof SRCheckConfigSchema>;
-
-const DEFAULT_MATRIX: SRMatrixConfig = {
-  screenreaders: ['nvda', 'voiceover'],
-  os: ['macos-14', 'macos-15', 'windows-2022', 'windows-2025'],
-  browsers: ['chrome', 'edge', 'safari', 'firefox'],
-};
 
 export const DEFAULT_CONFIG: SRCheckConfig = SRCheckConfigSchema.parse({});
 

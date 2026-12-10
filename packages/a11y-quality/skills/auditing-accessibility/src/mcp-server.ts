@@ -11,7 +11,6 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 import { createAuditingAccessibilitySkill } from './index.js';
-import type { AuditingAccessibilitySkill } from './index.js';
 import {
   RunAuditInputSchema,
   GetAuditStatusInputSchema,
@@ -52,58 +51,66 @@ const TOOLS = [
             organization: {
               type: 'object',
               properties: {
-                type: { type: 'string', enum: ['bund', 'kanton', 'gemeinde', 'oeffentliches-unternehmen', 'privat'] },
+                type: { type: 'string', enum: ['bund', 'kanton', 'gemeinde', 'oeffentliches-unternehmen', 'privat'], default: 'privat' },
                 name: { type: 'string', minLength: 1 },
                 canton: { type: 'string' },
                 legalForm: { type: 'string' },
               },
-              required: ['type', 'name'],
+              required: ['name'],
             },
             project: {
               type: 'object',
               properties: {
-                type: { type: 'string', enum: ['new', 'existing', 'redesign'] },
-                scope: { type: 'string', enum: ['website', 'webapp', 'mobile', 'document', 'kiosk', 'mixed'] },
-                wcagTarget: { type: 'string', enum: ['2.2-aa'] },
+                type: { type: 'string', enum: ['new', 'existing', 'redesign'], default: 'existing' },
+                scope: { type: 'string', enum: ['website', 'webapp', 'mobile', 'document', 'kiosk', 'mixed'], default: 'website' },
+                wcagTarget: { type: 'string', enum: ['2.2-aa'], default: '2.2-aa' },
                 urls: { type: 'array', items: { type: 'string', format: 'uri' }, minItems: 1 },
                 components: { type: 'array', items: { type: 'string' } },
                 journeys: { type: 'array', items: { type: 'object' } },
               },
-              required: ['type', 'scope', 'wcagTarget', 'urls'],
+              required: ['urls'],
             },
             tiers: {
               type: 'object',
               properties: {
-                automated: { type: 'boolean' },
-                screenReader: { type: 'boolean' },
-                manual: { type: 'boolean' },
+                automated: { type: 'boolean', default: true },
+                screenReader: { type: 'boolean', default: true },
+                manual: { type: 'boolean', default: true },
               },
-              required: ['automated', 'screenReader', 'manual'],
             },
             schedule: {
               type: 'object',
               properties: {
-                automatedFrequency: { type: 'string', enum: ['commit', 'daily', 'weekly'] },
-                screenReaderFrequency: { type: 'string', enum: ['nightly', 'weekly'] },
-                manualFrequency: { type: 'string', enum: ['pre-release', 'quarterly'] },
+                automatedFrequency: { type: 'string', enum: ['commit', 'daily', 'weekly'], default: 'commit' },
+                screenReaderFrequency: { type: 'string', enum: ['nightly', 'weekly'], default: 'nightly' },
+                manualFrequency: { type: 'string', enum: ['pre-release', 'quarterly'], default: 'pre-release' },
               },
             },
             output: {
               type: 'object',
               properties: {
-                formats: { type: 'array', items: { type: 'string', enum: ['html', 'pdf', 'json', 'earl', 'sarif'] } },
-                executiveSummary: { type: 'boolean' },
-                technicalReport: { type: 'boolean' },
-                accessibilityStatement: { type: 'boolean' },
-                remediationRoadmap: { type: 'boolean' },
+                formats: { type: 'array', items: { type: 'string', enum: ['html', 'pdf', 'json', 'earl', 'sarif'] }, default: ['html', 'json', 'earl'] },
+                executiveSummary: { type: 'boolean', default: true },
+                technicalReport: { type: 'boolean', default: true },
+                accessibilityStatement: { type: 'boolean', default: true },
+                remediationRoadmap: { type: 'boolean', default: true },
               },
-              required: ['formats', 'executiveSummary', 'technicalReport', 'accessibilityStatement', 'remediationRoadmap'],
             },
           },
-          required: ['organization', 'project', 'tiers', 'output'],
+          required: ['organization', 'project'],
         },
         existingEarlReports: { type: 'array', items: { type: 'string' } },
         suppressions: { type: 'array', items: { type: 'object' } },
+        execute: { type: 'boolean', description: 'If true, actually run Playwright + axe-core tests inline (default: false)' },
+        executionOptions: {
+          type: 'object',
+          properties: {
+            timeout: { type: 'number', description: 'Test timeout in ms', default: 60000 },
+            headless: { type: 'boolean', description: 'Run headless', default: true },
+            workers: { type: 'number', description: 'Parallel workers', default: 1 },
+            retries: { type: 'number', description: 'Retry failed tests', default: 0 },
+          },
+        },
       },
       required: ['config'],
     },

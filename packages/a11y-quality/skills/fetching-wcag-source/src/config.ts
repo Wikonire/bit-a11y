@@ -36,7 +36,7 @@ export const FILE_PATTERNS = {
     `${GITHUB_RAW_BASE}/techniques/${technology}/${techniqueId}.html`,
 
   // Index file for listing all SC
-  index: (version: WCAGVersion) =>
+  index: (_version: WCAGVersion) =>
     `${GITHUB_RAW_BASE}/guidelines/index.html`,
 
   // GitHub API for directory listing
@@ -182,9 +182,7 @@ export const HTTP_HEADERS = {
 import {
   WCAG_22_AA_BASELINE,
   ECH0059_V3_BASELINE,
-  getCriterionIdsByProfile,
   getAllWCAG22CriterionIds,
-  criterionExistsInVersion,
 } from '@bit-a11y/a11y-quality-shared';
 
 // WCAG 2.2 AA baseline: 55 criteria (31 A, 24 AA, 0 AAA)

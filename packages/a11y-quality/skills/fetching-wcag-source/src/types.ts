@@ -3,8 +3,6 @@
  * Types for fetching and verifying WCAG source documents
  */
 
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-
 // ============================================
 // Core WCAG Types
 // ============================================
