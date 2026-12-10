@@ -8,7 +8,7 @@
 
 ## Purpose
 
-Runs **real screen reader regression tests** (Tier 3):
+Runs **real screen reader regression tests** (Regression AT Tests):
 - **NVDA** on Windows (via Guidepup)
 - **VoiceOver** on macOS (via Guidepup)
 

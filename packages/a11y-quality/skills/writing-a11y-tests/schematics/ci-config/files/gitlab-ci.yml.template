@@ -13,7 +13,7 @@ variables:
   CI: "true"
 
 # ============================================
-# Tier 1: Automated Testing (every commit/PR)
+# Automated Test Generation (every commit/PR)
 # ============================================
 <% if (tiers.automated.enabled) { %>
 automated_a11y:
@@ -64,7 +64,7 @@ automated_a11y:
 <% } %>
 
 # ============================================
-# Tier 2: Real Screen Reader Testing (nightly)
+# Regression AT Tests (nightly)
 # ============================================
 <% if (tiers.screenReader.enabled) { %>
 .screen_reader_template: &screen_reader_job
@@ -132,7 +132,7 @@ sr_<%= m.screenreader %>_<%= m.os.replace(/[.-]/g, '_') %>_<%= m.browser %>:
 <% } %>
 
 # ============================================
-# Tier 3: Manual Testing (developers + experts)
+# Manual Dev Tests + Manual AT Tests (developers + experts)
 # ============================================
 <% if (tiers.manual.enabled) { %>
 manual_a11y:

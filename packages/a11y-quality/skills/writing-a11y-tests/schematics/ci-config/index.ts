@@ -128,7 +128,7 @@ function generateJenkinsfile(options: Required<CiConfigSchematicOptions>): strin
   lines.push('    stages {');
 
   if (tiers.automated.enabled) {
-    lines.push("        stage('Tier 1: Automated Testing (axe-core + VSR)') {");
+    lines.push("        stage('Automated Test Generation (axe-core + VSR)') {");
     lines.push("            agent { label 'ubuntu' }");
     lines.push('            options {');
     lines.push('                timeout(time: 30, unit: \'MINUTES\')');
@@ -230,7 +230,7 @@ function generateJenkinsfile(options: Required<CiConfigSchematicOptions>): strin
     const devicePolicy = tiers.manual.devicePolicy ?? 'own';
     const flexibleScheduling = tiers.manual.flexibleScheduling ?? true;
 
-    lines.push("        stage('Tier 3: Manual Testing') {");
+    lines.push("        stage('Manual AT Tests') {");
     lines.push("            agent { label 'ubuntu' }");
     lines.push('            options {');
     lines.push('                timeout(time: 120, unit: \'MINUTES\')');
@@ -299,7 +299,7 @@ function generateJenkinsfile(options: Required<CiConfigSchematicOptions>): strin
   lines.push('                script {');
   lines.push('                    def needsJobs = []');
   if (tiers.automated.enabled) {
-    lines.push("                    needsJobs.add('Tier 1: Automated Testing (axe-core + VSR)')");
+    lines.push("                    needsJobs.add('Automated Test Generation (axe-core + VSR)')");
   }
   if (tiers.screenReader.enabled) {
     const matrix = tiers.screenReader.matrix || DEFAULT_MATRIX;
@@ -308,7 +308,7 @@ function generateJenkinsfile(options: Required<CiConfigSchematicOptions>): strin
     });
   }
   if (tiers.manual.enabled) {
-    lines.push("                    needsJobs.add('Tier 3: Manual Testing')");
+    lines.push("                    needsJobs.add('Manual AT Tests')");
   }
   lines.push("                    // Download artifacts from all previous stages");
   lines.push("                    sh 'npm ci'");

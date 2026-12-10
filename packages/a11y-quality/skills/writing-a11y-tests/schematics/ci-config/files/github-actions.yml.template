@@ -32,12 +32,12 @@ env:
 
 jobs:
   # ============================================
-  # Tier 1: Automated Testing (every commit/PR)
+  # Automated Test Generation (every commit/PR)
   # axe-core + Virtual Screen Reader (VSR)
   # ============================================
   <% if (tiers.automated.enabled) { %>
   automated-a11y:
-    name: Tier 1 - Automated (axe-core + VSR)
+    name: Automated Test Generation (axe-core + VSR)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     <% if (tiers.automated.trigger === 'pr') { %>
@@ -102,12 +102,12 @@ jobs:
   <% } %>
 
   # ============================================
-  # Tier 2: Real Screen Reader Testing (nightly)
+  # Regression AT Tests (nightly)
   # NVDA / VoiceOver / Orca via Guidepup
   # ============================================
   <% if (tiers.screenReader.enabled) { %>
   screen-reader-a11y:
-    name: Tier 2 - Real Screen Readers (Guidepup)
+    name: Regression AT Tests (Guidepup)
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -183,12 +183,12 @@ jobs:
   <% } %>
 
   # ============================================
-  # Tier 3: Manual Testing (developers + experts)
+  # Manual Dev Tests + Manual AT Tests (developers + experts)
   # Triggered manually or on release
   # ============================================
   <% if (tiers.manual.enabled) { %>
   manual-a11y:
-    name: Tier 3 - Manual Testing
+    name: Manual Dev Tests + Manual AT Tests
     runs-on: ubuntu-latest
     timeout-minutes: 120
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'release'

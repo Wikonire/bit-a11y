@@ -661,7 +661,7 @@ export class AuditOrchestrator {
   ` : '<p>Alle Inhalte erfüllen die Anforderungen der WCAG 2.2 AA / eCH-0059 V3.</p>'}
 
   <h2>Offene Punkte</h2>
-  <p><strong>Hinweis:</strong> Prüfung durch bezahlte Expert*innen mit Behinderung (Tier 3b) liegt nicht vor. Dies ist für Frontend-Features verpflichtend.</p>
+  <p><strong>Hinweis:</strong> Prüfung durch bezahlte Expert*innen mit Behinderung (Manual AT Tests) liegt nicht vor. Dies ist für Frontend-Features verpflichtend.</p>
 
   <h2>Feedback-Mechanismus</h2>
   <p>Barrieren melden: [E-Mail/Link gemäß W013 2.3.1.6 — UNGEPRÜFT]</p>

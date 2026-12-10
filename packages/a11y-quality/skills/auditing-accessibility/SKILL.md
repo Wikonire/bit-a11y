@@ -37,18 +37,18 @@ Orchestrates **full accessibility audits** by combining all other skills into a 
 │     ├── WCAG target (2.2 AA baseline)                           │
 │     └── Test scope (pages, components, flows)                   │
 ├─────────────────────────────────────────────────────────────────┤
-│  2. AUTOMATED TESTING (Tier 1)                                  │
+│  2. AUTOMATED TEST GENERATION                                  │
 │     ├── axe-core + Playwright checks (writing-a11y-tests)       │
 │     ├── VSR journey tests (checking-screen-reader-support)      │
 │     └── EARL report generation (recording-a11y-results)         │
 ├─────────────────────────────────────────────────────────────────┤
-│  3. SCREEN READER TESTING (Tier 2 - Nightly)                    │
+│  3. REGRESSION AT TESTS (Nightly)                    │
 │     ├── NVDA (Win 2022/2025) via Guidepup fixtures             │
 │     ├── VoiceOver (macOS 14/15) via Guidepup fixtures          │
 │     ├── Orca (Ubuntu 22.04/24.04) via Guidepup fixtures        │
 │     └── Baseline comparison & diff (checking-screen-reader-support)│
 ├─────────────────────────────────────────────────────────────────┤
-│  4. MANUAL TESTING (Tier 3 - Pre-release)                       │
+│  4. MANUAL AT TESTS (Pre-release)                       │
 │     ├── Paid disabled experts with own devices                  │
 │     ├── Test scripts from writing-manual-sr-scripts             │
 │     ├── Results recorded to EARL (recording-a11y-results)       │
@@ -102,9 +102,9 @@ interface AuditConfig {
     journeys?: JourneyDefinition[];    // User journeys
   };
   tiers: {
-    automated: boolean;                // Tier 1: VSR + axe/Playwright
-    screenReader: boolean;             // Tier 2: Real SR (nightly)
-    manual: boolean;                   // Tier 3: Paid experts
+    automated: boolean;                // Automated Test Generation: VSR + axe/Playwright
+    screenReader: boolean;             // Regression AT Tests: Real SR (nightly)
+    manual: boolean;                   // Manual AT Tests: Paid experts
   };
   schedule?: {
     automatedFrequency: 'commit' | 'daily' | 'weekly';

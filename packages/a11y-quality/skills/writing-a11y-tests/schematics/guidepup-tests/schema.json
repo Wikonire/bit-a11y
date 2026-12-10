@@ -61,6 +61,27 @@
       "description": "WCAG version to target",
       "enum": ["2.1", "2.2"],
       "default": "2.2"
+    },
+    "executionStrategy": {
+      "type": "string",
+      "description": "Testing strategy: playwright-sr-tree (fast CI), guidepup-core (control), guidepup-mcp (EARL/Real SR), real-screenreader (Manual AT Tests)",
+      "enum": ["playwright-sr-tree", "guidepup-core", "guidepup-mcp", "real-screenreader"],
+      "default": "playwright-sr-tree"
+    },
+    "mcpServerPath": {
+      "type": "string",
+      "description": "Path to Guidepup MCP server (for executionStrategy=guidepup-mcp)",
+      "default": "node packages/a11y-quality/skills/guidepup/dist/mcp-server.js"
+    },
+    "screenReader": {
+      "type": "string",
+      "description": "Screen reader for real-screenreader strategy",
+      "enum": ["nvda", "voiceover", "orca"]
+    },
+    "generateAllStrategies": {
+      "type": "boolean",
+      "description": "Generate tests for all strategies side by side",
+      "default": false
     }
   },
   "required": ["journeyFile"]
