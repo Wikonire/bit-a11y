@@ -53,7 +53,7 @@ describe('AccessibleStoryWriter Integration', () => {
 
     // 4. Validate with mock evidence
     const evidence: ValidationEvidence[] = extended.accessibilityACs.flatMap((ac) => {
-      if (ac.tierCoverage.tier1) {
+      if (ac.tierCoverage.automatedTestGeneration) {
         return [{
           acId: ac.id,
           source: 'axe',
@@ -71,7 +71,7 @@ describe('AccessibleStoryWriter Integration', () => {
         text: ac.text,
         wcagCriteria: ac.wcagCriteria
       }))
-    }, evidence, { tier1: true, tier2: true, manualDevTests: true, manualATTests: true });
+    }, evidence, { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true });
     
     expect(validation.results.length).toBe(extended.accessibilityACs.length);
   });

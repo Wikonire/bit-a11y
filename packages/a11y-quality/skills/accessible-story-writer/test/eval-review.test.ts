@@ -61,7 +61,7 @@ describe('B2: analyzing-story — review mode', () => {
 
   it('B2-01-continued: validate fails manualATTests when no Manual AT Tests ACs present — ACTUAL BEHAVIOR', async () => {
     const result: ValidationResult = await validateStory(input, [], {
-      tier1: true, tier2: true, manualDevTests: true, manualATTests: true
+      automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true
     });
 
     // AKTUELLES Verhalten: manualATTests = 'pass' wenn keine Evidence verlangt wird

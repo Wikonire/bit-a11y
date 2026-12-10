@@ -20,7 +20,7 @@ describe('validateStory', () => {
     ]
   };
 
-  const dod = { tier1: true, tier2: true, manualDevTests: true, manualATTests: true };
+  const dod = { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true };
 
   const passingEvidence: ValidationEvidence[] = [
     { acId: 'AC-A11y-1', source: 'axe', details: 'label: passed', passed: true },

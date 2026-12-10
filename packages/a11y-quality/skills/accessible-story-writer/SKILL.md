@@ -92,8 +92,8 @@ interface WCAGCriterionRef {
 }
 
 interface ThreeTierPlan {
-  tier1: TierTestPlan;
-  tier2: TierTestPlan;
+  automatedTestGeneration: TierTestPlan;
+  regressionATTests: TierTestPlan;
   manualDevTests: TierTestPlan;
   manualATTests: TierTestPlan;
 }
@@ -106,8 +106,8 @@ interface TierTestPlan {
 }
 
 interface DoDChecklist {
-  tier1: boolean;
-  tier2: boolean;
+  automatedTestGeneration: boolean;
+  regressionATTests: boolean;
   manualDevTests: boolean;
   manualATTests: boolean;
 }
@@ -227,7 +227,7 @@ interface DoDVerdict {
 
 ## Oblique Component Patterns (Built-in)
 
-| Component | Accessibility Pattern | Tier 1 Rule |
+| Component | Accessibility Pattern | Automated Test Generation Rule |
 |-----------|----------------------|-------------|
 | `ob-input` | Auto-generates label via `obFormField` | `label` |
 | `ob-select` | Native `<select>` + `aria-labelledby` | `select` |

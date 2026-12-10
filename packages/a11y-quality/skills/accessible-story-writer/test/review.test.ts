@@ -23,7 +23,7 @@ describe('reviewStory', () => {
         text: 'All inputs have labels',
         wcagCriteria: ['1.3.1', '3.3.2'],
         testable: true,
-        tierCoverage: { tier1: true, tier2: true, manualDevTests: true, manualATTests: true }
+        tierCoverage: { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true }
       },
       {
         id: 'AC-3',
@@ -83,7 +83,7 @@ describe('reviewStory', () => {
     const result = await reviewStory(baseInput);
     
     expect(result.threeTierGap).toBeInstanceOf(Array);
-    expect(result.threeTierGap.length).toBe(4); // tier1, tier2, manualDevTests, manualATTests
+    expect(result.threeTierGap.length).toBe(4); // automatedTestGeneration, regressionATTests, manualDevTests, manualATTests
     
     for (const gap of result.threeTierGap) {
       expect(gap).toHaveProperty('tier');

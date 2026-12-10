@@ -20,13 +20,13 @@
     }
   ],
   "threeTierPlan": {
-    "tier1": {
+    "automatedTestGeneration": {
       "tool": "axe-core + Playwright",
       "coveredACs": ["AC-A11y-1", "AC-A11y-2"],
       "testApproach": "Automated: labels, ARIA, contrast, focus-visible, color-only, landmarks, skip-link",
       "automationLevel": "full"
     },
-    "tier2": {
+    "regressionATTests": {
       "tool": "Guidepup (NVDA/VoiceOver/Orca)",
       "coveredACs": ["AC-A11y-1", "AC-A11y-2"],
       "testApproach": "Screenreader: error announcement, focus order, live regions, heading nav, landmark nav",

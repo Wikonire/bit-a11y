@@ -48,8 +48,8 @@ describe('extendStory', () => {
     
     for (const ac of result.accessibilityACs) {
       expect(ac.tierCoverage).toBeDefined();
-      expect(typeof ac.tierCoverage.tier1).toBe('boolean');
-      expect(typeof ac.tierCoverage.tier2).toBe('boolean');
+      expect(typeof ac.tierCoverage.automatedTestGeneration).toBe('boolean');
+      expect(typeof ac.tierCoverage.regressionATTests).toBe('boolean');
       expect(typeof ac.tierCoverage.manualDevTests).toBe('boolean');
       expect(typeof ac.tierCoverage.manualATTests).toBe('boolean');
     }
@@ -59,12 +59,12 @@ describe('extendStory', () => {
     const result = await extendStory(baseInput);
     
     expect(result.threeTierPlan).toBeDefined();
-    expect(result.threeTierPlan.tier1).toBeDefined();
-    expect(result.threeTierPlan.tier2).toBeDefined();
+    expect(result.threeTierPlan.automatedTestGeneration).toBeDefined();
+    expect(result.threeTierPlan.regressionATTests).toBeDefined();
     expect(result.threeTierPlan.manualDevTests).toBeDefined();
     expect(result.threeTierPlan.manualATTests).toBeDefined();
     
-    for (const tier of ['tier1', 'tier2', 'manualDevTests', 'manualATTests'] as const) {
+    for (const tier of ['automatedTestGeneration', 'regressionATTests', 'manualDevTests', 'manualATTests'] as const) {
       expect(result.threeTierPlan[tier].tool).toBeDefined();
       expect(result.threeTierPlan[tier].coveredACs).toBeInstanceOf(Array);
       expect(result.threeTierPlan[tier].testApproach).toBeDefined();
@@ -75,8 +75,8 @@ describe('extendStory', () => {
     const result = await extendStory(baseInput);
     
     expect(result.dod).toBeDefined();
-    expect(typeof result.dod.tier1).toBe('boolean');
-    expect(typeof result.dod.tier2).toBe('boolean');
+    expect(typeof result.dod.automatedTestGeneration).toBe('boolean');
+    expect(typeof result.dod.regressionATTests).toBe('boolean');
     expect(typeof result.dod.manualDevTests).toBe('boolean');
     expect(typeof result.dod.manualATTests).toBe('boolean');
   });
