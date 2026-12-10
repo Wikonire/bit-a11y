@@ -12,10 +12,14 @@ Thank you for your interest in contributing to bit-a11y! This document provides 
 - [Pull Request Process](#pull-request-process)
 - [Testing](#testing)
 - [Documentation](#documentation)
+- [Accessibility Requirements](#accessibility-requirements)
+- [Legal References](#legal-references)
+- [Release Process](#release-process)
+- [Questions?](#questions)
 
 ## Code of Conduct
 
-This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code. Please report unacceptable behavior to a11y@bit.admin.ch.
+This project adheres to the **Contributor Covenant 3.0** with the **Mozilla Enforcement Ladder**. By participating, you are expected to uphold this code. Please report unacceptable behavior to a11y@bit.admin.ch.
 
 ## Getting Started
 
@@ -30,8 +34,8 @@ This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDU
 
 ### Prerequisites
 
-- Node.js (version specified in `.nvmrc` or `package.json`)
-- npm or pnpm
+- Node.js >= 20 (version specified in `.nvmrc` or `package.json`)
+- npm (not pnpm — this repo uses npm workspaces)
 - Git
 
 ### Installation
@@ -41,12 +45,14 @@ This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDU
 git clone https://github.com/your-username/bit-a11y.git
 cd bit-a11y
 
-# Install dependencies
+# Install dependencies (exact lockfile, native bindings)
 npm ci
 
 # Run initial build to verify setup
 npm run build
 ```
+
+> **Important**: Always use `npm ci` — never `npm install`. `npm ci` installs exactly from `package-lock.json`, including optional native bindings, and cleans a half-broken `node_modules`.
 
 ## Making Changes
 
@@ -62,20 +68,66 @@ Use descriptive branch names:
 
 ### Code Style
 
-- Follow the existing code style in the repository
-- Run linting before committing: `npm run lint`
-- Ensure TypeScript compiles without errors: `npm run typecheck`
+- **Language**: English for code, comments, and documentation. German legal references must be cited in German.
+- **Types**: Strict TypeScript, `verbatimModuleSyntax`, no `any`.
+- **Exports**: Barrel files via `index.ts`, explicit re-exports.
+- **Dependencies**: Workspace protocols (`file:../shared`), no floating versions.
+- **Line length**: ≤ 80 characters.
+- **No Unicode arrows, emoji, or symbols** in source code or generated output (→, ←, ⚠, etc.). Use text labels: `Error:`, `Warning:`, `Okay:` (Title Case, not ALL CAPS).
+- **Tables in terminal output**: Avoid. Use `Label: Value` per line.
+- **Spinner/Animation**: Avoid. Use static progress lines.
 
-### Accessibility Requirements
+Run linting and type-check before committing:
 
-All contributions must meet accessibility standards:
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
 
-- WCAG 2.1 AA compliance minimum
-- Semantic HTML
-- Proper ARIA attributes where needed
-- Keyboard navigation support
-- Sufficient color contrast
-- Screen reader compatibility
+### Core Principles (Non-Negotiable)
+
+- **No commit without asking** — always confirm before committing
+- **Terminology is user-friendly and self-explanatory**
+- **No skipping tests** — all tests must pass
+
+### Accessibility First
+
+- **Default = screenreader-accessible**. Icon-friendly only as opt-in (`--icon-friendly`).
+- **WCAG 2.2 AA** (55 criteria, `wcag22-aa` profile) is baseline — extends eCH-0059 V3 (WCAG 2.1 AA, 50 criteria, `ech0059-v3` profile).
+- Criterion 4.1.1 Parsing is **removed** in WCAG 2.2 — respect `removedIn: '2.2'`.
+
+### Deterministic Only
+
+- **No LLM hallucinations**. All checks are deterministic scripts.
+- Every legal statement **must** cite source, paragraph, date.
+- **EARL 1.0 JSON-LD** = Single Source of Truth for all test results.
+
+### Human Testing Required
+
+Automation **never replaces** manual testing with paid disabled experts. Four-Test-Type Model:
+
+1. **Automated Test Generation**: Automated (axe/Playwright) — every commit (CI)
+2. **Regression AT Tests**: Automated Screenreader (Guidepup: NVDA/VoiceOver/Orca) — nightly
+3. **Manual Dev Tests**: Developers — every sprint/feature (DoD + User Journey: keyboard, zoom 200%, forms, headings, links, reduce motion, complete flow)
+4. **Manual AT Tests**: Paid disabled experts — per feature/release (acceptance-critical, defined in DoD)
+
+Fair compensation, own devices, flexible scheduling — ethically binding.
+
+### Fact-Check Enforcement
+
+- `scripts/cli/fact-check.ts` validates **every** claim against EARL data.
+- Uncheckable claims are flagged (hallucination detection).
+
+### Smallest Change Principle
+
+- Target is the smallest change that solves the problem completely and correctly. Correctness over minimalism.
+- Before first edit: list affected files and planned change per file in one sentence. Then touch only those files.
+- No changes outside the scope: no refactoring, renaming, reformatting, new abstractions, dependency updates, or side improvements.
+- Reuse existing patterns, utilities, and APIs in the repo first.
+- No speculative features, options, or configurations. No invented requirements.
+- New files only if the task requires them.
+- Tests only for changed behavior — don't restructure test suite.
 
 ## Commit Messages
 
@@ -112,10 +164,12 @@ docs(readme): update installation instructions
 chore(deps): update typescript to v5.3
 ```
 
+> **Note**: Commit only when explicitly requested. Otherwise always ask first, even for small or trivial changes.
+
 ## Pull Request Process
 
 1. Ensure your branch is up to date with the target branch (usually `main`)
-2. Run all tests and linting: `npm run check` (or equivalent)
+2. Run all tests and linting: `npm run check` (or `npm run build && npm run test && npm run lint`)
 3. Update documentation if needed
 4. Fill out the pull request template completely
 5. Request review from maintainers
@@ -143,6 +197,15 @@ npm run test:watch
 
 # Run tests with coverage
 npm run test:coverage
+
+# Run ACT test cases
+npm run eval:act
+
+# Run seeded error pages
+npm run eval:seeded
+
+# Fact-check explanations against EARL
+npm run fact-check
 ```
 
 ### Writing Tests
@@ -151,6 +214,7 @@ npm run test:coverage
 - Maintain or improve code coverage
 - Test accessibility features with appropriate tools
 - Include both unit and integration tests where applicable
+- All checks are deterministic — no LLM-generated test logic
 
 ## Documentation
 
@@ -158,6 +222,45 @@ npm run test:coverage
 - Update API documentation for public API changes
 - Add JSDoc comments for new public functions and classes
 - Keep CHANGELOG.md updated (if applicable)
+- Legal references must cite source, paragraph, date:
+  - ✅ `BehiG Art. 8 (SR 151.3)` — Reasonable accommodations
+  - ✅ `W013 2.3.1.1 (2026-01-01)` — WCAG 2.1 AA for websites
+  - ❌ "The law requires..." without citation
+
+## Accessibility Requirements
+
+All contributions must meet accessibility standards:
+
+- **WCAG 2.2 AA compliance minimum** (55 criteria)
+- Semantic HTML
+- Proper ARIA attributes where needed
+- Keyboard navigation support
+- Sufficient color contrast
+- Screen reader compatibility
+- **Output validation**: Every output change must pass `accessible-cli-output` validation
+
+```bash
+# Validate output
+npx accessible-cli-output validate --file output.log
+
+# Format findings (Title Case, not ALL CAPS)
+npx accessible-cli-output format-finding --rule color-contrast --wcag 1.4.3 --level AA --element "#submit" --url "https://example.ch" --severity critical
+
+# Format progress
+npx accessible-cli-output format-progress --current 3 --total 12 --url "https://example.ch/kontakt"
+
+# Format summary
+npx accessible-cli-output format-summary --total 12 --critical 3 --high 4 --medium 3 --low 2 --report report.html
+```
+
+## Legal References
+
+When adding or modifying legal content:
+
+- Cite **source, paragraph, date** for every legal statement
+- Use Fedlex (SRU/REST/SPARQL) for Swiss law verification
+- Key laws: BehiG, EMBAG, DigiV (SR 172.019.1), W013 v1.0 (2026-01-01), eCH-0059 V3, cantonal laws
+- Federal, Canton, Municipality, Public Enterprise, Private — scope must be explicit
 
 ## Release Process
 

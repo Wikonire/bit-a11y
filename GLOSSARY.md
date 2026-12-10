@@ -61,7 +61,7 @@ Reference point for comparisons:
 Generator type in `writing-a11y-tests`: From component selectors (`data-testid`, `role`, etc.) a complete Playwright test suite is generated (axe, Focus Order, Reflow, Focus Visible, ARIA Snapshot).  
 → `skills/writing-a11y-tests/src/generators/code-to-tests.ts`
 
-### Contributor Covenant 2.1
+### Contributor Covenant 3.0
 Code of Conduct for contributions. Combined with Mozilla Enforcement Ladder for escalation levels.  
 → `CODE_OF_CONDUCT.md`
 

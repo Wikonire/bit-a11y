@@ -578,4 +578,4 @@ principles:
 
 ---
 
-*Ende des Dokuments. Für Fragen: Nik (they/them / dey/dem) – bit-a11y Team*
+*Ende des Dokuments. Für Fragen: bit-a11y Team*

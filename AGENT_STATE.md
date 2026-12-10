@@ -442,7 +442,6 @@ Q-06 (factCheckExplanations in explainer.ts):
 - **Accessibility by Default** — jede Ausgabe-Änderung muss `accessible-cli-output` Validierung bestehen
 - **Deterministische Skripte** — keine LLM-generierte Testlogik
 - **Legal precision** — "Art. 14 Abs. 2 BehiG (SR 151.3)" not "the Disability Discrimination Act"
-- **German pronouns** for Nik: dey/dem
 - **English** for code/commits/docs
 - **Maintain the summary in `AGENT_STATE.md` only** — do not regenerate from scratch
 - **Dateiname**: `.test.ts` (nicht `.eval.ts`)

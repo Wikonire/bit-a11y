@@ -642,4 +642,4 @@ interface ConsentPermission {
 
 ---
 
-*End of document. For questions: Nik (they/them / dey/dem) – bit-a11y Team*
+*End of document. For questions: bit-a11y Team*

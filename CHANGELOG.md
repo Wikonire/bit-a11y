@@ -9,7 +9,7 @@
 ## [Unreleased]
 
 ### Added
-- **CONTRIBUTING.md** with Contributor Covenant 2.1 + Mozilla Enforcement Ladder
+- **CONTRIBUTING.md** with Contributor Covenant 3.0 + Mozilla Enforcement Ladder
 - Integration tests: ACT Rules + Seeded Pages + Oblique Test App (end-to-end)
 - `fetching-wcag-source` ↔ `fact-check.ts` CI integration
 - Remediation roadmap priority sorting by legal basis (Skill 8 + subagent)
@@ -247,11 +247,11 @@
 - `skills/advising-a11y-obligations/` Skill 6 scaffold (SKILL.md only)
 - `skills/auditing-accessibility/` Skill 7 scaffold (SKILL.md only)
 - `agents/a11y-auditor.md` — Subagent specification
-- `CODE_OF_CONDUCT.md` — Contributor Covenant 2.1 + Mozilla enforcement ladder
+- `CODE_OF_CONDUCT.md` — Contributor Covenant 3.0 + Mozilla enforcement ladder
 - `CONTRIBUTING.md` — Placeholder
 
 ### Decisions Documented
-- **Code of Conduct**: Contributor Covenant 2.1 + Mozilla enforcement ladder
+- **Code of Conduct**: Contributor Covenant 3.0 + Mozilla enforcement ladder
 - **Architecture**: 7 MCP Skills + 1 Subagent + Shared utilities + EARL data format
 - **Fedlex**: Implemented as `@bit-a11y/fedlex-lookup` MCP Skill
 - **Testing**: Three-tier (VSR @ commit, axe/Playwright @ commit, NVDA/VO @ nightly, Manual @ release)

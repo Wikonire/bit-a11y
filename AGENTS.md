@@ -202,8 +202,7 @@ npx accessible-cli-output env-color-prefs
 6. **Accessibility review** — Output tested with screenreader
 
 ### Code of Conduct
-- **Contributor Covenant 2.1** + Mozilla Enforcement Ladder
-- Pronouns: dey/dem (DE), they/them (EN) for Nik
+- **Contributor Covenant 3.0** + Mozilla Enforcement Ladder
 - No gendered nouns for persons
 
 ---
@@ -261,7 +260,6 @@ When working in this repo:
 - **Accessibility by default** — every output change must pass `accessible-cli-output` validation
 - **Deterministic scripts** — no LLM-generated test logic
 - **Legal precision** — "Art. 8 BehiG (SR 151.3)" not "the disability equality act"
-- **German pronouns** for Nik: dey/dem/deren
 - **English** for code/commits/docs
 - **Chat output** can be German or English as requested
 - **No hardcoded paths** — use relative paths from project root (`import.meta.url`, `__dirname`, `process.cwd()`) or workspace-relative imports; never absolute paths like `/home/...`

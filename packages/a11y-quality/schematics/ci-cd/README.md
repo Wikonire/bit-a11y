@@ -198,7 +198,7 @@ This schematic implements:
 
 ## 🤝 Contributing
 
-See [CONTRIBUTING.md](../../../../CONTRIBUTING.md) (when available) with Contributor Covenant 2.1.
+See [CONTRIBUTING.md](../../../../CONTRIBUTING.md) (when available) with Contributor Covenant 3.0.
 
 ---
 

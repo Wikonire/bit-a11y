@@ -85,4 +85,4 @@ Applicable laws by organization type:
 - **Equal pay** for developer testers
 - **Own devices** policy
 - **Flexible scheduling**
-- Fair compensation required by Contributor Covenant 2.1 + Mozilla Enforcement Ladder
+- Fair compensation required by Contributor Covenant 3.0 + Mozilla Enforcement Ladder

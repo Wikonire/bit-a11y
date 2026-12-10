@@ -143,8 +143,8 @@ In addition, create a readable summary:
 
 ## Important Notes
 
-- **Never** correct expected values, quotes, legal texts or fixtures automatically. Such findings go to Nik as a **question**.
-- **At most 3 rounds**. After round 3, or when a decision needs domain knowledge: stop and send `REVIEW.md` to Nik.
+- **Never** correct expected values, quotes, legal texts or fixtures automatically. Such findings go to the maintainer as a **question**.
+- **At most 3 rounds**. After round 3, or when a decision needs domain knowledge: stop and send `REVIEW.md` to the maintainer.
 - **Exit code**: `1` if there is at least one blocking finding, `0` otherwise.
 - All outputs **screen reader friendly** (Title Case, no emoji, no Unicode arrows, 80 columns).
  
