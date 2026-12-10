@@ -74,7 +74,7 @@
 | Feld | Inhalt |
 |------|--------|
 | **ID and name** | B7 `generating-manual-sr-scripts` |
-| **Purpose** | Generates human-executable screenreader test scripts (Markdown) for Tier 3a/3b. |
+| **Purpose** | Generates human-executable screenreader test scripts (Markdown) for Manual Dev Tests / Manual AT Tests. |
 | **Trigger** | A person provides `journey.json` (from story) or `testbedarf.json` (from component) + screenreader combination. |
 | **Required inputs** | <ul><li>`input: journey.json \| testbedarf.json` — at least one.</li><li>`screenreader: 'nvda' \| 'voiceover' \| 'jaws' \| 'talkback' \| 'orca'` — Target screenreader. **JAWS added** (WebAIM: most-used desktop combination).</li></ul> |
 | **Optional inputs** | `outputFormat: 'markdown' \| 'json' \| 'yaml'` (Default: markdown). |
@@ -139,12 +139,12 @@
 | **Trigger** | A person provides `befunde.earl.json` (and optionally `coverage-matrix.json` from B9). |
 | **Required inputs** | `earlFile: befunde.earl.json` |
 | **Optional inputs** | <ul><li>`coverageMatrix: coverage.json` — from B9 for gap hints.</li><li>`audience: 'developer' \| 'product-owner' \| 'executive' \| 'screenreader-user'` — Default: enveloper.</li><li>`language: 'en' | 'fr' | 'it' | 'de'\|language: 'en' | 'fr' | 'it' | 'de'\|language: 'en' | 'fr' | 'it' | 'de'\|language: 'en' | 'fr' | 'it' | 'de'` — Default: en.</li></ul> |
-| **Output** | <ul><li>Report (Markdown/HTML) with: summary, findings by severity, gaps (from coverage), remediation recommendations.</li><li>**Draft accessibility statement (HTML) — ALWAYS**. If Tier 3b is missing, it contains as an open point: “No evaluation by paid disabled experts (Tier 3b) is present.” (Q-06).</li></ul> |
-| **Rules** | <ul><li>**Fact-checked**: every statement cites the EARL assertion ID, tool, version, commit.</li><li>Unverifiable statements → “Assumption: <text>” (Q-07).</li><li>No conformance statement — evidence only.</li><li>The statement is **always** generated. Its Tier 3b status is documented in it (Q-06).</li></ul> |
+| **Output** | <ul><li>Report (Markdown/HTML) with: summary, findings by severity, gaps (from coverage), remediation recommendations.</li><li>**Draft accessibility statement (HTML) — ALWAYS**. If Manual AT Tests is missing, it contains as an open point: “No evaluation by paid disabled experts (Manual AT Tests) is present.” (Q-06).</li></ul> |
+| **Rules** | <ul><li>**Fact-checked**: every statement cites the EARL assertion ID, tool, version, commit.</li><li>Unverifiable statements → “Assumption: <text>” (Q-07).</li><li>No conformance statement — evidence only.</li><li>The statement is **always** generated. Its Manual AT Tests status is documented in it (Q-06).</li></ul> |
 | **Non-goals** | Runs no checks. Does not replace human evaluation. |
 | **Legal reference** | eCH-0059 V3, BehiG Art. 14 Abs. 2 (SR 151.3), BehiV Art. 10, EMBAG Art. 3 Abs. 4 (SR 172.019), W013 v1.0 (date **unverified**, Federal Chancellery slides: 11.12.2025), UN CRPD Art. 9 — for the statement text. DigiV SR 172.019.1, W013 2.3.1.1: **unverified, mark as assumption**. |
 | **Error behavior** | <ul><li>If `earlFile` schema error: abort with “EARL file invalid: <path> <field>”.</li><li>If `coverageMatrix` schema error: warning “coverage matrix ignored: <error>”, continues.</li></ul> |
-| **Acceptance criteria** | <ul><li>Fixture: EARL with 3 findings (critical, high, medium) + coverage → report contains all 3, gaps listed, assumptions marked.</li><li>Fixture: **no** Tier 3b findings → statement text is generated AND contains the Q-06 note as an open point.</li><li>Output validation: `accessible-cli-output validate` → 0 violations.</li></ul> |
+| **Acceptance criteria** | <ul><li>Fixture: EARL with 3 findings (critical, high, medium) + coverage → report contains all 3, gaps listed, assumptions marked.</li><li>Fixture: **no** Manual AT Tests findings → statement text is generated AND contains the Q-06 note as an open point.</li><li>Output validation: `accessible-cli-output validate` → 0 violations.</li></ul> |
 | **Priority** | Must |
 
 ---
@@ -161,11 +161,11 @@
 | **Required inputs** | `file: string` — path to the file to check. |
 | **Optional inputs** | `schema: string` — expected contract schema (`earl`, `testbedarf`, `journey`, `sr-protokoll`, `coverage`, `report`). |
 | **Output** | `ValidationResult` (JSON):<ul><li>`valid: boolean`</li><li>`violations: { rule: Q-01..Q-07, location: string, message: string }[]`</li><li>`autoFixable: boolean` — for safe rules (emoji, spinner, ALL CAPS).</li></ul> |
-| **Rules** (12 Validation rules, subset of Q-01..Q-07):<ul><li>**Q-01**: every WCAG criterion → SC number, level, profile.</li><li>**Q-02**: every legal statement → Fedlex article/norm with version (federal: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4).</li><li>**Q-03**: automatically not found ≠ conformant (label “automatically not found”).</li><li>**Q-04**: required input missing → abort with file+field.</li><li>**Q-05**: CLI output: text labels, no emoji/spinner, summary at the end.</li><li>**Q-06**: report → statement always generated, Tier 3b status documented.</li><li>**Q-07**: unverified statement → “Assumption: ...”.</li><li>Extra: no Unicode arrows, no tables in the terminal, line length ≤ 80.</li></ul> |
+| **Rules** (12 Validation rules, subset of Q-01..Q-07):<ul><li>**Q-01**: every WCAG criterion → SC number, level, profile.</li><li>**Q-02**: every legal statement → Fedlex article/norm with version (federal: BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4).</li><li>**Q-03**: automatically not found ≠ conformant (label “automatically not found”).</li><li>**Q-04**: required input missing → abort with file+field.</li><li>**Q-05**: CLI output: text labels, no emoji/spinner, summary at the end.</li><li>**Q-06**: report → statement always generated, Manual AT Tests status documented.</li><li>**Q-07**: unverified statement → “Assumption: ...”.</li><li>Extra: no Unicode arrows, no tables in the terminal, line length ≤ 80.</li></ul> |
 | **Non-goals** | Does not fix automatically (except `autoFixable`). Runs no checks. |
 | **Legal reference** | eCH-0059 V3, WCAG 2.2, ISO/IEC/IEEE 29148:2018 (requirements quality). |
 | **Error behavior** | If file not readable: abort with “file not readable: <path>”. |
-| **Acceptance criteria** | <ul><li>Fixture: EARL without profile → violation Q-01.</li><li>Fixture: report without Tier 3b note in statement → violation Q-06.</li><li>Fixture: CLI output with emoji → violation Q-05 (autoFixable).</li><li>Fixture: statement “button is accessible” without evidence → violation Q-03 + Q-07.</li></ul> |
+| **Acceptance criteria** | <ul><li>Fixture: EARL without profile → violation Q-01.</li><li>Fixture: report without Manual AT Tests note in statement → violation Q-06.</li><li>Fixture: CLI output with emoji → violation Q-05 (autoFixable).</li><li>Fixture: statement “button is accessible” without evidence → violation Q-03 + Q-07.</li></ul> |
 | **Priority** | Must |
 
 ---
@@ -287,7 +287,7 @@
 | **Output** | Four modes (one invocation each):<ul><li>`extend`: story + added ACs (Markdown).</li><li>`review`: ReviewResult — `missing: Gap[]`, `weak: WeakAC[]`, `covered: AC[]`, `threeTierGap: TierGap[]`.</li><li>`fix`: story with corrected ACs (Markdown).</li><li>`validate`: `DoDCheckResult` — `automatedTestGeneration: boolean`, `regressionATTests: boolean`, `manualDevTests: boolean`, `manualATTests: boolean`, `details: string[]`.</li></ul>Additionally: `journey.json` (for B6, B7, B13) with:<ul><li>`journeys: { name: string, steps: Step[], manualDevTests: boolean, manualATTests: boolean }[]`</li><li>`criticalFlows: string[]` — for the Manual AT Tests contract.</li></ul> |
 | **Rules** | <ul><li>**No disability personas** — demand-oriented (navigation, perception, interaction).</li><li>ACs must be **testable**: WCAG SC number, expected behavior, measurable.</li><li>Manual AT Tests (paid experts) is **mandatory** for frontend features — `validate` fails if there are no Manual AT Tests ACs.</li><li>No component analysis — story text only.</li><li>Default profile `ech0059-v3` for federal projects.</li></ul> |
 | **Non-goals** | No component analysis. No test execution. No legal advice. |
-| **Legal reference** | eCH-0059 V3 (profile `ech0059-v3`), WCAG 2.2 AA (profile `wcag22-aa`), BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4 — for the Tier 3b obligation. |
+| **Legal reference** | eCH-0059 V3 (profile `ech0059-v3`), WCAG 2.2 AA (profile `wcag22-aa`), BehiG Art. 14 Abs. 2, BehiV Art. 10, EMBAG Art. 3 Abs. 4 — for the Manual AT Tests obligation. |
 | **Error behavior** | <ul><li>If story file not readable: abort with “story not readable: <path>”.</li><li>If `personas` unknown: abort with “unknown persona: <value> — allowed: <list>”.</li></ul> |
 | **Acceptance criteria** | <ul><li><strong>B2-01</strong>: fixture story without ACs → `review.missing.length > 0`, `validate.manualATTests = false`.</li><li><strong>B2-02</strong>: fixture story with weak AC “accessible button” → `weak` detected, `fix` makes it testable (SC 4.1.2, 2.1.1, 2.4.7).</li><li><strong>B2-03</strong>: fixture story with ACs for all 4 test types → `validate` all true, `journey.json` with 2 journeys, 1 criticalFlow.</li><li><strong>B2-04</strong>: Output validation: `accessible-cli-output validate` → 0 violations.</li><li><strong>B2-05</strong>: invalid input (empty story) → abort with message “story not readable: ...” or “invalid story file”.</li></ul> |
 | **Priority** | Must |
@@ -345,7 +345,7 @@
 
 ## DWP Accessibility Manual
 
-**Stays in the concept doc** (not removed). Used as reference for manual check processes and Tier 3b methodology.
+**Stays in the concept doc** (not removed). Used as reference for manual check processes and Manual AT Tests methodology.
 
 ---
 

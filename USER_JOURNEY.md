@@ -47,8 +47,8 @@ npx @bit-a11y/ci-cd-schematic ci-cd
 
 | File | Purpose |
 |------|---------|
-| `.github/workflows/a11y-tier1.yml` | Runs on **every commit/PR** — axe + Playwright (Automated Test Generation) |
-| `.github/workflows/a11y-tier2.yml` | Runs **nightly** — NVDA, VoiceOver, Orca via Guidepup (Regression AT Tests) |
+| `.github/workflows/a11y-automated-test-generation.yml` | Runs on **every commit/PR** — axe + Playwright (Automated Test Generation) |
+| `.github/workflows/a11y-regression-at-tests.yml` | Runs **nightly** — NVDA, VoiceOver, Orca via Guidepup (Regression AT Tests) |
 | `.github/workflows/a11y-manual-dev-tests.yml` | **Manual trigger** per sprint/feature — 7 developer journeys |
 | `.github/workflows/a11y-manual-at-tests.yml` | **Manual trigger** per feature/release — paid disabled experts |
 | `scripts/a11y-triage.ts` | **Requirement gate** — run pre-commit/PR |
@@ -62,8 +62,8 @@ npx @bit-a11y/ci-cd-schematic ci-cd
 ```json
 {
   "scripts": {
-    "a11y:tier1": "...",
-    "a11y:tier2:nvda": "...",
+    "a11y:automated-test-generation": "...",
+    "a11y:regression-at-tests:nvda": "...",
     "a11y:manual-dev-tests": "...",
     "a11y:manual-at-tests": "...",
     "a11y:triage": "..."
@@ -97,7 +97,7 @@ npx tsx scripts/a11y-triage.ts story.md
 **You push code → CI runs automatically:**
 
 ```yaml
-# .github/workflows/a11y-tier1.yml triggers on push/PR
+# .github/workflows/a11y-automated-test-generation.yml triggers on push/PR
 ```
 
 **What runs:**
@@ -111,17 +111,17 @@ npx tsx scripts/a11y-triage.ts story.md
 - Medium/Low → documented in suppression register if accepted
 
 **Artifacts you get:**
-- `earl-tier1.json` — Machine-readable (EARL 1.0 JSON-LD)
-- `reports/tier1/index.html` — Human-readable HTML report
+- `earl-automated-test-generation.json` — Machine-readable (EARL 1.0 JSON-LD)
+- `reports/automated-test-generation/index.html` — Human-readable HTML report
 - GitHub PR comment with summary
 
 **Local equivalent:**
 ```bash
-npm run a11y:tier1
+npm run a11y:automated-test-generation
 # or
 npx tsx packages/a11y-quality/scripts/cli/run-checks.ts \
   --url http://localhost:4200/a11y-test \
-  --output earl-tier1.json
+  --output earl-automated-test-generation.json
 ```
 
 ---
@@ -146,9 +146,9 @@ npx tsx packages/a11y-quality/scripts/cli/run-checks.ts \
 - Semantic changes flagged for review; formulation changes auto-approved
 
 **Artifacts:**
-- `earl-tier2-{sr}.json` per screen reader
+- `earl-regression-at-tests-{sr}.json` per screen reader
 - `baseline-report-{sr}.json` — diff details
-- `reports/tier2/{sr}/` — HTML reports
+- `reports/regression-at-tests/{sr}/` — HTML reports
 
 **If intentional change:**
 ```bash
@@ -245,7 +245,7 @@ npm run a11y:manual-at-tests -- --feature "contact-form" --release "v2.1.0"
 
 **Fact-check everything:**
 ```bash
-npx tsx packages/a11y-quality/scripts/cli/fact-check.ts --earl earl-tier1.json
+npx tsx packages/a11y-quality/scripts/cli/fact-check.ts --earl earl-automated-test-generation.json
 ```
 - Validates ALL claims against EARL data
 - Flags uncheckable claims (hallucination detection)
@@ -253,12 +253,12 @@ npx tsx packages/a11y-quality/scripts/cli/fact-check.ts --earl earl-tier1.json
 **Generate reports:**
 ```bash
 npx tsx packages/a11y-quality/scripts/cli/record-earl.ts report \
-  --input earl-tier1.json --output-dir reports/tier1 --format html,json
+  --input earl-automated-test-generation.json --output-dir reports/automated-test-generation --format html,json
 ```
 
 **Explain results (fact-checked):**
 ```bash
-npx tsx packages/a11y-quality/scripts/explain-results.ts --earl earl-tier1.json
+npx tsx packages/a11y-quality/scripts/explain-results.ts --earl earl-automated-test-generation.json
 ```
 
 ---
@@ -270,9 +270,9 @@ npx tsx packages/a11y-quality/scripts/explain-results.ts --earl earl-tier1.json
 | Requirement | Implementation |
 |-------------|----------------|
 | **Transparency Register** | `docs/a11y-ci-cd/transparency-register.json` — auto-generated, updated per release |
-| **Impact Assessment** | Tier 3b expert testing = affected-person involvement |
+| **Impact Assessment** | Manual AT Tests expert testing = affected-person involvement |
 | **Monitoring** | Automated Test Generation (every commit), Regression AT Tests (nightly), Manual Dev Tests (sprint), Manual AT Tests (release) |
-| **Accountability** | Tier 3b expert DoD sign-off required for release |
+| **Accountability** | Manual AT Tests expert DoD sign-off required for release |
 | **Fair Compensation** | Contract enforces: fair pay, own devices, flexible scheduling, 30-day payment |
 
 **Legal evidence for auditors:**
@@ -294,8 +294,8 @@ npx tsx packages/a11y-quality/scripts/explain-results.ts --earl earl-tier1.json
 | `writing-a11y-tests` | Generate tests from component/journey | "Write tests for ContactForm, keyboard journey" |
 | `checking-screen-reader-support` | Real SR regression | "Run NVDA baseline comparison" |
 | `writing-manual-sr-scripts` | Human-executable SR scripts | "Generate SR script for checkout flow" |
-| `recording-a11y-results` | EARL create/merge/coverage | "Merge tier1+tier2 EARL, show coverage" |
-| `explaining-a11y-results` | Fact-checked explanations | "Explain violations in earl-tier1.json" |
+| `recording-a11y-results` | EARL create/merge/coverage | "Merge automated-test-generation+regression-at-tests EARL, show coverage" |
+| `explaining-a11y-results` | Fact-checked explanations | "Explain violations in earl-automated-test-generation.json" |
 | `validating-a11y-output` | Validate CLI output (no emoji, etc.) | "Validate this terminal output" |
 | `advising-a11y-obligations` | Legal obligations via Fedlex | "What laws apply to canton VD website?" |
 | `auditing-accessibility` | Full audit orchestration (8 phases) | "Run full audit on production URL" |

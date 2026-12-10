@@ -12,10 +12,10 @@
 - **EARL 1.0 JSON-LD** = single source of truth for test results.
 - **Human testing mandatory**: automation **never** replaces manual tests with paid disabled experts.
 - **Three-Tier Model**:
-  - Tier 1: Automatisiert (axe/Playwright) — jeder Commit (CI)
-  - Tier 2: Automatisierter Screenreader (Guidepup: NVDA/VoiceOver/Orca) — nightly
-  - Tier 3a: Entwickler — jeder Sprint/Feature (DoD + User Journey)
-  - Tier 3b: Bezahlte behinderte Expert*innen — pro Feature/Release (abnahmekritisch, im DoD definiert)
+  - Automated Test Generation: (axe/Playwright) — jeder Commit (CI)
+  - Regression AT Tests: (Guidepup: NVDA/VoiceOver/Orca) — nightly
+  - Manual Dev Tests: — jeder Sprint/Feature (DoD + User Journey)
+  - Manual AT Tests:*innen — pro Feature/Release (abnahmekritisch, im DoD definiert)
 - **Fact-Check Enforcement**: `fact-check.ts` validiert jede Behauptung gegen EARL-Daten.
 - **Relevanzmodell**: `profil` | `projekt` (mit `grundlage`) | `freiwillig` — im Bericht getrennt, kein `wcag22-aaa`.
 - **Drafts, evidence, assumptions** must be marked as such.

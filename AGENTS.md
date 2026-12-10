@@ -6,6 +6,9 @@
 ---
 
 ## 1. Core Principles (Non-Negotiable)
+- no commit without asking
+- terminology is user-friendly and self-explanatory
+- no skipping tests
 
 ### Accessibility First
 - **Default = screenreader-accessible**. Icon-friendly only as opt-in (`--icon-friendly`).
