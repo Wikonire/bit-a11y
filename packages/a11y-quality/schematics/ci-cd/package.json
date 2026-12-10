@@ -1,14 +1,14 @@
 {
   "name": "@bit-a11y/ci-cd-schematic",
   "version": "0.1.0",
-  "description": "CI/CD Schematic for Three-Tier Accessibility Testing (Tier 3b mandatory)",
+  "description": "CI/CD Schematic for Four-Test-Type Accessibility Testing (Manual AT Tests mandatory)",
   "schematics": "./collection.json",
   "keywords": [
     "accessibility",
     "a11y",
     "ci-cd",
     "schematic",
-    "three-tier",
+    "four-test-type",
     "wcag"
   ],
   "author": "bit-a11y Team",

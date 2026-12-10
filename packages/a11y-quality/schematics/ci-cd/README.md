@@ -74,8 +74,8 @@ The schematic asks for:
 
 ```
 .github/workflows/          # GitHub Actions (4 workflows)
-├── a11y-tier1.yml         # Every commit
-├── a11y-tier2.yml         # Nightly (3 OS matrix)
+├── a11y-automated-test-generation.yml         # Every commit (Automated Test Generation)
+├── a11y-regression-at-tests.yml         # Nightly (3 OS matrix) (Regression AT Tests)
 ├── a11y-manual-dev-tests.yml   # Manual Dev Tests (per sprint/feature)
 └── a11y-manual-at-tests.yml    # Manual AT Tests (per feature/release)
 
@@ -92,7 +92,7 @@ scripts/
 docs/a11y-ci-cd/
 ├── README.md                # This index
 ├── a11y-dod.md              # Definition of Done (complete)
-├── expert-onboarding.md     # Guide for Tier 3b experts
+├── expert-onboarding.md     # Guide for Manual AT Tests experts
 ├── transparency-register.json  # AlgorithmWatch-compliant
 └── barrier-template.md      # Per-barrier documentation
 

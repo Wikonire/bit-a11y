@@ -27,9 +27,9 @@ export interface CiCdOptions {
   authLoginUrl?: string;
   authTestUserEnv?: string;
   playwrightBrowsers?: Array<'chromium' | 'firefox' | 'webkit'>;
-  tier1FailOn?: Array<'critical' | 'high' | 'medium' | 'low'>;
-  tier2Schedule?: string;
-  tier2Matrix?: Array<{ runner: string; sr: 'nvda' | 'voiceover' | 'orca'; browser: string }>;
+  automatedTestGenerationFailOn?: Array<'critical' | 'high' | 'medium' | 'low'>;
+  regressionATTestsSchedule?: string;
+  regressionATTestsMatrix?: Array<{ runner: string; sr: 'nvda' | 'voiceover' | 'orca'; browser: string }>;
   manualDevTestsJourneys?: Array<'keyboard' | 'zoom200' | 'forms' | 'headings' | 'links' | 'reduce-motion' | 'full-flow'>;
   expertPool?: 'internal' | 'external-agency' | 'mixed';
   minExperts?: number;
@@ -46,7 +46,7 @@ export interface A11yConfig {
   projectName: string;
   baseUrl: string;
   testTargets: {
-    tier1: {
+    automatedTestGeneration: {
       urls: string[];
       waitFor?: string;
       auth?: {
@@ -55,7 +55,7 @@ export interface A11yConfig {
         testUserEnv?: string;
       };
     };
-    tier2: {
+    regressionATTests: {
       journeys: Array<{ name: string; url: string; steps: string[] }>;
     };
     manualDevTests: {
@@ -75,10 +75,10 @@ export function ciCdSchematic(options: CiCdOptions): Rule {
   return async (host: Tree, context: SchematicContext) => {
     const normalizedOptions = normalizeOptions(options, host);
 
-    context.logger.info(`Generating Three-Tier A11y CI/CD for: ${normalizedOptions.projectName}`);
+    context.logger.info(`Generating Four-Test-Type A11y CI/CD for: ${normalizedOptions.projectName}`);
     context.logger.info(`   CI System: ${normalizedOptions.ciSystem}`);
     context.logger.info(`   Repository: ${normalizedOptions.repositoryUrl}`);
-    context.logger.warn(`   Warning: Tier 3b (Paid Disabled Experts) is MANDATORY - cannot be disabled`);
+    context.logger.warn(`   Warning: Manual AT Tests (Paid Disabled Experts) is MANDATORY - cannot be disabled`);
 
     // Build template rules based on CI system
     const rules: Rule[] = [];
@@ -117,7 +117,7 @@ export function ciCdSchematic(options: CiCdOptions): Rule {
         context.logger.info('   Docs: docs/a11y-ci-cd/ (DoD, expert onboarding, transparency register, barrier template)');
         context.logger.info('   Package.json scripts: (see scripts/package-json-scripts.json)');
         if (normalizedOptions.ciSystem === 'github-actions' || normalizedOptions.ciSystem === 'all') {
-          context.logger.info('   GitHub Actions: .github/workflows/a11y-tier{1,2,manual-dev-tests,manual-at-tests}.yml');
+          context.logger.info('   GitHub Actions: .github/workflows/a11y-{automated-test-generation,regression-at-tests,manual-dev-tests,manual-at-tests}.yml');
         }
         if (normalizedOptions.ciSystem === 'gitlab-ci' || normalizedOptions.ciSystem === 'all') {
           context.logger.info('   GitLab CI: .gitlab-ci.yml');
@@ -131,8 +131,8 @@ export function ciCdSchematic(options: CiCdOptions): Rule {
         context.logger.info('   2. Add npm scripts from scripts/package-json-scripts.json to your package.json');
         context.logger.info('   3. Configure secrets: EXPERT_POOL_API, NOTIFICATION_WEBHOOK, SLACK_WEBHOOK_URL, EMAIL_RECIPIENTS');
         context.logger.info('   4. Add expert pool contacts to contracts/expert-contacts.json');
-        context.logger.info('   5. Run Tier 1 locally: npm run a11y:tier1');
-        context.logger.info('   6. Test Tier 2 locally: npm run a11y:tier2:nvda (etc.)');
+        context.logger.info('   5. Run Automated Test Generation locally: npm run a11y:automated-test-generation');
+        context.logger.info('   6. Test Regression AT Tests locally: npm run a11y:regression-at-tests:nvda (etc.)');
         context.logger.info('   7. Use Manual Dev Tests checklist: ./scripts/ci/manual-dev-tests-checklist.sh');
         context.logger.info('   8. Schedule Manual AT Tests experts: ./scripts/ci/manual-at-tests-contract.sh');
         context.logger.info('   9. Run requirement gate: npx tsx scripts/a11y-triage.ts <story.md>');
@@ -278,7 +278,7 @@ function createDefaultA11yConfig(projectName: string, options: CiCdOptions): A11
     projectName,
     baseUrl,
     testTargets: {
-      tier1: {
+      automatedTestGeneration: {
         urls: testUrls,
         waitFor: 'networkidle',
         auth: authType !== 'none' ? {
@@ -287,7 +287,7 @@ function createDefaultA11yConfig(projectName: string, options: CiCdOptions): A11
           testUserEnv: authTestUserEnv
         } : { type: 'none' }
       },
-      tier2: {
+      regressionATTests: {
         journeys: testUrls.map(url => ({
           name: `Journey: ${url}`,
           url,

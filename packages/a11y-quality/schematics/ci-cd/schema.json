@@ -48,7 +48,7 @@
     },
     "testUrls": {
       "type": "array",
-      "description": "Routes to test (Tier 1) - used if no .a11yrc.json exists",
+      "description": "Routes to test (Automated Test Generation) - used if no .a11yrc.json exists",
       "items": { "type": "string" },
       "default": ["/", "/kontakt", "/login"],
       "x-prompt": "Routes to test (comma-separated, e.g., /,/kontakt,/login)"
@@ -74,21 +74,21 @@
       "type": "array",
       "items": { "type": "string", "enum": ["chromium", "firefox", "webkit"] },
       "default": ["chromium", "firefox", "webkit"],
-      "x-prompt": "Playwright browsers for Tier 1"
+      "x-prompt": "Playwright browsers for Automated Test Generation"
     },
-    "tier1FailOn": {
+    "automatedTestGenerationFailOn": {
       "type": "array",
       "items": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
       "default": ["critical", "high"],
-      "x-prompt": "Fail Tier 1 on violation severity"
+      "x-prompt": "Fail Automated Test Generation on violation severity"
     },
-    "tier2Schedule": {
+    "regressionATTestsSchedule": {
       "type": "string",
-      "description": "Cron schedule for nightly Tier 2 runs (UTC)",
+      "description": "Cron schedule for nightly Regression AT Tests runs (UTC)",
       "default": "0 2 * * *",
-      "x-prompt": "Tier 2 nightly schedule (cron, UTC)"
+      "x-prompt": "Regression AT Tests nightly schedule (cron, UTC)"
     },
-    "tier2Matrix": {
+    "regressionATTestsMatrix": {
       "type": "array",
       "items": {
         "type": "object",
@@ -115,7 +115,7 @@
       "description": "Source of paid disabled experts",
       "enum": ["internal", "external-agency", "mixed"],
       "default": "external-agency",
-      "x-prompt": "Expert pool for Tier 3b"
+      "x-prompt": "Expert pool for Manual AT Tests"
     },
     "minExperts": {
       "type": "number",
