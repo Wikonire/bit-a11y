@@ -117,8 +117,7 @@ describe('B6: journey.json → Playwright + Guidepup tests (K-04b)', () => {
     }
   });
 
-  // B6-03: Generated tests run against test app and detect seeded errors
-  it('B6-03: generated Playwright tests run and detect seeded errors', async () => {
+  it('generated Playwright tests run and detect seeded errors', async () => {
     // Run axe on the test app to establish ground truth
     await page.goto(TEST_APP_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForSelector('app-a11y-test', { timeout: 30000 });
