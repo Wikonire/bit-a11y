@@ -264,3 +264,4 @@ When working in this repo:
 - **German pronouns** for Nik: dey/dem/deren
 - **English** for code/commits/docs
 - **Chat output** can be German or English as requested
+- **No hardcoded paths** — use relative paths from project root (`import.meta.url`, `__dirname`, `process.cwd()`) or workspace-relative imports; never absolute paths like `/home/...`
