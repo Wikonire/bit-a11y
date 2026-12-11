@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
-import { WCAGSourceFetcher, type FetcherOptions } from './core/fetcher.js';
+import { WCAGSourceFetcher, type FetcherOptions, type SnapshotMetadata } from './core/fetcher.js';
 import type {
   FetchCriterionInput,
   FetchUnderstandingInputMCP,
@@ -82,6 +82,32 @@ export class FetchingWCAGSourceSkill {
   // Allow injecting a custom fetcher for testing
   setFetcher(fetcher: WCAGSourceFetcher): void {
     this.fetcher = fetcher;
+  }
+
+  private getSourceMetadata(): SnapshotMetadata | null {
+    return this.fetcher.getSnapshotMetadata();
+  }
+
+  private addSourceMetadata<T extends object>(result: T): T & { source: NonNullable<FetchResult['source']> } {
+    const meta = this.getSourceMetadata();
+    const source = meta ? {
+      origin: 'wcag-snapshot' as const,
+      source: meta.source,
+      sourceUrl: meta.sourceUrl,
+      extractedAt: meta.extractedAt,
+      wcagVersion: meta.wcagVersion,
+      totalCriteriaInSnapshot: meta.totalCriteria,
+      versionsScanned: meta.versionsScanned,
+    } : {
+      origin: 'wcag-snapshot' as const,
+      source: 'W3C WCAG Repository (local clone)',
+      sourceUrl: 'https://github.com/w3c/wcag',
+      extractedAt: new Date().toISOString(),
+      wcagVersion: '2.2',
+      totalCriteriaInSnapshot: 0,
+      versionsScanned: [],
+    };
+    return { ...result, source } as T & { source: NonNullable<FetchResult['source']> };
   }
 
   // ============================================
@@ -206,7 +232,7 @@ export class FetchingWCAGSourceSkill {
       return {
         content: [{
           type: 'text',
-          text: JSON.stringify(result, null, 2),
+          text: JSON.stringify(this.addSourceMetadata(result), null, 2),
         }],
       };
     } catch (error) {
@@ -254,7 +280,7 @@ export class FetchingWCAGSourceSkill {
       return {
         content: [{
           type: 'text',
-          text: JSON.stringify({ techniques: result }, null, 2),
+          text: JSON.stringify(this.addSourceMetadata({ techniques: result }), null, 2),
         }],
       };
     } catch (error) {
@@ -301,7 +327,7 @@ export class FetchingWCAGSourceSkill {
       return {
         content: [{
           type: 'text',
-          text: JSON.stringify(result, null, 2),
+          text: JSON.stringify(this.addSourceMetadata(result), null, 2),
         }],
       };
     } catch (error) {
@@ -345,7 +371,7 @@ export class FetchingWCAGSourceSkill {
       return {
         content: [{
           type: 'text',
-          text: JSON.stringify(result, null, 2),
+          text: JSON.stringify(this.addSourceMetadata(result), null, 2),
         }],
       };
     } catch (error) {
@@ -389,7 +415,7 @@ export class FetchingWCAGSourceSkill {
       return {
         content: [{
           type: 'text',
-          text: JSON.stringify(result, null, 2),
+          text: JSON.stringify(this.addSourceMetadata(result), null, 2),
         }],
       };
     } catch (error) {

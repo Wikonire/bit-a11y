@@ -6,12 +6,15 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { readFile } from 'fs/promises';
-import { join } from 'path';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
 import { spawn, type ChildProcess } from 'child_process';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
-const PROJECT_ROOT = '/home/nicolewidmer/IdeaProjects/bit-a11y';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const PROJECT_ROOT = process.env.PROJECT_ROOT || join(__dirname, '..', '..', '..', '..');
 const MCP_CONFIG_PATH = join(PROJECT_ROOT, '.opencode', 'mcp.json');
 
 interface MCPServerConfig {
