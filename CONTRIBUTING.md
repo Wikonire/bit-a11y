@@ -118,6 +118,7 @@ npx accessible-cli-output format-summary --total 12 --critical 3 --high 4 --medi
 - Every legal statement **must** cite source, paragraph, date.
 - **EARL 1.0 JSON-LD** = Single Source of Truth for all test results.
 - **Language detection** for WCAG 3.1.1/3.1.2 uses deterministic `franc-min` library with quote stripping (50% threshold) and Swiss language tolerance (de≡gsw, fr, it, rm, en).
+- **WCAG Source**: Snapshot-based only. `fetching-wcag-source` reads from pre-extracted JSON snapshot (`references/wcag-snapshot-2026-12-11.json`) generated from local w3c/wcag repo. Zero network calls per request. Every MCP tool response includes provenance: source, sourceUrl, extractedAt, wcagVersion, totalCriteria, versionsScanned.
 
 ### Human Testing Required
 

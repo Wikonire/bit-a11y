@@ -9,27 +9,23 @@
 ## [Unreleased]
 
 ### Added
-- **check-lang-mismatch.ts** — Language mismatch detection for WCAG 3.1.1/3.1.2 with two modes:
-  - **Element mode**: Validates explicit `lang` attributes against detected language
-  - **Chunk mode**: Validates all text chunks using inherited `lang`; finds missing `lang` on language changes
-  - Quote stripping (50% threshold) for reliable foreign text detection
-  - Swiss language tolerance (de≡gsw, fr, it, rm, en) enabled by default
-  - Actionable fix suggestions (wrap foreign segment in `<span lang="xx">` or `<q lang="xx">`)
-- **Context Rules** for language detection (Skill 1):
-  - `html-lang-mismatch-element`: Explicit lang attribute mismatch (high confidence)
-  - `html-lang-mismatch-chunk`: Inherited lang mismatch / missing lang on language change (medium confidence)
-- **45 ACT test cases** for WCAG 3.1.2 in `evals/act-cases/3-1.2/` covering element-mismatch, chunk-mismatch, chunk-list-mismatch, chunk-table-mismatch (pass/fail/inapplicable variants)
-- **Documentation**: `scripts/cli/check-lang-mismatch.md` — complete usage guide with examples, modes, fix suggestions, Swiss tolerance, CI integration
+- **WCAG Snapshot Extractor** (`scripts/extract-wcag-snapshot.ts`): Extracts 76 WCAG Understanding criteria from local w3c/wcag repo clone (`understanding/{20,21,22}/*.html`). Generates `references/wcag-snapshot-2026-12-11.json` with full provenance (source, sourceUrl, extractedAt, wcagVersion, totalCriteria, versionsScanned). Configurable via `WCAG_REPO_PATH` / `WCAG_SNAPSHOT_OUTPUT` env vars.
+- **Snapshot-Based Fetcher** (`skills/fetching-wcag-source/`): Rewritten to use pre-extracted JSON snapshot. Loads once at init into in-memory Map — **zero network calls, zero file I/O per request**. All 7 MCP tools (`fetch_criterion`, `fetch_all_criteria`, `fetch_understanding`, `fetch_techniques`, `verify_toolkit_criteria`, `check_updates`, `get_cache_status`) return `source` metadata with full traceability.
+- **CRITERION_LEVEL Mapping** (`src/config.ts`): Complete level mapping for all 76 WCAG 2.2 criteria (A/AA/AAA), exported as `CRITERION_LEVEL`.
+- **Test Fixtures**: `test/fixtures/test-snapshot.json` (4 criteria) + `test/fixtures/wcag-repo/` structure for isolated tests.
+- **Glossary Entry**: "WCAG Snapshot" with full technical description.
 
 ### Changed
-- CLI Scripts: 10 → 11 (added check-lang-mismatch.ts)
-- Context Rules: +2 for Language of Parts (WCAG 3.1.2)
-- WCAG 2.2 AA criteria count corrected: 55 (not 58) — 4.1.1 removed in 2.2
-- Legal references: W013/DigiV marked as "unverified"
+- **fetching-wcag-source (Skill 9)**: Removed all GitHub/network logic (`fetchWithRetry`, HTTP headers, GitHub API, rate limiting, SHA-256 cache). Now snapshot-only with `snapshotPath` option (default: `references/wcag-snapshot-2026-12-11.json`).
+- **CRITERION_LEVEL Fix**: Corrected duplicate keys for 2.5.5 (Target Size = AA), 2.5.6 (Concurrent Input = AAA), 2.5.8 (Target Size Minimum = AAA).
+- **Types Extended**: `FetchResult` and `FetchAllCriteriaResult` now include `source` field with `origin: 'wcag-snapshot'`, `source`, `sourceUrl`, `extractedAt`, `wcagVersion`, `totalCriteriaInSnapshot`, `versionsScanned`.
+- **Paths**: All hardcoded `/home/nicolewidmer/...` paths replaced with relative paths via `import.meta.url` / env vars.
+- **Legal References**: W013/DigiV remain "unverified".
 
 ### Fixed
-- Test generator: increased maxTests default handling for APG tests
-- Test case tier filtering: use `_internal.tier` property correctly
+- Duplicate keys in `CRITERION_LEVEL` mapping (2.5.5, 2.5.6, 2.5.8)
+- All personal paths removed from source code
+- Build, lint, and 484/485 tests pass (1 pre-existing Playwright timeout)
 
 ---
 

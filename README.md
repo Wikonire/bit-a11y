@@ -67,7 +67,7 @@ packages/
 | `validating-a11y-output` | ✅ | 12 validation rules for CLI output (no emoji, no ALL CAPS, progress/summary format) |
 | `advising-a11y-obligations` | ✅ | Legal obligations via Fedlex (BehiG, W013, cantonal), gap analysis, deadline tracking |
 | `auditing-accessibility` | ✅ | 8-phase audit orchestration integrating all skills, remediation roadmap |
-| `fetching-wcag-source` | ✅ | WCAG source verification from w3c/wcag (SHA-256, cache, version-aware) |
+| `fetching-wcag-source` | ✅ | WCAG source verification from local w3c/wcag snapshot (76 criteria, zero network, provenance metadata) |
 | `accessible-cli-output` | ✅ | Screenreader-friendly CLI output by default (Title Case labels, no Unicode), opt-in icon mode |
 | `accessible-story-writer` | ✅ | Story analysis → journey.json (B2), 10 need-based personas, 3-tier DoD validation |
 
