@@ -48,7 +48,7 @@ export const FILE_PATTERNS = {
     `${GITHUB_API_BASE}/contents/techniques/${technology}`,
 } as const;
 
-function versionToFolder(version: WCAGVersion): string {
+export function versionToFolder(version: WCAGVersion): string {
   switch (version) {
     case '2.0': return '20';
     case '2.1': return '21';
@@ -142,7 +142,7 @@ export const FETCH_DEFAULTS = {
   includeUnderstanding: true,
   includeTechniques: false,
   technologies: ['html', 'aria', 'css', 'general'] as const,
-  timeout: 30000, // 30 seconds
+  timeout: 60000, // 60 seconds
   maxRetries: 3,
   retryDelay: 1000,
 } as const;
@@ -199,6 +199,29 @@ export const WCAG_22_ALL_COUNT = WCAG_22_ALL_CRITERIA.length;
 
 export { criterionNumberToHandle, handleToCriterionNumber } from './types.js';
 export { criterionExistsInVersion } from '@bit-a11y/a11y-quality-shared';
+
+// ============================================
+// Criterion Level Mapping (for GitHub Understanding docs which don't include level in title)
+// ============================================
+
+export const CRITERION_LEVEL: Record<string, 'A' | 'AA' | 'AAA'> = {
+  // Level A (25 criteria)
+  '1.1.1': 'A', '1.2.1': 'A', '1.2.2': 'A', '1.2.3': 'A', '1.3.1': 'A', '1.3.2': 'A', '1.3.3': 'A', '1.4.1': 'A', '1.4.2': 'A',
+  '2.1.1': 'A', '2.1.2': 'A', '2.2.1': 'A', '2.2.2': 'A', '2.3.1': 'A', '2.4.1': 'A', '2.4.2': 'A', '2.4.3': 'A', '2.4.4': 'A', '2.5.1': 'A', '2.5.2': 'A', '2.5.3': 'A', '2.5.4': 'A',
+  '3.1.1': 'A', '3.2.1': 'A', '3.2.2': 'A', '3.3.1': 'A', '3.3.2': 'A', '4.1.2': 'A', '4.1.3': 'A',
+  // Level AA (13 criteria)
+  '1.2.4': 'AA', '1.2.5': 'AA', '1.3.4': 'AA', '1.3.5': 'AA', '1.4.3': 'AA', '1.4.4': 'AA', '1.4.5': 'AA', '1.4.10': 'AA', '1.4.11': 'AA', '1.4.12': 'AA', '1.4.13': 'AA',
+  '2.4.5': 'AA', '2.4.6': 'AA', '2.4.7': 'AA', '2.4.11': 'AA', '2.5.5': 'AA', '2.5.7': 'AA',
+  '3.1.2': 'AA', '3.2.3': 'AA', '3.2.4': 'AA', '3.3.3': 'AA', '3.3.4': 'AA',
+  // Level AAA (28 criteria)
+  '1.2.6': 'AAA', '1.2.7': 'AAA', '1.2.8': 'AAA', '1.2.9': 'AAA',
+  '1.3.6': 'AAA', '1.4.6': 'AAA', '1.4.7': 'AAA', '1.4.8': 'AAA', '1.4.9': 'AAA',
+  '2.1.3': 'AAA', '2.2.3': 'AAA', '2.2.4': 'AAA', '2.2.5': 'AAA', '2.2.6': 'AAA', '2.3.2': 'AAA', '2.3.3': 'AAA',
+  '2.4.8': 'AAA', '2.4.9': 'AAA', '2.4.10': 'AAA', '2.4.12': 'AAA', '2.4.13': 'AAA',
+  '2.5.6': 'AAA', '2.5.8': 'AAA', '3.1.3': 'AAA', '3.1.4': 'AAA', '3.1.5': 'AAA',
+  '3.2.5': 'AAA', '3.3.5': 'AAA', '3.3.6': 'AAA', '3.3.7': 'AAA', '3.3.8': 'AAA', '3.3.9': 'AAA',
+  '4.1.1': 'A', // Removed in 2.2, was Level A
+};
 
 // ============================================
 // Error Messages

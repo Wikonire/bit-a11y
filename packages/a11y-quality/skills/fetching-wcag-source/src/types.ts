@@ -150,6 +150,15 @@ export interface FetchResult {
   criteria: WCAGSuccessCriterion[];
   cacheStatus: 'hit' | 'miss' | 'updated';
   errors: string[];
+  source: {
+    origin: 'wcag-snapshot';
+    source: string;
+    sourceUrl: string;
+    extractedAt: string;
+    wcagVersion: string;
+    totalCriteriaInSnapshot: number;
+    versionsScanned: string[];
+  };
 }
 
 export interface FetchAllCriteriaInput {
@@ -165,6 +174,15 @@ export interface FetchAllCriteriaResult {
   count: number;
   fetchedAt: string;
   errors: string[];
+  source: {
+    origin: 'wcag-snapshot';
+    source: string;
+    sourceUrl: string;
+    extractedAt: string;
+    wcagVersion: string;
+    totalCriteriaInSnapshot: number;
+    versionsScanned: string[];
+  };
 }
 
 export interface FetchUnderstandingInput {
@@ -387,7 +405,7 @@ export function criterionNumberToHandle(number: string): string {
     '3.3.4': 'error-prevention-legal-financial-data',
     '3.3.5': 'help',
     '3.3.6': 'error-prevention-all',
-    '3.3.7': 'accessible-authentication',
+    '3.3.7': 'accessible-authentication-minimum',
     '3.3.8': 'accessible-authentication-enhanced',
     '4.1.1': 'parsing',
     '4.1.2': 'name-role-value',
@@ -470,7 +488,7 @@ export function handleToCriterionNumber(handle: string): string | null {
     'error-prevention-legal-financial-data': '3.3.4',
     'help': '3.3.5',
     'error-prevention-all': '3.3.6',
-    'accessible-authentication': '3.3.7',
+    'accessible-authentication-minimum': '3.3.7',
     'accessible-authentication-enhanced': '3.3.8',
     'parsing': '4.1.1',
     'name-role-value': '4.1.2',

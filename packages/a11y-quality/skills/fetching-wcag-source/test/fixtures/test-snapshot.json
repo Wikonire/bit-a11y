@@ -1,0 +1,66 @@
+{
+  "metadata": {
+    "source": "W3C WCAG Repository (test snapshot)",
+    "sourceUrl": "https://github.com/w3c/wcag",
+    "extractedAt": "2026-12-11T00:00:00.000Z",
+    "wcagVersion": "2.2",
+    "totalCriteria": 4,
+    "versionsScanned": ["20"]
+  },
+  "criteria": [
+    {
+      "number": "1.1.1",
+      "handle": "non-text-content",
+      "title": "Non-text Content",
+      "level": "A",
+      "text": "All non-text content that is presented to the user has a text alternative that serves the equivalent purpose.",
+      "subPoints": [
+        { "handle": "Goal", "text": "Non-text information is available to more people." },
+        { "handle": "What to do", "text": "Create a text alternative for visual and auditory content." }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/non-text-content.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.4.3",
+      "handle": "contrast-minimum",
+      "title": "Contrast (Minimum)",
+      "level": "AA",
+      "text": "The visual presentation of text and images of text has a contrast ratio of at least 4.5:1.",
+      "subPoints": [
+        { "handle": "Goal", "text": "Text can be seen by more people." },
+        { "handle": "What to do", "text": "Provide sufficient contrast between text and its background." }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/contrast-minimum.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.3.2",
+      "handle": "three-flashes",
+      "title": "Three Flashes",
+      "level": "AAA",
+      "text": "Web pages do not contain anything that flashes more than three times in any one second period.",
+      "subPoints": [
+        { "handle": "Goal", "text": "Prevent seizures from flashing content." }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/three-flashes.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "4.1.1",
+      "handle": "parsing",
+      "title": "Parsing",
+      "level": "A",
+      "text": "In content implemented using markup languages, elements have complete start and end tags.",
+      "subPoints": [
+        { "handle": "Goal", "text": "Content is parsed correctly by user agents." }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/parsing.html",
+      "sourceVersion": "20"
+    }
+  ]
+}

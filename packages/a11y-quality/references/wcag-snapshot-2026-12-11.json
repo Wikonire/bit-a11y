@@ -1,0 +1,1884 @@
+{
+  "metadata": {
+    "source": "W3C WCAG Repository (local clone)",
+    "sourceUrl": "https://github.com/w3c/wcag",
+    "extractedAt": "2026-12-11T00:06:46.131Z",
+    "wcagVersion": "2.2",
+    "totalCriteria": 76,
+    "versionsScanned": [
+      "20",
+      "21",
+      "22"
+    ]
+  },
+  "criteria": [
+    {
+      "number": "1.1.1",
+      "handle": "non-text-content",
+      "title": "Non-text Content",
+      "level": "A",
+      "text": "The intent of this success criterion is to make information conveyed by non-text content accessible through the use of a text alternative. Text alternatives are a primary way for making information accessible because they can be rendered through any sensory modality (for example, visual, auditory or tactile) to match the needs of the user. Providing text alternatives allows the information to be rendered in a variety of ways by a variety of user agents. For example, people who cannot see a picture can have the text alternative read aloud using synthesized speech. People who cannot hear an audio file can have the text alternative displayed so that they can read it. In the future, text alternatives will also allow information to be more easily translated into sign language or into a simpler form of the same language.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Non-text information is available to more people."
+        },
+        {
+          "handle": "What to do",
+          "text": "Create a text alternative for visual and auditory content."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who can’t fully see or hear content can understand it."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/non-text-content.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.2.1",
+      "handle": "audio-only-and-video-only-prerecorded",
+      "title": "Audio-only and Video-only (Prerecorded)",
+      "level": "A",
+      "text": "The intent of this success criterion is to make information conveyed by prerecorded audio-only and prerecorded video-only content available to all users. Alternatives for time-based media that are text based make information accessible because text can be rendered through any sensory modality (for example, visual, auditory or tactile) to match the needs of the user. In the future, text could also be translated into symbols, sign language or simpler forms of the language (future).",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Audio and video-only content can be understood by more people."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide an alternative when content is perceivable with only one sense."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who can’t fully see or hear content can understand it."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/audio-only-and-video-only-prerecorded.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.2.2",
+      "handle": "captions-prerecorded",
+      "title": "Captions (Prerecorded)",
+      "level": "A",
+      "text": "The intent of this success criterion is to enable people who are deaf or hard of hearing to watch synchronized media presentations. Captions provide the part of the content available via the audio track. Captions not only include dialogue, but identify who is speaking and include non-speech information conveyed through sound, including meaningful sound effects.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Videos can be played with captions."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide synchronized text for audio content in existing videos."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who are deaf or hard of hearing can understand audio in videos."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/captions-prerecorded.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.2.3",
+      "handle": "audio-description-or-media-alternative-prerecorded",
+      "title": "Audio Description or Media Alternative (Prerecorded)",
+      "level": "A",
+      "text": "The intent of this success criterion is to provide people who are blind or visually impaired access to the visual information in a synchronized media presentation in the same human language as the video or page on which it appears. This success criterion describes two approaches, either of which can be used.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Prerecorded videos can be understood by more people."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide a description of the visual content in videos."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who are blind or who cannot understand the visual content can have it described."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/audio-description-or-media-alternative-prerecorded.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.2.4",
+      "handle": "captions-live",
+      "title": "Captions (Live)",
+      "level": "AA",
+      "text": "The intent of this success criterion is to enable people who are deaf or hard of hearing to watch real-time presentations. Captions provide the part of the content available via the audio track. Captions not only include dialogue, but also identify who is speaking and notate sound effects and other significant audio.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Live videos have captions."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide synchronized text for audio content in real-time videos."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who are deaf or hard of hearing can understand audio in real-time video content."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/captions-live.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.2.5",
+      "handle": "audio-description-prerecorded",
+      "title": "Audio Description (Prerecorded)",
+      "level": "AA",
+      "text": "The intent of this success criterion is to provide people who are blind or visually impaired access to the visual information in a synchronized media presentation in the same human language as the video or page on which it appears. The audio description augments the audio portion of the presentation with the information needed when the video portion is not available. During existing pauses in dialogue, audio description provides information about actions, characters, scene changes, and on-screen text that are important and are not described or spoken in the main sound track.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Videos can be played with audio descriptions."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide a synchronized spoken description of the visual content in videos."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who cannot see or understand the visual content can hear about it while playing videos."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/audio-description-prerecorded.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.2.6",
+      "handle": "sign-language-prerecorded",
+      "title": "Sign Language (Prerecorded)",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to enable people who are deaf or hard of hearing and who are fluent in a sign language to understand the content of the audio track of synchronized media presentations. Written text, such as that found in captions, is often a second language. Because sign language provides the ability to provide intonation, emotion and other audio information that is reflected in sign language interpretation, but not in captions, sign language interpretation provides richer and more equivalent access to synchronized media. People who communicate extensively in sign language are also faster in sign language and synchronized media is a time-based presentation.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Videos can be accompanied by sign language."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide sign language interpretation for audio content in existing videos."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who are deaf or hard of hearing have more ways to understand multimedia content."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/sign-language-prerecorded.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.2.7",
+      "handle": "extended-audio-description-prerecorded",
+      "title": "Extended Audio Description (Prerecorded)",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to provide people who are blind or visually impaired access to a synchronized media presentation beyond that which can be provided by standard audio description. This is done by periodically freezing the synchronized media presentation and playing additional audio description. The synchronized media presentation is then resumed.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Videos can be played with more detailed audio descriptions."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide extended spoken descriptions of the visual content in videos."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who are blind or who cannot understand the visual content can have it described to them while playing videos."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/extended-audio-description-prerecorded.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.2.8",
+      "handle": "media-alternative-prerecorded",
+      "title": "Media Alternative (Prerecorded)",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to make audio visual material available to individuals whose vision is too poor to reliably read captions and whose hearing is too poor to reliably hear dialogue and audio description. This is done by providing an alternative for time-based media in the same human language as the video or page on which it appears.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Prerecorded videos can be understood by more people."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide a text equivalent for all content in videos."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "More people, including those who are deaf-blind, can better understand the content at their own pace."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/media-alternative-prerecorded.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.3.1",
+      "handle": "info-and-relationships",
+      "title": "Info and Relationships",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that information and relationships that are implied by visual or auditory formatting are preserved when the presentation format changes. For example, the presentation format changes when the content is read by a screen reader or when a user style sheet is substituted for the style sheet provided by the author.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Information about content structure is available to more people."
+        },
+        {
+          "handle": "What to do",
+          "text": "Use code to reinforce relationships and information conveyed through presentation."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People can adapt the presentation to suit their needs while preserving the original meaning."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/info-and-relationships.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.3.2",
+      "handle": "meaningful-sequence",
+      "title": "Meaningful Sequence",
+      "level": "A",
+      "text": "The intent of this success criterion is to enable a user agent to provide an alternative presentation of content while preserving the reading order needed to understand the meaning. It is important that it be possible to programmatically determine at least one sequence of the content that makes sense. Content that does not meet this Success Criterion may confuse or disorient users when assistive technology reads the content in the wrong order, or when alternate style sheets or other formatting changes are applied.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "The order of content can be understood by more people."
+        },
+        {
+          "handle": "What to do",
+          "text": "Use code to preserve meaningful content order."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Assistive technology can present content to users in the proper order."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/meaningful-sequence.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.3.3",
+      "handle": "sensory-characteristics",
+      "title": "Sensory Characteristics",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that all users can access instructions for using the content, even when they cannot perceive shape or size or use information about spatial location or orientation. Some content relies on knowledge of the shape or position of objects that are not available from the structure of the content (for example, \"round button\" or \"button to the right\"). Some users with disabilities are not able to perceive shape or position due to the nature of the assistive technologies they use. This success criterion requires that additional information be provided to clarify instructions that are dependent on this kind of information.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Instructions are understandable by more people."
+        },
+        {
+          "handle": "What to do",
+          "text": "Describe controls by name, not just by appearance or location."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who are blind or have low vision need non-visual instructions."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/sensory-characteristics.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.3.4",
+      "handle": "orientation",
+      "title": "Orientation",
+      "level": "AA",
+      "text": "The intent of this success criterion is to ensure that content displays in the orientation (portrait or landscape) preferred by the user. Some websites and applications automatically set and restrict the screen to a particular display orientation and expect that users will respond by rotating their device to match, but this can create problems. Some users have their devices mounted in a fixed orientation (e.g. on the arm of a power wheelchair). Therefore, websites and applications need to support both orientations by not restricting the orientation. Changes in content or functionality due to the size of display are not covered by this criterion which is focused on restrictions of orientation.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Devices can be used in any orientation."
+        },
+        {
+          "handle": "What to do",
+          "text": "Don't lock content to either portrait or landscape presentation."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Wheelchair users and others may have devices mounted in a fixed orientation."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/21/orientation.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "1.3.5",
+      "handle": "identify-input-purpose",
+      "title": "Identify Input Purpose",
+      "level": "AA",
+      "text": "The intent of this success criterion is to ensure that the purpose of a form input collecting information about the user can be programmatically determined, so that user agents can extract and present this purpose to users using different modalities. The ability to programmatically declare the specific kind of data expected in a particular field makes filling out forms easier, especially for people with certain cognitive disabilities.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "It is easier to fill out forms."
+        },
+        {
+          "handle": "What to do",
+          "text": "Use code to indicate the purpose of common inputs, where technology allows."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people with cognitive disabilities may not understand the input's purpose from the label alone."
+        }
+      ],
+      "notes": [
+        "This success criterion is specifically scoped to inputs collecting information about the user. The list of Input Purposes includes a few values that may not strictly be interpreted as directly relating to a user – most prominently, transaction-amount. An input field for information that is not about the user does not need to programmatically expose its purpose, even if that purpose is included in the Input Purposes list.",
+        "The term input is used here as a generic way to refer to form controls that accept user input. For instance, in HTML, it is not limited to the <input> element, but also covers other controls such as <textarea> and <select>.",
+        "In some instances, authors may want to prevent user agents from autofilling form fields. However, in order to meet the requirements of this criterion, input purposes still need to be programmatically determinable. For HTML, there are methods to turn off autocomplete/autofill behavior in browsers at form level, while still allowing for an explicit purpose to be specified for inputs – for example, see MDN: How to turn off form autocompletion"
+      ],
+      "sourceFile": "understanding/21/identify-input-purpose.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "1.3.6",
+      "handle": "identify-purpose",
+      "title": "Identify Purpose",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to ensure that the purpose of many elements on a page can be programmatically determined, so that user agents can extract and present that purpose to users using different modalities.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "It is easier to operate and navigate content."
+        },
+        {
+          "handle": "What to do",
+          "text": "Use code to indicate the meaning of all controls and other key information, where available."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people with cognitive disabilities may not understand a control's purpose from the name alone."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/21/identify-purpose.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "1.4.1",
+      "handle": "use-of-color",
+      "title": "Use of Color",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that all sighted users can access information that is conveyed by color differences, that is, by the use of color where each color has a meaning assigned to it. If the information is conveyed through color differences in an image (or other non-text format), the color may not be seen by users with color deficiencies. In this case, providing the information conveyed with color through another visual means ensures users who cannot see color can still perceive the information.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Color is not the only way of distinguishing information."
+        },
+        {
+          "handle": "What to do",
+          "text": "Use information in addition to color, such as shape or text, to convey meaning."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Not everyone sees colors or sees them the same way."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/use-of-color.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.4.2",
+      "handle": "audio-control",
+      "title": "Audio Control",
+      "level": "A",
+      "text": "Individuals who use screen reading software can find it hard to hear the speech output if there is other audio playing at the same time. This difficulty is exacerbated when the screen reader's speech output is software based (as most are today) and is controlled via the same volume control as the sound. Therefore, it is important that the user be able to turn off the background sound.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "A page that plays music or sounds doesn't disrupt people."
+        },
+        {
+          "handle": "What to do",
+          "text": "If you play audio content automatically, let people turn it down or off."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Sound distracts some people, and also interferes with screen readers."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/audio-control.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.4.3",
+      "handle": "contrast-minimum",
+      "title": "Contrast (Minimum)",
+      "level": "AA",
+      "text": "The intent of this success criterion is to provide enough contrast between text and its background, so that it can be read by people with moderately low vision or impaired contrast perception, without the use of contrast-enhancing assistive technology.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Text can be seen by more people."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide sufficient contrast between text and its background."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people cannot read faint text."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/contrast-minimum.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.4.4",
+      "handle": "resize-text",
+      "title": "Resize Text",
+      "level": "AA",
+      "text": "The intent of this success criterion is to ensure that visually rendered text, including controls and labels using text, can be made larger so that it can be read more easily by people with milder visual impairments, without requiring the use of assistive technology (such as a screen magnifier). Users may benefit from scaling all content on the web page, but text is most critical.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Text can be enlarged."
+        },
+        {
+          "handle": "What to do",
+          "text": "Ensure text can be doubled in size."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people can only read text when it is bigger."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/resize-text.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.4.5",
+      "handle": "images-of-text",
+      "title": "Images of Text",
+      "level": "AA",
+      "text": "The intent of this success criterion is to encourage authors, who are using technologies which are capable of achieving their desired default visual presentation, to enable people who require a particular visual presentation of text to be able to adjust the text presentation as needed. This includes people who require the text in a particular font size, foreground and background color, font family, line spacing or alignment.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users can adjust how text is presented."
+        },
+        {
+          "handle": "What to do",
+          "text": "Use text instead of pictures of text."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People cannot alter how text looks in images."
+        }
+      ],
+      "notes": [
+        "The success criterion is intended to address situations where images of text are used rather than text. Where images of text are used in addition to text to convey the same information, and where both are presented to the user, this success criterion is met. This allows authors to convey content using any styling they desire, while also presenting the information in text, which can then be manipulated by users to make it more distinguishable. This is in contrast to 1.4.9 Images of Text (No Exception), which applies to all images of text, regardless of whether or not they are used in addition to text."
+      ],
+      "sourceFile": "understanding/20/images-of-text.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "1.4.10",
+      "handle": "reflow",
+      "title": "Reflow",
+      "level": "AA",
+      "text": "The intent of this success criterion is to let users enlarge text and other related content without having to scroll in two dimensions to read. When lines of text extend beyond the edge of a viewport, users will be forced to scroll back-and-forth to read line by line. This can cause them to lose their place and can significantly increase both physical and cognitive effort. Therefore, most sections of content are expected to reflow within the appropriate sizing requirement defined by this success criterion.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Content can be enlarged without increasing line length."
+        },
+        {
+          "handle": "What to do",
+          "text": "Make lines of text reflow within the viewport."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who need bigger text find it difficult if they must scroll to read long lines."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/21/reflow.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "1.4.11",
+      "handle": "non-text-contrast",
+      "title": "Non-text Contrast",
+      "level": "AA",
+      "text": "The intent of this success criterion is to ensure that user interface components (i.e., controls) and meaningful graphics are distinguishable by people with moderately low vision. The requirements and rationale are similar to those for large text in 1.4.3 Contrast (Minimum). Note that this requirement does not apply to inactive user interface components.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Important visual information meets the same minimum contrast required for larger text."
+        },
+        {
+          "handle": "What to do",
+          "text": "Ensure meaningful visual cues achieve 3:1 against the background."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people cannot see elements with low contrast."
+        }
+      ],
+      "notes": [
+        "Even when a control does not need to have a visual boundary indicating its hit area, it will still need to have a sufficiently contrasting focus indication.",
+        "While not normatively required, authors are still encouraged to delineate the boundary of all controls, even those that have visible content, to aid people with cognitive disabilities in the recognition of controls and the completion of activities.",
+        "Text within a graphic must meet 1.4.3 Contrast (Minimum)."
+      ],
+      "sourceFile": "understanding/21/non-text-contrast.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "1.4.12",
+      "handle": "text-spacing",
+      "title": "Text Spacing",
+      "level": "AA",
+      "text": "The intent of this success criterion (SC) is to ensure that when people override author-specified text spacing to improve their reading experience, content is still readable and operable. Each of the requirements stipulated in the SC's four bullets helps ensure text styling can be adapted by the user to suit their needs.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users can adjust text spacing to make it easier to read."
+        },
+        {
+          "handle": "Author task",
+          "text": "Ensure content adapts to user-defined text settings."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people need text with different spacing or font characteristics."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/21/text-spacing.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "1.4.13",
+      "handle": "content-on-hover-or-focus",
+      "title": "Content on Hover or Focus",
+      "level": "AA",
+      "text": "Additional content that appears and disappears in coordination with keyboard focus or pointer hover often leads to accessibility issues. Reasons for such issues include:",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "More users can perceive and dismiss non-persistent content."
+        },
+        {
+          "handle": "What to do",
+          "text": "If hover or focus causes content changes, ensure interaction is predictable."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Unpredictable temporary content can be hard for some to consume and may disrupt others."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/21/content-on-hover-or-focus.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "2.1.1",
+      "handle": "keyboard",
+      "title": "Keyboard",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that, wherever possible, content can be operated through a keyboard or keyboard interface (so an alternate keyboard can be used). When content can be operated through a keyboard or alternate keyboard, it is operable by people with no vision (who cannot use devices such as mice that require eye-hand coordination) as well as by people who must use alternate keyboards or input devices that act as keyboard emulators. Keyboard emulators include speech input software, sip-and-puff software, on-screen keyboards, scanning software and a variety of assistive technologies and alternate keyboards. Individuals with low vision also may have trouble tracking a pointer and find the use of software much easier (or only possible) if they can control it from the keyboard.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Everything can be done with a keyboard except freehand movements."
+        },
+        {
+          "handle": "What to do",
+          "text": "Ensure pointer actions have a keyboard equivalent."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Many people rely on the keyboard interface, including blind and some mobility impaired people."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/keyboard.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.1.2",
+      "handle": "no-keyboard-trap",
+      "title": "No Keyboard Trap",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that content does not \"trap\" keyboard focus within subsections of content on a web page. This is a common problem when multiple formats are combined within a page and rendered using plug-ins or embedded applications, or when custom components and widgets are not implemented with keyboard users in mind.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Keyboard users don't get stuck."
+        },
+        {
+          "handle": "What to do",
+          "text": "Ensure users always know how to navigate away from components."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who rely on the keyboard often have no other means to navigate."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/no-keyboard-trap.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.1.4",
+      "handle": "character-key-shortcuts",
+      "title": "Character Key Shortcuts",
+      "level": "A",
+      "text": "The intent of this success criterion is to reduce accidental activation of keyboard shortcuts. Character key shortcuts work well for many keyboard users. However, particularly if the shortcuts are mapped to single printable characters, keyboard users may trigger them accidentally. These shortcuts can also be problematic for certain voice control/speech recognition users, as some of the software used by this user group converts any speech into simulated key presses, which can lead to unintended activations. To rectify this issue, authors need to allow users to turn off or reconfigure shortcuts that are mapped to single character keys.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Reduce accidental activation of keyboard shortcuts."
+        },
+        {
+          "handle": "What to do",
+          "text": "Ensure character-only shortcut keys can be turned off or modified."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Character-key shortcuts are easy to accidentally trigger, especially for keyboard and some speech input users."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/21/character-key-shortcuts.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "2.2.1",
+      "handle": "timing-adjustable",
+      "title": "Timing Adjustable",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that users with disabilities are given adequate time to interact with web content whenever possible. People with disabilities such as blindness, low vision, dexterity impairments, and cognitive limitations may require more time to read content or to perform functions such as filling out on-line forms. If web functions are time-dependent, it will be difficult for some users to perform the required action before a time limit occurs. This may render the service inaccessible to them. Designing functions that are not time-dependent will help people with disabilities succeed at completing these functions. Providing options to disable time limits, customize the length of time limits, or request more time before a time limit occurs helps those users who require more time than expected to successfully complete tasks. These options are listed in the order that will be most helpful for the user. Disabling time limits is better than customizing the length of time limits, which is better than requesting more time before a time limit occurs.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users have adequate time to complete tasks."
+        },
+        {
+          "handle": "What to do",
+          "text": "Let users turn off, adjust, or extend time limits."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People with disabilities may need more time to complete activities."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/timing-adjustable.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.2.2",
+      "handle": "pause-stop-hide",
+      "title": "Pause, Stop, Hide",
+      "level": "A",
+      "text": "The intent of this success criterion is to avoid distracting users during their interaction with a web page.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Fewer users are distracted by content that updates or moves."
+        },
+        {
+          "handle": "What to do",
+          "text": "Let users control content changes that occur in parallel with other content."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people with cognitive disabilities and attention deficits are distracted by continuous movement."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/pause-stop-hide.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.2.3",
+      "handle": "no-timing",
+      "title": "No Timing",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to minimize the occurrence of content that requires timed interaction. This enables people with blindness, low vision, cognitive limitations, or motor impairments to interact with content. This differs from the Level A success criterion in that the only exception is for real-time events.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users do not face time limits."
+        },
+        {
+          "handle": "What to do",
+          "text": "Do not use time limits, except for video and live events."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People with disabilities often need more time to complete actions."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/no-timing.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.2.4",
+      "handle": "interruptions",
+      "title": "Interruptions",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to allow users to turn off updates from the author/server except in emergencies. Emergencies would include civil emergency alert messages or any other messages that warn of danger to health, safety, or property, including data loss, loss of connection, etcetera.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users are not interrupted."
+        },
+        {
+          "handle": "What to do",
+          "text": "Let people delay or turn off updates, except in emergencies."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Updates distract and disrupt assistive technology users and people with attention deficits."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/interruptions.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.2.5",
+      "handle": "re-authenticating",
+      "title": "Re-authenticating",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to allow all users to complete authenticated transactions that have inactivity time limits or other circumstances that would cause a user to be logged out while in the midst of completing the transaction.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users do not lose information or context due to reauthentication."
+        },
+        {
+          "handle": "What to do",
+          "text": "Preserve users' prior activity and data through reauthentication."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people may require additional time to complete an activity."
+        }
+      ],
+      "notes": [
+        "Sites that implement session time limits and re-authentication requests are still subject to the requirements of other criteria, such as 2.2.1 Timing Adjustable."
+      ],
+      "sourceFile": "understanding/20/re-authenticating.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.2.6",
+      "handle": "timeouts",
+      "title": "Timeouts",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to ensure that when a timeout is used, users know what duration of inactivity will cause the page to time out and result in lost data. The use of timed events can present significant barriers for users with cognitive disabilities, as these users may require more time to read content or to perform functions, such as completing an online form.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users do not lose data due to unknown timeouts."
+        },
+        {
+          "handle": "Author task",
+          "text": "Tell users how long their session can be inactive before they may lose information."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People with disabilities may need more time to complete actions."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/21/timeouts.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "2.3.1",
+      "handle": "three-flashes-or-below-threshold",
+      "title": "Three Flashes or Below Threshold",
+      "level": "A",
+      "text": "The intent of this success criterion is to allow users to access the full content of a site without inducing seizures due to photosensitivity.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Content does not trigger seizures."
+        },
+        {
+          "handle": "What to do",
+          "text": "Avoid content that flashes, or keep it under thresholds."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Flashing content can cause migraines, dizziness, nausea, and seizures."
+        }
+      ],
+      "notes": [
+        "The specification cannot account for the actual viewing distance that a person chooses. Users that are closer to their screens than the idealized viewing distance will be affected by flashing areas that normatively pass. The same problem applies to users who rely on zoom or screen magnification. Conversely, users who are further away from the screen than the idealized distance should be able to tolerate flashing areas that are larger than the threshold."
+      ],
+      "sourceFile": "understanding/20/three-flashes-or-below-threshold.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.3.2",
+      "handle": "three-flashes",
+      "title": "Three Flashes",
+      "level": "AAA",
+      "text": "The purpose of this success criterion is to further reduce the chance of seizures. Seizures cannot be completely eliminated since some people are so sensitive. However, by eliminating all 3-per-second flashing over any area of the screen, the chances of a person having a seizure are further reduced than when just meeting the measures ordinarily used today in standards internationally, as we do at Level A.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Content does not trigger seizures."
+        },
+        {
+          "handle": "What to do",
+          "text": "Do not flash content more than 3 times a second."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Flashing content can cause migraines, dizziness, nausea, and seizures."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/three-flashes.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.3.3",
+      "handle": "animation-from-interactions",
+      "title": "Animation from Interactions",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to allow users to prevent animation from being displayed on web pages. Some users experience distraction or nausea from animated content. For example, if scrolling a page causes elements to move (other than the essential movement associated with scrolling) it can trigger vestibular disorders. Vestibular (inner ear) disorder reactions include dizziness, nausea and headaches. Another animation that is often non-essential is parallax scrolling. Parallax scrolling occurs when backgrounds move at a different rate to foregrounds. Animation that is essential to the functionality or information of a web page is allowed by this success criterion.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users are not harmed or distracted by motion."
+        },
+        {
+          "handle": "What to do",
+          "text": "Support user preferences for motion, and eliminate unnecessary motion effects."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People can get sick from motion effects."
+        }
+      ],
+      "notes": [
+        "The impact of animation on people with vestibular disorders can be quite severe. Triggered reactions include nausea, migraine headaches, and potentially needing bed rest to recover."
+      ],
+      "sourceFile": "understanding/21/animation-from-interactions.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "2.4.1",
+      "handle": "bypass-blocks",
+      "title": "Bypass Blocks",
+      "level": "A",
+      "text": "The intent of this success criterion is to allow people who navigate sequentially through content more direct access to the primary content of the web page. Web pages and applications often have content that appears on other pages or screens. Examples of repeated blocks of content include but are not limited to navigation links, header content, and advertising frames. Small repeated sections such as individual words, phrases or single links are not considered blocks for the purposes of this provision.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users can more easily navigate by keyboard."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide a means of skipping repeating content."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Users reliant on the keyboard interface can move around pages efficiently."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/bypass-blocks.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.4.2",
+      "handle": "page-titled",
+      "title": "Page Titled",
+      "level": "A",
+      "text": "The intent of this success criterion is to help users find content and orient themselves within it by ensuring that each web page has a descriptive title. Titles identify the current location without requiring users to read or interpret page content. When titles appear in site maps or lists of search results, users can more quickly identify the content they need. User agents make the title of the page easily available to the user for identifying the page. For instance, a user agent may display the page title in the window title bar or as the name of the tab containing the page.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Each web page has a meaningful title."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide a descriptive page title using appropriate technology."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Page titles help users identify and distinguish different pages."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/page-titled.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.4.3",
+      "handle": "focus-order",
+      "title": "Focus Order",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that when users navigate sequentially through content, they encounter information in an order that is consistent with the meaning of the content and can be operated from the keyboard. This reduces confusion by letting users form a consistent mental model of the content. There may be different orders that reflect logical relationships in the content. For example, moving through components in a table one row at a time or one column at a time both reflect the logical relationships in the content. Either order may satisfy this success criterion.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Keyboard users navigate content in a correct order."
+        },
+        {
+          "handle": "What to do",
+          "text": "Elements receive focus in an order that preserves meaning."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Navigating a site or application with only the keyboard will make sense."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/focus-order.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.4.4",
+      "handle": "link-purpose-in-context",
+      "title": "Link Purpose (In Context)",
+      "level": "A",
+      "text": "The intent of this success criterion is to help users understand the purpose of each link so they can decide whether they want to follow the link. Whenever possible, provide link text that identifies the purpose of the link without needing additional context. Assistive technology has the ability to provide users with a list of links that are on the web page. Link text that is as meaningful as possible will aid users who want to choose from this list of links. Meaningful link text also helps those who wish to tab from link to link. Meaningful links help users choose which links to follow without requiring complicated strategies to understand the page.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users understand what each link will do."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide descriptive names or context for all links."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People with visual and cognitive disabilities can navigate more easily."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/link-purpose-in-context.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.4.5",
+      "handle": "multiple-ways",
+      "title": "Multiple Ways",
+      "level": "AA",
+      "text": "The intent of this success criterion is to make it possible for users to locate content in a manner that best meets their needs. Users may find one technique easier or more comprehensible to use than another.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users can get to content in multiple ways."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide at least two options for reaching the same content."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Not everyone can navigate content in the same way."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/multiple-ways.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.4.6",
+      "handle": "headings-and-labels",
+      "title": "Headings and Labels",
+      "level": "AA",
+      "text": "The intent of this success criterion is to help users understand what information is contained in web pages and how that information is organized. When headings are clear and descriptive, users can find the information they seek more easily, and they can understand the relationships between different parts of the content more easily. Descriptive labels help users identify specific components within the content.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "A page's content is described in headings and labels"
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide descriptive headings and labels"
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People can orient themselves, especially those with cognitive or visual disabilities."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/headings-and-labels.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.4.7",
+      "handle": "focus-visible",
+      "title": "Focus Visible",
+      "level": "AA",
+      "text": "The purpose of this success criterion is to help a person know which element has the keyboard focus.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users know which element has keyboard focus."
+        },
+        {
+          "handle": "What to do",
+          "text": "Ensure each item receiving focus has a visible indicator."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Without a focus indicator, sighted keyboard users cannot operate the page."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/focus-visible.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "2.4.11",
+      "handle": "focus-not-obscured-minimum",
+      "title": "Focus Not Obscured (Minimum)",
+      "level": "AA",
+      "text": "The intent of this success criterion is to ensure that the item receiving keyboard focus is always partially visible in the user's viewport. For sighted people who rely on a keyboard (or on a device that operates through the keyboard interface, such as a switch or voice input), knowing the current point of focus is critical. The component with focus signals the interaction point on the page. Where users cannot see the item with focus, they may not know how to proceed, or may even think the system has become unresponsive.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Keep the focused item visible."
+        },
+        {
+          "handle": "What to do",
+          "text": "Ensure when an item gets keyboard focus, it is at least partially visible."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who can't use a mouse need to see what has keyboard focus."
+        }
+      ],
+      "notes": [
+        "This criterion evaluates the focused component, rather than the focus indicator. The component itself does not include the focus indicator when checking that \"the component is not entirely hidden\" - unless the focus indicator is inside the component, or focus is indicated by a change to the component itself. Although users benefit from both the component and the focus indicator (if external to the component) not being obscured when tracking the focus, for the purposes of this criterion only checking the component provides a clearer metric. However, if the focus indicator is fully obscured, it would likely fail 2.4.7 Focus Visible."
+      ],
+      "sourceFile": "understanding/22/focus-not-obscured-minimum.html",
+      "sourceVersion": "22"
+    },
+    {
+      "number": "2.4.12",
+      "handle": "focus-not-obscured-enhanced",
+      "title": "Focus Not Obscured (Enhanced)",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to ensure that the item receiving keyboard focus is always visible in the user's viewport. For sighted people who rely on a keyboard (or on a device that operates through the keyboard interface, such as a switch or voice input), knowing the current point of focus is critical. The component with focus signals the interaction point on the page. Where users cannot see the item with focus, they may not know how to proceed, or may even think the system has become unresponsive.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Don't cover any part of the item with focus."
+        },
+        {
+          "handle": "What to do",
+          "text": "Ensure when an item gets keyboard focus, it is fully visible."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who can't use a mouse need to see what has keyboard focus."
+        }
+      ],
+      "notes": [
+        "This criterion evaluates the focused component, rather than the focus indicator. The component itself does not include the focus indicator when checking that \"no part of the component is hidden\" - unless the focus indicator is inside the component, or focus is indicated by a change to the component itself. Although users benefit from both the component and the focus indicator (if external to the component) not being obscured when tracking the focus, for the purposes of this criterion only checking the component provides a clearer metric. However, if the focus indicator is fully obscured, it would likely fail 2.4.7 Focus Visible."
+      ],
+      "sourceFile": "understanding/22/focus-not-obscured-enhanced.html",
+      "sourceVersion": "22"
+    },
+    {
+      "number": "2.4.13",
+      "handle": "focus-appearance",
+      "title": "Focus Appearance",
+      "level": "AAA",
+      "text": "The purpose of this success criterion is to ensure a keyboard focus indicator is clearly visible and discernible. Focus Appearance is closely related to 2.4.7 Focus Visible and 1.4.11 Non-text Contrast. Focus Visible requires that a visible focus indicator exists while a component has keyboard focus; Focus Appearance defines a minimum level of visibility. Where Non-text Contrast requires a component to have adequate contrast against the background in each of its states, Focus Appearance requires sufficient contrast for the focus indicator itself.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Make it easier to spot the keyboard focus."
+        },
+        {
+          "handle": "What to do",
+          "text": "Use a focus indicator of sufficient size and contrast."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Many people can't see small changes in visual appearance, including older people."
+        }
+      ],
+      "notes": [
+        "A CSS pixel is what developers use in CSS declarations like width: 200px. It is device-independent and not to be confused with device pixels which vary depending on the physical pixel density. The rest of this document notates CSS pixels as “px”.",
+        "If you need to use complex mathematics to work out if a focus indicator is large enough, it is probably a sign that you should use a larger indicator instead. The bigger the visible change when an item receives focus, the easier it is for someone to see.",
+        "Prefer using focus indicator techniques that scale with both the width and height of the focused control. Otherwise, if controls change size across different variations of a page (for example, in a responsive design), the indicator might meet the area requirement in some variations but not others. For example, in the above figure, if the width of the two highlight rectangles did not scale as the button grew wider, it would stop meeting the minimum area requirement if the button needed to grow any wider to accommodate a longer button label.",
+        "Some of the examples in this document are screen-captured images of elements. Due to loss of resolution in these images, the actual pixel color may not match the original. As such, they are intended to be used for illustrative purposes, and should not be inspected on a pixel-by-pixel basis for sufficient contrast.",
+        "Altering the body element's background-color attribute is one way of altering the pixels directly adjacent to the indicator in most implementations. However, specifying a value of white (#FFFFFF) does not nullify this exception since, as established in the third note of the contrast ratio definition, the default (\"unspecified\") color is assumed to be white."
+      ],
+      "sourceFile": "understanding/22/focus-appearance.html",
+      "sourceVersion": "22"
+    },
+    {
+      "number": "2.5.1",
+      "handle": "pointer-gestures",
+      "title": "Pointer Gestures",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that content can be controlled with a range of pointing devices, abilities, and assistive technologies. Some people cannot perform gestures in a precise manner, or they may use a specialized or adapted input device such as a head pointer, eye-gaze system, or speech-controlled mouse emulator. Some pointing methods lack the capability or accuracy to perform multipoint or path-based gestures.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Let users operate touchscreens with one finger and reduced gestures."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide single-point operation for all functions."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Not everyone can perform complex and multi-touch gestures."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/21/pointer-gestures.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "2.5.2",
+      "handle": "pointer-cancellation",
+      "title": "Pointer Cancellation",
+      "level": "A",
+      "text": "The intent of this success criterion is to make it easier for users to prevent accidental or erroneous pointer input. People with various disabilities can inadvertently initiate touch or mouse events with unwanted results. Each of the following subsections roughly aligns with the bullets of this success criterion, and outlines a means of allowing users to cancel pointer operations.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Reduce accidental activation of controls by mouse or touch."
+        },
+        {
+          "handle": "What to do",
+          "text": "Make pointer cancellation predictable and consistent."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Make it easier for anyone to recover from something they didn’t mean to do."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/21/pointer-cancellation.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "2.5.3",
+      "handle": "label-in-name",
+      "title": "Label in Name",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that the words which visually label a component are also the words associated with the component programmatically. This helps ensure that people with disabilities can rely on visible labels as a means to interact with the components.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "The visual label for controls is a trigger for speech activation."
+        },
+        {
+          "handle": "What to do",
+          "text": "Where practical, make the control’s text label and name match."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who operate with voice interaction use the visible labels in their commands."
+        }
+      ],
+      "notes": [
+        "There are situations where capitalization can impact meaning – for instance, where the use of uppercase letters indicates an abbreviation. While in the context of speech recognition / voice control this won't matter, the difference may be relevant for screen reader users. While normatively this success criterion is \"case-insensitive\", it's still a good idea for authors to match the case/capitalization of the visible label and the accessible name in these cases."
+      ],
+      "sourceFile": "understanding/21/label-in-name.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "2.5.4",
+      "handle": "motion-actuation",
+      "title": "Motion Actuation",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that functions triggered by moving a device (for example, shaking or tilting) or by gesturing towards the device (so that sensors like a camera can pick up and interpret the gesturing), can also be operated by more conventional user interface components.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Content is not dependent on a user's ability to move a device."
+        },
+        {
+          "handle": "What to do",
+          "text": "Don't rely solely on device motion to control page content."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people cannot hold or move a device steadily."
+        }
+      ],
+      "notes": [
+        "This criterion concerns content that interprets motion such as explicit eye, face, or hand gestures to a camera, or tilting and shaking a device, as an input. It does not cover the movement of users through space as registered by geolocation sensors or beacons, the movement necessary to point a device camera at a particular object (such as a QR code, a document, or an image for the purpose of recognizing it), or events observed by the device other than intentional input gestures and movements by the user. The \"Supported Interface\" exception directly exempts incidental user motion – such as the movement necessary to type on/operate a keyboard, move/click a mouse, the hand and finger movements used to operate a touchscreen, or any movement necessary to operate assistive technology."
+      ],
+      "sourceFile": "understanding/21/motion-actuation.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "2.5.6",
+      "handle": "concurrent-input-mechanisms",
+      "title": "Concurrent Input Mechanisms",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to ensure that people can use and switch between different modes of input when interacting with web content. Users may employ a variety of input mechanisms when interacting with web content. These may be a combination of mechanisms such as a keyboard or keyboard-like interfaces and pointer devices like a mouse, stylus or touchscreen.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users can choose different ways of inputting content."
+        },
+        {
+          "handle": "What to do",
+          "text": "Do not prevent users from switching their mode of input."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People may not be able to work using just one input method."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/21/concurrent-input-mechanisms.html",
+      "sourceVersion": "21"
+    },
+    {
+      "number": "2.5.7",
+      "handle": "dragging-movements",
+      "title": "Dragging Movements",
+      "level": "AA",
+      "text": "The intent of this success criterion is to ensure functionality that uses a dragging movement has another single pointer mode of operation without the need for the dexterity required to drag elements.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Don’t rely on dragging for user actions."
+        },
+        {
+          "handle": "What to do",
+          "text": "For any action that involves dragging, provide a simple pointer alternative."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people cannot use a mouse to drag items."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/22/dragging-movements.html",
+      "sourceVersion": "22"
+    },
+    {
+      "number": "2.5.8",
+      "handle": "target-size-minimum",
+      "title": "Target Size (Minimum)",
+      "level": "AA",
+      "text": "The intent of this success criterion is to help ensure targets can be easily activated without accidentally activating an adjacent target. Users with dexterity limitations and those who have difficulty with fine motor movement find it difficult to accurately activate small targets when there are other targets that are too close. Providing sufficient size, or sufficient spacing between targets, will reduce the likelihood of accidentally activating the wrong control.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Make controls easier to activate."
+        },
+        {
+          "handle": "What to do",
+          "text": "Ensure targets meet a minimum size or have sufficient spacing around them."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people with physical impairments cannot click small buttons that are close together."
+        }
+      ],
+      "notes": [
+        "This success criterion defines a minimum size and, if this can't be met, a minimum spacing. It is still possible to have very small, and difficult to activate, targets and meet the requirements of this success criterion, provided that the targets don't have any adjacent targets that are too close. However, using larger target sizes will help many people use targets more easily. While not normatively required, authors are encouraged to at least meet the minimum size requirement of the success criterion, regardless of spacing. For important links/controls, consider aiming for the stricter 2.5.5 Target Size (Enhanced).",
+        "Users with different disabilities have different needs for control sizes. It can be beneficial to provide an option to increase the active target area without increasing the visible target size. Another option is to provide a mechanism to control the density of layout and thereby change target size or spacing, or both. This can be beneficial for a wide range of users. For example, users with visual field loss may prefer a more condensed layout with smaller sized controls while users with other forms of low vision may prefer large controls."
+      ],
+      "sourceFile": "understanding/22/target-size-minimum.html",
+      "sourceVersion": "22"
+    },
+    {
+      "number": "3.1.1",
+      "handle": "language-of-page",
+      "title": "Language of Page",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that content developers provide information in the web page that user agents need to present text and other linguistic content correctly. Both assistive technologies and conventional user agents can render text more accurately when the language of the web page is identified. Screen readers can load the correct pronunciation rules. Visual browsers can display characters and scripts correctly. Media players can show captions correctly. As a result, users with disabilities will be better able to understand the content.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Assistive technology can determine the language of a page."
+        },
+        {
+          "handle": "What to do",
+          "text": "Indicate the predominant language on a page."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People using assistive technology get information in the correct language."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/language-of-page.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.1.2",
+      "handle": "language-of-parts",
+      "title": "Language of Parts",
+      "level": "AA",
+      "text": "The intent of this success criterion is to ensure that user agents can correctly present phrases or passages written in multiple languages. This makes it possible for user agents and assistive technologies to present content according to the presentation and pronunciation rules for that language. This applies to graphical browsers as well as screen readers, braille displays, and other voice browsers.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Assistive technology can identify the languages used within a page."
+        },
+        {
+          "handle": "What to do",
+          "text": "Indicate when words are in a different language."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People using assistive technology get information in the correct language."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/language-of-parts.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.1.3",
+      "handle": "unusual-words",
+      "title": "Unusual Words",
+      "level": "AAA",
+      "text": "Certain disabilities make it difficult to understand non-literal word usage and specialized words or usage. Certain disabilities make it difficult to understand figurative language or specialized usage. Providing mechanisms that help clarify these situations is vital for these audiences.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users can identify and learn what unusual words mean."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide definitions for technical jargon and unusual terms."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "More people, especially those with cognitive disabilities, can understand the meaning of content."
+        }
+      ],
+      "notes": [
+        "In accordance with the example provided in the definition for used in an unusual or restricted way, authors can assume that users will use context as a way to disambiguate words that may otherwise be ambiguous. Similarly, authors can take into account the intended target audience of a web page when evaluating whether or not particular words are used in an unusual or restricted way that may not be clear to this audience. Authors are encouraged to satisfy this success criterion for specialized information intended for non-specialist readers, even when claiming only A or AA conformance.",
+        "This criterion does not exempt words that may be confusing to everybody – such as new, made-up, or invented words."
+      ],
+      "sourceFile": "understanding/20/unusual-words.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.1.4",
+      "handle": "abbreviations",
+      "title": "Abbreviations",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to ensure that users can access the expanded form of abbreviations.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users can identify and learn what abbreviations mean."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide the expanded form of abbreviations to users."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people, including those with cognitive disabilities, may not understand the shortened form of words."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/abbreviations.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.1.5",
+      "handle": "reading-level",
+      "title": "Reading Level",
+      "level": "AAA",
+      "text": "Content should be written as clearly and simply as possible. The intent of this Success Criterion is:",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users can get a simplified version of complex information."
+        },
+        {
+          "handle": "What to do",
+          "text": "When text information becomes complex, create a more easily understood version."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "More people, especially those with cognitive disabilities, can understand the meaning of content."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/reading-level.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.1.6",
+      "handle": "pronunciation",
+      "title": "Pronunciation",
+      "level": "A",
+      "text": "The intent of this success criterion is to help people who are blind, people who have low vision, and people with reading disabilities to understand content in cases where meaning depends on pronunciation. Often words or characters have different meanings, each with its own pronunciation. The meaning of such words or characters can usually be determined from the context of the sentence. However, for more complex or ambiguous sentences, or for some languages, the meaning of the word cannot be easily determined or determined at all without knowing the pronunciation. When the sentence is read aloud and the screen reader reads the word using the wrong pronunciation, it can be even more difficult to understand than when read visually. When words are ambiguous or indeterminate unless the pronunciation is known, then providing some means of determining the pronunciation is needed.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users can identify the pronunciation of ambiguous words."
+        },
+        {
+          "handle": "What to do",
+          "text": "Indicate how to pronounce a word, where its meaning is otherwise unclear."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people, including those with cognitive disabilities, may not understand the meaning of content."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/pronunciation.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.2.1",
+      "handle": "on-focus",
+      "title": "On Focus",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that functionality is predictable as visitors navigate their way through a document. Any component that is able to trigger an event when it receives focus must not change the context. Examples of changing context when a component receives focus include, but are not limited to:",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Content can be navigated more predictably."
+        },
+        {
+          "handle": "What to do",
+          "text": "Do not change a user's context when items get focus."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Content that behaves predictably is especially important to people with disabilities."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/on-focus.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.2.2",
+      "handle": "on-input",
+      "title": "On Input",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that entering data or selecting a form control has predictable effects. Changing the setting of any user interface component is changing some aspect in the control that will persist when the user is no longer interacting with it. So checking a checkbox, entering text into a text field, or changing the selected option in a list control changes its setting, but activating a link or a button does not. Changes in context can confuse users who do not easily perceive the change or are easily distracted by changes. Changes of context are appropriate only when it is clear that such a change will happen in response to the user's action.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Content can be operated more predictably."
+        },
+        {
+          "handle": "What to do",
+          "text": "Forewarn users if their context will change based on their input."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Content that behaves predictably is especially important to people with disabilities."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/on-input.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.2.3",
+      "handle": "consistent-navigation",
+      "title": "Consistent Navigation",
+      "level": "AA",
+      "text": "The intent of this success criterion is to encourage the use of consistent visual layout and source order for users who interact with repeated content within a set of web pages and need to locate specific information or functionality more than once.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Content can be navigated more predictably."
+        },
+        {
+          "handle": "What to do",
+          "text": "Consistently order navigation that repeats across multiple pages."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Content that behaves predictably is especially important to people with disabilities."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/consistent-navigation.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.2.4",
+      "handle": "consistent-identification",
+      "title": "Consistent Identification",
+      "level": "AA",
+      "text": "The intent of this success criterion is to help users recognize components that perform the same functionality whenever they appear within a set of web pages. Consistent identification allows users to apply knowledge gained from one page when interacting with another, reducing the effort required to locate and understand familiar functionality.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users can recognize the same functionality when it appears on different web pages."
+        },
+        {
+          "handle": "What to do",
+          "text": "Consistently identify components that have the same functionality throughout a set of web pages."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Consistent identification helps users recognize familiar functionality when it appears on different web pages, making websites easier to learn, navigate, and use."
+        }
+      ],
+      "notes": [
+        "This success criterion applies to components that are repeated within a set of web pages and provide the same functionality. It does not require components that provide the same functionality but are not repeated instances of the same component to have the same identification. For example, a \"Contact us\" link in a website footer and a \"Contact our support team\" link within the main content of a policy page may both allow users to contact the organization. However, users are unlikely to perceive them as recurring instances of the same component and therefore are less likely to rely on previous interactions to recognize them as equivalent. In contrast, recurring components such as global navigation links, search controls, account controls, or footer links are encountered repeatedly across a set of web pages and are the types of components for which consistent identification most directly supports user recognition.",
+        "Although consistent identification may also benefit users when applied to non-functional content, this success criterion only applies to functional components. While not normatively required, consistently identifying non-functional content is encouraged.",
+        "This success criterion only applies to components that have the same functionality. Components that perform different functions or produce different results are not expected to be identified consistently, even if they appear visually similar or use similar labels or icons. Conversely, components that have the same functionality are expected to be identified consistently, even when their identification appropriately varies to reflect their context."
+      ],
+      "sourceFile": "understanding/20/consistent-identification.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.2.5",
+      "handle": "change-on-request",
+      "title": "Change on Request",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to encourage design of web content that gives users full control of changes of context. This success criterion aims to eliminate potential confusion that may be caused by unexpected changes of context, such as launching new windows, or automatic submission of forms after selecting an item from a list. Such unexpected changes of context may cause difficulties for people with motor impairments, people with low vision, people who are blind, and people with certain cognitive limitations.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users have full control of major content changes."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide ways for users to trigger or turn off changes of context."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Content that behaves predictably is especially important to people with disabilities."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/change-on-request.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.2.6",
+      "handle": "consistent-help",
+      "title": "Consistent Help",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure users can find help for completing tasks on a website, when it is available. When the placement of the help mechanism is kept consistent across a set of pages, users looking for help will find it easier to identify. This is distinct from interface-level help, such as contextual help, features like spell checkers, and instructional text in a form.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Make it easier to find help and support."
+        },
+        {
+          "handle": "What to do",
+          "text": "Put help in the same place when it is on multiple pages."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who need help can find it more easily if it's in the same place."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/22/consistent-help.html",
+      "sourceVersion": "22"
+    },
+    {
+      "number": "3.3.1",
+      "handle": "error-identification",
+      "title": "Error Identification",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that users are aware that an error has occurred and can determine what is wrong. In the case of an unsuccessful form submission, it is not sufficient to only re-display the form without providing any hint that the submission failed. The error must be indicated in text.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users know an error exists and what is wrong."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide descriptive notification of errors."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Flagging errors helps people with reduced sight and cognitive disabilities resolve them."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/error-identification.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.3.2",
+      "handle": "labels-or-instructions",
+      "title": "Labels or Instructions",
+      "level": "A",
+      "text": "The intent of this success criterion is to have content authors present instructions or labels to identify the purpose of fields and controls that expect user input, so that users will know what sort of value or input to provide. Commonly, labels or instructions will be necessary to help users understand how to fill out the input fields of a form.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users know what information to enter."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide labels or instructions for inputs."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Everyone, especially those with cognitive disabilities, will know how to respond."
+        }
+      ],
+      "notes": [
+        "The use of \"requires\" in this criterion's normative wording does not mean that the criterion only applies to required form fields. It is used here as a synonym for \"accepts\", \"expects\", or \"allows\". The criterion applies to all form fields, whether they're required or optional."
+      ],
+      "sourceFile": "understanding/20/labels-or-instructions.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.3.3",
+      "handle": "error-suggestion",
+      "title": "Error Suggestion",
+      "level": "AA",
+      "text": "The intent of this success criterion is to ensure that users receive appropriate suggestions for correction of an input error if it is possible. The definition of \"input error\" says that it is \"information provided by the user that is not accepted\" by the system. Some examples of information that is not accepted include information that is required but omitted by the user and information that is provided by the user but that falls outside the required data format or allowed values.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users get suggestions on how to resolve errors."
+        },
+        {
+          "handle": "What to do",
+          "text": "Where errors are detected, suggest known ways to correct them."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People can address errors faster and with reduced effort."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/error-suggestion.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.3.4",
+      "handle": "error-prevention-legal-financial-data",
+      "title": "Error Prevention (Legal, Financial, Data)",
+      "level": "AA",
+      "text": "The intent of this success criterion is to help users with disabilities avoid serious consequences as the result of a mistake when performing an action that cannot be reversed. For example, purchasing non-refundable airline tickets or submitting an order to purchase stock in a brokerage account are financial transactions with serious consequences. If users have made a mistake on the date of air travel, they could end up with a ticket for the wrong day that cannot be exchanged. If users made a mistake on the number of stock shares to be purchased, they could end up purchasing more stock than intended. Both of these types of mistakes involve transactions that take place immediately and cannot be altered afterwards, and can be very costly. Likewise, it may be an unrecoverable error if users unintentionally modify or delete data stored in a database that they later need to access, such as their entire travel profile in a travel services website. When referring to modification or deletion of 'user controllable' data, the intent is to prevent mass loss of data such as deleting a file or record. It is not the intent to require a confirmation for each save command or the simple creation or editing of documents, records or other data.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users can avoid submitting incorrect important information."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide ways for users to confirm, correct, or reverse important submissions."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People with disabilities may be more likely to make mistakes, or not notice them."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/error-prevention-legal-financial-data.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.3.5",
+      "handle": "help",
+      "title": "Help",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to help users avoid making mistakes. Some users with disabilities may be more likely to make mistakes than users without disabilities. Using context-sensitive help, users find out how to perform an operation without losing track of what they are doing.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users can avoid making mistakes."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide help to users on the function currently being performed."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People with cognitive or other disabilities can complete their tasks more easily."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/help.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.3.6",
+      "handle": "error-prevention-all",
+      "title": "Error Prevention (All)",
+      "level": "AAA",
+      "text": "The intent of this success criterion is to help users with disabilities avoid consequences that may result from making a mistake when submitting form data. This criterion builds on Success Criterion 3.3.4 Error Prevention (Legal, Financial, Data) in that it applies to all forms that require users to submit information.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Users can avoid submitting incorrect information."
+        },
+        {
+          "handle": "What to do",
+          "text": "Provide ways for users to confirm, correct, or reverse any submissions."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People with disabilities may be more likely to make mistakes, or not notice them."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/error-prevention-all.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "3.3.7",
+      "handle": "accessible-authentication-minimum",
+      "title": "Accessible Authentication (Minimum)",
+      "level": "AAA",
+      "text": "The purpose of this success criterion is to ensure there is an accessible, easy-to-use, and secure method for users to authenticate when logging into an existing account. As the most prevalent form of authentication, websites commonly rely on usernames and passwords to log in. However, memorizing a username and password places a very high or impossible burden upon people with certain cognitive disabilities, as do additional steps often added to authentication processes. For instance, the need to transcribe a one-time verification code or requiring a puzzle to be solved.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Make logins possible with less mental effort."
+        },
+        {
+          "handle": "What to do",
+          "text": "Don't make people solve, recall, or transcribe something to log in."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people with cognitive disabilities cannot solve puzzles, memorize a username and password, or retype one-time passcodes."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/22/accessible-authentication-minimum.html",
+      "sourceVersion": "22"
+    },
+    {
+      "number": "3.3.8",
+      "handle": "accessible-authentication-enhanced",
+      "title": "Accessible Authentication (Enhanced)",
+      "level": "AAA",
+      "text": "The purpose of this success criterion is to ensure there is an accessible, easy-to-use, and secure method to log in, access content, and undertake tasks. This criterion is the same as 3.3.8 Accessible Authentication (Minimum) but without the exceptions for objects and user-provided content.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Make logins possible with less mental effort."
+        },
+        {
+          "handle": "What to do",
+          "text": "Don't make people recognize objects or user-supplied images and media to login."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Some people with cognitive disabilities can't do puzzles, including identifying objects and non-text information they previously supplied."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/22/accessible-authentication-enhanced.html",
+      "sourceVersion": "22"
+    },
+    {
+      "number": "4.1.1",
+      "handle": "parsing",
+      "title": "Parsing",
+      "level": "A",
+      "text": "This criterion has been removed from WCAG 2.2.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Assistive technology can properly present page content."
+        },
+        {
+          "handle": "What to do",
+          "text": "Create web pages according to specifications."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People can browse web content more easily with their assistive technology."
+        }
+      ],
+      "notes": [
+        "Start and end tags that are missing a critical character in their formation, such as a closing angle bracket or a mismatched attribute value quotation mark are not complete."
+      ],
+      "sourceFile": "understanding/20/parsing.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "4.1.2",
+      "handle": "name-role-value",
+      "title": "Name, Role, Value",
+      "level": "A",
+      "text": "The intent of this success criterion is to ensure that Assistive Technologies (AT) can gather appropriate information about, activate (or set) and keep up to date on the status of user interface controls in the content.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "People using assistive technology understand all components."
+        },
+        {
+          "handle": "What to do",
+          "text": "Give components appropriate names, roles, states, and values."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "Assistive technology only works well when code is done properly."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/20/name-role-value.html",
+      "sourceVersion": "20"
+    },
+    {
+      "number": "4.1.3",
+      "handle": "status-messages",
+      "title": "Status Messages",
+      "level": "A",
+      "text": "The intent of this success criterion is to make users aware of important changes in content that are not given focus, and to do so in a way that doesn't unnecessarily interrupt their work.",
+      "subPoints": [
+        {
+          "handle": "Goal",
+          "text": "Make users aware of important changes in content."
+        },
+        {
+          "handle": "What to do",
+          "text": "Let assistive technology notify users about status changes that don't take focus."
+        },
+        {
+          "handle": "Why it's important",
+          "text": "People who do not see messages need to be informed about them."
+        }
+      ],
+      "notes": [],
+      "sourceFile": "understanding/21/status-messages.html",
+      "sourceVersion": "21"
+    }
+  ]
+}
