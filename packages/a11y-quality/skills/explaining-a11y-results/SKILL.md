@@ -1,3 +1,7 @@
+---
+name: explaining-a11y-results
+description: Generates fact-checked explanations of EARL accessibility results for developers, product owners, executives, and screen reader users in DE, FR, IT, and EN.
+---
 # Skill: explaining-a11y-results
 
 **Version:** 0.1.0

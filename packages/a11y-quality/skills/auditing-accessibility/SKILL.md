@@ -1,3 +1,7 @@
+---
+name: auditing-accessibility
+description: Orchestrates full accessibility audits across automated tests, screen reader tests, manual tests, EARL reports, coverage matrices, explanations, and remediation roadmaps.
+---
 # Skill: auditing-accessibility
 
 **Version:** 0.1.0

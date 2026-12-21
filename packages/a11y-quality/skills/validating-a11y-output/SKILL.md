@@ -1,3 +1,7 @@
+---
+name: validating-a11y-output
+description: Validates code, documentation, CLI output, and generated artifacts against 12 plain-language and screenreader-friendly rules, with auto-fix and console, JSON, or SARIF output.
+---
 # Skill: validating-a11y-output
 
 **Version:** 0.1.0

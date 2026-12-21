@@ -1,3 +1,7 @@
+---
+name: writing-manual-sr-scripts
+description: Generates human-executable manual screen reader test scripts with screenreader-specific announcement profiles, standard combinations, and Markdown, JSON, or YAML output.
+---
 # Skill: writing-manual-sr-scripts
 
 **Version:** 0.1.0

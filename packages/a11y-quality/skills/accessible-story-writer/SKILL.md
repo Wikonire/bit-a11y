@@ -1,3 +1,7 @@
+---
+name: accessible-story-writer
+description: Extends, reviews, fixes, and validates accessibility user stories with WCAG mapping, acceptance criteria, and three-tier definition-of-done test coverage.
+---
 # @bit-a11y/accessible-story-writer — MCP Skill Specification
 
 > **Purpose**: Embed accessibility into user stories from the start (shift-left). Extends, reviews, fixes, and validates stories for WCAG 2.2 AA compliance with Three-Tier test coverage.

@@ -1,3 +1,7 @@
+---
+name: checking-screen-reader-support
+description: Runs screen reader regression tests with Guidepup fixtures for NVDA, VoiceOver, and optional Orca, compares spoken phrase logs against baselines, and emits EARL results.
+---
 # Skill: checking-screen-reader-support
 
 **Version:** 0.1.0
