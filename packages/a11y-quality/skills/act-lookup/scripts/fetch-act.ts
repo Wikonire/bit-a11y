@@ -22,13 +22,24 @@ async function fetchWithCache(url: string): Promise<string> {
   return await response.text();
 }
 
+interface GitHubContentEntry {
+  type?: unknown;
+  name?: unknown;
+}
+
+function isMarkdownFile(entry: GitHubContentEntry): entry is { type: string; name: string } {
+  return entry.type === 'file'
+    && typeof entry.name === 'string'
+    && entry.name.endsWith('.md');
+}
+
 async function getConsiderationFiles(): Promise<string[]> {
   const apiUrl = `${ACT_GITHUB_API_BASE}/considerations?ref=main`;
   const response = await fetchWithCache(apiUrl);
-  const files = JSON.parse(response);
+  const files = JSON.parse(response) as GitHubContentEntry[];
   return files
-    .filter((f: any) => f.type === 'file' && f.name.endsWith('.md'))
-    .map((f: any) => f.name);
+    .filter(isMarkdownFile)
+    .map(entry => entry.name);
 }
 
 async function downloadConsiderations(): Promise<void> {

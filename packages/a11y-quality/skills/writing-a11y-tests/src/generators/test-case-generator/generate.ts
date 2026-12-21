@@ -27,9 +27,7 @@ import {
   formatFinding,
   formatProgress,
   formatSummary,
-  generateJSONReport,
   type Finding,
-  type SummaryInfo,
   type AccessibleCLIConfig
 } from '@bit-a11y/accessible-cli-output';
 
@@ -183,11 +181,11 @@ function getAxeRulesForTest(componentType: string, wcagCriteria: string[]): stri
   for (const criterion of wcagCriteria) {
     // Component-specific rules
     if (AXE_RULE_MAPPING[componentType]?.[criterion]) {
-      AXE_RULE_MAPPING[componentType][criterion].forEach(r => rules.add(r));
+      AXE_RULE_MAPPING[componentType][criterion].forEach(ruleId => rules.add(ruleId));
     }
     // Generic fallback rules
     if (AXE_RULE_MAPPING['*']?.[criterion]) {
-      AXE_RULE_MAPPING['*'][criterion].forEach(r => rules.add(r));
+      AXE_RULE_MAPPING['*'][criterion].forEach(ruleId => rules.add(ruleId));
     }
   }
   
@@ -354,7 +352,7 @@ function generateBaselineTests(
         
         // Build source references for baseline tests
         const baselineSourceRefs = [];
-        const wcagCriterion = WCAG_CRITERIA.find(c => c.id === criterion);
+        const wcagCriterion = WCAG_CRITERIA.find(criterionItem => criterionItem.id === criterion);
         if (wcagCriterion) {
           baselineSourceRefs.push({
             type: 'wcag' as const,
@@ -507,7 +505,7 @@ function generateAPGTests(
       
       // Add WCAG source references
       for (const wcagCrit of pattern.wcagCriteria) {
-        const wcagCriterion = WCAG_CRITERIA.find(c => c.id === wcagCrit);
+        const wcagCriterion = WCAG_CRITERIA.find(criterionItem => criterionItem.id === wcagCrit);
         if (wcagCriterion) {
           apgSourceRefs.push({
             type: 'wcag' as const,
@@ -653,7 +651,7 @@ function generateContextRuleTests(
           const sourceRefs: TestSourceRef[] = [];
           
           // Add WCAG source reference
-          const wcagCriterion = WCAG_CRITERIA.find(c => c.id === criterion);
+          const wcagCriterion = WCAG_CRITERIA.find(criterionItem => criterionItem.id === criterion);
           if (wcagCriterion) {
             sourceRefs.push({
               type: 'wcag',
@@ -770,7 +768,7 @@ function generateProseTests(
             
             // Build source references for prose tests
             const proseSourceRefs = [];
-            const wcagCriterion = WCAG_CRITERIA.find(c => c.id === criterion);
+            const wcagCriterion = WCAG_CRITERIA.find(criterionItem => criterionItem.id === criterion);
             if (wcagCriterion) {
               proseSourceRefs.push({
                 type: 'wcag' as const,
@@ -906,7 +904,6 @@ function exportToAccessibleCLI(result: TestGenerationResult): string {
     lines.push(...progress.lines);
     
     // Test case as "finding" format (accessible line per test)
-    const wcagStr = test.wcagCriteria.join(', ');
     const finding: Finding = {
       rule: `test-${test.id}`,
       wcag: test.wcagCriteria[0] || '4.1.2',
@@ -915,7 +912,7 @@ function exportToAccessibleCLI(result: TestGenerationResult): string {
       url: 'test-script://manual-at',
       severity: test.severity === 'recommendation' ? 'info' : test.severity,
       message: test.title,
-      nextStep: test.steps.map(s => `${s.step}. ${s.action}`).join(' | '),
+      nextStep: test.steps.map(stepItem => `${stepItem.step}. ${stepItem.action}`).join(' | '),
     };
     
     const formatted = formatFinding(finding, config);

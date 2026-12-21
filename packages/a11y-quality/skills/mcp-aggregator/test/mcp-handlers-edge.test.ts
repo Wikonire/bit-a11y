@@ -3,7 +3,7 @@
  * Tests parametrized inputs, error handling, template injection, and property-based testing
  */
 
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { test } from 'vitest';
 import fc from 'fast-check';
 
@@ -189,11 +189,11 @@ describe('MCP Aggregator - Resource Loader Error Handling', () => {
     
     expect(Array.isArray(WCAG_CRITERIA)).toBe(true);
     
-    WCAG_CRITERIA.forEach((c: any) => {
-      expect(c).toHaveProperty('id');
-      expect(c).toHaveProperty('level');
-      expect(typeof c.id).toBe('string');
-      expect(typeof c.level).toBe('string');
+    WCAG_CRITERIA.forEach((criterion) => {
+      expect(criterion).toHaveProperty('id');
+      expect(criterion).toHaveProperty('level');
+      expect(typeof criterion.id).toBe('string');
+      expect(typeof criterion.level).toBe('string');
     });
   });
 
@@ -210,7 +210,7 @@ describe('MCP Aggregator - Resource Loader Error Handling', () => {
     const skill = await import('@bit-a11y/accessible-cli-output');
     const cli = skill.createAccessibleCLIOutputSkill();
     
-    await expect(cli.getOutputSchemaTool({ schema: 'invalid' as any })).rejects.toThrow();
+    await expect(cli.getOutputSchemaTool({ schema: 'invalid' })).rejects.toThrow();
   });
 });
 
@@ -584,11 +584,11 @@ describe('MCP Aggregator - Security Tests', () => {
       componentPath: 'safe.ts',
       '__proto__': { polluted: true },
       'constructor': { prototype: { polluted: true } }
-    } as any;
+    } as unknown as Record<string, string>;
 
     const result = templates['validate:check_component'](maliciousArgs);
     expect(result[0].content).toContain('safe.ts');
-    expect((Object.prototype as any).polluted).toBeUndefined();
+    expect((Object.prototype as unknown as Record<string, unknown>).polluted).toBeUndefined();
   });
 
   it('should handle extremely long inputs without DoS', () => {
@@ -743,14 +743,14 @@ describe('MCP Aggregator - Resource Loader Properties', () => {
   it('WCAG criteria loader returns array with expected shape', async () => {
     const { WCAG_CRITERIA } = await import('@bit-a11y/a11y-quality-shared');
     
-    WCAG_CRITERIA.forEach((c: any) => {
-      expect(c).toHaveProperty('id');
-      expect(c).toHaveProperty('title');
-      expect(c).toHaveProperty('level');
-      expect(c).toHaveProperty('description');
-      expect(typeof c.id).toBe('string');
-      expect(typeof c.title).toBe('string');
-      expect(['A', 'AA', 'AAA']).toContain(c.level);
+    WCAG_CRITERIA.forEach((criterion) => {
+      expect(criterion).toHaveProperty('id');
+      expect(criterion).toHaveProperty('title');
+      expect(criterion).toHaveProperty('level');
+      expect(criterion).toHaveProperty('description');
+      expect(typeof criterion.id).toBe('string');
+      expect(typeof criterion.title).toBe('string');
+      expect(['A', 'AA', 'AAA']).toContain(criterion.level);
     });
   });
 

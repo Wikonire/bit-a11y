@@ -46,7 +46,7 @@ describe('K-08: default profile wcag22-aa and 10 demand groups', () => {
       expect(getDemandCoverageCriteria([group]).length).toBeGreaterThan(0);
     }
     // Test invalid group returns empty array - cast to bypass type check for test
-    expect(getDemandCoverageCriteria(['not-a-group' as any])).toEqual([]);
+    expect(getDemandCoverageCriteria(['not-a-group' as unknown as Parameters<typeof getDemandCoverageCriteria>[0][number]])).toEqual([]);
   });
 
   it('skill definition exposes the 10 groups and wcag22-aa default', () => {
