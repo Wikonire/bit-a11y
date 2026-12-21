@@ -4,9 +4,8 @@
  */
 
 import { randomUUID } from 'crypto';
-import { mkdir, readFile, writeFile, readdir, stat } from 'fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { mkdir, readFile, writeFile, readdir } from 'fs/promises';
+import { join } from 'path';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import type {
@@ -35,9 +34,6 @@ import {
   getPhasesForTiers,
   validateAuditConfig,
 } from '../config.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 
 // ============================================
 // File-based Persistence
@@ -82,19 +78,26 @@ async function listAuditRuns(storageDir: string): Promise<AuditRun[]> {
   }
 }
 
-async function deleteAuditRun(auditId: string, storageDir: string): Promise<boolean> {
-  const filePath = join(storageDir, `${auditId}.json`);
-  try {
-    await import('fs/promises').then(fs => fs.unlink(filePath));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 // ============================================
 // Helper Functions
 // ============================================
+
+interface AxeNodeResult {
+  target: unknown;
+}
+
+interface AxeRuleResult {
+  id: string;
+  description: string;
+  help: string;
+  tags?: string[];
+  nodes: AxeNodeResult[];
+}
+
+interface AxeAnalysisResults {
+  violations: AxeRuleResult[];
+  passes: AxeRuleResult[];
+}
 
 function extractText(result: CallToolResult): string {
   const content = result.content[0];
@@ -172,7 +175,7 @@ export class AuditOrchestrator {
   private async getRun(auditId: string): Promise<AuditRun | null> {
     await this.init();
     // Check memory first
-    let run: AuditRun | undefined = this.runs.get(auditId);
+    const run: AuditRun | undefined = this.runs.get(auditId);
     if (run) return run;
     // Fallback to disk
     const diskRun = await loadAuditRun(auditId, this.storageDir);
@@ -224,7 +227,7 @@ export class AuditOrchestrator {
     };
     
     // Store execute options for inline execution
-    (run as any).input = {
+    run.input = {
       execute: input.execute,
       executionOptions: input.executionOptions,
     };
@@ -345,7 +348,7 @@ export class AuditOrchestrator {
           const urls = run.config.project.urls || [];
           for (const url of urls) {
             // Generate tests for each URL using component-based approach
-            const result = await writingTestsSkill.generateTestsTool({
+            const generated = await writingTestsSkill.generateTests({
               type: 'code',
               component: 'page',
               selectors: run.config.project.testSelectors || ['main', 'nav', 'header', 'footer', 'form', 'button', 'a', 'input', 'select', 'textarea'],
@@ -354,7 +357,6 @@ export class AuditOrchestrator {
             });
             
             // Store generated test file paths for later execution
-            const generated = JSON.parse(extractText(result));
             if (generated.files) {
               run.generatedTestFiles = run.generatedTestFiles || [];
               run.generatedTestFiles.push(...generated.files);
@@ -366,7 +368,7 @@ export class AuditOrchestrator {
           run.metadata.testFiles = run.generatedTestFiles || [];
           
           // If execute=true, actually run the tests inline with Playwright + axe-core
-          const executeInline = (run as any).input?.execute === true;
+          const executeInline = run.input?.execute === true;
           if (executeInline && run.earlReports.length === 0) {
             await this.executeAutomatedTests(run);
           } else if (run.earlReports.length === 0) {
@@ -919,15 +921,15 @@ export class AuditOrchestrator {
   /**
    * Execute automated accessibility tests inline using Playwright + axe-core
    */
-  private async executeAutomatedTests(run: any): Promise<void> {
+  private async executeAutomatedTests(run: AuditRun): Promise<void> {
     try {
       // Dynamic import to avoid dependency issues if Playwright not installed
       const { chromium } = await import('playwright');
       const AxeBuilder = (await import('@axe-core/playwright')).default;
       
       const urls = run.config.project.urls || [];
-      const timeout = (run as any).input?.executionOptions?.timeout || 60000;
-      const headless = (run as any).input?.executionOptions?.headless !== false;
+      const timeout = run.input?.executionOptions?.timeout || 60000;
+      const headless = run.input?.executionOptions?.headless !== false;
       
       const earlReports: string[] = [];
       
@@ -984,7 +986,7 @@ export class AuditOrchestrator {
             .analyze();
           
           // Convert to EARL format
-          const earlReport = await this.convertAxeToEarl(results, url, run);
+          const earlReport = await this.convertAxeToEarl(results, url);
           const reportPath = `./reports/earl-${run.id}-${url.replace(/[^a-zA-Z0-9]/g, '-')}.json`;
           
           const { writeFile } = await import('fs/promises');
@@ -1002,14 +1004,18 @@ export class AuditOrchestrator {
         } catch (err) {
           console.error(`Failed to audit ${url}:`, err);
           run.metadata = run.metadata || {};
-          run.metadata.errors = run.metadata.errors || [];
-          run.metadata.errors.push({ url, error: err instanceof Error ? err.message : String(err) });
+          const metadataErrors = Array.isArray(run.metadata.errors)
+            ? run.metadata.errors as Array<{ url: string; error: string }>
+            : [];
+          metadataErrors.push({ url, error: err instanceof Error ? err.message : String(err) });
+          run.metadata.errors = metadataErrors;
           throw err; // Re-throw to fail the automated phase
         } finally {
           await browser.close();
         }
       }
       
+      run.metadata = run.metadata || {};
       run.metadata.automatedExecutionCompleted = true;
       run.metadata.automatedExecutionPending = false;
       
@@ -1024,7 +1030,7 @@ export class AuditOrchestrator {
   /**
    * Convert axe-core results to EARL 1.0 JSON-LD format
    */
-  private async convertAxeToEarl(axeResults: any, url: string, run: any): Promise<any> {
+  private async convertAxeToEarl(axeResults: AxeAnalysisResults, url: string): Promise<Record<string, unknown>> {
     const { randomUUID } = await import('crypto');
     const reportId = randomUUID();
     const subjectId = randomUUID();
@@ -1041,7 +1047,7 @@ export class AuditOrchestrator {
     }
     
     // Build assertions for @graph format (compatible with gap analysis)
-    const assertions: any[] = [];
+    const assertions: Record<string, unknown>[] = [];
     
     for (const violation of axeResults.violations) {
       const wcagCriterion = extractWcagCriterion(violation.tags || []);
@@ -1066,7 +1072,7 @@ export class AuditOrchestrator {
           '@type': 'earl:TestResult',
           'earl:outcome': 'earl:failed',
           'earl:description': violation.help,
-          'earl:pointer': violation.nodes.map((n: any) => n.target).join(', '),
+          'earl:pointer': violation.nodes.map((node) => node.target).join(', '),
         },
         'earl:mode': 'earl:automatic',
       });
