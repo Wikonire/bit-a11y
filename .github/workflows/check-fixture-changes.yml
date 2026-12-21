@@ -24,9 +24,12 @@ jobs:
 
       - name: Hole geänderte Dateien
         id: changed-files
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
         run: |
           # Alle geänderten Dateien im PR (gegenüber Base Branch)
-          git diff --name-only ${{ github.base_ref }}...${{ github.head_ref }} > changed_files.txt
+          git diff --name-only "${BASE_REF}...${HEAD_REF}" > changed_files.txt
           cat changed_files.txt
 
       - name: Prüfe Fixture- und Source-Änderungen

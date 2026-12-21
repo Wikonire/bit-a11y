@@ -44,12 +44,13 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
 
-      - name: Install dependencies (root)
-        run: npm ci --workspaces=false
+      - name: Install dependencies
+        run: bash scripts/ci/install-all.sh
 
       - name: Build all packages
-        run: npm run build --workspaces=false
+        run: bash scripts/ci/build-all.sh
 
       - name: Cache skill fixtures
         id: cache
@@ -96,12 +97,13 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
 
-      - name: Install dependencies (root only)
-        run: npm ci --workspaces=false
+      - name: Install dependencies
+        run: bash scripts/ci/install-all.sh
 
       - name: Build all packages
-        run: npm run build --workspaces=false
+        run: bash scripts/ci/build-all.sh
 
       - name: Run skill tests in isolation (${{ matrix.skill }})
         id: skill-test
@@ -110,6 +112,7 @@ jobs:
           cd packages/a11y-quality
           
           # Run only the skill's test files with fixtures
+          mkdir -p ../../test-results
           npx vitest run \
             skills/${{ matrix.skill }}/test/**/*.test.ts \
             --reporter=json \
@@ -237,12 +240,13 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
 
-      - name: Install dependencies (root only)
-        run: npm ci --workspaces=false
+      - name: Install dependencies
+        run: bash scripts/ci/install-all.sh
 
       - name: Build all packages
-        run: npm run build --workspaces=false
+        run: bash scripts/ci/build-all.sh
 
       - name: Test CLI script help (${{ matrix.script }})
         id: cli-test
@@ -305,12 +309,13 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
 
-      - name: Install dependencies (root only)
-        run: npm ci --workspaces=false
+      - name: Install dependencies
+        run: bash scripts/ci/install-all.sh
 
       - name: Build all packages
-        run: npm run build --workspaces=false
+        run: bash scripts/ci/build-all.sh
 
       - name: Run ACT evaluation (eval-act.ts)
         run: |

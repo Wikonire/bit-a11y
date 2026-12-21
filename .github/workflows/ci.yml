@@ -8,7 +8,7 @@ on:
 
 jobs:
   lint:
-    name: Lint (import restrictions)
+    name: Lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,18 +16,24 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-      - run: npm ci
+          cache-dependency-path: |
+            package-lock.json
+            packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
+      - name: Install dependencies
+        run: bash scripts/ci/install-all.sh
+      - name: Lint main package
+        run: |
+          cd packages/a11y-quality
+          npm run lint
       - name: Lint all skills
         run: |
-          for skill in packages/a11y-quality/skills/*/; do
-            if [ -f "$skill/package.json" ] && [ -f "$skill/.eslintrc.json" ]; then
-              echo "Linting $skill"
-              (cd "$skill" && npx eslint src --max-warnings=0) || exit 1
-            fi
-          done
-      - name: Lint shared package
+          cd packages/a11y-quality
+          npm run lint:skills
+      - name: Lint fedlex-lookup package
         run: |
-          cd packages/a11y-quality/skills/shared && npx eslint src --max-warnings=0
+          cd packages/fedlex-lookup
+          npm run lint
 
   build:
     name: Build all packages
@@ -38,8 +44,14 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-      - run: npm ci
-      - run: npm run build --workspaces --if-present
+          cache-dependency-path: |
+            package-lock.json
+            packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
+      - name: Install dependencies
+        run: bash scripts/ci/install-all.sh
+      - name: Build all packages
+        run: bash scripts/ci/build-all.sh
 
   test:
     name: Run tests
@@ -50,18 +62,22 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-      - run: npm ci
-      - name: Test shared package (deriveTestNeeds Eval)
+          cache-dependency-path: |
+            package-lock.json
+            packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
+      - name: Install dependencies
+        run: bash scripts/ci/install-all.sh
+      - name: Build all packages
+        run: bash scripts/ci/build-all.sh
+      - name: Test a11y-quality package
         run: |
-          cd packages/a11y-quality/skills/shared && npx vitest run
-      - name: Test all skills
+          cd packages/a11y-quality
+          npm test
+      - name: Test fedlex-lookup package
         run: |
-          for skill in packages/a11y-quality/skills/*/; do
-            if [ -f "$skill/package.json" ] && [ -f "$skill/vitest.config.ts" ]; then
-              echo "Testing $skill"
-              (cd "$skill" && npx vitest run) || exit 1
-            fi
-          done
+          cd packages/fedlex-lookup
+          npm test
 
   import-restrictions:
     name: Check import restrictions
@@ -72,7 +88,12 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-      - run: npm ci
+          cache-dependency-path: |
+            package-lock.json
+            packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
+      - name: Install dependencies
+        run: bash scripts/ci/install-all.sh
       - name: Verify B1/B5 independence (writing-a11y-tests)
         run: |
           cd packages/a11y-quality/skills/writing-a11y-tests && npx eslint src --rule 'no-restricted-imports: error'
