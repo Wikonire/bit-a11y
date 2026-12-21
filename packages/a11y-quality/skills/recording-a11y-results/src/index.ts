@@ -57,7 +57,7 @@ const RecordingInputSchema = z.object({
     url: z.string().url(),
     commit: z.string(),
     branch: z.string(),
-    toolVersions: z.record(z.string()),
+    toolVersions: z.record(z.string(), z.string()),
     environment: z.object({
       os: z.string(),
       browser: z.string(),

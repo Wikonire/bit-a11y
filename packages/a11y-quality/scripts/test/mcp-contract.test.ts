@@ -4,24 +4,17 @@
  * and that tool calls return schema-compliant responses.
  */
 
-import { existsSync } from 'fs';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { readFile } from 'fs/promises';
-import { join, resolve } from 'path';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
 import { spawn, type ChildProcess } from 'child_process';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { z } from 'zod';
 
-const __cwd = process.cwd();
-const __packageRoot = existsSync(join(__cwd, 'skills'))
-  ? __cwd
-  : existsSync(join(__cwd, 'test'))
-    ? resolve(__cwd, '..', '..')
-    : existsSync(join(__cwd, 'scripts'))
-      ? __cwd
-      : join(__cwd, 'packages', 'a11y-quality');
-const __dirname = existsSync(join(__cwd, 'scripts', 'test')) ? join(__cwd, 'scripts', 'test') : join(__packageRoot, 'scripts', 'test');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 const PROJECT_ROOT = process.env['PROJECT_ROOT'] || join(__dirname, '..', '..', '..', '..');
 const MCP_CONFIG_PATH = join(PROJECT_ROOT, '.opencode', 'mcp.json');
 
@@ -239,6 +232,7 @@ describe('MCP Contract Tests — All Skills (via Aggregator)', () => {
     'recording-a11y-results',
     'validating-a11y-output',
     'writing-a11y-tests',
+    'a11y-guidepup',
     'writing-manual-sr-scripts',
     'accessible-cli-output',
     'accessible-story-writer',
@@ -344,55 +338,49 @@ describe('MCP Contract Tests — All Skills (via Aggregator)', () => {
   }
 });
 
-function getZodDef(schema: z.ZodType): { typeName: string; [key: string]: unknown } {
-  return (schema as unknown as { _def: { typeName: string; [key: string]: unknown } })._def;
+function getZodDef(schema: z.ZodType): { type: string; [key: string]: unknown } {
+  return (schema as unknown as { _zod: { def: { type: string; [key: string]: unknown } } })._zod.def;
 }
 
 function generateTestInputValue(schema: z.ZodType): unknown {
   const def = getZodDef(schema);
 
-  switch (def.typeName) {
-    case 'ZodObject': {
-      const shape = (def['shape'] as () => Record<string, z.ZodType>)();
+  switch (def.type) {
+    case 'object': {
+      const shape = def['shape'] as Record<string, z.ZodType>;
       const input: Record<string, unknown> = {};
       for (const [key, value] of Object.entries(shape)) {
         input[key] = generateTestInputValue(value);
       }
       return input;
     }
-    case 'ZodString': {
-      const checks = (def['checks'] as Array<{ kind: string; values?: unknown[] }> | undefined) ?? [];
-      for (const check of checks) {
-        if (check.kind === 'enum' && check.values && check.values.length > 0) {
-          return check.values[0];
-        }
-      }
+    case 'string':
       return 'test';
-    }
-    case 'ZodNumber':
-    case 'ZodBigInt':
+    case 'number':
+    case 'bigint':
       return 1;
-    case 'ZodBoolean':
+    case 'boolean':
       return true;
-    case 'ZodArray':
-      return [generateTestInputValue(def['type'] as z.ZodType)];
-    case 'ZodOptional':
-    case 'ZodDefault':
-    case 'ZodNullable':
+    case 'array':
+      return [generateTestInputValue(def['element'] as z.ZodType)];
+    case 'optional':
+    case 'default':
+    case 'prefault':
+    case 'nullable':
       return generateTestInputValue(def['innerType'] as z.ZodType);
-    case 'ZodEnum': {
+    case 'enum': {
+      const entries = def['entries'] as Record<string, unknown>;
+      return Object.values(entries)[0] ?? null;
+    }
+    case 'literal': {
       const values = def['values'] as unknown[];
       return values[0] ?? null;
     }
-    case 'ZodLiteral': {
-      const value = def['value'];
-      return value ?? null;
-    }
-    case 'ZodUnion': {
+    case 'union': {
       const options = def['options'] as z.ZodType[];
       return options[0] ? generateTestInputValue(options[0]) : null;
     }
-    case 'ZodRecord':
+    case 'record':
       return {};
     default:
       return null;

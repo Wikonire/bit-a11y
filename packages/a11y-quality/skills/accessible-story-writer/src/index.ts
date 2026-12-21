@@ -3,8 +3,7 @@
  * MCP Skill for accessible user story processing
  */
 
-import { zodToJsonSchema } from 'zod-to-json-schema';
-import type { ZodObject, ZodTypeAny } from 'zod';
+import { z } from 'zod';
 
 export { extendStory } from './extend.js';
 export { reviewStory } from './review.js';
@@ -69,8 +68,8 @@ import {
 } from './types.js';
 
 // Generate JSON schemas from Zod schemas (single source of truth)
-function generateInputSchema(zodSchema: ZodObject<Record<string, ZodTypeAny>>): object {
-  return zodToJsonSchema(zodSchema, { target: 'jsonSchema7' });
+function generateInputSchema(zodSchema: z.ZodType): object {
+  return z.toJSONSchema(zodSchema, { target: 'draft-7' }) as object;
 }
 
 /**
