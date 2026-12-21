@@ -4,13 +4,14 @@
  * Compatible with MCP servers and AI assistants
  */
 
-import { FedlexClient, getDefaultClient } from './client.js';
-import {
+import { getDefaultClient } from './client.js';
+import type { FedlexClient } from './client.js';
+import { FedlexError } from './types.js';
+import type {
   FedlexSearchResult,
   FedlexArticle,
   FedlexLawMetadata,
   FedlexReference,
-  FedlexError,
   MCPToolResult,
   FedlexSearchToolResult,
   FedlexArticleToolResult,
@@ -181,10 +182,10 @@ export async function getReferences(
 // ============================================
 
 export interface ATLawBundle {
-  ivg: { art14: FedlexArticle; art15: FedlexArticle };
+  ivg: { art14: FedlexArticle | null; art15: FedlexArticle | null };
   hmiV: { miga: FedlexSearchResult[] };
-  behiG: { art8: FedlexArticle };
-  kvg: { art31: FedlexArticle };
+  behiG: { art8: FedlexArticle | null };
+  kvg: { art31: FedlexArticle | null };
 }
 
 export async function fetchATRelevantLaws(language: 'de' | 'fr' | 'it' = 'de'): Promise<ATLawBundle> {
@@ -200,17 +201,17 @@ export async function fetchATRelevantLaws(language: 'de' | 'fr' | 'it' = 'de'): 
 
   return {
     ivg: {
-      art14: ivgArt14.status === 'fulfilled' ? ivgArt14.value : null as any,
-      art15: ivgArt15.status === 'fulfilled' ? ivgArt15.value : null as any
+      art14: ivgArt14.status === 'fulfilled' ? ivgArt14.value : null,
+      art15: ivgArt15.status === 'fulfilled' ? ivgArt15.value : null
     },
     hmiV: {
       miga: hmiVResults.status === 'fulfilled' ? hmiVResults.value : []
     },
     behiG: {
-      art8: behiGArt8.status === 'fulfilled' ? behiGArt8.value : null as any
+      art8: behiGArt8.status === 'fulfilled' ? behiGArt8.value : null
     },
     kvg: {
-      art31: kvgArt31.status === 'fulfilled' ? kvgArt31.value : null as any
+      art31: kvgArt31.status === 'fulfilled' ? kvgArt31.value : null
     }
   };
 }
