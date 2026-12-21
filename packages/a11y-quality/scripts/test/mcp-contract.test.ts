@@ -38,8 +38,8 @@ interface MCPTestClient {
 interface ToolSchema {
   name: string;
   description: string;
-  inputSchema: z.ZodTypeAny;
-  outputSchema?: z.ZodTypeAny;
+  inputSchema: z.ZodType;
+  outputSchema?: z.ZodType;
 }
 
 async function loadMCPConfig(): Promise<MCPConfig> {
@@ -78,7 +78,7 @@ async function stopMCPServer(testClient: MCPTestClient): Promise<void> {
   }
 }
 
-function jsonSchemaToZod(schema: unknown): z.ZodTypeAny {
+function jsonSchemaToZod(schema: unknown): z.ZodType {
   const s = schema as Record<string, unknown>;
   
   if (!s || typeof s !== 'object') {
@@ -89,10 +89,10 @@ function jsonSchemaToZod(schema: unknown): z.ZodTypeAny {
   
   switch (type) {
     case 'string': {
-      let strSchema = z.string();
       if (typeof s.enum === 'object' && Array.isArray(s.enum)) {
-        strSchema = z.enum(s.enum as [string, ...string[]]);
+        return z.enum(s.enum as [string, ...string[]]);
       }
+      let strSchema = z.string();
       if (typeof s.format === 'string') {
         switch (s.format) {
           case 'uri': strSchema = strSchema.url(); break;
@@ -122,7 +122,7 @@ function jsonSchemaToZod(schema: unknown): z.ZodTypeAny {
     }
     
     case 'object': {
-      const shape: Record<string, z.ZodTypeAny> = {};
+      const shape: Record<string, z.ZodType> = {};
       if (s.properties && typeof s.properties === 'object') {
         for (const [key, value] of Object.entries(s.properties as Record<string, unknown>)) {
           shape[key] = jsonSchemaToZod(value);
@@ -236,7 +236,7 @@ describe('MCP Contract Tests — All Skills (via Aggregator)', () => {
           expect(tool.description).toBeTruthy();
           expect(tool.inputSchema).toBeDefined();
           // Input schema should be a Zod object (for validation)
-          expect(tool.inputSchema._def.typeName).toBe('ZodObject');
+          expect(tool.inputSchema).toBeInstanceOf(z.ZodObject);
         }
       });
 
@@ -318,52 +318,55 @@ describe('MCP Contract Tests — All Skills (via Aggregator)', () => {
   }
 });
 
-function generateTestInput(schema: z.ZodTypeAny): Record<string, unknown> {
-  const def = schema._def;
-  
-  if (def.typeName === 'ZodObject') {
-    const shape = def.shape();
-    const input: Record<string, unknown> = {};
-    
-    for (const [key, value] of Object.entries(shape)) {
-      input[key] = generateTestInput(value as z.ZodTypeAny);
-    }
-    return input;
-  }
-  
-  if (def.typeName === 'ZodString') {
-    const checks = def.checks || [];
-    for (const check of checks) {
-      if (check.kind === 'enum' && check.values.length > 0) {
-        return check.values[0];
+function getZodDef(schema: z.ZodType): { type: string; [key: string]: unknown } {
+  return (schema as unknown as { _zod: { def: { type: string; [key: string]: unknown } } })._zod.def;
+}
+
+function generateTestInputValue(schema: z.ZodType): unknown {
+  const def = getZodDef(schema);
+
+  switch (def.type) {
+    case 'object': {
+      const shape = def.shape as Record<string, z.ZodType>;
+      const input: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(shape)) {
+        input[key] = generateTestInputValue(value);
       }
+      return input;
     }
-    return 'test';
+    case 'string':
+      return 'test';
+    case 'number':
+    case 'bigint':
+      return 1;
+    case 'boolean':
+      return true;
+    case 'array':
+      return [generateTestInputValue(def.element as z.ZodType)];
+    case 'optional':
+    case 'default':
+    case 'prefault':
+    case 'nullable':
+      return generateTestInputValue(def.innerType as z.ZodType);
+    case 'enum': {
+      const entries = def.entries as Record<string, unknown>;
+      return Object.values(entries)[0] ?? null;
+    }
+    case 'literal': {
+      const values = def.values as unknown[];
+      return values[0] ?? null;
+    }
+    case 'union': {
+      const options = def.options as z.ZodType[];
+      return options[0] ? generateTestInputValue(options[0]) : null;
+    }
+    case 'record':
+      return {};
+    default:
+      return null;
   }
-  
-  if (def.typeName === 'ZodNumber' || def.typeName === 'ZodBigInt') {
-    return 1;
-  }
-  
-  if (def.typeName === 'ZodBoolean') {
-    return true;
-  }
-  
-  if (def.typeName === 'ZodArray') {
-    return [generateTestInput(def.type)];
-  }
-  
-  if (def.typeName === 'ZodOptional') {
-    return generateTestInput(def.innerType);
-  }
-  
-  if (def.typeName === 'ZodDefault') {
-    return generateTestInput(def.innerType);
-  }
-  
-  if (def.typeName === 'ZodNullable') {
-    return generateTestInput(def.innerType);
-  }
-  
-  return null;
+}
+
+function generateTestInput(schema: z.ZodType): Record<string, unknown> {
+  return generateTestInputValue(schema) as Record<string, unknown>;
 }

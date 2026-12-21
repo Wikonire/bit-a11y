@@ -44,7 +44,7 @@ export type SnapshotConfig = z.infer<typeof SnapshotConfigSchema>;
  */
 export const AxeConfigSchema = z.object({
   tags: z.array(z.string()).default(['wcag2aa', 'wcag21aa', 'wcag22aa']).describe('Axe tags to run'),
-  rules: z.record(z.enum(['enabled', 'disabled'])).optional().describe('Specific rule overrides'),
+  rules: z.record(z.string(), z.enum(['enabled', 'disabled'])).optional().describe('Specific rule overrides'),
   runOnly: z
     .object({
       type: z.enum(['tag', 'rule']),
@@ -62,8 +62,8 @@ export type AxeConfig = z.infer<typeof AxeConfigSchema>;
 export const ProjectConfigSchema = z.object({
   customHeuristics: z.array(SelectorHeuristicSchema).optional().describe('Additional selector heuristics'),
   customAxeRules: z.array(z.string()).optional().describe('Additional axe rules to enable'),
-  customWcagMapping: z.record(z.array(z.string())).optional().describe('Custom WCAG criterion to axe tags mapping'),
-  selectorOverrides: z.record(z.string()).optional().describe('Selector mapping overrides'),
+  customWcagMapping: z.record(z.string(), z.array(z.string())).optional().describe('Custom WCAG criterion to axe tags mapping'),
+  selectorOverrides: z.record(z.string(), z.string()).optional().describe('Selector mapping overrides'),
   componentLibrary: z.string().optional().describe('Component library in use (e.g., angular-material, bootstrap)'),
   verifiedComponents: z.array(z.string()).optional().describe('List of already verified components'),
 });
@@ -89,11 +89,11 @@ export type SkillOutputDirsConfig = z.infer<typeof SkillOutputDirsConfigSchema>;
  * Main Skill Configuration
  */
 export const SkillConfigSchema = z.object({
-  output: SkillOutputDirsConfigSchema.default({}),
-  vsr: VSRConfigSchema.default({}),
-  snapshot: SnapshotConfigSchema.default({}),
-  axe: AxeConfigSchema.default({}),
-  project: ProjectConfigSchema.default({}),
+  output: SkillOutputDirsConfigSchema.prefault({}),
+  vsr: VSRConfigSchema.prefault({}),
+  snapshot: SnapshotConfigSchema.prefault({}),
+  axe: AxeConfigSchema.prefault({}),
+  project: ProjectConfigSchema.prefault({}),
   // Viewports to test
   viewports: z
     .array(
@@ -123,7 +123,7 @@ export const SkillConfigSchema = z.object({
       failOnNewViolations: z.boolean().default(true).describe('Fail CI on new violations (ratchet)'),
       baselineFile: z.string().optional().describe('Baseline EARL file for comparison'),
     })
-    .default({}),
+    .prefault({}),
 });
 
 export type SkillConfig = z.infer<typeof SkillConfigSchema>;

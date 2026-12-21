@@ -73,7 +73,7 @@ export const AnalyzeComponentInputSchema = z.object({
   selectors: z.array(z.string()).min(1),
   wcagCriteria: z.array(z.string()).optional(),
   wcagProfile: z.enum(['wcag22-aa', 'ech0059-v3']).optional(),
-  testNeeds: z.record(z.unknown()).optional(),
+  testNeeds: z.record(z.string(), z.unknown()).optional(),
 });
 
 // SkillConfigSchema for MCP server registration

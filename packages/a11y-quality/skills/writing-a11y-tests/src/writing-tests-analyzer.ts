@@ -79,7 +79,7 @@ export class WritingTestsComponentAnalyzer {
   /**
    * Returns the JSON schema for the analyze_component tool
    */
-  getAnalyzeComponentSchema(): z.ZodTypeAny {
+  getAnalyzeComponentSchema(): z.ZodType {
     return AnalyzeComponentInputSchema;
   }
 }
