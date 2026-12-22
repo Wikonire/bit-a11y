@@ -107,7 +107,7 @@ describe('K-10: sr-protokoll.json baselines and orca fixture', () => {
     });
     const combos = generateMatrixCombinations(config.matrix);
     expect(combos).toHaveLength(2);
-    expect(combos.map((c) => c.os)).toEqual(['linux', 'linux']);
+    expect(combos.map((combo) => combo.os)).toEqual(['linux', 'linux']);
 
     // orca is never combined with macos/windows or safari
     const invalid = generateMatrixCombinations({

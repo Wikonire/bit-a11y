@@ -245,7 +245,7 @@ export function getPhasesForTiers(tiers: { automated: boolean; screenReader: boo
 }
 
 export function getSkillsForPhase(phase: string): string[] {
-  const phaseDef = AUDIT_PHASES.find(p => p.phase === phase);
+  const phaseDef = AUDIT_PHASES.find(phas => phas.phase === phase);
   return phaseDef?.skills || [];
 }
 

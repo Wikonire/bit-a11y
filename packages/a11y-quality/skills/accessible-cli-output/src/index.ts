@@ -64,15 +64,15 @@ export class AccessibleCLIOutputSkill {
     // Convert shared result to skill-specific format
     // Filter out 'off' severity and map to local types
     const violations: ValidationViolation[] = [];
-    for (const v of sharedResult.violations) {
-      if (v.severity === 'off') continue;
+    for (const violation of sharedResult.violations) {
+      if (violation.severity === 'off') continue;
       violations.push({
-        rule: v.ruleId as ValidationRuleId,
-        line: v.line ?? 1,
-        column: v.column,
-        message: v.message,
-        severity: v.severity === 'info' ? 'info' : (v.severity as 'error' | 'warning' | 'info'),
-        suggestion: v.fixable ? `Auto-fixable: ${v.replacement}` : undefined,
+        rule: violation.ruleId as ValidationRuleId,
+        line: violation.line ?? 1,
+        column: violation.column,
+        message: violation.message,
+        severity: violation.severity === 'info' ? 'info' : (violation.severity as 'error' | 'warning' | 'info'),
+        suggestion: violation.fixable ? `Auto-fixable: ${violation.replacement}` : undefined,
       });
     }
 
@@ -256,10 +256,10 @@ export class AccessibleCLIOutputSkill {
     if (result.violations.length > 0) {
       lines.push('Violations:');
       lines.push('-'.repeat(30));
-      for (const v of result.violations) {
-        lines.push(`  [${v.severity.toUpperCase()}] Line ${v.line}: ${v.message}`);
-        if (v.suggestion) {
-          lines.push(`    Suggestion: ${v.suggestion}`);
+      for (const violation of result.violations) {
+        lines.push(`  [${violation.severity.toUpperCase()}] Line ${violation.line}: ${violation.message}`);
+        if (violation.suggestion) {
+          lines.push(`    Suggestion: ${violation.suggestion}`);
         }
       }
     }

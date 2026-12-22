@@ -54,7 +54,7 @@ export function getDemandCoverageCriteria(areas: DemandCoverage[]): string[] {
     captions_transcripts: ['1.2.1', '1.2.2', '1.2.4', '1.2.5'],
     color_independent: ['1.4.1'],
   };
-  return areas.flatMap(a => coverageMap[a] ?? []);
+  return areas.flatMap(demandCoverage => coverageMap[demandCoverage] ?? []);
 }
 
 export type WCAGLevel = 'ech0059-v3' | 'wcag22-aa';

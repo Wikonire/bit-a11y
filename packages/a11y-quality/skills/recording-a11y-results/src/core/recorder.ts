@@ -111,9 +111,9 @@ function convertAxeResults(
 
   // Helper to extract WCAG criterion from axe tags
   function extractWCAGCriterion(tags: string[]): string {
-    const wcagTags = tags?.filter((t: string) => t.startsWith('wcag')) ?? [];
+    const wcagTags = tags?.filter((tag: string) => tag.startsWith('wcag')) ?? [];
     // Find specific criterion tags (e.g., wcag143, wcag211, wcag131)
-    const criterionTag = wcagTags.find(t => /^wcag\d{3}$/.test(t));
+    const criterionTag = wcagTags.find(tag => /^wcag\d{3}$/.test(tag));
     if (criterionTag) {
       const num = criterionTag.replace('wcag', '');
       // Convert 143 -> 1.4.3, 211 -> 2.1.1, 131 -> 1.3.1, etc.
@@ -232,8 +232,8 @@ function convertSRResults(
       result: {
         outcome,
         description: outcome === 'passed'
-          ? `Screenreader announced: ${result.spokenPhraseLog?.map((p: { phrase: string }) => p.phrase).join(', ') ?? 'N/A'}`
-          : `Screenreader announcement mismatch: expected ${result.expectedAnnouncement}, got ${result.spokenPhraseLog?.map((p: { phrase: string }) => p.phrase).join(', ') ?? 'N/A'}`,
+          ? `Screenreader announced: ${result.spokenPhraseLog?.map((entry: { phrase: string }) => entry.phrase).join(', ') ?? 'N/A'}`
+          : `Screenreader announcement mismatch: expected ${result.expectedAnnouncement}, got ${result.spokenPhraseLog?.map((entry: { phrase: string }) => entry.phrase).join(', ') ?? 'N/A'}`,
         pointer: result.selector,
         confidence: 0.9,
       },
@@ -384,10 +384,10 @@ function computeCoverageSummary(
   }
 
   const total = assertions.length;
-  const automatic = assertions.filter(a => a.mode === 'automatic').length;
-  const manual = assertions.filter(a => a.mode === 'manual').length;
-  const screenreader = assertions.filter(a => a.mode === 'screenreader').length;
-  const untested = wcagBaseline.filter(c => !byCriterion[c] || (byCriterion[c].automatic === 0 && byCriterion[c].manual === 0 && byCriterion[c].screenreader === 0)).length;
+  const automatic = assertions.filter(assertion => assertion.mode === 'automatic').length;
+  const manual = assertions.filter(assertion => assertion.mode === 'manual').length;
+  const screenreader = assertions.filter(assertion => assertion.mode === 'screenreader').length;
+  const untested = wcagBaseline.filter(criterion => !byCriterion[criterion] || (byCriterion[criterion].automatic === 0 && byCriterion[criterion].manual === 0 && byCriterion[criterion].screenreader === 0)).length;
 
   return {
     total,
@@ -715,14 +715,13 @@ export async function loadEARLReport(filepath: string): Promise<EARLReport> {
  */
 export async function listEARLReports(dir: string = 'earl-reports'): Promise<string[]> {
   const fs = await import('fs/promises');
-  const path = await import('path');
   const safeDir = await resolveSafePath(dir, { mustExist: false });
 
   try {
     const files = await fs.readdir(safeDir);
     return files
-      .filter(f => f.endsWith('.json') && f.startsWith('earl-'))
-      .map(f => path.join(safeDir, f))
+      .filter(file => file.endsWith('.json') && file.startsWith('earl-'))
+      .map(file => path.join(safeDir, file))
       .sort()
       .reverse(); // Newest first
   } catch {

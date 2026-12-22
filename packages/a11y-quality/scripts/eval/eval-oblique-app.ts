@@ -98,9 +98,9 @@ function matchInjectedToViolations(
       const ruleMatch = mappedCategory && mappedCategory === error.category;
 
       const selectorMatch = violation.nodes.some(node =>
-        node.target.some(t => {
+        node.target.some(selector => {
           const cleanSelector = error.selector.replace(/[[\]'":]/g, '');
-          return t.includes(cleanSelector) || cleanSelector.includes(t.replace(/[[\]'":]/g, ''));
+          return selector.includes(cleanSelector) || cleanSelector.includes(selector.replace(/[[\]'":]/g, ''));
         })
       );
 
@@ -125,8 +125,8 @@ function matchInjectedToViolations(
     }
   }
 
-  const falsePositives = violations.filter(v => {
-    const vid = `${v.id}-${v.nodes[0]?.target.join(',')}`;
+  const falsePositives = violations.filter(violation => {
+    const vid = `${violation.id}-${violation.nodes[0]?.target.join(',')}`;
     return !matchedViolations.has(vid);
   });
 
@@ -156,8 +156,8 @@ async function main() {
     const results = await runAxeOnPage(page);
 
     console.log(`Violations found: ${results.violations.length}`);
-    for (const v of results.violations) {
-      console.log(`  ${v.id} | ${v.description} | target: ${v.nodes[0]?.target} | tags: ${v.tags.join(', ')}`);
+    for (const violation of results.violations) {
+      console.log(`  ${violation.id} | ${violation.description} | target: ${violation.nodes[0]?.target} | tags: ${violation.tags.join(', ')}`);
     }
 
     const { detected, missed, falsePositives } = matchInjectedToViolations(INJECTED_ERRORS, results.violations);
@@ -171,15 +171,15 @@ async function main() {
 
     if (detected.length > 0) {
       console.log(`\nDetected:`);
-      for (const d of detected) {
-        console.log(`  ✓ ${d.injectedError.category} (${d.injectedError.wcagCriterion}) - ${d.violation.id}`);
+      for (const detectedError of detected) {
+        console.log(`  ✓ ${detectedError.injectedError.category} (${detectedError.injectedError.wcagCriterion}) - ${detectedError.violation.id}`);
       }
     }
 
     if (missed.length > 0) {
       console.log(`\nMissed:`);
-      for (const m of missed) {
-        console.log(`  ✗ ${m.category} (${m.wcagCriterion}) - ${m.description} @ ${m.selector}`);
+      for (const injectedError of missed) {
+        console.log(`  ✗ ${injectedError.category} (${injectedError.wcagCriterion}) - ${injectedError.description} @ ${injectedError.selector}`);
       }
     }
 
@@ -202,22 +202,22 @@ async function main() {
       missed: missed.length,
       falsePositives: falsePositives.length,
       detectionRate: detected.length / INJECTED_ERRORS.length,
-      violations: results.violations.map(v => ({
-        id: v.id,
-        description: v.description,
-        tags: v.tags,
-        target: v.nodes[0]?.target
+      violations: results.violations.map(violation => ({
+        id: violation.id,
+        description: violation.description,
+        tags: violation.tags,
+        target: violation.nodes[0]?.target
       })),
-      detected: detected.map(d => ({
-        category: d.injectedError.category,
-        wcagCriterion: d.injectedError.wcagCriterion,
-        axeRule: d.violation.id
+      detected: detected.map(detectedError => ({
+        category: detectedError.injectedError.category,
+        wcagCriterion: detectedError.injectedError.wcagCriterion,
+        axeRule: detectedError.violation.id
       })),
-      missed: missed.map(m => ({
-        category: m.category,
-        wcagCriterion: m.wcagCriterion,
-        selector: m.selector,
-        description: m.description
+      missed: missed.map(injectedError => ({
+        category: injectedError.category,
+        wcagCriterion: injectedError.wcagCriterion,
+        selector: injectedError.selector,
+        description: injectedError.description
       })),
       falsePositives: falsePositives.map(fp => ({
         id: fp.id,

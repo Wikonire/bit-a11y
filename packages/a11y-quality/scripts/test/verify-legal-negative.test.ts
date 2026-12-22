@@ -55,7 +55,7 @@ describe('verify-legal negative tests', () => {
     originalRegister = loadRegister();
     // Backup existing fixtures
     originalFixtures = existsSync(FIXTURES_DIR) 
-      ? readdirSync(FIXTURES_DIR, { recursive: true }).map(f => String(f)).filter(f => f.endsWith('.json')) 
+      ? readdirSync(FIXTURES_DIR, { recursive: true }).map(file => String(file)).filter(file => file.endsWith('.json'))
       : [];
   });
 
@@ -64,11 +64,11 @@ describe('verify-legal negative tests', () => {
     saveRegister(originalRegister);
     // Clean up any test fixtures before each test
     const currentFixtures = existsSync(FIXTURES_DIR) 
-      ? readdirSync(FIXTURES_DIR, { recursive: true }).map(f => String(f)).filter(f => f.endsWith('.json')) 
+      ? readdirSync(FIXTURES_DIR, { recursive: true }).map(file => String(file)).filter(file => file.endsWith('.json'))
       : [];
-    for (const f of currentFixtures) {
-      if (!originalFixtures.includes(f)) {
-        try { unlinkSync(join(FIXTURES_DIR, f)); } catch { /* ignore cleanup failure */ }
+    for (const fixture of currentFixtures) {
+      if (!originalFixtures.includes(fixture)) {
+        try { unlinkSync(join(FIXTURES_DIR, fixture)); } catch { /* ignore cleanup failure */ }
       }
     }
   });
@@ -77,11 +77,11 @@ describe('verify-legal negative tests', () => {
     saveRegister(originalRegister);
     // Final cleanup
     const currentFixtures = existsSync(FIXTURES_DIR) 
-      ? readdirSync(FIXTURES_DIR, { recursive: true }).map(f => String(f)).filter(f => f.endsWith('.json')) 
+      ? readdirSync(FIXTURES_DIR, { recursive: true }).map(file => String(file)).filter(file => file.endsWith('.json'))
       : [];
-    for (const f of currentFixtures) {
-      if (!originalFixtures.includes(f)) {
-        try { unlinkSync(join(FIXTURES_DIR, f)); } catch { /* ignore cleanup failure */ }
+    for (const fixture of currentFixtures) {
+      if (!originalFixtures.includes(fixture)) {
+        try { unlinkSync(join(FIXTURES_DIR, fixture)); } catch { /* ignore cleanup failure */ }
       }
     }
   });
@@ -128,11 +128,11 @@ describe('verify-legal negative tests', () => {
   it('passes with original register and fixtures', async () => {
     // Clean up any test fixtures
     const currentFixtures = existsSync(FIXTURES_DIR) 
-      ? readdirSync(FIXTURES_DIR, { recursive: true }).map(f => String(f)).filter(f => f.endsWith('.json')) 
+      ? readdirSync(FIXTURES_DIR, { recursive: true }).map(file => String(file)).filter(file => file.endsWith('.json'))
       : [];
-    for (const f of currentFixtures) {
-      if (!originalFixtures.includes(f)) {
-        try { unlinkSync(join(FIXTURES_DIR, f)); } catch { /* ignore cleanup failure */ }
+    for (const fixture of currentFixtures) {
+      if (!originalFixtures.includes(fixture)) {
+        try { unlinkSync(join(FIXTURES_DIR, fixture)); } catch { /* ignore cleanup failure */ }
       }
     }
     saveRegister(originalRegister);

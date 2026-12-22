@@ -482,24 +482,24 @@ export class FetchingWCAGSourceSkill {
 
     if (result.mismatches.length > 0) {
       lines.push('Mismatches:');
-      for (const m of result.mismatches) {
-        lines.push(`  ${m.criterion}.${m.field}: expected="${m.expected}" actual="${m.actual}" [${m.severity}]`);
+      for (const verificationMismatch of result.mismatches) {
+        lines.push(`  ${verificationMismatch.criterion}.${verificationMismatch.field}: expected="${verificationMismatch.expected}" actual="${verificationMismatch.actual}" [${verificationMismatch.severity}]`);
       }
       lines.push('');
     }
 
     if (result.missing.length > 0) {
       lines.push('Missing from toolkit:');
-      for (const c of result.missing) {
-        lines.push(`  - ${c}`);
+      for (const missingEntry of result.missing) {
+        lines.push(`  - ${missingEntry}`);
       }
       lines.push('');
     }
 
     if (result.extra.length > 0) {
       lines.push('Extra in toolkit (not in source):');
-      for (const c of result.extra) {
-        lines.push(`  - ${c}`);
+      for (const extraEntry of result.extra) {
+        lines.push(`  - ${extraEntry}`);
       }
       lines.push('');
     }

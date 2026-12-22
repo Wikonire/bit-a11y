@@ -17,7 +17,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
     const tools = skill.getTools();
-    const tool = tools.find((t) => t.name === name);
+    const tool = tools.find((toolEntry) => toolEntry.name === name);
 
     if (!tool) {
         return {

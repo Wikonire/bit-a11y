@@ -108,7 +108,7 @@ export class WritingManualSRScriptsSkill {
         text: JSON.stringify({
           scriptId: result.metadata.scriptId,
           combinations: result.combinations.length,
-          totalSteps: result.combinations.reduce((sum, c) => sum + c.steps.length, 0),
+          totalSteps: result.combinations.reduce((sum, combination) => sum + combination.steps.length, 0),
         }, null, 2),
       }],
     };
@@ -174,16 +174,16 @@ export class WritingManualSRScriptsSkill {
       scriptId: result.metadata.scriptId,
       targetUrl: result.metadata.targetUrl,
       wcagCriteria: result.metadata.wcagCriteria,
-      combinations: result.combinations.map(c => ({
-        label: c.combination.label,
-        priority: c.combination.priority,
-        steps: c.steps.map(s => ({
-          stepNumber: s.stepNumber,
-          title: s.title,
-          action: s.action,
-          expectedAnnouncement: s.expectedAnnouncement,
-          expectedRole: s.expectedRole,
-          expectedState: s.expectedState,
+      combinations: result.combinations.map(combination => ({
+        label: combination.combination.label,
+        priority: combination.combination.priority,
+        steps: combination.steps.map(step => ({
+          stepNumber: step.stepNumber,
+          title: step.title,
+          action: step.action,
+          expectedAnnouncement: step.expectedAnnouncement,
+          expectedRole: step.expectedRole,
+          expectedState: step.expectedState,
         })),
       })),
     };

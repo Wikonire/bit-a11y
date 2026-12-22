@@ -66,7 +66,7 @@ const SWISS_LANG_MAP: Record<string, string[]> = {
 
 
 function iso3to1(iso3: string): string | null {
-  const entry = iso6393.find(i => i.iso6393 === iso3);
+  const entry = iso6393.find(language => language.iso6393 === iso3);
   return entry?.iso6391 || null;
 }
 
@@ -90,7 +90,7 @@ function getSelector(element: Element): string {
   while (current && current !== current.ownerDocument.documentElement) {
     let selector = current.tagName.toLowerCase();
     if (current.className && typeof current.className === 'string') {
-      const classes = current.className.trim().split(/\s+/).filter(c => c.length > 0);
+      const classes = current.className.trim().split(/\s+/).filter(className => className.length > 0);
       if (classes.length > 0) selector += '.' + classes.join('.');
     }
     path.unshift(selector);
@@ -158,7 +158,7 @@ function findForeignSegments(
       const endOffset = startOffset + quotedText.length;
       
       // Skip if overlaps with existing suggestion
-      if (usedRanges.some(r => startOffset < r.end && endOffset > r.start)) continue;
+      if (usedRanges.some(range => startOffset < range.end && endOffset > range.start)) continue;
       
       const detected = franc(quotedText, { minLength: QUOTE_MIN_LENGTH });
       if (detected === 'und') continue;
@@ -191,14 +191,14 @@ function findForeignSegments(
   // Use higher min length and require high confidence
   if (suggestions.length === 0) {
     const slideSuggestions = slideWindowDetection(text, declaredLang, minSegmentLength * 2);
-    for (const s of slideSuggestions) {
+    for (const fixSuggestion of slideSuggestions) {
       // Additional confidence check for slide window
-      const detected = franc(s.originalText, { minLength: minSegmentLength * 2 });
+      const detected = franc(fixSuggestion.originalText, { minLength: minSegmentLength * 2 });
       const detectedIso1 = iso3to1(detected);
       if (detectedIso1 && detectedIso1 !== declaredLang) {
-        if (!usedRanges.some(r => s.startOffset < r.end && s.endOffset > r.start)) {
-          suggestions.push(s);
-          usedRanges.push({ start: s.startOffset, end: s.endOffset });
+        if (!usedRanges.some(range => fixSuggestion.startOffset < range.end && fixSuggestion.endOffset > range.start)) {
+          suggestions.push(fixSuggestion);
+          usedRanges.push({ start: fixSuggestion.startOffset, end: fixSuggestion.endOffset });
         }
       }
     }
@@ -216,8 +216,8 @@ function slideWindowDetection(
   const words = text.split(/\s+/);
   
   for (let windowSize = 3; windowSize <= Math.min(10, words.length); windowSize++) {
-    for (let i = 0; i <= words.length - windowSize; i++) {
-      const segment = words.slice(i, i + windowSize).join(' ');
+    for (let wordIndex = 0; wordIndex <= words.length - windowSize; wordIndex++) {
+      const segment = words.slice(wordIndex, wordIndex + windowSize).join(' ');
       if (segment.length < minLength) continue;
       
       const detected = franc(segment, { minLength });
@@ -226,8 +226,8 @@ function slideWindowDetection(
       const detectedIso1 = iso3to1(detected);
       if (!detectedIso1 || detectedIso1 === declaredLang) continue;
       
-      const beforeText = words.slice(0, i).join(' ');
-      const startOffset = beforeText.length + (i > 0 ? 1 : 0);
+      const beforeText = words.slice(0, wordIndex).join(' ');
+      const startOffset = beforeText.length + (wordIndex > 0 ? 1 : 0);
       const endOffset = startOffset + segment.length;
       
       suggestions.push({
@@ -239,7 +239,7 @@ function slideWindowDetection(
         endOffset
       });
       
-      i += windowSize - 1;
+      wordIndex += windowSize - 1;
     }
   }
   
@@ -351,7 +351,7 @@ function checkFileElementMode(filePath: string, options: CheckOptions): LangMism
     
     if (confidence < options.confidenceThreshold) continue;
     
-    const detectedName = iso6393.find(i => i.iso6393 === detectedIso3)?.name || detectedIso3;
+    const detectedName = iso6393.find(language => language.iso6393 === detectedIso3)?.name || detectedIso3;
     
     mismatches.push({
       file: filePath,
@@ -403,7 +403,7 @@ function checkFileChunkMode(filePath: string, options: CheckOptions): LangMismat
     
     if (confidence < options.confidenceThreshold) continue;
     
-    const detectedName = iso6393.find(i => i.iso6393 === detectedIso3)?.name || detectedIso3;
+    const detectedName = iso6393.find(language => language.iso6393 === detectedIso3)?.name || detectedIso3;
     
     // Generate fix suggestions for foreign segments
     const fixSuggestions = findForeignSegments(text, declaredLang, options.minTextLength);
@@ -440,26 +440,26 @@ function printTextResults(allMismatches: LangMismatch[]): void {
   }
   
   const byFile = new Map<string, LangMismatch[]>();
-  for (const m of allMismatches) {
-    if (!byFile.has(m.file)) byFile.set(m.file, []);
-    byFile.get(m.file)!.push(m);
+  for (const langMismatch of allMismatches) {
+    if (!byFile.has(langMismatch.file)) byFile.set(langMismatch.file, []);
+    byFile.get(langMismatch.file)!.push(langMismatch);
   }
   
   for (const [file, mismatches] of byFile) {
     console.log(`\nError: ${file}`);
-    for (const m of mismatches) {
-      const modeLabel = m.mode === 'chunk' ? ' [CHUNK]' : '';
-      const chunkInfo = m.chunkIndex !== undefined ? ` (chunk #${m.chunkIndex})` : '';
-      console.log(`  Element: ${m.element} (${m.selector})${modeLabel}${chunkInfo}`);
-      console.log(`  Declared lang: ${m.declaredLang} (inherited)`);
-      console.log(`  Detected lang: ${m.detectedLang} (${m.detectedLangName})`);
-      console.log(`  Confidence: ${(m.confidence * 100).toFixed(1)}%`);
-      console.log(`  Text: "${m.textSnippet}..."`);
+    for (const langMismatch of mismatches) {
+      const modeLabel = langMismatch.mode === 'chunk' ? ' [CHUNK]' : '';
+      const chunkInfo = langMismatch.chunkIndex !== undefined ? ` (chunk #${langMismatch.chunkIndex})` : '';
+      console.log(`  Element: ${langMismatch.element} (${langMismatch.selector})${modeLabel}${chunkInfo}`);
+      console.log(`  Declared lang: ${langMismatch.declaredLang} (inherited)`);
+      console.log(`  Detected lang: ${langMismatch.detectedLang} (${langMismatch.detectedLangName})`);
+      console.log(`  Confidence: ${(langMismatch.confidence * 100).toFixed(1)}%`);
+      console.log(`  Text: "${langMismatch.textSnippet}..."`);
       
       // Fix suggestions
-      if (m.fixSuggestions && m.fixSuggestions.length > 0) {
+      if (langMismatch.fixSuggestions && langMismatch.fixSuggestions.length > 0) {
         console.log(`  Fix:`);
-        for (const fix of m.fixSuggestions) {
+        for (const fix of langMismatch.fixSuggestions) {
           console.log(`    Original: ${fix.originalText}`);
           console.log(`    Fixed:    ${fix.fixedHtml}`);
         }
@@ -511,13 +511,13 @@ Examples:
   const target = args[0];
   const options: CheckOptions = { ...DEFAULT_OPTIONS };
   
-  for (let i = 1; i < args.length; i++) {
-    switch (args[i]) {
+  for (let argIndex = 1; argIndex < args.length; argIndex++) {
+    switch (args[argIndex]) {
       case '--min-length':
-        options.minTextLength = parseInt(args[++i], 10);
+        options.minTextLength = parseInt(args[++argIndex], 10);
         break;
       case '--threshold':
-        options.confidenceThreshold = parseFloat(args[++i]);
+        options.confidenceThreshold = parseFloat(args[++argIndex]);
         break;
       case '--no-swiss':
         options.swissTolerance = false;
@@ -526,7 +526,7 @@ Examples:
         options.output = 'json';
         break;
       case '--mode':
-        options.mode = args[++i] as 'element' | 'chunk';
+        options.mode = args[++argIndex] as 'element' | 'chunk';
         break;
     }
   }

@@ -188,7 +188,7 @@ describe('accessible-story-writer — extendStory (functional)', () => {
     
     // Check for known Oblique components (component field may contain comma-separated list)
     const allComponents = obliqueACs.flatMap(ac => 
-      ac.obliqueComponent!.split(',').map(c => c.trim())
+      ac.obliqueComponent!.split(',').map(part => part.trim())
     );
     // The actual components depend on the Oblique patterns matched in the story
     expect(allComponents.length).toBeGreaterThan(0);

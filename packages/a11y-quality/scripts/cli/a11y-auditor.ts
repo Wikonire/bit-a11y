@@ -147,7 +147,7 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
 
   const obligationsData = parseJsonResult<{ requiredCriteria?: { criterion: string }[]; applicableLaws?: unknown[]; deadlines?: unknown[] }>(obligations);
   
-  const requiredCriteria = (obligationsData.requiredCriteria?.map((c: { criterion?: string }) => c.criterion).filter((c): c is string => typeof c === 'string') || []);
+  const requiredCriteria = (obligationsData.requiredCriteria?.map((criterion: { criterion?: string }) => criterion.criterion).filter((criterion): criterion is string => typeof criterion === 'string') || []);
   console.log(`   Required WCAG criteria: ${requiredCriteria.length}`);
   console.log(`   Applicable laws: ${obligationsData.applicableLaws?.length || 0}`);
   console.log(`   Deadlines: ${obligationsData.deadlines?.length || 0}`);
@@ -388,10 +388,10 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
   const coverage = auditRunData.coverageMatrix;
   if (coverage) {
     const total = coverage.summary.totalCriteria;
-    const critical = auditRunData.gaps?.filter((g: { severity?: string }) => g.severity === 'critical').length || 0;
-    const high = auditRunData.gaps?.filter((g: { severity?: string }) => g.severity === 'high').length || 0;
-    const medium = auditRunData.gaps?.filter((g: { severity?: string }) => g.severity === 'medium').length || 0;
-    const low = auditRunData.gaps?.filter((g: { severity?: string }) => g.severity === 'low').length || 0;
+    const critical = auditRunData.gaps?.filter((gap: { severity?: string }) => gap.severity === 'critical').length || 0;
+    const high = auditRunData.gaps?.filter((gap: { severity?: string }) => gap.severity === 'high').length || 0;
+    const medium = auditRunData.gaps?.filter((gap: { severity?: string }) => gap.severity === 'medium').length || 0;
+    const low = auditRunData.gaps?.filter((gap: { severity?: string }) => gap.severity === 'low').length || 0;
     
     printSummary(total, critical, high, medium, low, outputDir);
   }

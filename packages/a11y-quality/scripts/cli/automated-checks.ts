@@ -299,9 +299,9 @@ export async function runChecksCore(
   const filepath = await recordEARLReport({ run, outputDir });
   printOkay(`EARL report written: ${filepath}`);
 
-  const violations = allToolResults.filter(r => r.outcome === 'failed').length;
-  const passed = allToolResults.filter(r => r.outcome === 'passed').length;
-  const cantTell = allToolResults.filter(r => r.outcome === 'cantTell').length;
+  const violations = allToolResults.filter(toolResult => toolResult.outcome === 'failed').length;
+  const passed = allToolResults.filter(toolResult => toolResult.outcome === 'passed').length;
+  const cantTell = allToolResults.filter(toolResult => toolResult.outcome === 'cantTell').length;
 
   console.log('');
   console.log(`Result: ${violations} violations, ${passed} passed, ${cantTell} unclear`);

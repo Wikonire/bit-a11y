@@ -235,12 +235,12 @@ const ARIA_COMPOSITE_RULES = [
 ];
 
 function generateRule(rule: typeof ARIA_COMPOSITE_RULES[0]): string {
-  const prosePatterns = rule.prosePatterns.map(p => `      '${p.replace(/'/g, "\\'")}'`).join(',\n');
+  const prosePatterns = rule.prosePatterns.map(pattern => `      '${pattern.replace(/'/g, "\\'")}'`).join(',\n');
   const codePatterns = rule.codePatterns.map(cp => 
     `      { type: '${cp.type}', pattern: '${cp.pattern.replace(/'/g, "\\'")}', description: '${cp.description}' }`
   ).join(',\n');
-  const impliedComponentTypes = rule.impliedComponentTypes.map(t => `'${t}'`).join(', ');
-  const impliedCriteria = rule.impliedCriteria.map(c => `'${c}'`).join(', ');
+  const impliedComponentTypes = rule.impliedComponentTypes.map(type => `'${type}'`).join(', ');
+  const impliedCriteria = rule.impliedCriteria.map(criterion => `'${criterion}'`).join(', ');
 
   return `  {
     id: '${rule.id}',

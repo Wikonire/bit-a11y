@@ -84,10 +84,10 @@ export function printValidationResult(result: Awaited<ReturnType<typeof validate
     if (parsed.violations && parsed.violations.length > 0) {
       console.log('Violations:');
       console.log('-'.repeat(30));
-      for (const v of parsed.violations) {
-        console.log(`  [${v.severity.toUpperCase()}] Line ${v.line}: ${v.message}`);
-        if (v.suggestion) {
-          console.log(`    Suggestion: ${v.suggestion}`);
+      for (const violation of parsed.violations) {
+        console.log(`  [${violation.severity.toUpperCase()}] Line ${violation.line}: ${violation.message}`);
+        if (violation.suggestion) {
+          console.log(`    Suggestion: ${violation.suggestion}`);
         }
       }
     }

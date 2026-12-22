@@ -281,10 +281,10 @@ function generateStatusMarkdown(result: VitestResult): string {
   }
 
   // Sort requirements: mapped first, then UNMAPPED
-  const sortedReqs = Object.keys(byRequirement).sort((a, b) => {
-    if (a === 'UNMAPPED') return 1;
-    if (b === 'UNMAPPED') return -1;
-    return a.localeCompare(b);
+  const sortedReqs = Object.keys(byRequirement).sort((first, second) => {
+    if (first === 'UNMAPPED') return 1;
+    if (second === 'UNMAPPED') return -1;
+    return first.localeCompare(second);
   });
 
   // Table header

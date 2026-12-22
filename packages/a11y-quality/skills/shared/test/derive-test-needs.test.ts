@@ -99,7 +99,7 @@ function normalizeTestNeeds(tb: TestNeeds): Omit<TestNeeds, 'generatedAt'> & { g
   delete rest.generatedAt;
   // Sort testNeeds by criterion for stable comparison
   if (rest.testNeeds) {
-    rest.testNeeds.sort((a, b) => a.criterion.localeCompare(b.criterion));
+    rest.testNeeds.sort((first, second) => first.criterion.localeCompare(second.criterion));
   }
   return rest;
 }

@@ -68,7 +68,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     expect(result.level).toBe('AA');
     // Only 2 AA criteria have fixtures (1.1.1, 1.4.3)
     expect(result.criteria.length).toBe(2);
-    const numbers = result.criteria.map(c => c.number).sort();
+    const numbers = result.criteria.map(criterion => criterion.number).sort();
     expect(numbers).toEqual(['1.1.1', '1.4.3']);
 
     // 4.1.1 removed in WCAG 2.2
@@ -79,11 +79,11 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     expect(numbers).not.toContain('2.4.13');
 
     // 3.3.7, 3.3.8 new in 2.2 — no fixtures yet
-    expect(result.errors.some(e => e.includes('3.3.7'))).toBe(true);
-    expect(result.errors.some(e => e.includes('3.3.8'))).toBe(true);
+    expect(result.errors.some(error => error.includes('3.3.7'))).toBe(true);
+    expect(result.errors.some(error => error.includes('3.3.8'))).toBe(true);
 
     // All criteria should have level A or AA
-    const levels = result.criteria.map(c => c.level);
+    const levels = result.criteria.map(criterion => criterion.level);
     expect(levels.every(level => level === 'AA' || level === 'A')).toBe(true);
   });
 
@@ -93,7 +93,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
 
     expect(parsed.level).toBe('AA');
     expect(parsed.criteria.length).toBe(2);
-    const numbers = parsed.criteria.map((c: { number: string }) => c.number).sort();
+    const numbers = parsed.criteria.map((criterion: { number: string }) => criterion.number).sort();
     expect(numbers).toEqual(['1.1.1', '1.4.3']);
     expect(parsed.errors.length).toBe(53);
   });
@@ -145,7 +145,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
   it('Q-02-05-continued: fetchCriterionTool with invalid criterion format returns isError=true', async () => {
     const result = await skill.fetchCriterionTool({ criterion: 'invalid', version: '2.2' });
     expect(result.isError).toBe(true);
-    const textContent = result.content.find((c): c is { type: 'text'; text: string } => c.type === 'text');
+    const textContent = result.content.find((content): content is { type: 'text'; text: string } => content.type === 'text');
     const parsed = JSON.parse(textContent?.text ?? '{}');
     expect(parsed).toHaveProperty('error');
   });
@@ -167,7 +167,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     });
     // Only 2 AA criteria have fixtures (1.1.1, 1.4.3)
     expect(result.criteria.length).toBe(2);
-    expect(result.criteria.map(c => c.number).sort()).toEqual(['1.1.1', '1.4.3']);
+    expect(result.criteria.map(criterion => criterion.number).sort()).toEqual(['1.1.1', '1.4.3']);
     // 53 criteria without fixtures -> errors
     expect(result.errors.length).toBe(53);
   });
@@ -177,7 +177,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     const toolResult = await skill.fetchAllCriteriaTool({ version: '2.2', level: 'AA' });
     const parsed = parseJsonResult<FetchAllCriteriaResult>(toolResult);
     expect(parsed.criteria.length).toBe(2);
-    expect(parsed.criteria.map((c: { number: string }) => c.number).sort()).toEqual(['1.1.1', '1.4.3']);
+    expect(parsed.criteria.map((criterion: { number: string }) => criterion.number).sort()).toEqual(['1.1.1', '1.4.3']);
     expect(parsed.errors.length).toBe(53);
   });
 
@@ -256,8 +256,8 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
 
   // Verify initialization with non-existent snapshot path creates empty snapshot
   it('SOLL-INIT-ERROR: initialize warns when snapshot not found', async () => {
-    const { WCAGSourceFetcher } = await import('../src/core/fetcher.js');
-    const missingSnapshotFetcher = new WCAGSourceFetcher({
+    const { WCAGSourceFetcher: FetcherClass } = await import('../src/core/fetcher.js');
+    const missingSnapshotFetcher = new FetcherClass({
       snapshotPath: '/tmp/non-existent-snapshot.json'
     });
     

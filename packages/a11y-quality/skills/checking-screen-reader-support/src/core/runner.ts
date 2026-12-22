@@ -86,7 +86,7 @@ export async function runSRCheck(
       url,
       selector,
       element: { selector, role, name, state },
-      spokenPhraseLog: spokenPhrases.map((p: string) => ({ phrase: p })),
+      spokenPhraseLog: spokenPhrases.map((phras: string) => ({ phrase: phras })),
       timestamp: new Date().toISOString(),
       commit: await getCurrentCommit(),
       experimental: screenreader === 'orca',
@@ -164,11 +164,11 @@ export async function generateDiffReport(
   }
 
   const summary = {
-    regressions: entries.filter(e => e.type === 'regression').length,
-    fixed: entries.filter(e => e.type === 'fixed').length,
-    new: entries.filter(e => e.type === 'new').length,
-    unchanged: entries.filter(e => e.type === 'unchanged').length,
-    needsReview: entries.filter(e => e.status === 'needs-review').length,
+    regressions: entries.filter(diffEntry => diffEntry.type === 'regression').length,
+    fixed: entries.filter(diffEntry => diffEntry.type === 'fixed').length,
+    new: entries.filter(diffEntry => diffEntry.type === 'new').length,
+    unchanged: entries.filter(diffEntry => diffEntry.type === 'unchanged').length,
+    needsReview: entries.filter(diffEntry => diffEntry.status === 'needs-review').length,
   };
 
   return {
@@ -187,19 +187,19 @@ function compareSpokenPhrases(
   current: { phrase: string; role?: string; name?: string; state?: string }[]
 ): { isEqual: boolean; description: string } {
   // Compare by role, name, state - not exact phrasing
-  const baselineKey = baseline.map(p => `${p.role}|${p.name}|${p.state}`).sort().join(';');
-  const currentKey = current.map(p => `${p.role}|${p.name}|${p.state}`).sort().join(';');
+  const baselineKey = baseline.map(criterion => `${criterion.role}|${criterion.name}|${criterion.state}`).sort().join(';');
+  const currentKey = current.map(currentEntry => `${currentEntry.role}|${currentEntry.name}|${currentEntry.state}`).sort().join(';');
 
   if (baselineKey === currentKey) {
     return { isEqual: true, description: 'Role/Name/State identical' };
   }
 
   // Find differences
-  const baselineSet = new Set(baseline.map(p => `${p.role}|${p.name}|${p.state}`));
-  const currentSet = new Set(current.map(p => `${p.role}|${p.name}|${p.state}`));
+  const baselineSet = new Set(baseline.map(criterion => `${criterion.role}|${criterion.name}|${criterion.state}`));
+  const currentSet = new Set(current.map(currentEntry => `${currentEntry.role}|${currentEntry.name}|${currentEntry.state}`));
 
-  const added = [...currentSet].filter(x => !baselineSet.has(x));
-  const removed = [...baselineSet].filter(x => !currentSet.has(x));
+  const added = [...currentSet].filter(item => !baselineSet.has(item));
+  const removed = [...baselineSet].filter(item => !currentSet.has(item));
 
   return {
     isEqual: false,
@@ -280,42 +280,42 @@ export async function saveBaseline(
  * Generate EARL report from results
  */
 export function generateEARLReport(results: SRTestResult[]): EARLReport {
-  const assertions: EARLAssertion[] = results.map(r => ({
+  const assertions: EARLAssertion[] = results.map(srTestResult => ({
     '@context': 'http://www.w3.org/ns/earl#',
     '@type': 'Assertion' as const,
     assertionId: `urn:uuid:${randomUUID()}`,
     subject: {
       '@type': 'TestSubject' as const,
-      title: `Element: ${r.selector}`,
-      url: r.url,
-      snippet: r.selector,
+      title: `Element: ${srTestResult.selector}`,
+      url: srTestResult.url,
+      snippet: srTestResult.selector,
     },
     test: {
       '@type': 'TestCriterion' as const,
       title: 'SR Announcement',
-      description: `Screenreader announcement for ${r.selector}`,
+      description: `Screenreader announcement for ${srTestResult.selector}`,
     },
     result: {
       '@type': 'Result' as const,
       outcome: 'passed' as const,
       description: 'Screenreader announced element',
-      pointer: r.selector,
+      pointer: srTestResult.selector,
       confidence: 0.9,
     },
     mode: 'screenreader' as const,
     testedBy: {
       '@type': 'Agent' as const,
-      name: r.screenreader,
+      name: srTestResult.screenreader,
       type: 'Software' as const,
-      version: r.version,
-      ...(r.screenreader === 'orca' ? { experimental: true } : {}),
+      version: srTestResult.version,
+      ...(srTestResult.screenreader === 'orca' ? { experimental: true } : {}),
     },
-    date: r.timestamp,
+    date: srTestResult.timestamp,
   }));
 
   const toolVersions: Record<string, string> = {};
-  for (const r of results) {
-    toolVersions[r.screenreader] = r.version;
+  for (const srTestResult of results) {
+    toolVersions[srTestResult.screenreader] = srTestResult.version;
   }
 
   return {

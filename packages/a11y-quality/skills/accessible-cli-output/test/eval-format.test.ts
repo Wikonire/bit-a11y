@@ -101,11 +101,11 @@ WARNING: This is a warning
 
     expect(result.passed).toBe(false);
     expect(result.summary.errors).toBeGreaterThan(0);
-    const rules = result.violations.map(v => v.rule);
-    expect(rules.some(r => r.includes('spinner'))).toBe(true);
-    expect(rules.some(r => r.includes('color-only'))).toBe(true);
-    expect(rules.some(r => r.includes('table'))).toBe(true);
-    expect(rules.some(r => r.includes('important-at-end'))).toBe(true);
+    const rules = result.violations.map(violation => violation.rule);
+    expect(rules.some(ruleId => ruleId.includes('spinner'))).toBe(true);
+    expect(rules.some(ruleId => ruleId.includes('color-only'))).toBe(true);
+    expect(rules.some(ruleId => ruleId.includes('table'))).toBe(true);
+    expect(rules.some(ruleId => ruleId.includes('important-at-end'))).toBe(true);
   });
 
   it('validateOutput passes clean accessible output', () => {

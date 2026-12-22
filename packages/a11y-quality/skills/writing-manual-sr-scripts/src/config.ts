@@ -65,11 +65,11 @@ export function getStandardCombinations(priorities?: Priority[]): SRCombination[
   if (!priorities || priorities.length === 0) {
     return STANDARD_COMBINATIONS;
   }
-  return STANDARD_COMBINATIONS.filter(c => priorities.includes(c.priority));
+  return STANDARD_COMBINATIONS.filter(combination => priorities.includes(combination.priority));
 }
 
 export function getCombinationsByPriority(priority: Priority): SRCombination[] {
-  return STANDARD_COMBINATIONS.filter(c => c.priority === priority);
+  return STANDARD_COMBINATIONS.filter(combination => combination.priority === priority);
 }
 
 export function formatIcon(icon: string, text: string, mode: IconMode): string {

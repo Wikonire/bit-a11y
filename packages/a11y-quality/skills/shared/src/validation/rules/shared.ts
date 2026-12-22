@@ -28,16 +28,16 @@ export const noTablesAsciiRule: Rule = {
     let inTable = false;
     let tableStartLine = -1;
     
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i]!;
-      const isTableLine = tablePatterns.some(p => p.test(line));
+    for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+      const line = lines[lineIndex]!;
+      const isTableLine = tablePatterns.some(regex => regex.test(line));
       
       if (isTableLine && !inTable) {
         inTable = true;
-        tableStartLine = i;
+        tableStartLine = lineIndex;
       } else if (!isTableLine && inTable) {
         // Table ended
-        if (i - tableStartLine >= 2) { // At least header + separator + row
+        if (lineIndex - tableStartLine >= 2) { // At least header + separator + row
           violations.push({
             ruleId: 'no-tables-ascii',
             severity: 'error',
@@ -132,8 +132,8 @@ export const noColorOnlyMeaningRule: Rule = {
       /\b(highlighted?|colored?)\s+(in|with)\s+(red|green|yellow|blue)\b/gi,
     ];
     
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i]!;
+    for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+      const line = lines[lineIndex]!;
       for (const pattern of colorOnlyPatterns) {
         if (pattern.test(line)) {
           violations.push({
@@ -141,7 +141,7 @@ export const noColorOnlyMeaningRule: Rule = {
             severity: 'error',
             message: 'Color used as sole indicator of meaning. Add text label, icon with alt text, or pattern.',
             file: filePath,
-            line: i + 1,
+            line: lineIndex + 1,
             column: line.search(pattern) + 1,
             snippet: line.trim().substring(0, 100),
             fixable: false,

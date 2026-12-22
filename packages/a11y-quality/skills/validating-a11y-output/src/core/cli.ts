@@ -68,12 +68,12 @@ program
   .option('--no-color', 'Disable color output', false)
   .action(() => {
     const rules = getRules();
-    console.log(JSON.stringify(rules.map(r => ({
-      id: r.id,
-      name: r.name,
-      description: r.description,
-      category: r.category,
-      defaultSeverity: r.defaultSeverity,
+    console.log(JSON.stringify(rules.map(rule => ({
+      id: rule.id,
+      name: rule.name,
+      description: rule.description,
+      category: rule.category,
+      defaultSeverity: rule.defaultSeverity,
     })), null, 2));
   });
 

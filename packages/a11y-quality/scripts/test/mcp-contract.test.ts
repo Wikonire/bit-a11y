@@ -79,7 +79,7 @@ async function stopMCPServer(testClient: MCPTestClient): Promise<void> {
 }
 
 function jsonSchemaToZod(schema: unknown): z.ZodTypeAny {
-  const s = schema as Record<string, unknown>;
+  const schema = schema as Record<string, unknown>;
   
   if (!s || typeof s !== 'object') {
     return z.unknown();
@@ -294,8 +294,8 @@ describe('MCP Contract Tests — All Skills (via Aggregator)', () => {
             if (tool.outputSchema) {
               // Parse text content as JSON if possible
               const textContent = result.content
-                .filter(c => c.type === 'text')
-                .map(c => (c as { text: string }).text)
+                .filter(entry => entry.type === 'text')
+                .map(entry => (entry as { text: string }).text)
                 .join('\n');
               
               try {

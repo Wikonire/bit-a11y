@@ -38,7 +38,7 @@ function getValidSignedApprovalTags(): string[] {
 
     if (!tagsOutput) return [];
 
-    const tags = tagsOutput.split('\n').filter(t => t.length > 0);
+    const tags = tagsOutput.split('\n').filter(line => line.length > 0);
     const validTags: string[] = [];
 
     for (const tag of tags) {
@@ -66,7 +66,7 @@ function getChangedFiles(sinceTag: string): string[] {
   const cmd = `git diff --name-only ${sinceTag}...HEAD`;
   try {
     const output = execSync(cmd, { cwd: REPO_ROOT, encoding: 'utf-8' }).trim();
-    return output ? output.split('\n').filter(f => f.length > 0) : [];
+    return output ? output.split('\n').filter(line => line.length > 0) : [];
   } catch {
     return [];
   }

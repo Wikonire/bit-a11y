@@ -34,12 +34,12 @@ Options:
     return;
   }
 
-  const [file1, file2] = args.filter(a => !a.startsWith('--'));
+  const [file1, file2] = args.filter(arg => !arg.startsWith('--'));
   let outputDir = join(__dirname, '..', '..', '..', 'diff-reports');
 
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--output') {
-      outputDir = args[++i];
+  for (let argIndex = 0; argIndex < args.length; argIndex++) {
+    if (args[argIndex] === '--output') {
+      outputDir = args[++argIndex];
     }
   }
 
@@ -73,9 +73,9 @@ Options:
 
   if (diff.regressions.length > 0) {
     printWarning('Regressions detected:');
-    for (const r of diff.regressions.slice(0, 5)) {
-      const criterion = r.test.wcagCriterion || r.test.actRule;
-      const selector = r.result.pointer || 'document';
+    for (const assertion of diff.regressions.slice(0, 5)) {
+      const criterion = assertion.test.wcagCriterion || assertion.test.actRule;
+      const selector = assertion.result.pointer || 'document';
       console.log(`   - ${criterion} @ ${selector}: passed to failed`);
     }
     if (diff.regressions.length > 5) console.log(`   ... and ${diff.regressions.length - 5} more`);

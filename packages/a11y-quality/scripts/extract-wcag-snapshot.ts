@@ -44,7 +44,7 @@ const CRITERION_LEVEL: Record<string, 'A' | 'AA' | 'AAA'> = {
   '2.1.1': 'A', '2.1.2': 'A', '2.2.1': 'A', '2.2.2': 'A', '2.3.1': 'A', '2.4.1': 'A', '2.4.2': 'A', '2.4.3': 'A', '2.4.4': 'A', '2.5.1': 'A', '2.5.2': 'A', '2.5.3': 'A', '2.5.4': 'A',
   '3.1.1': 'A', '3.2.1': 'A', '3.2.2': 'A', '3.3.1': 'A', '3.3.2': 'A', '4.1.2': 'A', '4.1.3': 'A',
   '1.2.4': 'AA', '1.2.5': 'AA', '1.3.4': 'AA', '1.3.5': 'AA', '1.4.3': 'AA', '1.4.4': 'AA', '1.4.5': 'AA', '1.4.10': 'AA', '1.4.11': 'AA', '1.4.12': 'AA', '1.4.13': 'AA',
-  '2.4.5': 'AA', '2.4.6': 'AA', '2.4.7': 'AA', '2.4.11': 'AA', '2.5.5': 'AA', '2.5.6': 'AA', '2.5.7': 'AA', '2.5.8': 'AA',
+  '2.4.5': 'AA', '2.4.6': 'AA', '2.4.7': 'AA', '2.4.11': 'AA', '2.5.7': 'AA', '2.5.8': 'AA',
   '3.1.2': 'AA', '3.2.3': 'AA', '3.2.4': 'AA', '3.3.3': 'AA', '3.3.4': 'AA',
   '1.2.6': 'AAA', '1.2.7': 'AAA', '1.2.8': 'AAA', '1.2.9': 'AAA',
   '1.3.6': 'AAA', '1.4.6': 'AAA', '1.4.7': 'AAA', '1.4.8': 'AAA', '1.4.9': 'AAA',
@@ -131,7 +131,7 @@ async function extractFromFolder(folderPath: string, version: '20' | '21' | '22'
   
   try {
     const files = await readdir(folderPath);
-    const htmlFiles = files.filter(f => f.endsWith('.html'));
+    const htmlFiles = files.filter(file => file.endsWith('.html'));
     
     for (const file of htmlFiles) {
       const handle = file.replace('.html', '');
@@ -222,21 +222,21 @@ async function extractFromFolder(folderPath: string, version: '20' | '21' | '22'
         })) {
           reverseMap[hdl] = num;
         }
+
+        const criterionNumber:string = reverseMap[handle] || '';
         
-        number = reverseMap[handle] || '';
-        
-        if (!number) {
+        if (!criterionNumber) {
           console.log(`  Skipping unknown handle: ${handle}`);
           continue;
         }
         
-        const parsed = parseUnderstandingDoc(html, handle, number);
+        const parsed = parseUnderstandingDoc(html, handle, criterionNumber);
         if (parsed) {
           // Use repo-relative path (not absolute local path)
           parsed.sourceFile = `understanding/${version}/${file}`;
           parsed.sourceVersion = version;
           results.push(parsed);
-          console.log(`  ✓ ${number} ${parsed.title} [${parsed.level}]`);
+          console.log(`  ✓ ${criterionNumber} ${parsed.title} [${parsed.level}]`);
         } else {
           console.log(`  ✗ Failed to parse: ${handle}`);
         }
@@ -280,21 +280,21 @@ async function main() {
 
   // Deduplicate by criterion number (prefer 22 > 21 > 20)
   const uniqueCriteria = new Map<string, WCAGSnapshotCriterion>();
-  for (const c of allCriteria) {
-    const existing = uniqueCriteria.get(c.number);
+  for (const criterion of allCriteria) {
+    const existing = uniqueCriteria.get(criterion.number);
     if (!existing || 
-        (c.sourceVersion === '22' && existing.sourceVersion !== '22') ||
-        (c.sourceVersion === '21' && existing.sourceVersion === '20')) {
-      uniqueCriteria.set(c.number, c);
+        (criterion.sourceVersion === '22' && existing.sourceVersion !== '22') ||
+        (criterion.sourceVersion === '21' && existing.sourceVersion === '20')) {
+      uniqueCriteria.set(criterion.number, criterion);
     }
   }
 
-  const finalCriteria = Array.from(uniqueCriteria.values()).sort((a, b) => {
-    const aNum = a.number.split('.').map(Number);
-    const bNum = b.number.split('.').map(Number);
-    for (let i = 0; i < Math.max(aNum.length, bNum.length); i++) {
-      const av = aNum[i] || 0;
-      const bv = bNum[i] || 0;
+  const finalCriteria = Array.from(uniqueCriteria.values()).sort((first, second) => {
+    const aNum = first.number.split('.').map(Number);
+    const bNum = second.number.split('.').map(Number);
+    for (let numIndex = 0; numIndex < Math.max(aNum.length, bNum.length); numIndex++) {
+      const av = aNum[numIndex] || 0;
+      const bv = bNum[numIndex] || 0;
       if (av !== bv) return av - bv;
     }
     return 0;
@@ -320,10 +320,10 @@ async function main() {
   console.log(`Saved to: ${OUTPUT_PATH}`);
   
   // Count by level
-  // eslint-disable-next-line id-length
-  const levels = { A: 0, AA: 0, AAA: 0 };
-  for (const c of finalCriteria) levels[c.level]++;
-  console.log(`Level A: ${levels.A}, AA: ${levels.AA}, AAA: ${levels.AAA}`);
+  const levelCountsA = finalCriteria.filter(criterion => criterion.level === 'A').length;
+  const levelCountsAA = finalCriteria.filter(criterion => criterion.level === 'AA').length;
+  const levelCountsAAA = finalCriteria.filter(criterion => criterion.level === 'AAA').length;
+  console.log(`Level A: ${levelCountsA}, AA: ${levelCountsAA}, AAA: ${levelCountsAAA}`);
 }
 
 main().catch(console.error);

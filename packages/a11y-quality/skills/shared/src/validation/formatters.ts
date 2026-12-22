@@ -20,10 +20,10 @@ export function formatConsoleOutput(output: ValidateOutput): string {
   
   // Group by file
   const byFile = new Map<string, Violation[]>();
-  for (const v of output.violations) {
-    const key = v.file ?? '(string)';
+  for (const violation of output.violations) {
+    const key = violation.file ?? '(string)';
     if (!byFile.has(key)) byFile.set(key, []);
-    byFile.get(key)!.push(v);
+    byFile.get(key)!.push(violation);
   }
   
   for (const [file, violations] of byFile) {
@@ -31,12 +31,12 @@ export function formatConsoleOutput(output: ValidateOutput): string {
       lines.push(`\nFile: ${file}`);
     }
     
-    for (const v of violations) {
-      const loc = v.line ? `:${v.line}` + (v.column ? `:${v.column}` : '') : '';
-      const sevLabel = v.severity.toUpperCase();
-      lines.push(`  ${sevLabel}: [${v.ruleId}] ${v.message}${loc}`);
-      if (v.snippet) {
-        lines.push(`    → ${v.snippet.trim().substring(0, 80)}`);
+    for (const violation of violations) {
+      const loc = violation.line ? `:${violation.line}` + (violation.column ? `:${violation.column}` : '') : '';
+      const sevLabel = violation.severity.toUpperCase();
+      lines.push(`  ${sevLabel}: [${violation.ruleId}] ${violation.message}${loc}`);
+      if (violation.snippet) {
+        lines.push(`    → ${violation.snippet.trim().substring(0, 80)}`);
       }
     }
   }
@@ -125,10 +125,10 @@ export function formatFlatOutput(output: ValidateOutput): string {
   
   // Group by file
   const byFile = new Map<string, Violation[]>();
-  for (const v of output.violations) {
-    const key = v.file ?? '(stdin)';
+  for (const violation of output.violations) {
+    const key = violation.file ?? '(stdin)';
     if (!byFile.has(key)) byFile.set(key, []);
-    byFile.get(key)!.push(v);
+    byFile.get(key)!.push(violation);
   }
   
   for (const [file, violations] of byFile) {
@@ -136,10 +136,10 @@ export function formatFlatOutput(output: ValidateOutput): string {
       lines.push(`File: ${file}`);
     }
     
-    for (const v of violations) {
-      const loc = v.line ? ` line ${v.line}` + (v.column ? ` col ${v.column}` : '') : '';
-      const sevLabel = v.severity === 'error' ? 'Error' : v.severity === 'warning' ? 'Warning' : 'Info';
-      lines.push(`${sevLabel}: Rule ${v.ruleId}${loc} - ${v.message}`);
+    for (const violation of violations) {
+      const loc = violation.line ? ` line ${violation.line}` + (violation.column ? ` col ${violation.column}` : '') : '';
+      const sevLabel = violation.severity === 'error' ? 'Error' : violation.severity === 'warning' ? 'Warning' : 'Info';
+      lines.push(`${sevLabel}: Rule ${violation.ruleId}${loc} - ${violation.message}`);
     }
   }
   

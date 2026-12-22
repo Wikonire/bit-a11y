@@ -71,13 +71,13 @@ describe('K-07: diff comparison key', () => {
     const current = fixture('diff-current.earl.json');
     const diff = diffReports(baseline, current);
 
-    const wcag22 = diff.newFailures.find((a) => a.test.profile === 'wcag22-aa');
+    const wcag22 = diff.newFailures.find((assertion) => assertion.test.profile === 'wcag22-aa');
     expect(wcag22).toBeDefined();
     if (wcag22) {
       expect(wcag22.test.wcagCriterion).toBe('1.4.3');
     }
     // and it is not counted as a regression of the ech0059-v3 finding
-    expect(diff.regressions.every((a) => a.test.profile === 'ech0059-v3')).toBe(true);
+    expect(diff.regressions.every((assertion) => assertion.test.profile === 'ech0059-v3')).toBe(true);
   });
 
   it('assertion present only in baseline counts as fixed', () => {
@@ -99,7 +99,7 @@ describe('K-07: diff comparison key', () => {
     const current = fixture('diff-current.earl.json');
     const diff = diffReports(baseline, current);
 
-    const added = diff.newFailures.find((a) => a.test.wcagCriterion === '3.3.2');
+    const added = diff.newFailures.find((assertion) => assertion.test.wcagCriterion === '3.3.2');
     expect(added).toBeDefined();
     if (added) {
       expect(added.test.wcagCriterion).toBe('3.3.2');

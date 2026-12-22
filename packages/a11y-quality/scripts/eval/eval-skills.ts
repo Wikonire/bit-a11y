@@ -29,14 +29,14 @@ async function loadSkillFixtures(): Promise<SkillFixture[]> {
     return fixtures;
   }
 
-  const skillDirs = readdirSync(SKILLS_DIR).filter(f => {
-    const fullPath = join(SKILLS_DIR, f);
+  const skillDirs = readdirSync(SKILLS_DIR).filter(file => {
+    const fullPath = join(SKILLS_DIR, file);
     return existsSync(join(fullPath, 'fixtures'));
   });
 
   for (const skillDir of skillDirs) {
     const fixturesDir = join(SKILLS_DIR, skillDir, 'fixtures');
-    const files = readdirSync(fixturesDir).filter(f => f.endsWith('.json'));
+    const files = readdirSync(fixturesDir).filter(file => file.endsWith('.json'));
 
     for (const file of files) {
       try {
@@ -48,8 +48,8 @@ async function loadSkillFixtures(): Promise<SkillFixture[]> {
           input: data.input,
           expectedOutput: data.expected
         });
-      } catch (e) {
-        console.warn(`Failed to parse ${skillDir}/${file}:`, e);
+      } catch (error) {
+        console.warn(`Failed to parse ${skillDir}/${file}:`, error);
       }
     }
   }
@@ -152,10 +152,10 @@ Options:
 
   // Summary
   const totalSkills = results.length;
-  const passedSkills = results.filter(r => r.passed).length;
-  const avgPrecision = results.reduce((sum, r) => sum + r.metrics.precision, 0) / (results.length || 1);
-  const avgRecall = results.reduce((sum, r) => sum + r.metrics.recall, 0) / (results.length || 1);
-  const avgF1 = results.reduce((sum, r) => sum + r.metrics.f1, 0) / (results.length || 1);
+  const passedSkills = results.filter(evalResult => evalResult.passed).length;
+  const avgPrecision = results.reduce((sum, evalResult) => sum + evalResult.metrics.precision, 0) / (results.length || 1);
+  const avgRecall = results.reduce((sum, evalResult) => sum + evalResult.metrics.recall, 0) / (results.length || 1);
+  const avgF1 = results.reduce((sum, evalResult) => sum + evalResult.metrics.f1, 0) / (results.length || 1);
 
   console.log(`\nSkills Evaluation Summary:`);
   console.log(`\tSkills evaluated: ${totalSkills}`);

@@ -62,7 +62,7 @@ describe('reviewStory', () => {
     expect(result.missing).toBeInstanceOf(Array);
     expect(result.missing.length).toBeGreaterThan(0);
     
-    const missingCriteria = result.missing.flatMap(m => m.wcagCriteria);
+    const missingCriteria = result.missing.flatMap(missingAC => missingAC.wcagCriteria);
     expect(missingCriteria).toContain('4.1.3'); // error announcement
     expect(missingCriteria).toContain('2.4.7'); // focus visible
     expect(missingCriteria).toContain('1.4.10'); // zoom
@@ -74,7 +74,7 @@ describe('reviewStory', () => {
     expect(result.weak).toBeInstanceOf(Array);
     expect(result.weak.length).toBeGreaterThan(0);
     
-    const vagueAC = result.weak.find(w => w.originalAC === 'Form is accessible');
+    const vagueAC = result.weak.find(weakAC => weakAC.originalAC === 'Form is accessible');
     expect(vagueAC).toBeDefined();
     expect(vagueAC!.issue).toContain('untestable');
   });
@@ -104,7 +104,7 @@ describe('reviewStory', () => {
   it('should flag AC without WCAG mapping', async () => {
     const result = await reviewStory(baseInput);
     
-    const unmappedWeak = result.weak.find(w => w.issue.includes('WCAG criteria'));
+    const unmappedWeak = result.weak.find(weakAC => weakAC.issue.includes('WCAG criteria'));
     expect(unmappedWeak).toBeDefined();
   });
 });

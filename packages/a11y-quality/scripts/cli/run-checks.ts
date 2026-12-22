@@ -33,30 +33,30 @@ async function main() {
   }
 
   const options: RunChecksOptions = {};
-  for (let i = 0; i < args.length; i++) {
-    switch (args[i]) {
+  for (let argIndex = 0; argIndex < args.length; argIndex++) {
+    switch (args[argIndex]) {
       case '--url':
-        options.url = args[++i];
+        options.url = args[++argIndex];
         break;
       case '--viewport': {
-        const [w, h] = args[++i].split('x').map(Number);
-        options.viewport = { width: w, height: h };
+        const [width, height] = args[++argIndex].split('x').map(Number);
+        options.viewport = { width: width, height: height };
         break;
       }
       case '--mode':
-        options.mode = args[++i] as RunChecksOptions['mode'];
+        options.mode = args[++argIndex] as RunChecksOptions['mode'];
         break;
       case '--screenreader':
-        options.screenreader = args[++i] as RunChecksOptions['screenreader'];
+        options.screenreader = args[++argIndex] as RunChecksOptions['screenreader'];
         break;
       case '--output-dir':
-        options.outputDir = args[++i];
+        options.outputDir = args[++argIndex];
         break;
       case '--fail-on-violations':
         options.failOnViolations = true;
         break;
       case '--tags':
-        options.tags = args[++i].split(',');
+        options.tags = args[++argIndex].split(',');
         break;
     }
   }
@@ -70,9 +70,9 @@ async function main() {
 
   const run = await runChecksCore(options, automatedChecksCore);
 
-  const violations = run.assertions.filter(a => a.outcome === 'failed').length;
-  const passed = run.assertions.filter(a => a.outcome === 'passed').length;
-  const cantTell = run.assertions.filter(a => a.outcome === 'cantTell').length;
+  const violations = run.assertions.filter(assertion => assertion.outcome === 'failed').length;
+  const passed = run.assertions.filter(assertion => assertion.outcome === 'passed').length;
+  const cantTell = run.assertions.filter(assertion => assertion.outcome === 'cantTell').length;
 
   const summary: SummaryInfo = {
     total: violations + passed + cantTell,

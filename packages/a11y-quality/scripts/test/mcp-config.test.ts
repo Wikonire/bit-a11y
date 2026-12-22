@@ -130,7 +130,7 @@ describe('MCP Config Validation', () => {
     }
 
     // Verify all 13 skill namespaces are present
-    const namespaces = new Set(toolsResult.tools.map(t => t.name.split(':')[1]));
+    const namespaces = new Set(toolsResult.tools.map(tool => tool.name.split(':')[1]));
     const expectedNamespaces = [
       'validate', 'cli', 'story', 'obligations', 'audit',
       'sr-support', 'explain', 'wcag', 'record', 'testgen',

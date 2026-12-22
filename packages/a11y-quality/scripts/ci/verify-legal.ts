@@ -64,14 +64,14 @@ const JS_RENDERED_DOMAINS = [
 ];
 
 function isProxyBlockedPdfDomain(url: string): boolean {
-  return PDF_PROXY_BLOCKED_DOMAINS.some(d => url.includes(d));
+  return PDF_PROXY_BLOCKED_DOMAINS.some(domain => url.includes(domain));
 }
 
 function isJsRenderedDomain(url: string): boolean {
   // Only for HTML pages, not PDF URLs
   const isPdf = url.endsWith('.pdf') || url.includes('/pdf_file');
   if (isPdf) return false;
-  return JS_RENDERED_DOMAINS.some(d => url.includes(d));
+  return JS_RENDERED_DOMAINS.some(domain => url.includes(domain));
 }
 
 function setupProxy(): void {
@@ -81,8 +81,8 @@ function setupProxy(): void {
       const agent = new ProxyAgent(proxyUrl);
       setGlobalDispatcher(agent);
       console.log(`Proxy configured: ${proxyUrl}`);
-    } catch (e) {
-      console.warn(`WARN: Proxy configuration failed: ${e instanceof Error ? e.message : String(e)}`);
+    } catch (error) {
+      console.warn(`WARN: Proxy configuration failed: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 }
@@ -145,15 +145,15 @@ async function extractPdfText(pdfBuffer: Buffer): Promise<string> {
     const loadingTask = getDocument({ data: uint8, useWorkerFetch: false, disableWorker: true });
     const pdf = await loadingTask.promise;
     let fullText = '';
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
       const strings = content.items.map(item => item.str).join(' ');
       fullText += strings + '\n';
     }
     return fullText;
-  } catch (e) {
-    return `[PDF extraction failed: ${e instanceof Error ? e.message : String(e)}]`;
+  } catch (error) {
+    return `[PDF extraction failed: ${error instanceof Error ? error.message : String(error)}]`;
   }
 }
 
@@ -252,11 +252,11 @@ async function verifyEntry(entry: LegalRegisterEntry): Promise<VerificationResul
   if (!usedLocalFixture) {
     try {
       content = await fetchUrlContent(entry.url);
-    } catch (e) {
+    } catch (error) {
       return {
         verified: false,
-        reason: `Fetch failed: ${e instanceof Error ? e.message : String(e)}`,
-        details: [`Network error: ${e instanceof Error ? e.message : String(e)}`],
+        reason: `Fetch failed: ${error instanceof Error ? error.message : String(error)}`,
+        details: [`Network error: ${error instanceof Error ? error.message : String(error)}`],
         matches: [],
         proxyLimitation: false,
         jsRendered: false,
@@ -281,14 +281,14 @@ async function verifyEntry(entry: LegalRegisterEntry): Promise<VerificationResul
 
   // 1. Check Article
   if (articleInfo) {
-    const found = articleInfo.variants.some(v => normalizedContent.includes(v));
+    const found = articleInfo.variants.some(variant => normalizedContent.includes(variant));
     let context = '';
     if (found) {
-      for (const v of articleInfo.variants) {
-        const idx = normalizedContent.indexOf(v);
+      for (const variant of articleInfo.variants) {
+        const idx = normalizedContent.indexOf(variant);
         if (idx !== -1) {
           const start = Math.max(0, idx - 100);
-          const end = Math.min(content.length, idx + v.length + 100);
+          const end = Math.min(content.length, idx + variant.length + 100);
           context = content.substring(start, end);
           break;
         }
@@ -326,7 +326,7 @@ async function verifyEntry(entry: LegalRegisterEntry): Promise<VerificationResul
   return {
     verified: allFound,
     reason: allFound ? 'All checks passed (number, article, title found)' : 'At least one check failed',
-    details: matches.map(m => `${m.found ? 'OK' : 'FEHLEND'}: ${m.type} "${m.expected}"`),
+    details: matches.map(match => `${match.found ? 'OK' : 'FEHLEND'}: ${match.type} "${match.expected}"`),
     matches,
     proxyLimitation: false,
     jsRendered: false,
@@ -335,7 +335,7 @@ async function verifyEntry(entry: LegalRegisterEntry): Promise<VerificationResul
 }
 
 function checkFederalLaws(register: LegalRegisterEntry[]): { missing: string[]; unverified: string[] } {
-  const federalEntries = register.filter(e => e.source === 'fedlex' || e.source === 'bundeskanzlei' || e.source === 'ech');
+  const federalEntries = register.filter(legalRegisterEntry => legalRegisterEntry.source === 'fedlex' || legalRegisterEntry.source === 'bundeskanzlei' || legalRegisterEntry.source === 'ech');
   const missing: string[] = [];
   const unverified: string[] = [];
 
@@ -361,7 +361,7 @@ function checkFederalLaws(register: LegalRegisterEntry[]): { missing: string[]; 
 }
 
 function checkCantonalLaws(register: LegalRegisterEntry[]): { missing: string[]; unverified: string[] } {
-  const cantonalEntries = register.filter(e => e.source === 'kantonal');
+  const cantonalEntries = register.filter(legalRegisterEntry => legalRegisterEntry.source === 'kantonal');
   const missing: string[] = [];
   const unverified: string[] = [];
 
@@ -391,7 +391,7 @@ function checkFixtures(register: LegalRegisterEntry[]): { missing: string[]; unv
 
   for (const dir of fixtureDirs) {
     const files = readdirSync(dir, { recursive: true })
-      .filter(f => f.endsWith('.json'));
+      .filter(file => file.endsWith('.json'));
 
     for (const file of files) {
       const content = JSON.parse(readFileSync(join(dir, file), 'utf-8'));
@@ -399,7 +399,7 @@ function checkFixtures(register: LegalRegisterEntry[]): { missing: string[]; unv
       const articleNumber = content.articleNumber;
       const key = articleNumber ? `${srNumber} Art. ${articleNumber}` : srNumber;
 
-      const registerEntry = register.find(e => e.srNumber === srNumber && e.articleNumber === articleNumber);
+      const registerEntry = register.find(legalRegisterEntry => legalRegisterEntry.srNumber === srNumber && legalRegisterEntry.articleNumber === articleNumber);
 
       if (!registerEntry) {
         missing.push(`${key} (${file}): No entry in legal-register.json`);
@@ -434,15 +434,15 @@ function checkConfigMappings(register: LegalRegisterEntry[]): { missing: string[
   const lawMappingMatches = configContent.match(/LAW_ARTICLE_MAPPINGS\s*=\s*\[[\s\S]*?^\]/m);
   if (lawMappingMatches) {
     const mappingText = lawMappingMatches[0];
-    const srNumbers = [...mappingText.matchAll(/srNumber:\s*'([^']+)'/g)].map(m => m[1]);
-    const articleNumbers = [...mappingText.matchAll(/articleNumber:\s*'([^']+)'/g)].map(m => m[1]);
+    const srNumbers = [...mappingText.matchAll(/srNumber:\s*'([^']+)'/g)].map(match => match[1]);
+    const articleNumbers = [...mappingText.matchAll(/articleNumber:\s*'([^']+)'/g)].map(match => match[1]);
 
-    for (let i = 0; i < srNumbers.length; i++) {
-      const srNumber = srNumbers[i];
-      const articleNumber = articleNumbers[i];
+    for (let numberIndex = 0; numberIndex < srNumbers.length; numberIndex++) {
+      const srNumber = srNumbers[numberIndex];
+      const articleNumber = articleNumbers[numberIndex];
       const key = `${srNumber} Art. ${articleNumber}`;
 
-      const registerEntry = register.find(e => e.srNumber === srNumber && e.articleNumber === articleNumber);
+      const registerEntry = register.find(legalRegisterEntry => legalRegisterEntry.srNumber === srNumber && legalRegisterEntry.articleNumber === articleNumber);
       if (!registerEntry) {
         missing.push(`${key}: No entry in legal-register.json`);
       } else if (!registerEntry.url || registerEntry.url === 'null') {
@@ -473,12 +473,12 @@ async function main() {
   const federal = checkFederalLaws(register);
   if (federal.missing.length > 0) {
     console.log('FEHLENDE URLs:');
-    for (const m of federal.missing) console.log(`  - ${m}`);
+    for (const missingEntry of federal.missing) console.log(`  - ${missingEntry}`);
     hasError = true;
   }
   if (federal.unverified.length > 0) {
     console.log('UNVERIFIED entries:');
-    for (const u of federal.unverified) console.log(`  - ${u}`);
+    for (const unverifiedEntry of federal.unverified) console.log(`  - ${unverifiedEntry}`);
   }
   if (federal.missing.length === 0 && federal.unverified.length === 0) {
     console.log('OK: All federal law entries have URL and are verified.');
@@ -489,12 +489,12 @@ async function main() {
   const cantonal = checkCantonalLaws(register);
   if (cantonal.missing.length > 0) {
     console.log('FEHLENDE URLs:');
-    for (const m of cantonal.missing) console.log(`  - ${m}`);
+    for (const missingEntry of cantonal.missing) console.log(`  - ${missingEntry}`);
     hasError = true;
   }
   if (cantonal.unverified.length > 0) {
     console.log('UNVERIFIED entries:');
-    for (const u of cantonal.unverified) console.log(`  - ${u}`);
+    for (const unverifiedEntry of cantonal.unverified) console.log(`  - ${unverifiedEntry}`);
   }
   if (cantonal.missing.length === 0 && cantonal.unverified.length === 0) {
     console.log('OK: All cantonal law entries have URL and are verified.');
@@ -505,12 +505,12 @@ async function main() {
   const fixtures = checkFixtures(register);
   if (fixtures.missing.length > 0) {
     console.log('MISSING register entries:');
-    for (const m of fixtures.missing) console.log(`  - ${m}`);
+    for (const missingEntry of fixtures.missing) console.log(`  - ${missingEntry}`);
     hasError = true;
   }
   if (fixtures.unverified.length > 0) {
     console.log('UNVERIFIED fixtures:');
-    for (const u of fixtures.unverified) console.log(`  - ${u}`);
+    for (const unverifiedEntry of fixtures.unverified) console.log(`  - ${unverifiedEntry}`);
   }
   if (fixtures.missing.length === 0 && fixtures.unverified.length === 0) {
     console.log('OK: All fixtures have register entries with URL.');
@@ -521,12 +521,12 @@ async function main() {
   const config = checkConfigMappings(register);
   if (config.missing.length > 0) {
     console.log('MISSING register entries:');
-    for (const m of config.missing) console.log(`  - ${m}`);
+    for (const missingEntry of config.missing) console.log(`  - ${missingEntry}`);
     hasError = true;
   }
   if (config.unverified.length > 0) {
     console.log('UNVERIFIED mappings:');
-    for (const u of config.unverified) console.log(`  - ${u}`);
+    for (const unverifiedEntry of config.unverified) console.log(`  - ${unverifiedEntry}`);
   }
   if (config.missing.length === 0 && config.unverified.length === 0) {
     console.log('OK: All config mappings have register entries with URL.');
@@ -586,46 +586,46 @@ async function main() {
 
       if (result.verified) {
         console.log(`    VERIFIED: ${result.reason}`);
-        for (const m of result.matches) {
-          console.log(`      ${m.type}: "${m.expected}" -> ${m.found ? 'Gefunden' : 'NICHT GEFUNDEN'}`);
-          if (m.context) {
-            console.log(`        Kontext: ...${m.context}...`);
+        for (const match of result.matches) {
+          console.log(`      ${match.type}: "${match.expected}" -> ${match.found ? 'Gefunden' : 'NICHT GEFUNDEN'}`);
+          if (match.context) {
+            console.log(`        Kontext: ...${match.context}...`);
           }
         }
         verified++;
       } else if (result.proxyLimitation) {
         console.log(`    PROXY-LIMITED (counts as unverified): ${result.reason}`);
-        for (const d of result.details) console.log(`      ${d}`);
+        for (const detail of result.details) console.log(`      ${detail}`);
         unchecked++;
       } else if (result.jsRendered) {
         console.log(`    JS-RENDERED (unverified): ${result.reason}`);
-        for (const d of result.details) console.log(`      ${d}`);
+        for (const detail of result.details) console.log(`      ${detail}`);
         unchecked++;
       } else if (result.reason.includes('Platzhalter')) {
         console.log(`    UNVERIFIED (placeholder): ${result.reason}`);
         unchecked++;
       } else if (result.reason.includes('Fetch failed') || result.reason.includes('PDF extraction')) {
         console.log(`    FAILED: ${result.reason}`);
-        for (const d of result.details) console.log(`      ${d}`);
+        for (const detail of result.details) console.log(`      ${detail}`);
         failed++;
         unchecked++;
       } else if (result.sourceVerifiable) {
         // Source was verifiable (content fetched and checked) but verification failed
         console.log(`    FAILED: ${result.reason}`);
-        for (const m of result.matches) {
-          console.log(`      ${m.type}: "${m.expected}" -> ${m.found ? 'Gefunden' : 'NICHT GEFUNDEN'}`);
-          if (m.context) {
-            console.log(`        Kontext: ...${m.context}...`);
+        for (const match of result.matches) {
+          console.log(`      ${match.type}: "${match.expected}" -> ${match.found ? 'Gefunden' : 'NICHT GEFUNDEN'}`);
+          if (match.context) {
+            console.log(`        Kontext: ...${match.context}...`);
           }
         }
         failed++;
         unchecked++;
       } else {
         console.log(`    UNVERIFIED: ${result.reason}`);
-        for (const m of result.matches) {
-          console.log(`      ${m.type}: "${m.expected}" -> ${m.found ? 'Gefunden' : 'NICHT GEFUNDEN'}`);
-          if (m.context) {
-            console.log(`        Kontext: ...${m.context}...`);
+        for (const match of result.matches) {
+          console.log(`      ${match.type}: "${match.expected}" -> ${match.found ? 'Gefunden' : 'NICHT GEFUNDEN'}`);
+          if (match.context) {
+            console.log(`        Kontext: ...${match.context}...`);
           }
         }
         unchecked++;
@@ -639,21 +639,21 @@ async function main() {
     console.log('NOTE: verify-legal never writes the register itself.');
     console.log('Apply the following changes manually:\\n');
 
-    for (const s of suggestions) {
+    for (const suggestion of suggestions) {
       let status: string;
-      if (s.result.verified) status = 'VERIFIED';
-      else if (s.result.proxyLimitation) status = 'PROXY-LIMITED (unverified)';
-      else if (s.result.jsRendered) status = 'JS-RENDERED (unverified)';
-      else if (s.result.sourceVerifiable) status = 'FAILED';
+      if (suggestion.result.verified) status = 'VERIFIED';
+      else if (suggestion.result.proxyLimitation) status = 'PROXY-LIMITED (unverified)';
+      else if (suggestion.result.jsRendered) status = 'JS-RENDERED (unverified)';
+      else if (suggestion.result.sourceVerifiable) status = 'FAILED';
       else status = 'UNVERIFIED';
-      console.log(`${status} ${s.key}: ${s.result.reason}`);
-      for (const m of s.result.matches) {
-        console.log(`  - ${m.type}: "${m.expected}" ${m.found ? 'OK' : 'FEHLEND'}`);
-        if (m.context) console.log(`    Kontext: ...${m.context}...`);
+      console.log(`${status} ${suggestion.key}: ${suggestion.result.reason}`);
+      for (const match of suggestion.result.matches) {
+        console.log(`  - ${match.type}: "${match.expected}" ${match.found ? 'OK' : 'FEHLEND'}`);
+        if (match.context) console.log(`    Kontext: ...${match.context}...`);
       }
-      for (const d of s.result.details) {
-        if (!s.result.matches.some(m => d.includes(m.expected))) {
-          console.log(`  - ${d}`);
+      for (const detail of suggestion.result.details) {
+        if (!suggestion.result.matches.some(match => detail.includes(match.expected))) {
+          console.log(`  - ${detail}`);
         }
       }
     }

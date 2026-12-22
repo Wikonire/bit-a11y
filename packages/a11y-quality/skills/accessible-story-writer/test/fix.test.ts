@@ -42,10 +42,10 @@ describe('fixStory', () => {
   it('should add missing ACs in diff', async () => {
     const result = await fixStory(baseInput);
     
-    const addedDiffs = result.diff.filter(d => d.type === 'added');
+    const addedDiffs = result.diff.filter(diffItem => diffItem.type === 'added');
     expect(addedDiffs.length).toBeGreaterThan(0);
     
-    const addedIds = addedDiffs.map(d => d.acId);
+    const addedIds = addedDiffs.map(diffItem => diffItem.acId);
     expect(addedIds).toContain('AC-A11y-1'); // labels
     expect(addedIds).toContain('AC-A11y-3'); // error announcement
   });
@@ -55,20 +55,20 @@ describe('fixStory', () => {
     
     expect(result.justifications.length).toBeGreaterThan(0);
     
-    for (const j of result.justifications) {
-      expect(j).toHaveProperty('acId');
-      expect(j).toHaveProperty('wcagCriterion');
-      expect(j).toHaveProperty('wcagTitle');
-      expect(j).toHaveProperty('rationale');
-      expect(j).toHaveProperty('tierImpact');
-      expect(j.wcagCriterion).toMatch(/^\d+\.\d+\.\d+$/);
+    for (const justification of result.justifications) {
+      expect(justification).toHaveProperty('acId');
+      expect(justification).toHaveProperty('wcagCriterion');
+      expect(justification).toHaveProperty('wcagTitle');
+      expect(justification).toHaveProperty('rationale');
+      expect(justification).toHaveProperty('tierImpact');
+      expect(justification.wcagCriterion).toMatch(/^\d+\.\d+\.\d+$/);
     }
   });
 
   it('should include WCAG criterion and title in justifications', async () => {
     const result = await fixStory(baseInput);
     
-    const labelJustification = result.justifications.find(j => j.acId === 'AC-A11y-1');
+    const labelJustification = result.justifications.find(justification => justification.acId === 'AC-A11y-1');
     expect(labelJustification).toBeDefined();
     expect(labelJustification!.wcagCriterion).toBe('1.3.1');
     expect(labelJustification!.wcagTitle).toContain('Info and Relationships');
@@ -77,12 +77,12 @@ describe('fixStory', () => {
   it('should include tier impact in justifications', async () => {
     const result = await fixStory(baseInput);
     
-    for (const j of result.justifications) {
-      expect(j.tierImpact).toBeDefined();
-      expect(typeof j.tierImpact.automatedTestGeneration).toBe('boolean');
-      expect(typeof j.tierImpact.regressionATTests).toBe('boolean');
-      expect(typeof j.tierImpact.manualDevTests).toBe('boolean');
-      expect(typeof j.tierImpact.manualATTests).toBe('boolean');
+    for (const justification of result.justifications) {
+      expect(justification.tierImpact).toBeDefined();
+      expect(typeof justification.tierImpact.automatedTestGeneration).toBe('boolean');
+      expect(typeof justification.tierImpact.regressionATTests).toBe('boolean');
+      expect(typeof justification.tierImpact.manualDevTests).toBe('boolean');
+      expect(typeof justification.tierImpact.manualATTests).toBe('boolean');
     }
   });
 
@@ -111,7 +111,7 @@ describe('fixStory', () => {
     const result = await fixStory(input);
     
     // Should have modified the vague AC
-    const modifiedDiffs = result.diff.filter(d => d.type === 'modified');
+    const modifiedDiffs = result.diff.filter(diffItem => diffItem.type === 'modified');
     expect(modifiedDiffs.length).toBeGreaterThan(0);
   });
 });

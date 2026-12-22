@@ -38,12 +38,6 @@
           }
         ]
       }
-    },
-    {
-      "files": ["**/*.ts"],
-      "rules": {
-        "id-length": ["error", { "min": 2, "properties": "always", "exceptions": ["_"] }]
-      }
     }
   ]
 }

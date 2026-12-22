@@ -60,8 +60,8 @@ function loadACTCases(): ACTRuleSuite[] {
             }
             suitesMap.get(key)!.testCases.push(data as ACTTestCase);
           }
-        } catch (e) {
-          console.warn(`Failed to parse ${fullPath}:`, e);
+        } catch (error) {
+          console.warn(`Failed to parse ${fullPath}:`, error);
         }
       }
     }
@@ -95,10 +95,10 @@ function mapAxeResultToOutcome(axeResults: AxeResults, expectedRule: string): EA
   }
 
   // Check if any violation matches the expected rule
-  const hasMatchingViolation = axeResults.violations.some(v =>
-    v.id === expectedRule ||
-    v.tags.some(t => t === expectedRule.replace(/[^a-z]/g, '')) ||
-    v.description.toLowerCase().includes(expectedRule.toLowerCase())
+  const hasMatchingViolation = axeResults.violations.some(violation =>
+    violation.id === expectedRule ||
+    violation.tags.some(tag => tag === expectedRule.replace(/[^a-z]/g, '')) ||
+    violation.description.toLowerCase().includes(expectedRule.toLowerCase())
   );
 
   return hasMatchingViolation ? 'failed' : 'passed';
@@ -166,8 +166,8 @@ async function runACTEvaluation(): Promise<EvalResult[]> {
         const axeResults = await runAxeOnHTML(page, tc.html);
         const outcome = mapAxeResultToOutcome(axeResults, suite.ruleId);
         toolResults.set(tc.testCaseId, outcome);
-      } catch (e) {
-        console.warn(`  Error testing ${tc.testCaseId}:`, e);
+      } catch (error) {
+        console.warn(`  Error testing ${tc.testCaseId}:`, error);
         toolResults.set(tc.testCaseId, 'cantTell');
       }
     }
@@ -218,10 +218,10 @@ Options:
 
   // Summary
   const totalRules = results.length;
-  const passedRules = results.filter(r => r.passed).length;
-  const avgPrecision = results.reduce((sum, r) => sum + r.metrics.precision, 0) / (results.length || 1);
-  const avgRecall = results.reduce((sum, r) => sum + r.metrics.recall, 0) / (results.length || 1);
-  const avgF1 = results.reduce((sum, r) => sum + r.metrics.f1, 0) / (results.length || 1);
+  const passedRules = results.filter(evalResult => evalResult.passed).length;
+  const avgPrecision = results.reduce((sum, evalResult) => sum + evalResult.metrics.precision, 0) / (results.length || 1);
+  const avgRecall = results.reduce((sum, evalResult) => sum + evalResult.metrics.recall, 0) / (results.length || 1);
+  const avgF1 = results.reduce((sum, evalResult) => sum + evalResult.metrics.f1, 0) / (results.length || 1);
 
   console.log(`\nACT Evaluation Summary:`);
   console.log(`   Rules evaluated: ${totalRules}`);

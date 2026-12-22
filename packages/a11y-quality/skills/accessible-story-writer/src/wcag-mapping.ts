@@ -247,7 +247,7 @@ export function getSeverity(criterionId: string): 'critical' | 'high' | 'medium'
 }
 
 export function getCriterion(criterionId: string): WCAGCriterionRef | undefined {
-  return WCAG_CRITERIA.find(c => c.id === criterionId);
+  return WCAG_CRITERIA.find(criterion => criterion.id === criterionId);
 }
 
 export function getAllCriteria(): WCAGCriterionRef[] {
@@ -255,9 +255,9 @@ export function getAllCriteria(): WCAGCriterionRef[] {
 }
 
 export function filterByLevel(level: 'A' | 'AA'): WCAGCriterionRef[] {
-  return WCAG_CRITERIA.filter(c => c.level === level);
+  return WCAG_CRITERIA.filter(criterion => criterion.level === level);
 }
 
 export function filterByPrinciple(principle: WCAGCriterionRef['principle']): WCAGCriterionRef[] {
-  return WCAG_CRITERIA.filter(c => c.principle === principle);
+  return WCAG_CRITERIA.filter(criterion => criterion.principle === principle);
 }

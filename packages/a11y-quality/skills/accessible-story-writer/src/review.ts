@@ -32,13 +32,13 @@ export async function reviewStory(input: StoryInput): Promise<ReviewResult> {
   // Determine required ACs based on demand coverage areas (all mandatory)
   const requiredACs = AC_DEFINITIONS.filter(def => {
     if (demandCoverage.length === 0) return true;
-    return def.wcagCriteria.some(c => getDemandCoverageCriteria(demandCoverage).includes(c));
+    return def.wcagCriteria.some(criterion => getDemandCoverageCriteria(demandCoverage).includes(criterion));
   });
 
   // Find missing ACs
   const missing: MissingAC[] = [];
   for (const def of requiredACs) {
-    const hasCoverage = def.wcagCriteria.some(c => coveredCriteria.has(c));
+    const hasCoverage = def.wcagCriteria.some(criterion => coveredCriteria.has(criterion));
     if (!hasCoverage) {
       missing.push({
         gap: `Missing AC for ${def.wcagCriteria.join(', ')}: ${def.text}`,
@@ -120,10 +120,10 @@ function computeTierCoverage(criteria: string[]): TierCoverage {
     return criterion ? map[criterion] ?? { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true } : { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true };
   });
   return {
-    automatedTestGeneration: coverage.some(c => c.automatedTestGeneration),
-    regressionATTests: coverage.some(c => c.regressionATTests),
-    manualDevTests: coverage.some(c => c.manualDevTests),
-    manualATTests: coverage.some(c => c.manualATTests)
+    automatedTestGeneration: coverage.some(tierCoverage => tierCoverage.automatedTestGeneration),
+    regressionATTests: coverage.some(tierCoverage => tierCoverage.regressionATTests),
+    manualDevTests: coverage.some(tierCoverage => tierCoverage.manualDevTests),
+    manualATTests: coverage.some(tierCoverage => tierCoverage.manualATTests)
   };
 }
 
@@ -149,7 +149,7 @@ function computeTierGaps(existingACs: AcceptanceCriterion[], requiredACs: typeof
         target: required,
         gapACs: requiredACs
           .filter(def => computeTierCoverage(def.wcagCriteria)[tier])
-          .map(d => d.id)
+          .map(acDefinition => acDefinition.id)
       });
     } else {
       gaps.push({ tier, current, target: required, gapACs: [] });
@@ -163,7 +163,7 @@ function generateSummary(missingCount: number, weakCount: number, tierGaps: Tier
   const parts = [];
   if (missingCount > 0) parts.push(`${missingCount} critical ACs missing`);
   if (weakCount > 0) parts.push(`${weakCount} weak/untestable ACs`);
-  const totalGap = tierGaps.reduce((sum, g) => sum + (g.target - g.current), 0);
+  const totalGap = tierGaps.reduce((sum, gap) => sum + (gap.target - gap.current), 0);
   if (totalGap > 0) parts.push(`${totalGap} tier coverage gaps`);
   return parts.length > 0 ? parts.join('; ') : 'Story has good accessibility coverage';
 }

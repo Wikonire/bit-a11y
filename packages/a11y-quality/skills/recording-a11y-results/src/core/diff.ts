@@ -41,17 +41,17 @@ function getOutcome(assertion: EARLAssertion): EARLOutcome {
   return assertion.result.outcome;
 }
 
-function severityChanged(a: EARLAssertion, b: EARLAssertion): boolean {
-  const sa = a.result.severity;
-  const sb = b.result.severity;
+function severityChanged(first: EARLAssertion, second: EARLAssertion): boolean {
+  const sa = first.result.severity;
+  const sb = second.result.severity;
   // Only treat as changed when both sides carry a severity.
   if (sa === undefined || sb === undefined) return false;
   return sa !== sb;
 }
 
 export function diffReports(report1: EARLReport, report2: EARLReport): DiffResult {
-  const map1 = new Map(report1.assertions.map((a) => [assertionKey(a), a]));
-  const map2 = new Map(report2.assertions.map((a) => [assertionKey(a), a]));
+  const map1 = new Map(report1.assertions.map((assertion) => [assertionKey(assertion), assertion]));
+  const map2 = new Map(report2.assertions.map((assertion) => [assertionKey(assertion), assertion]));
 
   const allKeys = new Set([...map1.keys(), ...map2.keys()]);
 
@@ -110,10 +110,10 @@ export function diffReports(report1: EARLReport, report2: EARLReport): DiffResul
   const summary = {
     totalBefore: report1.assertions.length,
     totalAfter: report2.assertions.length,
-    passedBefore: report1.assertions.filter((a) => getOutcome(a) === 'passed').length,
-    passedAfter: report2.assertions.filter((a) => getOutcome(a) === 'passed').length,
-    failedBefore: report1.assertions.filter((a) => getOutcome(a) === 'failed').length,
-    failedAfter: report2.assertions.filter((a) => getOutcome(a) === 'failed').length,
+    passedBefore: report1.assertions.filter((assertion) => getOutcome(assertion) === 'passed').length,
+    passedAfter: report2.assertions.filter((assertion) => getOutcome(assertion) === 'passed').length,
+    failedBefore: report1.assertions.filter((assertion) => getOutcome(assertion) === 'failed').length,
+    failedAfter: report2.assertions.filter((assertion) => getOutcome(assertion) === 'failed').length,
     changed: changed.length,
   };
 

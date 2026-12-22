@@ -140,88 +140,90 @@ const ALL_CRITERIA: WCAGCriterionWithProfile[] = [
 ];
 
 // Export flat list for backward compatibility (without profile field)
-export const WCAG_CRITERIA: WCAGCriterion[] = ALL_CRITERIA.map(({ profile: _profile, ...c }) => c);
+export const WCAG_CRITERIA: WCAGCriterion[] = ALL_CRITERIA.map(({ profile: _profile, ...criterion }) => criterion);
 
 // WCAG 2.2 AA criteria (new in 2.2, A/AA only)
 export const WCAG_22_AA_CRITERIA: WCAGCriterion[] = ALL_CRITERIA
-  .filter(c => c.version === '2.2' && (c.level === 'A' || c.level === 'AA'))
-  .map(({ profile: _profile, ...c }) => c);
+  .filter(criterion => criterion.version === '2.2' && (criterion.level === 'A' || criterion.level === 'AA'))
+  .map(({ profile: _profile, ...criterion }) => criterion);
 
 // Baseline for BIT/FOITT: WCAG 2.2 Level AA (55 criteria = 50 from 2.1 AA - 1 removed (4.1.1) + 6 new A/AA)
 export const WCAG_22_AA_BASELINE = ALL_CRITERIA
-  .filter(c => c.profile === 'both' || c.profile === 'wcag22-aa')
-  .map(({ profile: _profile, ...c }) => c);
+  .filter(criterion => criterion.profile === 'both' || criterion.profile === 'wcag22-aa')
+  .map(({ profile: _profile, ...criterion }) => criterion);
 
 // eCH-0059 V3 baseline: WCAG 2.1 AA (50 criteria, includes 4.1.1)
 export const ECH0059_V3_BASELINE = ALL_CRITERIA
-  .filter(c => c.profile === 'both' || c.profile === 'ech0059-v3')
-  .map(({ profile: _profile, ...c }) => c);
+  .filter(criterion => criterion.profile === 'both' || criterion.profile === 'ech0059-v3')
+  .map(({ profile: _profile, ...criterion }) => criterion);
 
 // All criteria including AAA (for reference, includes removed criteria marked as such)
-export const ALL_WCAG_CRITERIA: WCAGCriterion[] = ALL_CRITERIA.map(({ profile: _profile, ...c }) => c);
+export const ALL_WCAG_CRITERIA: WCAGCriterion[] = ALL_CRITERIA.map(({ profile: _profile, ...criterion }) => criterion);
 
 // Active criteria for WCAG 2.2 (excludes removed)
 export const WCAG_22_ACTIVE_CRITERIA: WCAGCriterion[] = ALL_CRITERIA
-  .filter(c => c.removedIn !== '2.2')
-  .map(({ profile: _profile, ...c }) => c);
+  .filter(criterion => criterion.removedIn !== '2.2')
+  .map(({ profile: _profile, ...criterion }) => criterion);
 
 // Profile-specific getters
 export function getCriteriaByProfile(profile: 'ech0059-v3' | 'wcag22-aa' | 'wcag22-aaa'): WCAGCriterion[] {
   return ALL_CRITERIA
-    .filter(c => c.profile === 'both' || c.profile === profile)
-    .map(({ profile: _p, ...c }) => c);
+    .filter(criterion => criterion.profile === 'both' || criterion.profile === profile)
+    .map(({ profile: _p, ...criterion }) => criterion);
 }
 
 // Lookup helpers
 export function getCriterion(id: string): WCAGCriterion | undefined {
-  return ALL_WCAG_CRITERIA.find(c => c.id === id);
+  return ALL_WCAG_CRITERIA.find(criterion => criterion.id === id);
 }
 
 export function getCriterionWithProfile(id: string): WCAGCriterionWithProfile | undefined {
-  return ALL_CRITERIA.find(c => c.id === id);
+  return ALL_CRITERIA.find(criterion => criterion.id === id);
 }
 
 export function getCriteriaByLevel(level: 'A' | 'AA' | 'AAA'): WCAGCriterion[] {
   return ALL_WCAG_CRITERIA
-    .filter(c => c.level === level)
-    .map(({ profile: _profile, ...c }) => c);
+    .filter(criterion => criterion.level === level)
+    .map(({ profile: _profile, ...criterion }) => criterion);
 }
 
 export function getCriteriaByPrinciple(principle: WCAGCriterion['principle']): WCAGCriterion[] {
   return ALL_WCAG_CRITERIA
-    .filter(c => c.principle === principle)
-    .map(({ profile: _profile, ...c }) => c);
+    .filter(criterion => criterion.principle === principle)
+    .map(({ profile: _profile, ...criterion }) => criterion);
 }
 
 export function isCriterionInProfile(id: string, profile: 'ech0059-v3' | 'wcag22-aa' | 'wcag22-aaa'): boolean {
-  const criterion = ALL_CRITERIA.find(c => c.id === id);
+  const criterion = ALL_CRITERIA.find(
+      criterionWithProfile => criterionWithProfile.id === id
+  );
   if (!criterion) return false;
   return criterion.profile === 'both' || criterion.profile === profile;
 }
 
 export function isAdditionalCriterion(id: string): boolean {
-  return WCAG_22_AA_CRITERIA.some((c: WCAGCriterion) => c.id === id);
+  return WCAG_22_AA_CRITERIA.some((criterion: WCAGCriterion) => criterion.id === id);
 }
 
 export function isCriterionActiveInWCAG22(id: string): boolean {
-  return !ALL_WCAG_CRITERIA.some(c => c.id === id && c.removedIn === '2.2');
+  return !ALL_WCAG_CRITERIA.some(criterion => criterion.id === id && criterion.removedIn === '2.2');
 }
 
 // Get criterion IDs as strings for a profile
 export function getCriterionIdsByProfile(profile: 'ech0059-v3' | 'wcag22-aa' | 'wcag22-aaa'): string[] {
-  return getCriteriaByProfile(profile).map(c => c.id);
+  return getCriteriaByProfile(profile).map(criterion => criterion.id);
 }
 
 // Get all WCAG 2.2 criterion IDs (A, AA, AAA) - for fetching source validation
 export function getAllWCAG22CriterionIds(): string[] {
   return ALL_WCAG_CRITERIA
-    .filter(c => c.version === '2.2' || c.version === '2.1' || c.version === '2.0')
-    .map(c => c.id);
+    .filter(criterion => criterion.version === '2.2' || criterion.version === '2.1' || criterion.version === '2.0')
+    .map(criterion => criterion.id);
 }
 
 // Check if criterion exists in the given WCAG version
 export function criterionExistsInVersion(criterion: string, version: '2.0' | '2.1' | '2.2'): boolean {
-  const criterionData = ALL_CRITERIA.find(c => c.id === criterion);
+  const criterionData = ALL_CRITERIA.find(wcagCriterionWithProfile => wcagCriterionWithProfile.id === criterion);
   if (!criterionData) return false;
   
   // Check if criterion was removed in this version

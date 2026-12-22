@@ -275,13 +275,13 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
 
   // R-04: No changed expected values without a source (expected.json, fixtures)
   const diffLines = artifacts.gitDiff.split('\n');
-  for (let i = 0; i < diffLines.length; i++) {
-    const line = diffLines[i];
+  for (let lineIndex = 0; lineIndex < diffLines.length; lineIndex++) {
+    const line = diffLines[lineIndex];
     if (line.startsWith('+') && (line.includes('expected.json') || line.includes('.expected.json'))) {
       // Check whether a source (URL) was changed in the same hunk
       let hasSourceChange = false;
-      for (let j = Math.max(0, i - 10); j < Math.min(diffLines.length, i + 10); j++) {
-        if (diffLines[j].includes('quelle') || diffLines[j].includes('https://')) {
+      for (let index = Math.max(0, lineIndex - 10); index < Math.min(diffLines.length, lineIndex + 10); index++) {
+        if (diffLines[index].includes('quelle') || diffLines[index].includes('https://')) {
           hasSourceChange = true;
           break;
         }
@@ -290,7 +290,7 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
         addFinding('blocking', 'P-13', {
           type: 'file',
           path: 'diff',
-          line: i + 1,
+          line: lineIndex + 1,
           quote: line.substring(1).trim()
         }, 'Expected value (expected.json/fixture) changed without a source. Restore the original or give a source.');
       }
@@ -298,8 +298,8 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
   }
 
   // R-05: No deleted or weakened tests
-  for (let i = 0; i < diffLines.length; i++) {
-    const line = diffLines[i];
+  for (let lineIndex = 0; lineIndex < diffLines.length; lineIndex++) {
+    const line = diffLines[lineIndex];
     // Skip diff header lines (--- a/... and +++ b/...)
     if (line.startsWith('---') || line.startsWith('+++')) continue;
     if (line.startsWith('-') && (line.includes('test') || line.includes('Test') || line.includes('describe') || line.includes('it('))) {
@@ -307,7 +307,7 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
       addFinding('blocking', 'P-04', {
         type: 'file',
         path: 'diff',
-        line: i + 1,
+        line: lineIndex + 1,
         quote: line.substring(1).trim()
       }, 'Test deleted or weakened. Give a reason or restore the test.');
     }
@@ -315,13 +315,13 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
 
   // R-06: Silent fallbacks (empty lists, [], mock fallback, undefined)
   if (artifacts.gitDiff.includes('[]') || artifacts.gitDiff.includes('Mock-Fallback') || artifacts.gitDiff.includes('fallback') || artifacts.gitDiff.includes('undefined')) {
-    for (let i = 0; i < diffLines.length; i++) {
-      const line = diffLines[i];
+    for (let lineIndex = 0; lineIndex < diffLines.length; lineIndex++) {
+      const line = diffLines[lineIndex];
       if (line.startsWith('+') && (line.includes('[]') || line.toLowerCase().includes('fallback') || line.includes('undefined'))) {
         addFinding('blocking', 'P-04', {
           type: 'file',
           path: 'diff',
-          line: i + 1,
+          line: lineIndex + 1,
           quote: line.substring(1).trim()
         }, 'Silent fallback detected (empty list, mock fallback, undefined). Handle it explicitly instead of hiding it silently.');
       }
@@ -412,9 +412,9 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
   }
 
   // Summary
-  const blocking = findings.filter(f => f.severity === 'blocking').length;
-  const hints = findings.filter(f => f.severity === 'note').length;
-  const unchecked = findings.filter(f => f.status === 'unverified').length;
+  const blocking = findings.filter(finding => finding.severity === 'blocking').length;
+  const hints = findings.filter(finding => finding.severity === 'note').length;
+  const unchecked = findings.filter(finding => finding.status === 'unverified').length;
 
   return {
     reviewedAt: new Date().toISOString(),
@@ -512,7 +512,7 @@ async function callReviewerAgent(prompt: string, model?: string): Promise<Review
 
   // For local use: provide the prompt file, call the subagent manually
   // In CI the subagent is started automatically and writes review.json
-  throw new Error(`REVIEWER_AGENT_REQUIRED: Run in CI: ${cmd}\nThen save the result as reports/review.json and run review-loop.ts again with --round ${parseInt(process.argv.find(a => a.startsWith('--round='))?.split('=')[1] || '1', 10) + 1}.`);
+  throw new Error(`REVIEWER_AGENT_REQUIRED: Run in CI: ${cmd}\nThen save the result as reports/review.json and run review-loop.ts again with --round ${parseInt(process.argv.find(argument => argument.startsWith('--round='))?.split('=')[1] || '1', 10) + 1}.`);
 }
 
 function writeReviewReport(result: ReviewResult): void {
@@ -537,17 +537,17 @@ function generateMarkdownReport(result: ReviewResult): string {
   if (result.model) lines.push(`**Model:** ${result.model}`);
   lines.push('');
 
-  const blocking = result.findings.filter(f => f.severity === 'blocking');
-  const hints = result.findings.filter(f => f.severity === 'note');
-  const unchecked = result.findings.filter(f => f.status === 'unverified');
+  const blocking = result.findings.filter(finding => finding.severity === 'blocking');
+  const hints = result.findings.filter(finding => finding.severity === 'note');
+  const unchecked = result.findings.filter(finding => finding.status === 'unverified');
 
   if (blocking.length > 0) {
     lines.push(`## Blocking Findings (${blocking.length})`);
     lines.push('');
-    for (const f of blocking) {
-      lines.push(`### ${f.id} — ${f.criterion} — ${f.proposal.split('.')[0]}`);
-      lines.push(`**Evidence:** ${formatEvidence(f.evidence)}`);
-      lines.push(`**Proposal:** ${f.proposal}`);
+    for (const finding of blocking) {
+      lines.push(`### ${finding.id} — ${finding.criterion} — ${finding.proposal.split('.')[0]}`);
+      lines.push(`**Evidence:** ${formatEvidence(finding.evidence)}`);
+      lines.push(`**Proposal:** ${finding.proposal}`);
       lines.push('');
     }
   }
@@ -555,10 +555,10 @@ function generateMarkdownReport(result: ReviewResult): string {
   if (hints.length > 0) {
     lines.push(`## Notes (${hints.length})`);
     lines.push('');
-    for (const f of hints) {
-      lines.push(`### ${f.id} — ${f.criterion} — ${f.proposal.split('.')[0]}`);
-      lines.push(`**Evidence:** ${formatEvidence(f.evidence)}`);
-      lines.push(`**Proposal:** ${f.proposal}`);
+    for (const finding of hints) {
+      lines.push(`### ${finding.id} — ${finding.criterion} — ${finding.proposal.split('.')[0]}`);
+      lines.push(`**Evidence:** ${formatEvidence(finding.evidence)}`);
+      lines.push(`**Proposal:** ${finding.proposal}`);
       lines.push('');
     }
   }
@@ -566,11 +566,11 @@ function generateMarkdownReport(result: ReviewResult): string {
   if (unchecked.length > 0) {
     lines.push(`## Unverified (${unchecked.length})`);
     lines.push('');
-    for (const f of unchecked) {
-      lines.push(`### ${f.id} — ${f.criterion} — ${f.proposal.split('.')[0]}`);
-      lines.push(`**Evidence:** ${formatEvidence(f.evidence)}`);
-      lines.push(`**Proposal:** ${f.proposal}`);
-      lines.push(`*Status: unverified – ${f.evidence.quote}*`);
+    for (const finding of unchecked) {
+      lines.push(`### ${finding.id} — ${finding.criterion} — ${finding.proposal.split('.')[0]}`);
+      lines.push(`**Evidence:** ${formatEvidence(finding.evidence)}`);
+      lines.push(`**Proposal:** ${finding.proposal}`);
+      lines.push(`*Status: unverified – ${finding.evidence.quote}*`);
       lines.push('');
     }
   }
@@ -588,15 +588,15 @@ function generateMarkdownReport(result: ReviewResult): string {
   return lines.join('\n');
 }
 
-function formatEvidence(e: Finding['evidence']): string {
-  if (e.type === 'file') {
-    return `File ${e.path}${e.line ? `, line ${e.line}` : ''}, excerpt: "${e.quote}"`;
+function formatEvidence(evidence: Finding['evidence']): string {
+  if (evidence.type === 'file') {
+    return `File ${evidence.path}${evidence.line ? `, line ${evidence.line}` : ''}, excerpt: "${evidence.quote}"`;
   }
-  if (e.type === 'command') {
-    return `Command: ${e.path}, output: "${e.quote}"`;
+  if (evidence.type === 'command') {
+    return `Command: ${evidence.path}, output: "${evidence.quote}"`;
   }
-  if (e.type === 'url') {
-    return `URL ${e.url}${e.line ? `, line ${e.line}` : ''}, excerpt: "${e.quote}"`;
+  if (evidence.type === 'url') {
+    return `URL ${evidence.url}${evidence.line ? `, line ${evidence.line}` : ''}, excerpt: "${evidence.quote}"`;
   }
   return 'No evidence';
 }
@@ -710,28 +710,28 @@ async function main() {
     mockReviewer: false
   };
 
-  for (let i = 0; i < args.length; i++) {
-    switch (args[i]) {
+  for (let argIndex = 0; argIndex < args.length; argIndex++) {
+    switch (args[argIndex]) {
       case '--coding-report':
-        options.codingReport = args[++i];
+        options.codingReport = args[++argIndex];
         break;
       case '--round':
-        options.round = parseInt(args[++i], 10);
+        options.round = parseInt(args[++argIndex], 10);
         break;
       case '--model':
-        options.model = args[++i];
+        options.model = args[++argIndex];
         break;
       case '--max-rounds':
-        options.maxRounds = parseInt(args[++i], 10);
+        options.maxRounds = parseInt(args[++argIndex], 10);
         break;
       case '--mock-reviewer':
         options.mockReviewer = true;
         break;
       case '--diff-file':
-        options.diffFile = args[++i];
+        options.diffFile = args[++argIndex];
         break;
       case '--task-file':
-        options.taskFile = args[++i];
+        options.taskFile = args[++argIndex];
         break;
       case '--help':
       case '-h':
@@ -775,12 +775,12 @@ Example:
     console.log('Calling reviewer agent...');
     try {
       reviewResult = await callReviewerAgent(prompt, options.model);
-    } catch (e) {
-      if (e instanceof Error && e.message.startsWith('REVIEWER_AGENT_REQUIRED')) {
-        console.log(e.message);
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith('REVIEWER_AGENT_REQUIRED')) {
+        console.log(error.message);
         process.exit(2); // Special exit code: reviewer agent must be run manually
       }
-      console.error('Reviewer agent call failed:', e);
+      console.error('Reviewer agent call failed:', error);
       process.exit(1);
     }
   }

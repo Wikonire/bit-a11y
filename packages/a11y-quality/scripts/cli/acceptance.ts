@@ -11,12 +11,12 @@ const REPORT = join(ROOT, 'vitest-skill.json');
 const results: { name: string; code: number }[] = [];
 
 function run(name: string, args: string[]): void {
-  const r = spawnSync('npx', args, { cwd: ROOT, encoding: 'utf-8', maxBuffer: 20 * 1024 * 1024 });
-  const code = r.status ?? 1;
+  const result = spawnSync('npx', args, { cwd: ROOT, encoding: 'utf-8', maxBuffer: 20 * 1024 * 1024 });
+  const code = result.status ?? 1;
   console.log(`=== ${name} (exit ${code}) ===`);
-  if (r.stdout) console.log(r.stdout);
-  if (r.stderr) console.log(r.stderr);
-  if (r.error) console.log(`Start error: ${r.error.message}`);
+  if (result.stdout) console.log(result.stdout);
+  if (result.stderr) console.log(result.stderr);
+  if (result.error) console.log(`Start error: ${result.error.message}`);
   results.push({ name, code });
 }
 
@@ -45,9 +45,9 @@ if (!existsSync(REPORT)) {
   console.log(`passed: ${data.numPassedTests}`);
   console.log(`failed: ${data.numFailedTests}`);
   for (const file of data.testResults ?? []) {
-    for (const a of file.assertionResults ?? []) {
-      console.log(`${a.status}: ${a.fullName}`);
-      for (const msg of a.failureMessages ?? []) console.log(`  ${msg.split('\n')[0]}`);
+    for (const assertionResult of file.assertionResults ?? []) {
+      console.log(`${assertionResult.status}: ${assertionResult.fullName}`);
+      for (const msg of assertionResult.failureMessages ?? []) console.log(`  ${msg.split('\n')[0]}`);
     }
   }
   if (!data.numTotalTests) results.push({ name: 'vitest-count-zero', code: 1 });
@@ -62,5 +62,5 @@ run('lint-src', ['eslint', `skills/${skill}/src`, '--ext', '.ts']);
 run('lint-test', ['eslint', `skills/${skill}/test`, '--ext', '.ts']);
 
 console.log('=== EXIT CODES ===');
-for (const r of results) console.log(`${r.name}: ${r.code}`);
-process.exit(results.some((r) => r.code !== 0) ? 1 : 0);
+for (const result of results) console.log(`${result.name}: ${result.code}`);
+process.exit(results.some((result) => result.code !== 0) ? 1 : 0);

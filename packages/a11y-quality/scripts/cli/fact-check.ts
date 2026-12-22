@@ -236,7 +236,7 @@ export async function factCheck(options: FactCheckOptions): Promise<FactCheckRes
     explanationText,
     earlReport,
     issues,
-    passed: issues.filter(i => i.severity === 'error').length === 0
+    passed: issues.filter(issue => issue.severity === 'error').length === 0
   };
 
   // Output
@@ -260,20 +260,20 @@ export async function factCheck(options: FactCheckOptions): Promise<FactCheckRes
   if (issues.length === 0) {
     printOkay('All claims verified against EARL data');
   } else {
-    const errors = issues.filter(i => i.severity === 'error');
-    const warnings = issues.filter(i => i.severity === 'warning');
+    const errors = issues.filter(issue => issue.severity === 'error');
+    const warnings = issues.filter(issue => issue.severity === 'warning');
 
     if (errors.length > 0) {
       printError(`${errors.length} ERROR(S):`);
-      errors.forEach(e => console.log(`   - ${e.message}`));
+      errors.forEach(issue => console.log(`   - ${issue.message}`));
     }
     if (warnings.length > 0) {
       printWarning(`${warnings.length} WARNING(S):`);
-      warnings.forEach(w => console.log(`   - ${w.message}`));
+      warnings.forEach(issue => console.log(`   - ${issue.message}`));
     }
   }
 
-  if (strict && issues.some(i => i.severity === 'error')) {
+  if (strict && issues.some(issue => issue.severity === 'error')) {
     process.exit(1);
   }
 
@@ -301,16 +301,16 @@ async function main() {
   }
 
   const options: FactCheckOptions = {};
-  for (let i = 0; i < args.length; i++) {
-    switch (args[i]) {
+  for (let argIndex = 0; argIndex < args.length; argIndex++) {
+    switch (args[argIndex]) {
       case '--explanation':
-        options.explanationFile = args[++i];
+        options.explanationFile = args[++argIndex];
         break;
       case '--earl':
-        options.earlFile = args[++i];
+        options.earlFile = args[++argIndex];
         break;
       case '--output':
-        options.outputFile = args[++i];
+        options.outputFile = args[++argIndex];
         break;
       case '--strict':
         options.strict = true;

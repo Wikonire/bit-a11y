@@ -12,13 +12,13 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 export function getTextContent(result: CallToolResult): string {
   if (result.isError) {
     const errorText = result.content
-      .filter((c): c is { type: 'text'; text: string } => c.type === 'text')
-      .map((c) => c.text)
+      .filter((content): content is { type: 'text'; text: string } => content.type === 'text')
+      .map((content) => content.text)
       .join('\n');
     throw new Error(`MCP tool error: ${errorText || 'Unknown error'}`);
   }
 
-  const textContent = result.content.find((c): c is { type: 'text'; text: string } => c.type === 'text');
+  const textContent = result.content.find((content): content is { type: 'text'; text: string } => content.type === 'text');
   if (!textContent) {
     throw new Error('MCP tool returned no text content');
   }
@@ -33,8 +33,8 @@ export function parseJsonResult<T>(result: CallToolResult): T {
   const text = getTextContent(result);
   try {
     return JSON.parse(text) as T;
-  } catch (e) {
-    throw new Error(`Failed to parse MCP tool result as JSON: ${e instanceof Error ? e.message : String(e)}`);
+  } catch (error) {
+    throw new Error(`Failed to parse MCP tool result as JSON: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -44,7 +44,7 @@ export function parseJsonResult<T>(result: CallToolResult): T {
  */
 export function getTextContentOrEmpty(result: CallToolResult): string {
   if (result.isError) return '';
-  const textContent = result.content.find((c): c is { type: 'text'; text: string } => c.type === 'text');
+  const textContent = result.content.find((content): content is { type: 'text'; text: string } => content.type === 'text');
   return textContent?.text ?? '';
 }
 

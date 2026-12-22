@@ -179,11 +179,11 @@ program
     const findings = input.findings || input;
     const summary = input.summary || {
       total: findings.length,
-      critical: findings.filter((f: Finding) => f.severity === 'critical').length,
-      high: findings.filter((f: Finding) => f.severity === 'high').length,
-      medium: findings.filter((f: Finding) => f.severity === 'medium').length,
-      low: findings.filter((f: Finding) => f.severity === 'low').length,
-      info: findings.filter((f: Finding) => f.severity === 'info').length,
+      critical: findings.filter((finding: Finding) => finding.severity === 'critical').length,
+      high: findings.filter((finding: Finding) => finding.severity === 'high').length,
+      medium: findings.filter((finding: Finding) => finding.severity === 'medium').length,
+      low: findings.filter((finding: Finding) => finding.severity === 'low').length,
+      info: findings.filter((finding: Finding) => finding.severity === 'info').length,
     };
 
     const result = await skill.generateJSONReportTool({ findings, summary, tool: options.tool, version: options.version });
@@ -215,11 +215,11 @@ program
     const findings = input.findings || input;
     const summary = input.summary || {
       total: findings.length,
-      critical: findings.filter((f: Finding) => f.severity === 'critical').length,
-      high: findings.filter((f: Finding) => f.severity === 'high').length,
-      medium: findings.filter((f: Finding) => f.severity === 'medium').length,
-      low: findings.filter((f: Finding) => f.severity === 'low').length,
-      info: findings.filter((f: Finding) => f.severity === 'info').length,
+      critical: findings.filter((finding: Finding) => finding.severity === 'critical').length,
+      high: findings.filter((finding: Finding) => finding.severity === 'high').length,
+      medium: findings.filter((finding: Finding) => finding.severity === 'medium').length,
+      low: findings.filter((finding: Finding) => finding.severity === 'low').length,
+      info: findings.filter((finding: Finding) => finding.severity === 'info').length,
     };
 
     const result = await skill.generateHTMLReportTool({

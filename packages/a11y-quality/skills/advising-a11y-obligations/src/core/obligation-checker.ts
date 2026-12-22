@@ -169,7 +169,7 @@ export class ObligationChecker {
     }
 
     const deadlineMappings = laws
-      ? DEADLINE_MAPPINGS.filter(m => laws.includes(m.srNumber))
+      ? DEADLINE_MAPPINGS.filter(deadlineMapping => laws.includes(deadlineMapping.srNumber))
       : getDeadlinesForOrg(orgType, this.config.includeUpcomingDeadlines);
 
     const deadlines: Deadline[] = [];
@@ -208,13 +208,13 @@ export class ObligationChecker {
     }
 
     // Sort: upcoming first (soonest), then ongoing, then passed
-    deadlines.sort((a, b) => {
-      if (a.status === 'upcoming' && b.status !== 'upcoming') return -1;
-      if (b.status === 'upcoming' && a.status !== 'upcoming') return 1;
-      if (a.status === 'ongoing' && b.status === 'passed') return -1;
-      if (b.status === 'ongoing' && a.status === 'passed') return 1;
-      if (a.status === 'upcoming' && b.status === 'upcoming') {
-        return (a.daysRemaining || 0) - (b.daysRemaining || 0);
+    deadlines.sort((first, second) => {
+      if (first.status === 'upcoming' && second.status !== 'upcoming') return -1;
+      if (second.status === 'upcoming' && first.status !== 'upcoming') return 1;
+      if (first.status === 'ongoing' && second.status === 'passed') return -1;
+      if (second.status === 'ongoing' && first.status === 'passed') return 1;
+      if (first.status === 'upcoming' && second.status === 'upcoming') {
+        return (first.daysRemaining || 0) - (second.daysRemaining || 0);
       }
       return 0;
     });
@@ -223,9 +223,9 @@ export class ObligationChecker {
       deadlines,
       summary: {
         total: deadlines.length,
-        passed: deadlines.filter(d => d.status === 'passed').length,
-        upcoming: deadlines.filter(d => d.status === 'upcoming').length,
-        ongoing: deadlines.filter(d => d.status === 'ongoing').length,
+        passed: deadlines.filter(deadline => deadline.status === 'passed').length,
+        upcoming: deadlines.filter(deadline => deadline.status === 'upcoming').length,
+        ongoing: deadlines.filter(deadline => deadline.status === 'ongoing').length,
       },
     };
   }
@@ -276,8 +276,8 @@ export class ObligationChecker {
       }
     }
 
-    const criticalGaps = gaps.filter(g => g.severity === 'critical').length;
-    const highGaps = gaps.filter(g => g.severity === 'high').length;
+    const criticalGaps = gaps.filter(gap => gap.severity === 'critical').length;
+    const highGaps = gaps.filter(gap => gap.severity === 'high').length;
 
     const recommendations = this.generateRecommendationsFromGaps(gaps, obligations.applicableLaws);
 
@@ -292,7 +292,7 @@ export class ObligationChecker {
       summary: {
         totalRequired: obligations.requiredCriteria.length,
         passed: passedCriteria.length,
-        failed: gaps.filter(g => g.severity === 'critical' || g.severity === 'high').length,
+        failed: gaps.filter(gap => gap.severity === 'critical' || gap.severity === 'high').length,
         notTested: missingCriteria.length,
         criticalGaps,
         highGaps,
@@ -341,12 +341,12 @@ export class ObligationChecker {
       eliId: lawMeta.eliId,
       title: lawMeta.title,
       abbreviation: lawMeta.abbreviation || { de: '', fr: '', it: '' },
-      articles: lawMeta.articles.map(a => ({
-        number: a.number,
-        title: a.title,
+      articles: lawMeta.articles.map(articleRef => ({
+        number: articleRef.number,
+        title: articleRef.title,
         text: { de: '', fr: '', it: '' },
         requirement: 'mandatory',
-        eliId: a.eliId,
+        eliId: articleRef.eliId,
       })),
       status: lawMeta.status === 'not_yet_in_force' ? 'upcoming' : lawMeta.status,
       category: getLawCategory(srNumber),
@@ -493,7 +493,7 @@ export class ObligationChecker {
 
     let articleData: ApplicableArticle | undefined;
     if (article) {
-      const articleMeta = law.articles.find(a => a.number === article);
+      const articleMeta = law.articles.find(applicableArticle => applicableArticle.number === article);
       if (articleMeta) {
         articleData = {
           number: articleMeta.number,
@@ -523,7 +523,7 @@ export class ObligationChecker {
     language: Language
   ): Promise<ApplicableLaw[]> {
     const mappings = getApplicableMappings(organization.type, project?.type, project?.scope);
-    const uniqueSrNumbers = [...new Set(mappings.map(m => m.srNumber))];
+    const uniqueSrNumbers = [...new Set(mappings.map(mapping => mapping.srNumber))];
 
     const laws: ApplicableLaw[] = [];
 
@@ -531,7 +531,7 @@ export class ObligationChecker {
       const lawMeta = await this.getLawMetadata(srNumber);
       if (!lawMeta) continue;
 
-      const lawMappings = mappings.filter(m => m.srNumber === srNumber);
+      const lawMappings = mappings.filter(mapping => mapping.srNumber === srNumber);
       const articles: ApplicableArticle[] = [];
 
       for (const mapping of lawMappings) {
@@ -600,7 +600,7 @@ export class ObligationChecker {
         requirement: 'mandatory' as const,
       }));
       // Set title in correct language
-      articles.forEach((a, i) => { a.title[language] = `Art. ${cantonalLaw.keyArticles[i]}`; });
+      articles.forEach((article, index) => { article.title[language] = `Art. ${cantonalLaw.keyArticles[index]}`; });
 
       laws.push({
         srNumber: cantonalLaw.srNumber,
@@ -657,7 +657,7 @@ export class ObligationChecker {
 
     // Fill in abbreviations
     for (const deadline of deadlines) {
-      const mapping = LAW_ARTICLE_MAPPINGS.find(m => m.srNumber === deadline.law);
+      const mapping = LAW_ARTICLE_MAPPINGS.find(entry => entry.srNumber === deadline.law);
       if (mapping) {
         // We'll fill this properly when we have law metadata
       }
@@ -700,10 +700,10 @@ export class ObligationChecker {
       }
     }
 
-    return Array.from(criteriaMap.values()).sort((a, b) => {
+    return Array.from(criteriaMap.values()).sort((first, second) => {
       // Sort by level (A first), then by criterion number
-      if (a.level !== b.level) return a.level === 'A' ? -1 : 1;
-      return a.criterion.localeCompare(b.criterion, undefined, { numeric: true });
+      if (first.level !== second.level) return first.level === 'A' ? -1 : 1;
+      return first.criterion.localeCompare(second.criterion, undefined, { numeric: true });
     });
   }
 
@@ -717,7 +717,7 @@ export class ObligationChecker {
     const recommendations: Recommendation[] = [];
 
     // Immediate: Upcoming deadlines
-    const upcomingDeadlines = deadlines.filter(d => d.status === 'upcoming');
+    const upcomingDeadlines = deadlines.filter(deadline => deadline.status === 'upcoming');
     for (const deadline of upcomingDeadlines) {
       const days = deadline.daysRemaining || 0;
       recommendations.push({
@@ -730,14 +730,14 @@ export class ObligationChecker {
     }
 
     // Short-term: Mandatory criteria not yet implemented
-    const mandatoryCriteria = criteria.filter(c => c.mandatory);
+    const mandatoryCriteria = criteria.filter(criterion => criterion.mandatory);
     if (mandatoryCriteria.length > 0) {
       recommendations.push({
         priority: 'short-term',
         action: `Implement ${mandatoryCriteria.length} mandatory WCAG criteria`,
-        legalBasis: mandatoryCriteria.flatMap(c => c.legalBasis).join(', '),
+        legalBasis: mandatoryCriteria.flatMap(criterion => criterion.legalBasis).join(', '),
         effort: 'high',
-        wcagCriteria: mandatoryCriteria.map(c => c.criterion),
+        wcagCriteria: mandatoryCriteria.map(criterion => criterion.criterion),
       });
     }
 
@@ -768,16 +768,16 @@ export class ObligationChecker {
   ): Recommendation[] {
     const recommendations: Recommendation[] = [];
 
-    const criticalGaps = gaps.filter(g => g.severity === 'critical');
-    const highGaps = gaps.filter(g => g.severity === 'high');
+    const criticalGaps = gaps.filter(gap => gap.severity === 'critical');
+    const highGaps = gaps.filter(gap => gap.severity === 'high');
 
     if (criticalGaps.length > 0) {
       recommendations.push({
         priority: 'immediate',
         action: `Fix ${criticalGaps.length} critical accessibility gaps`,
-        legalBasis: criticalGaps.map(g => g.legalBasis).join(', '),
+        legalBasis: criticalGaps.map(gap => gap.legalBasis).join(', '),
         effort: 'high',
-        wcagCriteria: criticalGaps.map(g => g.criterion),
+        wcagCriteria: criticalGaps.map(gap => gap.criterion),
       });
     }
 
@@ -785,9 +785,9 @@ export class ObligationChecker {
       recommendations.push({
         priority: 'short-term',
         action: `Fix ${highGaps.length} high-severity accessibility gaps`,
-        legalBasis: highGaps.map(g => g.legalBasis).join(', '),
+        legalBasis: highGaps.map(gap => gap.legalBasis).join(', '),
         effort: 'high',
-        wcagCriteria: highGaps.map(g => g.criterion),
+        wcagCriteria: highGaps.map(gap => gap.criterion),
       });
     }
 
@@ -849,7 +849,7 @@ export class ObligationChecker {
 
   private getWCAGForLawArticle(srNumber: string, articleNumber: string): string[] {
     const mapping = LAW_ARTICLE_MAPPINGS.find(
-      m => m.srNumber === srNumber && m.articleNumber === articleNumber
+      entry => entry.srNumber === srNumber && entry.articleNumber === articleNumber
     );
     return mapping?.wcagCriteria || [];
   }

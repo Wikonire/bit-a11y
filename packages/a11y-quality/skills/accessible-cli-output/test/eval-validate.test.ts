@@ -24,12 +24,12 @@ describe('Q-05: validateOutput — CLI output validation', () => {
     expect(result.passed).toBe(false);
     expect(result.summary.errors).toBe(12);
 
-    const rules = result.violations.map(v => v.rule);
+    const rules = result.violations.map(violation => violation.rule);
     // Mindestens diese Kategorien sollten vertreten sein (gemäss Implementierung)
-    expect(rules.some(r => r.includes('spinner'))).toBe(true);
-    expect(rules.some(r => r.includes('color-only'))).toBe(true);
-    expect(rules.some(r => r.includes('table'))).toBe(true);
-    expect(rules.some(r => r.includes('important-at-end'))).toBe(true);
+    expect(rules.some(ruleId => ruleId.includes('spinner'))).toBe(true);
+    expect(rules.some(ruleId => ruleId.includes('color-only'))).toBe(true);
+    expect(rules.some(ruleId => ruleId.includes('table'))).toBe(true);
+    expect(rules.some(ruleId => ruleId.includes('important-at-end'))).toBe(true);
   });
 
   it('Q-05-02: clean accessible output format — ACTUAL BEHAVIOR', () => {
@@ -69,17 +69,17 @@ Spinner: Processing...
     expect(result.passed).toBe(false);
     expect(result.summary.errors).toBeGreaterThan(0);
 
-    const rules = result.violations.map(v => v.rule);
+    const rules = result.violations.map(violation => violation.rule);
     // Erwartete Regel-Kategorien
-    expect(rules.some(r => r.includes('spinner'))).toBe(true);
-    expect(rules.some(r => r.includes('color-only'))).toBe(true);
-    expect(rules.some(r => r.includes('table'))).toBe(true);
-    expect(rules.some(r => r.includes('important-at-end'))).toBe(true);
+    expect(rules.some(ruleId => ruleId.includes('spinner'))).toBe(true);
+    expect(rules.some(ruleId => ruleId.includes('color-only'))).toBe(true);
+    expect(rules.some(ruleId => ruleId.includes('table'))).toBe(true);
+    expect(rules.some(ruleId => ruleId.includes('important-at-end'))).toBe(true);
 
-    for (const v of result.violations) {
-      expect(v.suggestion).toBeDefined();
-      expect(typeof v.suggestion).toBe('string');
-      expect((v.suggestion ?? '').length).toBeGreaterThan(0);
+    for (const violation of result.violations) {
+      expect(violation.suggestion).toBeDefined();
+      expect(typeof violation.suggestion).toBe('string');
+      expect((violation.suggestion ?? '').length).toBeGreaterThan(0);
     }
   });
 

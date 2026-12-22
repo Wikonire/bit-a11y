@@ -40,27 +40,27 @@ function buildCorrectedACs(
   const corrected = [...existingACs];
 
   // Add missing ACs
-  for (const m of missing) {
+  for (const missingAC of missing) {
     corrected.push({
-      id: m.suggestedAC.id,
-      text: m.suggestedAC.text,
-      wcagCriteria: m.suggestedAC.wcagCriteria,
+      id: missingAC.suggestedAC.id,
+      text: missingAC.suggestedAC.text,
+      wcagCriteria: missingAC.suggestedAC.wcagCriteria,
       testable: true,
-      tierCoverage: m.suggestedAC.tierCoverage
+      tierCoverage: missingAC.suggestedAC.tierCoverage
     });
   }
 
   // Fix weak ACs (mark as testable, add WCAG mapping)
-  for (const w of weak) {
-    const idx = corrected.findIndex(ac => ac.text === w.originalAC);
+  for (const weakAC of weak) {
+    const idx = corrected.findIndex(ac => ac.text === weakAC.originalAC);
     if (idx >= 0) {
       const existing = corrected[idx]!;
       corrected[idx] = {
         id: existing.id,
         text: existing.text,
-        wcagCriteria: inferWCAGCriteria(w.suggestion),
+        wcagCriteria: inferWCAGCriteria(weakAC.suggestion),
         testable: true,
-        tierCoverage: computeTierCoverage(inferWCAGCriteria(w.suggestion))
+        tierCoverage: computeTierCoverage(inferWCAGCriteria(weakAC.suggestion))
       };
     }
   }
@@ -128,28 +128,28 @@ function generateDiff(existingACs: AcceptanceCriterion[], correctedACs: Acceptan
 function generateJustifications(missing: MissingAC[], weak: WeakAC[]): Justification[] {
   const justifications: Justification[] = [];
 
-  for (const m of missing) {
-    const criterion = m.wcagCriteria[0]!;
+  for (const missingAC of missing) {
+    const criterion = missingAC.wcagCriteria[0]!;
     const crit = getCriterion(criterion);
     justifications.push({
-      acId: m.suggestedAC.id,
+      acId: missingAC.suggestedAC.id,
       wcagCriterion: criterion,
       wcagTitle: crit?.title ?? 'Unknown',
-      rationale: m.suggestedAC.rationale,
-      tierImpact: m.suggestedAC.tierCoverage,
-      obliqueComponent: m.suggestedAC.obliqueComponent
+      rationale: missingAC.suggestedAC.rationale,
+      tierImpact: missingAC.suggestedAC.tierCoverage,
+      obliqueComponent: missingAC.suggestedAC.obliqueComponent
     });
   }
 
-  for (const w of weak) {
-    const criteria = inferWCAGCriteria(w.suggestion);
+  for (const weakAC of weak) {
+    const criteria = inferWCAGCriteria(weakAC.suggestion);
     const criterion = criteria[0]!;
     const crit = getCriterion(criterion);
     justifications.push({
-      acId: w.originalAC,
+      acId: weakAC.originalAC,
       wcagCriterion: criterion,
       wcagTitle: crit?.title ?? 'Unknown',
-      rationale: `Fixed vague AC: ${w.issue}. ${w.suggestion}`,
+      rationale: `Fixed vague AC: ${weakAC.issue}. ${weakAC.suggestion}`,
       tierImpact: computeTierCoverage(criteria),
       obliqueComponent: undefined
     });
@@ -161,10 +161,10 @@ function generateJustifications(missing: MissingAC[], weak: WeakAC[]): Justifica
 function computeTierCoverage(criteria: string[]): TierCoverage {
   const coverage = criteria.map(getTierCoverage);
   return {
-    automatedTestGeneration: coverage.some(c => c.automatedTestGeneration),
-    regressionATTests: coverage.some(c => c.regressionATTests),
-    manualDevTests: coverage.some(c => c.manualDevTests),
-    manualATTests: coverage.some(c => c.manualATTests)
+    automatedTestGeneration: coverage.some(tierCoverage => tierCoverage.automatedTestGeneration),
+    regressionATTests: coverage.some(tierCoverage => tierCoverage.regressionATTests),
+    manualDevTests: coverage.some(tierCoverage => tierCoverage.manualDevTests),
+    manualATTests: coverage.some(tierCoverage => tierCoverage.manualATTests)
   };
 }
 

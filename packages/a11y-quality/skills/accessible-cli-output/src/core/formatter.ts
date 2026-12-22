@@ -478,15 +478,15 @@ export function generateHTMLReport(
   </style>
   ` : '';
 
-  const findingsHtml = findings.map(f => `
-    <article class="finding ${escapeHtml(f.severity)}">
+  const findingsHtml = findings.map(finding => `
+    <article class="finding ${escapeHtml(finding.severity)}">
       <div class="finding-header">
-        <span class="label">${escapeHtml(f.severity.toUpperCase())}: </span>
-        ${locLabels.rule} ${escapeHtml(f.rule)} (WCAG ${escapeHtml(f.wcag)} ${escapeHtml(f.level)})
+        <span class="label">${escapeHtml(finding.severity.toUpperCase())}: </span>
+        ${locLabels.rule} ${escapeHtml(finding.rule)} (WCAG ${escapeHtml(finding.wcag)} ${escapeHtml(finding.level)})
       </div>
-      <div class="meta">Element: <code>${escapeHtml(f.element)}</code> | ${locLabels.page}: <code>${escapeHtml(f.url)}</code></div>
-      ${f.message ? `<div>${escapeHtml(f.message)}</div>` : ''}
-      ${f.nextStep ? `<div class="label">${locLabels.nextStep}:</div><div>${escapeHtml(f.nextStep)}</div>` : ''}
+      <div class="meta">Element: <code>${escapeHtml(finding.element)}</code> | ${locLabels.page}: <code>${escapeHtml(finding.url)}</code></div>
+      ${finding.message ? `<div>${escapeHtml(finding.message)}</div>` : ''}
+      ${finding.nextStep ? `<div class="label">${locLabels.nextStep}:</div><div>${escapeHtml(finding.nextStep)}</div>` : ''}
     </article>
   `).join('\n');
 
@@ -561,9 +561,9 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
   const violations: ValidationViolation[] = [];
   const lines = text.split('\n');
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const lineNum = i + 1;
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+    const line = lines[lineIndex];
+    const lineNum = lineIndex + 1;
 
     // No spinners/animations
     for (const pattern of SPINNER_PATTERNS) {
@@ -674,14 +674,14 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
 
   // Plain error messages (check for jargon)
   const jargonPatterns = [/\bRegex\b/i, /\bSelector\b/i, /\bXPath\b/i, /\bAST\b/i, /\bDOM\b/i];
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+    const line = lines[lineIndex];
     if (/^(ERROR|FEHLER):/i.test(line.trim())) {
       for (const pattern of jargonPatterns) {
         if (pattern.test(line)) {
           violations.push({
             rule: 'plain-error-messages',
-            line: i + 1,
+            line: lineIndex + 1,
             message: `Technical jargon in error message: ${pattern.source}.`,
             severity: 'warning',
             suggestion: 'Use plain language: "Selector not found" instead of "Regex selector match failed"',

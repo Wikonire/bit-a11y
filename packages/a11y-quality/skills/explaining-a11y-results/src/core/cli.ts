@@ -97,12 +97,12 @@ program
   .action(async () => {
     try {
       const { DEFAULT_TEMPLATES } = await import('../types.js');
-      console.log(JSON.stringify(DEFAULT_TEMPLATES.map(t => ({
-        id: t.id,
-        name: t.name,
-        audience: t.audience,
-        language: t.language,
-        type: t.type,
+      console.log(JSON.stringify(DEFAULT_TEMPLATES.map(template => ({
+        id: template.id,
+        name: template.name,
+        audience: template.audience,
+        language: template.language,
+        type: template.type,
       })), null, 2));
     } catch (error) {
       console.error('Error:', error instanceof Error ? error.message : error);

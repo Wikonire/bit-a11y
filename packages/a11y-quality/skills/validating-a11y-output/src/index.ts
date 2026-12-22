@@ -63,12 +63,12 @@ export class ValidatingA11yOutputSkill {
     return {
       content: [{
         type: 'text',
-        text: JSON.stringify(rules.map(r => ({
-          id: r.id,
-          name: r.name,
-          description: r.description,
-          category: r.category,
-          defaultSeverity: r.defaultSeverity,
+        text: JSON.stringify(rules.map(rule => ({
+          id: rule.id,
+          name: rule.name,
+          description: rule.description,
+          category: rule.category,
+          defaultSeverity: rule.defaultSeverity,
         })), null, 2),
       }],
     };

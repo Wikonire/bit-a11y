@@ -57,15 +57,15 @@ async function loadSeededPages(): Promise<SeededPage[]> {
   }
 
   const pages: SeededPage[] = [];
-  const files = readdirSync(SEEDED_DIR).filter(f => f.endsWith('.json'));
+  const files = readdirSync(SEEDED_DIR).filter(file => file.endsWith('.json'));
 
   for (const file of files) {
     try {
       const content = readFileSync(join(SEEDED_DIR, file), 'utf-8');
       const data = JSON.parse(content);
       pages.push(data as SeededPage);
-    } catch (e) {
-      console.warn(`Failed to parse ${file}:`, e);
+    } catch (error) {
+      console.warn(`Failed to parse ${file}:`, error);
     }
   }
 
@@ -132,9 +132,9 @@ function matchInjectedToViolations(
 
       // Match by selector pattern (more flexible)
       const selectorMatch = violation.nodes.some(node =>
-        node.target.some(t => {
+        node.target.some(selector => {
           const cleanSelector = error.selector.replace(/[[\]'"\s:]/g, '');
-          return t.includes(cleanSelector) || cleanSelector.includes(t.replace(/[[\]'"\s:]/g, ''));
+          return selector.includes(cleanSelector) || cleanSelector.includes(selector.replace(/[[\]'"\s:]/g, ''));
         })
       );
 
@@ -160,8 +160,8 @@ function matchInjectedToViolations(
     }
   }
 
-  const falsePositives = violations.filter(v => {
-    const vid = `${v.id}-${v.nodes[0]?.target.join(',')}`;
+  const falsePositives = violations.filter(violation => {
+    const vid = `${violation.id}-${violation.nodes[0]?.target.join(',')}`;
     return !matchedViolations.has(vid);
   });
 
@@ -213,8 +213,8 @@ async function evaluateSeededPages(): Promise<SeededEvalResult[]> {
 
     if (missed.length > 0) {
       console.log('  Missed errors:');
-      for (const m of missed) {
-        console.log(`    - ${m.wcagCriterion} (${m.category}) @ ${m.selector}`);
+      for (const injectedError of missed) {
+        console.log(`    - ${injectedError.wcagCriterion} (${injectedError.category}) @ ${injectedError.selector}`);
       }
     }
   }
@@ -256,10 +256,10 @@ Options:
   const filepath = writeResults(results, OUTPUT_DIR);
 
   // Overall summary
-  const totalInjected = results.reduce((sum, r) => sum + r.totalInjected, 0);
-  const totalDetected = results.reduce((sum, r) => sum + r.detected.length, 0);
-  const totalMissed = results.reduce((sum, r) => sum + r.missed.length, 0);
-  const totalFalsePositives = results.reduce((sum, r) => sum + r.falsePositives.length, 0);
+  const totalInjected = results.reduce((sum, evalResult) => sum + evalResult.totalInjected, 0);
+  const totalDetected = results.reduce((sum, evalResult) => sum + evalResult.detected.length, 0);
+  const totalMissed = results.reduce((sum, evalResult) => sum + evalResult.missed.length, 0);
+  const totalFalsePositives = results.reduce((sum, evalResult) => sum + evalResult.falsePositives.length, 0);
   const overallDetectionRate = totalInjected > 0 ? totalDetected / totalInjected : 1;
 
   console.log(`\nSeeded Evaluation Summary:`);
@@ -274,14 +274,14 @@ Options:
   console.log('\nBy Category:');
   const categoryStats: Record<string, { injected: number; detected: number }> = {};
 
-  for (const r of results) {
-    for (const d of r.detected) {
-      const cat = d.injectedError.category;
+  for (const evalResult of results) {
+    for (const detectedError of evalResult.detected) {
+      const cat = detectedError.injectedError.category;
       if (!categoryStats[cat]) categoryStats[cat] = { injected: 0, detected: 0 };
       categoryStats[cat].detected++;
     }
-    for (const m of r.missed) {
-      const cat = m.category;
+    for (const injectedError of evalResult.missed) {
+      const cat = injectedError.category;
       if (!categoryStats[cat]) categoryStats[cat] = { injected: 0, detected: 0 };
       categoryStats[cat].injected++;
     }

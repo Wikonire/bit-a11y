@@ -192,7 +192,7 @@ async function main() {
 
   const fixturesDir = join(__dirname, '..', '..', 'skills', 'shared', 'test', 'fixtures', 'derive-test-needs');
   const understandingFixturesDir = join(__dirname, '..', 'test', 'fixtures', 'understanding');
-  const files = readdirSync(fixturesDir).filter(f => f.endsWith('.expected.json'));
+  const files = readdirSync(fixturesDir).filter(file => file.endsWith('.expected.json'));
 
   console.log(`\n=== Q-08 Quote verification: ${files.length} fixtures ${offline ? '(OFFLINE)' : '(ONLINE)'} ===\n`);
 

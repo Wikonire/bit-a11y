@@ -247,11 +247,11 @@ export const OBLIQUE_PATTERNS: ObliquePattern[] = [
 ];
 
 export function getPattern(component: string): ObliquePattern | undefined {
-  return OBLIQUE_PATTERNS.find(p => p.component === component);
+  return OBLIQUE_PATTERNS.find(pattern => pattern.component === component);
 }
 
 export function getPatternsForCriteria(criterionId: string): ObliquePattern[] {
-  return OBLIQUE_PATTERNS.filter(p => p.wcagCriteria.includes(criterionId));
+  return OBLIQUE_PATTERNS.filter(pattern => pattern.wcagCriteria.includes(criterionId));
 }
 
 export function getAllPatterns(): ObliquePattern[] {

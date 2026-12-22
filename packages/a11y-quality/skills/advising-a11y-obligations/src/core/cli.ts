@@ -72,7 +72,7 @@ program
     };
 
     if (options.laws) {
-      input.laws = options.laws.split(',').map((s: string) => s.trim());
+      input.laws = options.laws.split(',').map((part: string) => part.trim());
     }
 
     if (options.orgType) {

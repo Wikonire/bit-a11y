@@ -68,7 +68,7 @@ const EXPECTED_FINDINGS: Record<string, ExpectedFinding[]> = {
 };
 
 function findViolationsForCriterion(violations: AxeViolation[], criterion: string): number {
-  return violations.filter(v => mapAxeRuleToWCAG(v.id) === criterion).reduce((sum, v) => sum + v.nodes.length, 0);
+  return violations.filter(violation => mapAxeRuleToWCAG(violation.id) === criterion).reduce((sum, violation) => sum + violation.nodes.length, 0);
 }
 
 describe(`Automated testing — Seeded Pages with ACT rule reference (Commit ${ACT_COMMIT_SHA} from ${ACT_REPO})`, () => {
@@ -126,7 +126,7 @@ describe(`Automated testing — Seeded Pages with ACT rule reference (Commit ${A
 
   it('test-needs.json focuses check on button selector (via axe rule select-name)', () => {
     const result = pageResults['page-5-forms-landmarks.html'];
-    const selectViolations = result.violations.filter(v => v.id === 'select-name');
+    const selectViolations = result.violations.filter(violation => violation.id === 'select-name');
     expect(selectViolations.length).toBeGreaterThan(0);
   });
 
@@ -150,7 +150,7 @@ describe(`Automated testing — Seeded Pages with ACT rule reference (Commit ${A
       const url = `file://${testFile}`;
       const result = await runAxeOnFixture(testFile, url, ['wcag2a', 'wcag2aa']);
 
-      const imgAltViolations = result.violations.filter(v => mapAxeRuleToWCAG(v.id) === '1.1.1');
+      const imgAltViolations = result.violations.filter(violation => mapAxeRuleToWCAG(violation.id) === '1.1.1');
       expect(imgAltViolations.length).toBe(0);
     } finally {
       unlinkSync(testFile);

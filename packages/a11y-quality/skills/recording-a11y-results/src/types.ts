@@ -247,28 +247,28 @@ export function isAxeResult(value: unknown): value is AxeResult {
 
 /** Type guard: Playwright test results */
 export function isPlaywrightResults(value: unknown): value is PlaywrightTestResult[] {
-  return Array.isArray(value) && value.every(v =>
-    typeof v === 'object' && v !== null && 'passed' in v && 'selector' in v
+  return Array.isArray(value) && value.every(item =>
+    typeof item === 'object' && item !== null && 'passed' in item && 'selector' in item
   );
 }
 
 /** Type guard: Screen reader results (vsr, nvda, voiceover, orca) */
 export function isSRResults(value: unknown): value is SRTestResult[] {
-  return Array.isArray(value) && value.every(v =>
-    typeof v === 'object' && v !== null && 'passed' in v && 'selector' in v
+  return Array.isArray(value) && value.every(item =>
+    typeof item === 'object' && item !== null && 'passed' in item && 'selector' in item
   );
 }
 
 /** Type guard: Manual test results */
 export function isManualResults(value: unknown): value is ManualTestResult[] {
-  return Array.isArray(value) && value.every(v =>
-    typeof v === 'object' && v !== null && 'passed' in v && 'title' in v && 'selector' in v
+  return Array.isArray(value) && value.every(item =>
+    typeof item === 'object' && item !== null && 'passed' in item && 'title' in item && 'selector' in item
   );
 }
 
 /** Type guard: Merged EARL assertions */
 export function isEARLAssertions(value: unknown): value is EARLAssertion[] {
-  return Array.isArray(value) && value.every(v =>
-    typeof v === 'object' && v !== null && '@type' in v && v['@type'] === 'Assertion'
+  return Array.isArray(value) && value.every(item =>
+    typeof item === 'object' && item !== null && '@type' in item && item['@type'] === 'Assertion'
   );
 }

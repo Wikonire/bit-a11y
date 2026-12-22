@@ -51,9 +51,9 @@ function validateOutput(text: string): ValidationResult {
   const violations: ValidationViolation[] = [];
   const lines = text.split('\n');
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const lineNum = i + 1;
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+    const line = lines[lineIndex];
+    const lineNum = lineIndex + 1;
 
     // No spinners/animations
     for (const pattern of SPINNER_PATTERNS) {
@@ -166,14 +166,14 @@ function validateOutput(text: string): ValidationResult {
 
   // Plain error messages
   const jargonPatterns = [/\bRegex\b/i, /\bSelector\b/i, /\bXPath\b/i, /\bAST\b/i, /\bDOM\b/i];
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+    const line = lines[lineIndex];
     if (/^(ERROR|FEHLER):/i.test(line.trim())) {
       for (const pattern of jargonPatterns) {
         if (pattern.test(line)) {
           violations.push({
             rule: 'plain-error-messages',
-            line: i + 1,
+            line: lineIndex + 1,
             message: `Technical jargon in error message: ${pattern.source}.`,
             severity: 'warning',
             suggestion: 'Use plain language: "Selector not found" instead of "Regex selector match failed"',
@@ -183,8 +183,8 @@ function validateOutput(text: string): ValidationResult {
     }
   }
 
-  const errors = violations.filter(v => v.severity === 'error').length;
-  const warnings = violations.filter(v => v.severity === 'warning').length;
+  const errors = violations.filter(violation => violation.severity === 'error').length;
+  const warnings = violations.filter(violation => violation.severity === 'warning').length;
 
   return {
     passed: errors === 0,
@@ -270,10 +270,10 @@ async function main() {
       console.log(`\n⚠ ${scriptFile}:`);
       console.log(`   Errors: ${validation.summary.errors}, Warnings: ${validation.summary.warnings}`);
 
-      for (const v of validation.violations) {
-        const prefix = v.severity === 'error' ? '  ✗' : '  ⚠';
-        console.log(`${prefix} [${v.severity}] Line ${v.line}: ${v.message}`);
-        if (v.suggestion) console.log(`      Suggestion: ${v.suggestion}`);
+      for (const violation of validation.violations) {
+        const prefix = violation.severity === 'error' ? '  ✗' : '  ⚠';
+        console.log(`${prefix} [${violation.severity}] Line ${violation.line}: ${violation.message}`);
+        if (violation.suggestion) console.log(`      Suggestion: ${violation.suggestion}`);
       }
     } else {
       console.log(`✓ ${scriptFile}: Passed`);

@@ -77,20 +77,20 @@ describe('GuidepupSkill', () => {
 
 	describe('constructor', () => {
 		it('should create instance with default config', () => {
-			const s = new GuidepupSkill({});
-			expect(s).toBeInstanceOf(GuidepupSkill);
-			expect(s.name).toBe('guidepup');
-			expect(s.version).toBe('0.1.0');
-			expect(s.description).toContain('Guidepup');
+			const skillInstance = new GuidepupSkill({});
+			expect(skillInstance).toBeInstanceOf(GuidepupSkill);
+			expect(skillInstance.name).toBe('guidepup');
+			expect(skillInstance.version).toBe('0.1.0');
+			expect(skillInstance.description).toContain('Guidepup');
 		});
 
 		it('should create instance with custom config', () => {
-			const s = new GuidepupSkill({
+			const custom = new GuidepupSkill({
 				mode: 'real',
 				serverPath: '/custom/path',
 				defaultScreenReader: 'nvda',
 			});
-			const config = s.getConfig();
+			const config = custom.getConfig();
 			expect(config.mode).toBe('real');
 			expect(config.serverPath).toBe('/custom/path');
 			expect(config.defaultScreenReader).toBe('nvda');
@@ -253,7 +253,7 @@ describe('GuidepupSkill', () => {
 		});
 
 		it('should not expose guidepup_action', () => {
-			const names = skill.getTools().map((t) => t.name);
+			const names = skill.getTools().map((tool) => tool.name);
 			expect(names).not.toContain('guidepup_action');
 		});
 	});
@@ -315,9 +315,9 @@ describe('GuidepupSkill', () => {
 	describe('createGuidepupSkill', () => {
 		it('should create GuidepupSkill instance', async () => {
 			const { createGuidepupSkill } = await import('../src/index.js');
-			const s = createGuidepupSkill({ mode: 'real' });
-			expect(s).toBeInstanceOf(GuidepupSkill);
-			expect(s.getConfig().mode).toBe('real');
+			const skillInstance = createGuidepupSkill({ mode: 'real' });
+			expect(skillInstance).toBeInstanceOf(GuidepupSkill);
+			expect(skillInstance.getConfig().mode).toBe('real');
 		});
 	});
 });

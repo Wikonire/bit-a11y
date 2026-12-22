@@ -1109,7 +1109,7 @@ const promptFactories: Array<{
 
 // Flatten all prompts with namespaced names
 const allPrompts = promptFactories.flatMap(({ namespace, prompts }) =>
-  prompts().map(p => ({ ...p, name: `a11y:${namespace}:${p.name}` }))
+  prompts().map(prompt => ({ ...prompt, name: `a11y:${namespace}:${prompt.name}` }))
 );
 
 // ============================================
@@ -1139,7 +1139,7 @@ const resourceFactories: Array<{
         mimeType: 'application/json',
         loader: async () => {
           const { WCAG_CRITERIA } = await import('@bit-a11y/a11y-quality-shared');
-          return WCAG_CRITERIA.filter((c) => c.level === 'AA' && !c.removedIn);
+          return WCAG_CRITERIA.filter((criterion) => criterion.level === 'AA' && !criterion.removedIn);
         },
       },
       {
@@ -1301,7 +1301,7 @@ const resourceFactories: Array<{
 
 // Flatten all resources with namespaced URIs
 const allResources = resourceFactories.flatMap(({ resources }) =>
-  resources().map(r => ({ ...r, uri: r.uri }))
+  resources().map(resource => ({ ...resource, uri: resource.uri }))
 );
 
 // Build tool list with namespaced names
@@ -1375,11 +1375,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 // ============================================
 
 server.setRequestHandler(ListPromptsRequestSchema, async () => {
-  return { prompts: allPrompts.map(p => ({
-    name: p.name,
-    description: p.description,
-    arguments: p.arguments,
-    annotations: p.annotations,
+  return { prompts: allPrompts.map(prompt => ({
+    name: prompt.name,
+    description: prompt.description,
+    arguments: prompt.arguments,
+    annotations: prompt.annotations,
   })) };
 });
 
@@ -1394,12 +1394,12 @@ server.setRequestHandler(GetPromptRequestSchema, async (request) => {
 
   const [, skillNamespace, promptName] = parts;
 
-  const factory = promptFactories.find(f => f.namespace === skillNamespace);
+  const factory = promptFactories.find(factoryItem => factoryItem.namespace === skillNamespace);
   if (!factory) {
     throw new Error(`Unknown skill for prompt: ${skillNamespace}`);
   }
 
-  const prompt = factory.prompts().find(p => p.name === promptName);
+  const prompt = factory.prompts().find(promptEntry => promptEntry.name === promptName);
   if (!prompt) {
     throw new Error(`Unknown prompt: ${promptName} in skill: ${skillNamespace}`);
   }
@@ -1420,11 +1420,11 @@ server.setRequestHandler(GetPromptRequestSchema, async (request) => {
 
 server.setRequestHandler(ListResourcesRequestSchema, async () => {
   return {
-    resources: allResources.map(r => ({
-      uri: r.uri,
-      name: r.name,
-      description: r.description,
-      mimeType: r.mimeType,
+    resources: allResources.map(resource => ({
+      uri: resource.uri,
+      name: resource.name,
+      description: resource.description,
+      mimeType: resource.mimeType,
     })),
   };
 });
@@ -1432,7 +1432,7 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => {
 server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
   const { uri } = request.params;
 
-  const resource = allResources.find(r => r.uri === uri);
+  const resource = allResources.find(resourceEntry => resourceEntry.uri === uri);
   if (!resource) {
     throw new Error(`Resource not found: ${uri}`);
   }
@@ -1483,7 +1483,7 @@ server.setRequestHandler(SubscribeRequestSchema, async (request) => {
   const { uri } = request.params;
   
   // Verify resource exists (support template URIs like a11y:earl://report/{reportId})
-  const resource = allResources.find(r => r.uri === uri);
+  const resource = allResources.find(resourceEntry => resourceEntry.uri === uri);
   if (!resource) {
     throw new Error(`Resource not found: ${uri}`);
   }

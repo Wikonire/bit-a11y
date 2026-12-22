@@ -199,16 +199,16 @@ export function createAssertionsFromToolResults(
       results[0]?.toolVersion
   );
 
-  return results.map(r => {
-    const test = createTestCriterion(r.wcagCriterion, `${r.tool}:${r.ruleId}`);
+  return results.map(toolResult => {
+    const test = createTestCriterion(toolResult.wcagCriterion, `${toolResult.tool}:${toolResult.ruleId}`);
     const result = createResult(
-        r.outcome,
-        r.message,
-        r.selector,
-        r.confidence
+        toolResult.outcome,
+        toolResult.message,
+        toolResult.selector,
+        toolResult.confidence
     );
 
-    const mode = r.mode || (r.screenreader ? 'screenreader' : 'automatic');
+    const mode = toolResult.mode || (toolResult.screenreader ? 'screenreader' : 'automatic');
 
     return createAssertion(subject, test, result, mode, testedByAgent);
   });
@@ -232,17 +232,17 @@ export function validateEARLReport(report: EARLReport): { valid: boolean; errors
   if (!Array.isArray(report.assertions)) {
     errors.push('Assertions must be an array');
   } else {
-    report.assertions.forEach((assertion, i) => {
-      if (!assertion.assertionId) errors.push(`Assertion ${i}: missing assertionId`);
-      if (!assertion.subject) errors.push(`Assertion ${i}: missing subject`);
-      if (!assertion.test) errors.push(`Assertion ${i}: missing test`);
-      if (!assertion.result) errors.push(`Assertion ${i}: missing result`);
-      if (!assertion.testedBy) errors.push(`Assertion ${i}: missing testedBy`);
+    report.assertions.forEach((assertion, index) => {
+      if (!assertion.assertionId) errors.push(`Assertion ${index}: missing assertionId`);
+      if (!assertion.subject) errors.push(`Assertion ${index}: missing subject`);
+      if (!assertion.test) errors.push(`Assertion ${index}: missing test`);
+      if (!assertion.result) errors.push(`Assertion ${index}: missing result`);
+      if (!assertion.testedBy) errors.push(`Assertion ${index}: missing testedBy`);
       if (!['automatic', 'manual', 'semiAuto', 'heuristic', 'heuristicAuto', 'heuristicManual'].includes(assertion.mode)) {
-        errors.push(`Assertion ${i}: invalid mode "${assertion.mode}"`);
+        errors.push(`Assertion ${index}: invalid mode "${assertion.mode}"`);
       }
       if (!['passed', 'failed', 'cantTell', 'inapplicable'].includes(assertion.result.outcome)) {
-        errors.push(`Assertion ${i}: invalid outcome "${assertion.result.outcome}"`);
+        errors.push(`Assertion ${index}: invalid outcome "${assertion.result.outcome}"`);
       }
     });
   }
@@ -278,10 +278,10 @@ async function main() {
       printOkay('EARL report is valid');
       console.log(`Assertions: ${report.assertions.length}`);
       console.log(`Created: ${report.generatedAt}`);
-      console.log(`Tool versions: ${Object.entries(report.toolVersions).map(([k, v]) => `${k}@${v}`).join(', ')}`);
+      console.log(`Tool versions: ${Object.entries(report.toolVersions).map(([key, value]) => `${key}@${value}`).join(', ')}`);
     } else {
       printError('EARL report validation failed:');
-      validation.errors.forEach(e => console.error(`  - ${e}`));
+      validation.errors.forEach(error => console.error(`  - ${error}`));
       process.exit(1);
     }
     return;

@@ -219,7 +219,7 @@ export class WCAGSourceFetcher {
     try {
       const content = await readFile(this.snapshotPath, 'utf-8');
       const data = JSON.parse(content) as { metadata: SnapshotMetadata; criteria: WCAGSnapshotCriterion[] };
-      this.snapshot = new Map(data.criteria.map(c => [c.number, c]));
+      this.snapshot = new Map(data.criteria.map(criterion => [criterion.number, criterion]));
       this.snapshotMetadata = data.metadata || null;
     } catch (error) {
       console.warn(`[WCAGSourceFetcher] Could not load snapshot from ${this.snapshotPath}: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -308,9 +308,9 @@ export class WCAGSourceFetcher {
     });
 
     const filtered = level === 'AA'
-      ? result.criteria.filter(c => c.level === 'A' || c.level === 'AA')
+      ? result.criteria.filter(criterion => criterion.level === 'A' || criterion.level === 'AA')
       : level === 'A'
-        ? result.criteria.filter(c => c.level === 'A')
+        ? result.criteria.filter(criterion => criterion.level === 'A')
         : result.criteria;
 
     return {
@@ -332,7 +332,7 @@ export class WCAGSourceFetcher {
 
     // Build minimal understanding doc from snapshot
     const sections = [
-      { id: 'brief', title: 'In brief', content: snapshotEntry.subPoints.map(s => `${s.handle}: ${s.text}`).join('\n') },
+      { id: 'brief', title: 'In brief', content: snapshotEntry.subPoints.map(point => `${point.handle}: ${point.text}`).join('\n') },
       { id: 'intent', title: 'Intent', content: snapshotEntry.text },
     ];
 
@@ -352,7 +352,7 @@ export class WCAGSourceFetcher {
 
     const version = input.version || FETCH_DEFAULTS.version;
     const sourceResult = await this.fetchAllCriteria(input);
-    const sourceCriteria = new Map(sourceResult.criteria.map((c: WCAGSuccessCriterion) => [c.number, c]));
+    const sourceCriteria = new Map(sourceResult.criteria.map((criterion: WCAGSuccessCriterion) => [criterion.number, criterion]));
 
     const profile = input.level === 'AA' ? 'wcag22-aa' : input.level === 'A' ? 'wcag22-aa' : 'wcag22-aaa';
     const toolkitCriteria = getCriteriaByProfile(profile);
@@ -387,8 +387,8 @@ export class WCAGSourceFetcher {
       }
     }
 
-    const filteredMissing = missing.filter(m => !expectedRemovals.includes(m));
-    const filteredExtra = extra.filter(e => !expectedRemovals.includes(e));
+    const filteredMissing = missing.filter(missingEntry => !expectedRemovals.includes(missingEntry));
+    const filteredExtra = extra.filter(extraEntry => !expectedRemovals.includes(extraEntry));
 
     return {
       version: input.version || FETCH_DEFAULTS.version,

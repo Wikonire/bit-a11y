@@ -66,7 +66,7 @@ async function downloadConsiderations(): Promise<void> {
   fs.writeFileSync(path.join(heuristicsDir, 'index.md'), indexContent);
   console.log('✅ heuristics/index.md');
 
-  for (let i = 1; i <= 10; i++) {
+  for (let index = 1; index <= 10; index++) {
     const names: Record<number, string> = {
       1: 'visibility',
       2: 'match',
@@ -79,14 +79,14 @@ async function downloadConsiderations(): Promise<void> {
       9: 'errors',
       10: 'help'
     };
-    const name = names[i];
-    const url = `${ACT_GITHUB_RAW_BASE}/heuristics/h${i}-${name}.md`;
+    const name = names[index];
+    const url = `${ACT_GITHUB_RAW_BASE}/heuristics/h${index}-${name}.md`;
     try {
       const content = await fetchWithCache(url);
-      fs.writeFileSync(path.join(heuristicsDir, `h${i}-${name}.md`), content);
-      console.log(`✅ heuristics/h${i}-${name}.md`);
+      fs.writeFileSync(path.join(heuristicsDir, `h${index}-${name}.md`), content);
+      console.log(`✅ heuristics/h${index}-${name}.md`);
     } catch {
-      console.log(`⚠️  heuristics/h${i}-${name}.md not found`);
+      console.log(`⚠️  heuristics/h${index}-${name}.md not found`);
     }
   }
 

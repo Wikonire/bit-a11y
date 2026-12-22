@@ -41,15 +41,15 @@ describe('analyzing-story — review mode', () => {
     expect(result.missing.length).toBeGreaterThan(0);
     
     // threeTierGap is TierGap[] — find entries for automatedTestGeneration and manualATTests
-    const automatedTestGenerationGap = result.threeTierGap.find((g: TierGap) => g.tier === 'automatedTestGeneration');
-    const manualATTestsGap = result.threeTierGap.find((g: TierGap) => g.tier === 'manualATTests');
+    const automatedTestGenerationGap = result.threeTierGap.find((gap: TierGap) => gap.tier === 'automatedTestGeneration');
+    const manualATTestsGap = result.threeTierGap.find((gap: TierGap) => gap.tier === 'manualATTests');
     expect(automatedTestGenerationGap).toBeDefined();
     expect(manualATTestsGap).toBeDefined();
     expect((automatedTestGenerationGap as TierGap).gapACs.length).toBeGreaterThan(0);
     expect((manualATTestsGap as TierGap).gapACs.length).toBeGreaterThan(0);
 
     // Current missing criteria (based on AC_DEFINITIONS + personas)
-    const missingCriteria = result.missing.flatMap(m => m.wcagCriteria);
+    const missingCriteria = result.missing.flatMap(missingAC => missingAC.wcagCriteria);
     expect(missingCriteria).toContain('1.3.1');   // Info and Relationships
     expect(missingCriteria).toContain('3.3.2');   // Labels or Instructions
     expect(missingCriteria).toContain('4.1.2');   // Name, Role, Value
