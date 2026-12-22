@@ -18,6 +18,7 @@ packages/a11y-quality/earl-*.json
 # Timestamped/uuid EARL reports from local runs
 earl-reports/earl-*.json
 packages/a11y-quality/earl-reports/earl-*.json
+sr-scripts
 
 # IDE
 .idea/
