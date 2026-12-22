@@ -22,6 +22,8 @@ import {
   shouldForceTextOnly,
 } from '../types.js';
 
+import { escapeHtml, isSafeHref } from '@bit-a11y/a11y-quality-shared';
+
 interface JSONSchema7 {
   $schema?: string;
   $id?: string;
@@ -455,6 +457,7 @@ export function generateHTMLReport(
   };
 
   const locLabels = labels[lang] || labels.en;
+  const locale = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(lang) ? lang : 'en';
 
   const styles = includeStyles ? `
   <style>
@@ -476,42 +479,49 @@ export function generateHTMLReport(
   ` : '';
 
   const findingsHtml = findings.map(f => `
-    <article class="finding ${f.severity}">
+    <article class="finding ${escapeHtml(f.severity)}">
       <div class="finding-header">
-        <span class="label">${f.severity.toUpperCase()}: </span>
-        ${locLabels.rule} ${f.rule} (WCAG ${f.wcag} ${f.level})
+        <span class="label">${escapeHtml(f.severity.toUpperCase())}: </span>
+        ${locLabels.rule} ${escapeHtml(f.rule)} (WCAG ${escapeHtml(f.wcag)} ${escapeHtml(f.level)})
       </div>
-      <div class="meta">Element: <code>${f.element}</code> | ${locLabels.page}: <code>${f.url}</code></div>
-      ${f.message ? `<div>${f.message}</div>` : ''}
-      ${f.nextStep ? `<div class="label">${locLabels.nextStep}:</div><div>${f.nextStep}</div>` : ''}
+      <div class="meta">Element: <code>${escapeHtml(f.element)}</code> | ${locLabels.page}: <code>${escapeHtml(f.url)}</code></div>
+      ${f.message ? `<div>${escapeHtml(f.message)}</div>` : ''}
+      ${f.nextStep ? `<div class="label">${locLabels.nextStep}:</div><div>${escapeHtml(f.nextStep)}</div>` : ''}
     </article>
   `).join('\n');
+
+  const reportPath = summary.reportPath ? String(summary.reportPath) : '';
+  const reportPathHtml = !reportPath
+    ? ''
+    : isSafeHref(reportPath)
+      ? `<p><strong>${locLabels.report}:</strong> <a href="${escapeHtml(reportPath)}">${escapeHtml(reportPath)}</a></p>`
+      : `<p><strong>${locLabels.report}:</strong> ${escapeHtml(reportPath)}</p>`;
 
   const summaryHtml = `
     <section class="summary">
       <h2>${locLabels.summary}</h2>
       <table>
-        <tr><th>${locLabels.total}</th><td>${summary.total}</td></tr>
-        <tr><th>${locLabels.critical}</th><td>${summary.critical}</td></tr>
-        <tr><th>${locLabels.high}</th><td>${summary.high}</td></tr>
-        <tr><th>${locLabels.medium}</th><td>${summary.medium}</td></tr>
-        <tr><th>${locLabels.low}</th><td>${summary.low}</td></tr>
-        <tr><th>${locLabels.info}</th><td>${summary.info}</td></tr>
+        <tr><th>${locLabels.total}</th><td>${escapeHtml(summary.total)}</td></tr>
+        <tr><th>${locLabels.critical}</th><td>${escapeHtml(summary.critical)}</td></tr>
+        <tr><th>${locLabels.high}</th><td>${escapeHtml(summary.high)}</td></tr>
+        <tr><th>${locLabels.medium}</th><td>${escapeHtml(summary.medium)}</td></tr>
+        <tr><th>${locLabels.low}</th><td>${escapeHtml(summary.low)}</td></tr>
+        <tr><th>${locLabels.info}</th><td>${escapeHtml(summary.info)}</td></tr>
       </table>
-      ${summary.reportPath ? `<p><strong>${locLabels.report}:</strong> <a href="${summary.reportPath}">${summary.reportPath}</a></p>` : ''}
+      ${reportPathHtml}
     </section>
   `;
 
   return `<!DOCTYPE html>
-<html lang="${lang}">
+<html lang="${escapeHtml(locale)}">
 <head>
   <meta charset="UTF-8">
-  <title>${title}</title>
+  <title>${escapeHtml(title)}</title>
   ${styles}
 </head>
 <body>
-  <h1>${title}</h1>
-  <p>${locLabels.generatedOn}: ${new Date().toLocaleDateString(lang)}</p>
+  <h1>${escapeHtml(title)}</h1>
+  <p>${locLabels.generatedOn}: ${escapeHtml(new Date().toLocaleDateString(locale))}</p>
   ${summaryHtml}
   <h2>${locLabels.details}</h2>
   ${findingsHtml}

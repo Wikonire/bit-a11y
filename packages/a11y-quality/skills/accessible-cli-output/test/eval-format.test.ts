@@ -11,6 +11,7 @@ import {
   formatSummary,
   validateOutput,
   generateJSONReport,
+  generateHTMLReport,
   getOutputSchemaList,
 } from '../src/core/formatter.js';
 import type { Finding, ProgressInfo, SummaryInfo } from '../src/types.js';
@@ -272,5 +273,88 @@ describe('accessible-cli-output --no-color', () => {
     const line = formatFinding(finding, { useColor: false, iconMode: 'text' }).lines[0];
     expect(line).toMatch(/^\[Fail\] Error:/);
     expect(line.includes('\u001b')).toBe(false);
+  });
+});
+
+describe('accessible-cli-output HTML report escaping', () => {
+  it('escapes script payloads in findings, title, lang and reportPath', () => {
+    const payload = '<script>alert("xss")</script>';
+    const escaped = '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;';
+    const finding: Finding = {
+      rule: payload,
+      wcag: payload,
+      level: payload as Finding['level'],
+      element: payload,
+      url: payload,
+      severity: 'critical',
+      message: payload,
+      nextStep: payload,
+    };
+    const summary: SummaryInfo = {
+      total: 1,
+      critical: 1,
+      high: 0,
+      medium: 0,
+      low: 0,
+      info: 0,
+      reportPath: payload,
+    };
+
+    const html = generateHTMLReport([finding], summary, { title: payload, lang: payload });
+
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('alert("xss")');
+    expect(html).toContain(escaped);
+    expect(html).toContain(`<title>${escaped}</title>`);
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain(`Element: <code>${escaped}</code>`);
+    expect(html).toContain(`Page: <code>${escaped}</code>`);
+  });
+
+  it('keeps valid language tags in the html lang attribute', () => {
+    const html = generateHTMLReport([], {
+      total: 0,
+      critical: 0,
+      high: 0,
+      medium: 0,
+      low: 0,
+      info: 0,
+    }, { lang: 'de-CH' });
+
+    expect(html).toContain('<html lang="de-CH">');
+  });
+
+  it('does not render dangerous reportPath schemes as links', () => {
+    const summary: SummaryInfo = {
+      total: 1,
+      critical: 1,
+      high: 0,
+      medium: 0,
+      low: 0,
+      info: 0,
+      reportPath: 'javascript:alert(1)',
+    };
+
+    const html = generateHTMLReport([], summary);
+
+    expect(html).not.toContain('href="javascript:');
+    expect(html).toContain('javascript:alert(1)');
+  });
+
+  it('keeps safe reportPath values as escaped links', () => {
+    const summary: SummaryInfo = {
+      total: 0,
+      critical: 0,
+      high: 0,
+      medium: 0,
+      low: 0,
+      info: 0,
+      reportPath: 'report.html?x="><script>',
+    };
+
+    const html = generateHTMLReport([], summary);
+
+    expect(html).toContain('href="report.html?x=&quot;&gt;&lt;script&gt;"');
+    expect(html).not.toContain('<script>');
   });
 });
