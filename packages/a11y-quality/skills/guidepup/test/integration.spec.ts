@@ -141,24 +141,14 @@ describe('Guidepup Skill Integration Tests (MCP Protocol)', () => {
 			expect((response.result as InitializeResult).serverInfo.version).toBe('0.1.0');
 		});
 
-		it('should list tools', async () => {
+		it('should not expose any tool while the child process has no source or reproducible build', async () => {
 			const response = await sendRequest({
 				method: 'tools/list',
 			});
 
 			expect(response.result).toBeDefined();
 			const tools = (response.result as ToolsListResult).tools;
-			expect(Array.isArray(tools)).toBe(true);
-			expect(tools.length).toBeGreaterThanOrEqual(7);
-
-			const toolNames = tools.map((t) => t.name);
-			expect(toolNames).toContain('guidepup_detect');
-			expect(toolNames).toContain('guidepup_start');
-			expect(toolNames).toContain('guidepup_stop');
-			expect(toolNames).toContain('guidepup_action');
-			expect(toolNames).toContain('guidepup_query');
-			expect(toolNames).toContain('guidepup_perform');
-			expect(toolNames).toContain('guidepup_config');
+			expect(tools).toEqual([]);
 		});
 
 		it('each tool should have required properties', async () => {
@@ -175,7 +165,7 @@ describe('Guidepup Skill Integration Tests (MCP Protocol)', () => {
 	});
 
 	describe('MCP Protocol - Tool Calls', () => {
-		it('should call guidepup_config (no external dependency)', async () => {
+		it('should reject guidepup_config as unknown tool', async () => {
 			const response = await sendRequest({
 				method: 'tools/call',
 				params: {
@@ -186,27 +176,23 @@ describe('Guidepup Skill Integration Tests (MCP Protocol)', () => {
 
 			expect(response.result).toBeDefined();
 			const result = response.result as ToolCallResult;
-			expect(Array.isArray(result.content)).toBe(true);
-			expect(result.content.at(0)).toHaveProperty('type', 'text');
-			const config = JSON.parse(result.content.at(0)?.text || '{}');
-			expect(config).toHaveProperty('mode');
-			expect(config).toHaveProperty('serverPath');
+			expect(result.isError).toBe(true);
+			expect(result.content.at(0)?.text).toContain('Unknown tool: guidepup_config');
 		});
 
-		it('should update config via guidepup_config', async () => {
+		it('should reject guidepup_action as unknown tool', async () => {
 			const response = await sendRequest({
 				method: 'tools/call',
 				params: {
-					name: 'guidepup_config',
-					arguments: { mode: 'real', defaultScreenReader: 'nvda' },
+					name: 'guidepup_action',
+					arguments: { action: 'next' },
 				},
 			});
 
 			expect(response.result).toBeDefined();
 			const result = response.result as ToolCallResult;
-			const config = JSON.parse(result.content.at(0)?.text || '{}');
-			expect(config.mode).toBe('real');
-			expect(config.defaultScreenReader).toBe('nvda');
+			expect(result.isError).toBe(true);
+			expect(result.content.at(0)?.text).toContain('Unknown tool: guidepup_action');
 		});
 	});
 
