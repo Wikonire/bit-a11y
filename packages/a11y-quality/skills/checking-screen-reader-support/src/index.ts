@@ -159,17 +159,19 @@ export class CheckingScreenReaderSupportSkill {
   async runSrChecksTool(args: unknown): Promise<CallToolResult> {
     const input = SRCheckInputSchema.parse(args);
 
-    // Note: Actual execution requires Playwright test context with Guidepup fixtures
-    // This is a placeholder response
+    // Not implemented: real SR execution requires a Playwright test context
+    // with Guidepup fixtures. Never report this call as executed.
     return {
       content: [{
         type: 'text',
         text: JSON.stringify({
-          message: 'SR checks require Playwright test context with Guidepup fixtures (voiceOverTest/nvdaTest)',
+          state: 'not_run',
+          implemented: false,
+          reason: 'Screenreader checks require a Playwright test context with Guidepup fixtures (voiceOverTest/nvdaTest)',
           input,
-          matrixCombinations: this.getMatrixCombinationsInternal(),
         }, null, 2),
       }],
+      isError: true,
     };
   }
 
@@ -322,12 +324,6 @@ jobs:
    */
   getTools() {
     return [
-      {
-        name: 'run_sr_checks',
-        description: 'Runs real screenreader regression tests (NVDA, VoiceOver via Guidepup fixtures, Orca experimental via own fixture, opt-in).',
-        inputSchema: SRCheckInputSchema,
-        handler: this.runSrChecksTool.bind(this),
-      },
       {
         name: 'get_matrix_combinations',
         description: 'Returns all valid screenreader/OS/browser matrix combinations',

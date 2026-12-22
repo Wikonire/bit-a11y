@@ -113,11 +113,12 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
 
   it('Q-02-03: checkUpdatesTool reports not_run', async () => {
     const toolResult = await skill.checkUpdatesTool({ version: '2.2' });
-    const parsed = parseJsonResult<CheckUpdatesResult>(toolResult);
+    const textContent = toolResult.content.find(entry => entry.type === 'text');
+    const parsed = JSON.parse(textContent?.text ?? '{}') as CheckUpdatesResult;
 
     expect(toolResult.isError).toBe(true);
-    expect(parsed).toHaveProperty('state', 'not_run');
-    expect(parsed).toHaveProperty('implemented', false);
+    expect(parsed.state).toBe('not_run');
+    expect(parsed.implemented).toBe(false);
   });
 
   it('Q-02-04: getCacheStatusTool returns cache metrics', async () => {

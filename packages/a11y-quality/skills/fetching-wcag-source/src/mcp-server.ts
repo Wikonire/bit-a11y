@@ -17,7 +17,6 @@ import {
   FetchUnderstandingInputSchema,
   FetchTechniquesInputSchema,
   VerifyToolkitInputSchema,
-  CheckUpdatesInputSchema,
   GetCacheStatusInputSchema,
 } from './index.js';
 
@@ -101,16 +100,6 @@ const TOOLS = [
     },
   },
   {
-    name: 'check_updates',
-    description: 'Check for WCAG source updates',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        version: { type: 'string', enum: ['2.0', '2.1', '2.2'] },
-      },
-    },
-  },
-  {
     name: 'get_cache_status',
     description: 'Get cache status for WCAG source data',
     inputSchema: {
@@ -156,11 +145,6 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       case 'verify_toolkit_criteria': {
         const input = VerifyToolkitInputSchema.parse(args);
         const result = await skill.verifyToolkitCriteriaTool(input);
-        return result;
-      }
-      case 'check_updates': {
-        const input = CheckUpdatesInputSchema.parse(args);
-        const result = await skill.checkUpdatesTool(input);
         return result;
       }
       case 'get_cache_status': {

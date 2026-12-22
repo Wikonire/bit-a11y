@@ -256,15 +256,15 @@ export function formatSarifOutput(output: ValidateOutput): string {
  */
 export async function validateCliHelp(command: string, _args: string[] = []): Promise<{
   command: string;
-  helpText: string;
-  violations: Violation[];
+  state: 'not_run';
+  implemented: false;
+  reason: string;
 }> {
-  // This would spawn the command and capture --help output
-  // For now, return placeholder
   return {
     command,
-    helpText: '',
-    violations: [],
+    state: 'not_run',
+    implemented: false,
+    reason: 'CLI help validation is not implemented',
   };
 }
 

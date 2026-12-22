@@ -128,15 +128,11 @@ program
     if (content && 'text' in content) {
       const data = JSON.parse(content.text);
       console.log('Update Check Result');
-      console.log('='.repeat(50));
-      console.log('');
-      console.log(`Version: ${data.version}`);
-      console.log(`Checked: ${data.checkedAt}`);
-      console.log(`Has Updates: ${data.hasUpdates ? 'YES' : 'NO'}`);
-      if (data.hasUpdates) {
-        console.log(`Updated Criteria: ${data.updatedCriteria.join(', ') || 'none'}`);
-      }
+      console.log(`State: ${data.state}`);
+      console.log(`Implemented: ${data.implemented}`);
+      console.log(`Reason: ${data.reason}`);
     }
+    process.exitCode = 1;
   });
 
 program

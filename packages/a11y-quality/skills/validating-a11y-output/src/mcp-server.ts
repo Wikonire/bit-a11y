@@ -83,18 +83,6 @@ const TOOLS = [
       required: ['paths'],
     },
   },
-  {
-    name: 'validate_cli_help',
-    description: 'Validate CLI help output for accessibility',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        command: { type: 'string', minLength: 1 },
-        args: { type: 'array', items: { type: 'string' } },
-      },
-      required: ['command'],
-    },
-  },
 ] as const;
 
 // List tools handler
@@ -121,10 +109,6 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       case 'fix_violations': {
         const input = ValidateInputSchema.parse({ ...args, fix: true });
         const result = await skill.fixViolationsTool(input);
-        return result;
-      }
-      case 'validate_cli_help': {
-        const result = await skill.validateCliHelpTool(args);
         return result;
       }
       default:

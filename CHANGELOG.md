@@ -24,6 +24,7 @@
 ### Changed
 - **Breaking**: `guidepup_*` MCP tools are unregistered until the guidepup-mcp child process has source code and a reproducible build in this repository. `serverArgs` is removed from `GuidepupConfig`, `guidepup_config`, and the aggregator; the client uses fixed server arguments.
 - MCP client configuration (`opencode.json`): pinned `@angular/cli` to 22.3.2 and `@playwright/mcp` to 0.0.88; configured Oblique MCP as remote endpoint instead of unpublished npm package.
+- **Breaking**: Unimplemented MCP tools `run_sr_checks`, `validate_cli_help`, and `check_updates` are unregistered from skills, standalone MCP servers, and the aggregator. Direct calls return `state: "not_run"` with `isError: true`; the SR CLI and `fetching-wcag-source check-updates` exit non-zero instead of reporting success. `validateCliHelp` and `CheckUpdatesResult` return the `not_run` shape.
 - CLI Scripts: 10 → 11 (added check-lang-mismatch.ts)
 - Context Rules: +2 for Language of Parts (WCAG 3.1.2)
 - WCAG 2.2 AA criteria count corrected: 55 (not 58) — 4.1.1 removed in 2.2
