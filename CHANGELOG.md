@@ -22,6 +22,8 @@
 - **Documentation**: `scripts/cli/check-lang-mismatch.md` — complete usage guide with examples, modes, fix suggestions, Swiss tolerance, CI integration
 
 ### Changed
+- **Breaking**: `guidepup_*` MCP tools are unregistered until the guidepup-mcp child process has source code and a reproducible build in this repository. `serverArgs` is removed from `GuidepupConfig`, `guidepup_config`, and the aggregator; the client uses fixed server arguments.
+- MCP client configuration (`opencode.json`): pinned `@angular/cli` to 22.3.2 and `@playwright/mcp` to 0.0.88; configured Oblique MCP as remote endpoint instead of unpublished npm package.
 - CLI Scripts: 10 → 11 (added check-lang-mismatch.ts)
 - Context Rules: +2 for Language of Parts (WCAG 3.1.2)
 - WCAG 2.2 AA criteria count corrected: 55 (not 58) — 4.1.1 removed in 2.2

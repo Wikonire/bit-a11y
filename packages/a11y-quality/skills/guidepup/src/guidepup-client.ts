@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = resolve(__filename, '..');
 const SKILL_ROOT = resolve(__dirname, '..');
+const SERVER_ARGS = [resolve(SKILL_ROOT, 'dist/guidepup-mcp/index.js')];
 
 export class GuidepupMCPClient {
     private client: Client | null = null;
@@ -22,17 +23,9 @@ export class GuidepupMCPClient {
     async connect(): Promise<void> {
         if (this.client) return;
 
-        // Resolve serverArgs to absolute paths relative to skill root
-        const resolvedArgs = this.config.serverArgs.map(arg => {
-            if (arg.startsWith('node_modules/') || arg.startsWith('./') || arg.startsWith('../') || arg.startsWith('dist/guidepup-mcp/')) {
-                return resolve(SKILL_ROOT, arg);
-            }
-            return arg;
-        });
-
         const transport = new StdioClientTransport({
             command: this.config.serverPath,
-            args: resolvedArgs,
+            args: SERVER_ARGS,
             env: {
                 ...process.env,
                 GUIDEPUP_MODE: this.config.mode,
