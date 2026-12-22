@@ -72,7 +72,7 @@ describe('audit verdict', () => {
     });
 
     expect(verdict.overallState).not.toBe('passed');
-    expect(verdict.overallState).toBe('not_run');
+    expect(verdict.overallState).toBe('needs_human_review');
     const ids = verdict.missingMandatoryChecks.map(check => check.id);
     expect(ids).toEqual(expect.arrayContaining(['tier:automated', 'tier:screenReader', 'tier:manual']));
     expect(verdict.missingMandatoryChecks.find(c => c.id === 'tier:manual')?.state).toBe('needs_human_review');
@@ -173,7 +173,7 @@ describe('audit reports state block and accessibility statement', () => {
   it('does not claim conformance unless overallState is passed', async () => {
     const statement = await reports.generateAccessibilityStatement(outputFixture({ gaps: [] }), 'html');
 
-    expect(statement).toContain('Gesamtstatus: needs_human_review');
+    expect(statement).toContain('Gesamtstatus:</strong> needs_human_review');
     expect(statement).toContain('Nicht geprüft:');
     expect(statement).toContain('nicht abschliessend geprüft');
     expect(statement).not.toContain('vollständig konform');

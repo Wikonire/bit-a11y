@@ -50,6 +50,8 @@ export type {
   GenerateReportInput,
   ListAuditsInput,
   CancelAuditInput,
+  CheckState,
+  CheckResult,
 } from './types.js';
 
 // ============================================
@@ -357,6 +359,8 @@ export class AuditingAccessibilitySkill {
       auditId: results.auditId,
       organization: results.config.organization.name,
       status: results.status,
+      overallState: results.overallState,
+      missingMandatoryChecks: results.missingMandatoryChecks,
       startedAt: results.startedAt,
       completedAt: results.completedAt,
       coverage: {

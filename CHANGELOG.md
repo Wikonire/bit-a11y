@@ -24,6 +24,7 @@
 ### Changed
 - **Breaking**: `guidepup_*` MCP tools are unregistered until the guidepup-mcp child process has source code and a reproducible build in this repository. `serverArgs` is removed from `GuidepupConfig`, `guidepup_config`, and the aggregator; the client uses fixed server arguments.
 - MCP client configuration (`opencode.json`): pinned `@angular/cli` to 22.3.2 and `@playwright/mcp` to 0.0.88; configured Oblique MCP as remote endpoint instead of unpublished npm package.
+- **Breaking**: Audit output now carries `overallState`, `missingMandatoryChecks`, and `incompleteChecks`. Audit phases that only generate configuration or scripts report `not_run` or `needs_human_review`, not `completed`. `overallState` is `passed` only when all mandatory tiers and every applicable criterion in the shared WCAG registry have a result. Disabling tiers in input cannot make an audit pass. Reports list all incomplete checks at the top. The accessibility statement claims conformance only when `overallState` is `passed`, uses Swiss spelling (ss) and gender-inclusive German.
 - CLI Scripts: 10 → 11 (added check-lang-mismatch.ts)
 - Context Rules: +2 for Language of Parts (WCAG 3.1.2)
 - WCAG 2.2 AA criteria count corrected: 55 (not 58) — 4.1.1 removed in 2.2
