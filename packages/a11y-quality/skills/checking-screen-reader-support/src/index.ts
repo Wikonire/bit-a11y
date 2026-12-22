@@ -5,6 +5,7 @@
 
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
+import { computeCandidateRecord } from '@bit-a11y/a11y-quality-shared';
 
 import type {
   SRCheckInput,
@@ -26,6 +27,7 @@ import {
   writeOutputs,
   loadBaseline,
   saveBaseline,
+  baselineName,
   type SRFixture,
 } from './core/runner.js';
 export { orcaTest } from './orca-test.js';
@@ -235,16 +237,8 @@ export class CheckingScreenReaderSupportSkill {
     });
     const input = schema.parse(args);
 
-    if (this.config.approvalRequired && !input.approved) {
-      return {
-        content: [{
-          type: 'text',
-          text: 'Baseline update requires approval. Set approved=true after manual review.',
-        }],
-        isError: true,
-      };
-    }
-
+    // Local tools never grant approval. The approved flag is ignored; only a
+    // pending candidate is written for review in a protected PR.
     const result: SRTestResult = {
       screenreader: input.screenreader,
       version: input.version,
@@ -258,13 +252,42 @@ export class CheckingScreenReaderSupportSkill {
       commit: 'manual',
     };
 
-    await this.saveBaselineInternal(result);
+    const snapshot: SRSnapshot = {
+      screenreader: result.screenreader,
+      version: result.version,
+      os: result.os,
+      browser: result.browser,
+      commit: result.commit,
+      element: {
+        selector: result.element.selector,
+        role: result.element.role ?? 'unknown',
+        name: result.element.name ?? 'unknown',
+        state: result.element.state ?? 'unknown',
+      },
+      spokenPhraseLog: result.spokenPhraseLog,
+    };
+    const snapshotContent = JSON.stringify(snapshot, null, 2);
+    const targetPath = `${this.config.baselineDir}/${baselineName(input.selector)}-${input.screenreader}-${input.version}.sr-protokoll.json`;
+    const candidate = computeCandidateRecord('baseline', targetPath, snapshotContent);
+    const fs = await import('fs/promises');
+    const path = await import('path');
+    const candidatePath = path.join(process.cwd(), `${targetPath}.pending.json`);
+    await fs.mkdir(path.dirname(candidatePath), { recursive: true });
+    await fs.writeFile(candidatePath, JSON.stringify({ ...candidate, snapshot }, null, 2), 'utf-8');
 
     return {
       content: [{
         type: 'text',
-        text: `Baseline saved for ${input.selector} (${input.screenreader} ${input.version})`,
+        text: JSON.stringify({
+          state: 'needs_human_review',
+          approved: false,
+          candidatePath,
+          targetPath,
+          sha256: candidate.sha256,
+          reason: 'Baseline approval requires a PR review on a protected branch by an authorised person other than the author',
+        }, null, 2),
       }],
+      isError: true,
     };
   }
 
