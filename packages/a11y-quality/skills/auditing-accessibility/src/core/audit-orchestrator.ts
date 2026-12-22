@@ -6,6 +6,7 @@
 import { randomUUID } from 'crypto';
 import { mkdir, readFile, writeFile, readdir } from 'fs/promises';
 import { join } from 'path';
+import { escapeHtml } from '@bit-a11y/a11y-quality-shared';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import type {
@@ -659,20 +660,21 @@ export class AuditOrchestrator {
   }
 
   private renderIncompleteChecks(output: AuditOutput): string {
-    if (output.incompleteChecks.length === 0) return 'keine';
-    return output.incompleteChecks.map(check => this.describeIncompleteCheck(check)).join('; ');
+    const checks = output.incompleteChecks ?? [];
+    if (checks.length === 0) return 'keine';
+    return checks.map(check => this.describeIncompleteCheck(check)).join('; ');
   }
 
   private renderStateBlockHtml(output: AuditOutput): string {
     const incomplete = this.renderIncompleteChecks(output);
     return `  <div class="audit-status" role="status">
-    <p><strong>Gesamtstatus:</strong> ${output.overallState}</p>
+    <p><strong>Gesamtstatus:</strong> ${output.overallState ?? 'not_run'}</p>
     <p><strong>Nicht geprüft:</strong> ${incomplete}</p>
   </div>`;
   }
 
   private renderStateBlockText(output: AuditOutput): string {
-    return `Gesamtstatus: ${output.overallState}\nNicht geprüft: ${this.renderIncompleteChecks(output)}`;
+    return `Gesamtstatus: ${output.overallState ?? 'not_run'}\nNicht geprüft: ${this.renderIncompleteChecks(output)}`;
   }
 
   private createEmptyCoverageMatrix(): CoverageMatrix {
@@ -716,11 +718,19 @@ export class AuditOrchestrator {
     const highGaps = gaps.filter(g => g.severity === 'high').length;
 
     if (format === 'html') {
+      const roadmap = JSON.parse(await this.generateRemediationRoadmap(output, 'json')) as RemediationRoadmap;
+      const remediationHtml = roadmap.items.slice(0, 5).map((item: RemediationItem) => `
+      <li><strong>${escapeHtml(item.priority.toUpperCase())}</strong>: ${escapeHtml(item.criteria.join(', '))} - ${escapeHtml(item.description)} (Effort: ${escapeHtml(item.effort)})</li>
+      `).join('');
+      const applicableLaws = output.obligations?.applicableLaws
+        ?.map((law: { srNumber: string }) => law.srNumber)
+        .join(', ');
+
       return `<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <title>Executive Summary - ${config.organization.name}</title>
+  <title>Executive Summary - ${escapeHtml(config.organization.name)}</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
     h1, h2 { color: #1a1a1a; }
@@ -738,55 +748,50 @@ export class AuditOrchestrator {
 <body>
 ${this.renderStateBlockHtml(output)}
   <h1>Accessibility Audit - Executive Summary</h1>
-  <p class="meta">Organization: ${config.organization.name} (${config.organization.type})</p>
-  <p class="meta">Project: ${config.project.type} ${config.project.scope} (WCAG ${config.project.wcagTarget})</p>
-  <p class="meta">Audit ID: ${output.auditId}</p>
-  <p class="meta">Started: ${startedAt} | Completed: ${completedAt || 'In Progress'}</p>
-  <p class="meta">Status: <span class="status status-${output.status}">${output.status.toUpperCase()}</span></p>
+  <p class="meta">Organization: ${escapeHtml(config.organization.name)} (${escapeHtml(config.organization.type)})</p>
+  <p class="meta">Project: ${escapeHtml(config.project.type)} ${escapeHtml(config.project.scope)} (WCAG ${escapeHtml(config.project.wcagTarget)})</p>
+  <p class="meta">Audit ID: ${escapeHtml(output.auditId)}</p>
+  <p class="meta">Started: ${escapeHtml(startedAt)} | Completed: ${escapeHtml(completedAt || 'In Progress')}</p>
+  <p class="meta">Status: <span class="status status-${escapeHtml(output.status)}">${escapeHtml(output.status.toUpperCase())}</span></p>
 
   <h2>Legal Compliance</h2>
-  <p>Applicable laws: ${output.obligations?.applicableLaws?.map((law: { srNumber: string }) => law.srNumber).join(', ') || 'Not determined'}</p>
+  <p>Applicable laws: ${escapeHtml(applicableLaws || 'Not determined')}</p>
 
   <h2>Coverage Overview</h2>
   <table>
     <tr><th>Category</th><th>Criteria</th><th>Tested</th><th>Passed</th><th>Failed</th><th>Gaps</th></tr>
     ${coverageMatrix.categories.map(c => `
     <tr>
-      <td>${c.category}</td>
-      <td>${c.criteriaCount}</td>
-      <td>${c.tested}</td>
-      <td>${c.passed}</td>
-      <td>${c.failed}</td>
-      <td>${c.gaps}</td>
+      <td>${escapeHtml(c.category)}</td>
+      <td>${escapeHtml(c.criteriaCount)}</td>
+      <td>${escapeHtml(c.tested)}</td>
+      <td>${escapeHtml(c.passed)}</td>
+      <td>${escapeHtml(c.failed)}</td>
+      <td>${escapeHtml(c.gaps)}</td>
     </tr>`).join('')}
     <tr style="font-weight: bold;">
       <td>TOTAL</td>
-      <td>${coverageMatrix.summary.totalCriteria}</td>
-      <td>${coverageMatrix.summary.totalTested}</td>
-      <td>${coverageMatrix.summary.totalPassed}</td>
-      <td>${coverageMatrix.summary.totalFailed}</td>
-      <td>${coverageMatrix.summary.totalGaps}</td>
+      <td>${escapeHtml(coverageMatrix.summary.totalCriteria)}</td>
+      <td>${escapeHtml(coverageMatrix.summary.totalTested)}</td>
+      <td>${escapeHtml(coverageMatrix.summary.totalPassed)}</td>
+      <td>${escapeHtml(coverageMatrix.summary.totalFailed)}</td>
+      <td>${escapeHtml(coverageMatrix.summary.totalGaps)}</td>
     </tr>
   </table>
-  <p>Overall Coverage: ${coverageMatrix.summary.coveragePercent.toFixed(1)}%</p>
+  <p>Overall Coverage: ${escapeHtml(coverageMatrix.summary.coveragePercent.toFixed(1))}%</p>
 
   <h2>Critical Findings</h2>
-  <p><span class="gap-critical">Critical: ${criticalGaps}</span> | <span class="gap-high">High: ${highGaps}</span></p>
+  <p><span class="gap-critical">Critical: ${escapeHtml(criticalGaps)}</span> | <span class="gap-high">High: ${escapeHtml(highGaps)}</span></p>
   ${gaps.filter(g => g.severity === 'critical' || g.severity === 'high').slice(0, 5).map(g => `
-  <h3>${g.severity.toUpperCase()}: WCAG ${g.criterion} - ${g.title}</h3>
-  <p>${g.description}</p>
-  <p><strong>Legal Basis:</strong> ${g.legalBasis}</p>
-  <p><strong>Recommendation:</strong> ${g.recommendation} (Effort: ${g.effort})</p>
+  <h3>${escapeHtml(g.severity.toUpperCase())}: WCAG ${escapeHtml(g.criterion)} - ${escapeHtml(g.title)}</h3>
+  <p>${escapeHtml(g.description)}</p>
+  <p><strong>Legal Basis:</strong> ${escapeHtml(g.legalBasis)}</p>
+  <p><strong>Recommendation:</strong> ${escapeHtml(g.recommendation)} (Effort: ${escapeHtml(g.effort)})</p>
   `).join('') || '<p>No critical or high severity gaps found.</p>'}
 
   <h2>Remediation Priorities</h2>
   <ol>
-    ${this.generateRemediationRoadmap(output, 'json').then(r => {
-      const roadmap = JSON.parse(r);
-      return roadmap.items.slice(0, 5).map((item: RemediationItem) => `
-      <li><strong>${item.priority.toUpperCase()}</strong>: ${item.criteria.join(', ')} - ${item.description} (Effort: ${item.effort})</li>
-      `).join('');
-    })} 
+    ${remediationHtml}
   </ol>
 
   <h2>Next Steps</h2>
@@ -822,16 +827,16 @@ ${this.renderStateBlockHtml(output)}
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <title>Erklärung zur Barrierefreiheit - ${config.organization.name}</title>
+  <title>Erklärung zur Barrierefreiheit - ${escapeHtml(config.organization.name)}</title>
 </head>
 <body>
 ${this.renderStateBlockHtml(output)}
   <h1>Erklärung zur Barrierefreiheit</h1>
-  <p><strong>Organisation:</strong> ${config.organization.name}</p>
-  <p><strong>Geltungsbereich:</strong> ${config.project.urls.join(', ')}</p>
-  <p><strong>Konformitätsstatus:</strong> ${compliance} mit WCAG 2.2 AA (Profil wcag22-aa) / eCH-0059 V3 (Profil ech0059-v3)</p>
-  <p><strong>Erstellungsdatum:</strong> ${new Date().toLocaleDateString('de-DE')}</p>
-  <p><strong>Letzte Überprüfung:</strong> ${new Date().toLocaleDateString('de-DE')}</p>
+  <p><strong>Organisation:</strong> ${escapeHtml(config.organization.name)}</p>
+  <p><strong>Geltungsbereich:</strong> ${escapeHtml(config.project.urls.join(', '))}</p>
+  <p><strong>Konformitätsstatus:</strong> ${escapeHtml(compliance)} mit WCAG 2.2 AA (Profil wcag22-aa) / eCH-0059 V3 (Profil ech0059-v3)</p>
+  <p><strong>Erstellungsdatum:</strong> ${escapeHtml(new Date().toLocaleDateString('de-DE'))}</p>
+  <p><strong>Letzte Überprüfung:</strong> ${escapeHtml(new Date().toLocaleDateString('de-DE'))}</p>
   <p><strong>Rechtsgrundlage:</strong> BehiG Art. 14 Abs. 2 (SR 151.3), BehiV Art. 10 (SR 151.31), EMBAG Art. 3 Abs. 4 (SR 172.019), W013 v1.0 — UNGEPRÜFT</p>
 
   <h2>Nicht barrierefreie Inhalte</h2>
@@ -839,7 +844,7 @@ ${this.renderStateBlockHtml(output)}
   <p>Folgende Inhalte sind nicht vollständig barrierefrei:</p>
   <ul>
     ${gaps.filter(g => g.severity === 'critical' || g.severity === 'high').map(g => `
-    <li>WCAG ${g.criterion}: ${g.title} - ${g.description}</li>
+    <li>WCAG ${escapeHtml(g.criterion)}: ${escapeHtml(g.title)} - ${escapeHtml(g.description)}</li>
     `).join('')}
   </ul>
   ` : passed
@@ -853,7 +858,7 @@ ${this.renderStateBlockHtml(output)}
   <p>Barrieren melden: [E-Mail/Link gemäss W013 2.3.1.6 — UNGEPRÜFT]</p>
 
   <h2>Überprüfung</h2>
-  <p>Nächste planmässige Überprüfung: ${new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toLocaleDateString('de-DE')}</p>
+  <p>Nächste planmässige Überprüfung: ${escapeHtml(new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toLocaleDateString('de-DE'))}</p>
 </body>
 </html>`;
   }
