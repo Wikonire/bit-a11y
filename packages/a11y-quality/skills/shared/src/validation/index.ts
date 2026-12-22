@@ -6,6 +6,9 @@
 // Types
 export * from './types.js';
 
+// Check state model
+export * from './check-state.js';
+
 // Shared Rules (used by both accessible-cli-output and validating-a11y-output)
 export { SHARED_RULES } from './rules/shared.js';
 
