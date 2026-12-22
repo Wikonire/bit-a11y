@@ -2,13 +2,13 @@
 
 **Version:** 0.1.0
 **Status:** Draft
-**Package:** @bit-a11y/a11y-quality
+**Package:** @bit-a11y/checking-screen-reader-support
 
 ---
 
 ## Purpose
 
-Runs **real screen reader regression tests** (Regression AT Tests):
+Designed for **real screen reader regression tests** (Regression AT Tests). Current implementation status: `run_sr_checks` is unregistered, the CLI reports `not_run` and exits non-zero, no real SR tests are executed yet:
 - **NVDA** on Windows (via Guidepup)
 - **VoiceOver** on macOS (via Guidepup)
 
@@ -39,13 +39,12 @@ Compares `spokenPhraseLog` against baselines, checks role/name/state, documents 
 - Metadata stored: SR version, OS version, browser version, commit
 
 ### 3. ARIA-AT Cross-Reference
-- Checks against [W3C APG Support Tables](https://www.w3c.org/WAI/ARIA/apg/about/at-support-tables)
-- Documents: Supported / Partial / Not supported per pattern
+- Planned: checks against [W3C APG Support Tables](https://www.w3.org/WAI/ARIA/apg/about/at-support-tables); currently the APG report is an empty placeholder
 
 ### 4. CI Integration
 - GitHub Action `guidepup/setup-action` for environment setup
 - Matrix: macOS 14/15 (VoiceOver), Windows 2022/2025 (NVDA)
-- TCC/SIP check on macOS – warning if permissions missing
+- TCC/SIP check on macOS is not implemented in the skill code
 
 ### 5. EARL Output
 - `mode: "screenreader"`
@@ -62,9 +61,9 @@ Compares `spokenPhraseLog` against baselines, checks role/name/state, documents 
 | VoiceOver | macOS 15 (Sequoia) | Safari | `voiceOverTest` | ✅ |
 | VoiceOver | macOS 15 (Sequoia) | Chrome | `voiceOverTest` | ✅ |
 | NVDA | Windows 2022 | Chrome | `nvdaTest` | ✅ |
-| NVDA | Windows 2022 | Edge | `nvdaTest` | ✅ |
+| NVDA | Windows 2022 | Edge | `nvdaTest` | Not in generated CI workflow |
 | NVDA | Windows 2025 | Chrome | `nvdaTest` | ✅ |
-| NVDA | Windows 2025 | Edge | `nvdaTest` | ✅ |
+| NVDA | Windows 2025 | Edge | `nvdaTest` | Not in generated CI workflow |
 
 **Not automated (manual tests):**
 - JAWS (Windows) – no Guidepup support
@@ -128,7 +127,7 @@ interface SRMatrixConfig {
 | `sr-snapshots/<selector>-<sr>-<version>.yml` | Baseline Snapshots |
 | `sr-diff-<timestamp>.md` | Diff report (new/changed/removed announcements) |
 | `earl-reports/earl-sr-<runId>.json` | EARL Report mit `mode: "screenreader"` |
-| `apg-support-check-<timestamp>.json` | APG Support Table Abgleich |
+| `apg-support-check-<timestamp>.json` | Planned APG support report (empty placeholder) |
 
 ---
 
@@ -202,7 +201,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: guidepup/setup-action@v0.23.0
-      - run: npx tsx scripts/run-sr-checks.ts --matrix=${{ toJson(matrix) }}
+      - run: npx tsx skills/checking-screen-reader-support/src/core/cli.ts --matrix=${{ toJson(matrix) }}
 ```
 
 ---
@@ -221,8 +220,8 @@ jobs:
 - [Guidepup Playwright](https://www.npmjs.com/package/@guidepup/playwright) – Fixtures & API
 - [Guidepup Setup](https://unpkg.com/@guidepup/setup@0.23.0/README.md) – CI Action
 - [APG Support Tables](https://www.w3.org/WAI/ARIA/apg/about/at-support-tables) – SR-Support Matrix
-- [Methodology](../references/methodology.md) – Drei-Ebenen-Modell
-- [Limits](../references/limits.md) – SR-Limitationen, TCC/SIP
+- [Methodology](../../references/methodology.md) – Drei-Ebenen-Modell
+- [Limits](../../references/limits.md) – SR-Limitationen, TCC/SIP
 
 ---
 
@@ -230,6 +229,8 @@ jobs:
 
 > **Nur NVDA + VoiceOver (macOS).** JAWS, TalkBack, VoiceOver iOS **nicht** automatisierbar – erfordern manuelle Tests.
 
+> **Implementation status:** the CLI currently exits with `not_run`; baselines require approval through a protected PR review, not a local boolean flag.
+>
 > **No exact wording is normative.** APG support tables deliberately do not mandate exact phrasing. Check: **role, name, state**.
 
 > **SR versions change announcements.** A version change can change the snapshot without code changes. **Store the version in the metadata**, release the baseline only after review.

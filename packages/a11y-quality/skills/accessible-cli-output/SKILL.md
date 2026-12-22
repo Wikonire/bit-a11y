@@ -32,7 +32,7 @@ Enforces **screenreader-accessible CLI output** across all BIT/FOITT accessibili
 
 ---
 
-## 9 Enforcement Rules (MCP Tools + CLI)
+## Enforcement Rules (Design Guidance)
 
 | # | Rule | Rationale | Implementation |
 |---|------|-----------|----------------|
@@ -91,7 +91,7 @@ Real headings (`<h1>`–`<h3>`), proper table markup (`<table>`/`<th>`/`<td>`), 
 
 | Tool | Description |
 |------|-------------|
-| `validate_output` | Check text/stdout against 9 rules |
+| `validate_output` | Check text/stdout against the shared validation rules implemented in the tool |
 | `format_finding` | Format single finding as accessible line |
 | `format_progress` | Format progress line (step/total) |
 | `format_summary` | Format final summary line |
@@ -100,6 +100,7 @@ Real headings (`<h1>`–`<h3>`), proper table markup (`<table>`/`<th>`/`<td>`), 
 | `generate_json_report` | Convert findings to JSON |
 | `generate_html_report` | Convert findings to accessible HTML |
 | `get_output_schema` | Get JSON Schema for output structures (Recommendation 3) |
+| `validate_cli_output` | Legacy alias exposed by the server; prefer `validate_output` |
 
 ---
 
@@ -152,7 +153,7 @@ npx tsx accessible-cli-output output-schema --schema jsonReport
 
 | Consumer | Purpose |
 |----------|---------|
-| `validating-a11y-output` | Adds Rules 1-9 to validation rule set |
+| `validating-a11y-output` | Shares validation engine rules |
 | All CLI scripts (`run-checks.ts`, `record-earl.ts`, etc.) | Use `format_finding`, `format_progress`, `format_summary` |
 | `fact-check.ts` | Exports JSON/HTML per Rule 6 |
 | CI/CD | Enforces accessible output in pipeline logs |
@@ -192,7 +193,6 @@ interface AccessibleCLIConfig {
 | `NO_COLOR` | Disable all color (per no-color.org) |
 | `CLICOLOR=0` | Disable color (per clig.dev) |
 | `TERM=dumb` | Disable color/animation (signals basic terminal → tools disable color/animations) |
-| `TERM=vt100` | Alternative to `dumb`; signals basic terminal (no color, no cursor control) |
 | `BIT_A11Y_SR_MODE=1` | Force screenreader mode for this toolkit |
 | `--screen-reader` | CLI flag, same effect as `BIT_A11Y_SR_MODE=1` (text-only, no color) |
 | `--no-color` | CLI flag, same effect as `NO_COLOR=1` (disables color output) |
@@ -205,7 +205,7 @@ interface AccessibleCLIConfig {
 |------|-------------|
 | Unit: `formatFinding()` | Returns line with prefix, rule, WCAG, element, URL |
 | Unit: `validateOutput()` | Catches spinner, emoji-only, table markup |
-| E2E: `run-checks.ts` output | Full pipeline output passes all 9 rules |
+| E2E: `run-checks.ts` output | Full pipeline output passes the shared validation rules |
 | E2E: `--json` export | Valid JSON with required fields |
 | E2E: `--html` export | Valid HTML with headings, proper tables |
 | Manual: Screenreader test | NVDA/VO/Orca read output linearly without confusion |

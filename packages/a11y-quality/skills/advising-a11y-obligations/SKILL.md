@@ -2,7 +2,7 @@
 
 **Version:** 0.1.0
 **Status:** Draft
-**Package:** @bit-a11y/a11y-quality
+**Package:** @bit-a11y/advising-a11y-obligations
 
 ---
 
@@ -14,7 +14,6 @@ This skill answers questions like:
 - What accessibility laws apply to a federal agency vs. a canton vs. a municipality?
 - What are the deadlines for implementing WCAG 2.2 AA?
 - Which articles of BehiG, EMBAG, W013, eCH-0059 apply to my organization?
-- What are the penalties for non-compliance?
 
 ---
 
@@ -46,7 +45,7 @@ This skill answers questions like:
 |-----------|-----|--------------------------|
 | **151.3** | BehiG (Behindertengleichstellungsgesetz) | Art. 8 Angemessene Vorkehrungen, Art. 9 Zugang zu Bauwerken, Art. 10-13 Dienstleistungen |
 | **172.010.1** | EMBAG (E-Government-Gesetz) | Art. 3 Barrierefreiheit, Art. 4 Zugänglichkeit |
-| **172.019.1** | DigiV (Digitalisierungsverordnung) | Art. 40 Nachhaltige digitale Transformation (Basis für W013) |
+| **172.019.1** | DigiV (Digitalisierungsverordnung) | Art. 40 Nachhaltige digitale Transformation (Basis für W013, im Code als unverified markiert) |
 | **W013 v1.0** | Weisung nachhaltige digitale Transformation | 2.3.1.1 Websites/Apps, 2.3.1.2 Dokumente, 2.3.1.3 Leichte Sprache/Gebärdensprache, 2.3.1.4 Native Apps, 2.3.1.5 Erklärung, 2.3.1.6 Feedback |
 | **eCH-0059 V3** | Standard Barrierefreie Websites | WCAG 2.1 AA baseline (superseded by WCAG 2.2 AA) |
 | **831.20** | IVG (Invalidenversicherung) | Art. 14 Assistenzbeitrag, Art. 15 Hilfsmittel |
@@ -60,12 +59,12 @@ This skill answers questions like:
 | BehiG Art. 8 | Angemessene Vorkehrungen für Web | Ongoing | In force |
 | EMBAG Art. 3-4 | Barrierefreie E-Gov Services | 2024-01-01 | In force |
 | DigiV Art. 40 | Nachhaltige digitale Transformation (W013 Erlass) | 2026-01-01 | In force |
-| W013 2.3.1.1 | WCAG 2.1 AA für Websites/mobile Apps (neu/grundlegend überarbeitet) | 2026-01-01 | In force |
-| W013 2.3.1.2 | WCAG 2.1 AA / PDF-UA für Dokumente (neu/grundlegend überarbeitet) | 2026-01-01 | In force |
-| W013 2.3.1.3 | Leichte Sprache & Gebärdensprache (SOLL) | 2026-01-01 | In force |
-| W013 2.3.1.4 | WCAG 2.1 AA für Native Apps (neu/grundlegend überarbeitet) | 2026-01-01 | In force |
-| W013 2.3.1.5 | Erklärung zur Barrierefreiheit | 2026-01-01 | In force |
-| W013 2.3.1.6 | Feedback-Mechanismus | 2026-01-01 | In force |
+| W013 2.3.1.1 | WCAG 2.1 AA für Websites/mobile Apps (neu/grundlegend überarbeitet) | 2026-01-01 | Unverified |
+| W013 2.3.1.2 | WCAG 2.1 AA / PDF-UA für Dokumente (neu/grundlegend überarbeitet) | 2026-01-01 | Unverified |
+| W013 2.3.1.3 | Leichte Sprache & Gebärdensprache (SOLL) | 2026-01-01 | Unverified |
+| W013 2.3.1.4 | WCAG 2.1 AA für Native Apps (neu/grundlegend überarbeitet) | 2026-01-01 | Unverified |
+| W013 2.3.1.5 | Erklärung zur Barrierefreiheit | 2026-01-01 | Unverified |
+| W013 2.3.1.6 | Feedback-Mechanismus | 2026-01-01 | Unverified |
 | W013 Review | Weisung Überprüfung durch DTI | 2030-01-01 | Upcoming |
 | eCH-0059 V3 | WCAG 2.1 AA compliance | 2024-01-01 | In force |
 
@@ -195,7 +194,7 @@ npx tsx advising-a11y-obligations check --org-type bund --org-name "BIT" --proje
 npx tsx advising-a11y-obligations check --org-type kanton --org-name "Zürich" --canton ZH
 
 # Get upcoming deadlines
-npx tsx advising-a11y-obligations deadlines --laws 151.3,172.010.1,W013
+npx tsx advising-a11y-obligations deadlines --laws 151.3,172.019,W013
 
 # Gap analysis against current EARL report
 npx tsx advising-a11y-obligations gap --earl-report ./reports/earl.json --org-type bund
@@ -233,7 +232,6 @@ await mcpTools.gap_analysis({
 | **Project Initiation** | Determine legal scope before development |
 | **Audit Planning** | `auditing-accessibility` skill uses this for scope |
 | **Compliance Reporting** | Generate legal compliance section in audit reports |
-| **CI/CD** | Fail build if legal deadlines missed |
 | **Fedlex Lookup** | Uses `@bit-a11y/fedlex-lookup` for live law data |
 
 ---
@@ -250,10 +248,10 @@ await mcpTools.gap_analysis({
 
 ## References
 
-- [BehiG (SR 151.3)](https://www.fedlex.admin.ch/eli/cc/2002/9999_9999_9999/de)
-- [EMBAG (SR 172.010.1)](https://www.fedlex.admin.ch/eli/fga/2023/78/de)
-- [DigiV (SR 172.019.1)](https://www.fedlex.admin.ch/eli/cc/2025/XXX_XXX_XXX/de) — Digitalisierungsverordnung, Art. 40
-- [Weisung W013 v1.0](https://www.bit.admin.ch/bit/de/home/das-bit/weisungen-und-standards/weisung-w013.html) — Nachhaltige digitale Transformation, in Kraft seit 2026-01-01
+- BehiG (SR 151.3) — Fedlex-URL nicht verifiziert, Platzhalter entfernt
+- EMBAG (SR 172.019) — bestehende Fedlex-URL nicht erneut verifiziert
+- DigiV (SR 172.019.1) — Fedlex-URL nicht verifiziert, Platzhalter entfernt; Digitalisierungsverordnung, Art. 40
+- Weisung W013 v1.0 — Nachhaltige digitale Transformation; der Code markiert W013 als unverified.
 - [eCH-0059 V3](https://www.ech.ch/vechweb/page?p=dossier&documentNumber=eCH-0059&documentVersion=3.0)
 - [CRPD/C/8 Guidelines](https://tbinternet.ohchr.org/_layouts/15/committee/CRPD/CRPD_C_8_10637_E.pdf)
 - [UN GA Resolution A/RES/80/305](https://documents.un.org/doc/undoc/gen/n25/123/45/n2512345.pdf)

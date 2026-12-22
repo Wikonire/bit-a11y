@@ -2,13 +2,13 @@
 
 **Version:** 0.1.0
 **Status:** Draft
-**Package:** @bit-a11y/a11y-quality
+**Package:** @bit-a11y/auditing-accessibility
 
 ---
 
 ## Purpose
 
-Orchestrates **full accessibility audits** by combining all other skills into a coherent workflow. This is the "meta-skill" that runs end-to-end audits for BIT/FOITT projects.
+Orchestrates accessibility audit phases by combining other skills. The skill does not execute real screen reader or manual AT tests; it generates configurations/scripts and reports missing checks. Audit reports never claim `passed` without every mandatory tier and every applicable WCAG criterion result.
 
 ---
 
@@ -39,20 +39,17 @@ Orchestrates **full accessibility audits** by combining all other skills into a 
 ├─────────────────────────────────────────────────────────────────┤
 │  2. AUTOMATED TEST GENERATION                                  │
 │     ├── axe-core + Playwright checks (writing-a11y-tests)       │
-│     ├── VSR journey tests (checking-screen-reader-support)      │
-│     └── EARL report generation (recording-a11y-results)         │
+│     ├── Test generation only (no VSR execution here)            │
+│     └── Test generation only; EARL only after inline execution  │
 ├─────────────────────────────────────────────────────────────────┤
 │  3. REGRESSION AT TESTS (Nightly)                    │
-│     ├── NVDA (Win 2022/2025) via Guidepup fixtures             │
-│     ├── VoiceOver (macOS 14/15) via Guidepup fixtures          │
-│     ├── Orca (Ubuntu 22.04/24.04) via Guidepup fixtures        │
-│     └── Baseline comparison & diff (checking-screen-reader-support)│
+│     ├── Planned only; not executed by this skill               │
+│     └── Reports missing SR tests as not_run                    │
 ├─────────────────────────────────────────────────────────────────┤
 │  4. MANUAL AT TESTS (Pre-release)                       │
-│     ├── Paid disabled experts with own devices                  │
-│     ├── Test scripts from writing-manual-sr-scripts             │
-│     ├── Results recorded to EARL (recording-a11y-results)       │
-│     └── Ethical: flexible scheduling, fair compensation         │
+│     ├── Manual AT scripts generated only                       │
+│     ├── No expert results are collected by this skill           │
+│     └── Reports manual tier as needs_human_review               │
 ├─────────────────────────────────────────────────────────────────┤
 │  5. AGGREGATION & ANALYSIS                                      │
 │     ├── Merge all EARL reports (recording-a11y-results)         │
@@ -63,7 +60,7 @@ Orchestrates **full accessibility audits** by combining all other skills into a 
 ├─────────────────────────────────────────────────────────────────┤
 │  6. REPORTING                                                   │
 │     ├── Executive summary (non-technical)                       │
-│     ├── Technical report (detailed findings)                    │
+│     ├── Technical report (placeholder with status block)        │
 │     ├── Legal compliance section                                │
 │     ├── Remediation roadmap with priorities                     │
 │     └── Accessibility statement draft                           │
@@ -75,9 +72,9 @@ Orchestrates **full accessibility audits** by combining all other skills into a 
 | Phase | Skills Used | Output |
 |-------|-------------|--------|
 | **Scope** | `advising-a11y-obligations` | Legal obligations, deadlines, required WCAG criteria |
-| **Automated** | `writing-a11y-tests`, `checking-screen-reader-support`, `recording-a11y-results` | EARL report (automated) |
-| **Screen Reader** | `checking-screen-reader-support` | EARL report (SR regression) |
-| **Manual** | `writing-manual-sr-scripts`, `recording-a11y-results` | EARL report (manual) |
+| **Automated** | `writing-a11y-tests`, `recording-a11y-results` | Test generation; EARL only with inline execution, otherwise not_run |
+| **Screen Reader** | `checking-screen-reader-support` | Configuration only; no SR execution (not_run) |
+| **Manual** | `writing-manual-sr-scripts`, `recording-a11y-results` | Scripts only; needs_human_review |
 | **Analysis** | `recording-a11y-results`, `advising-a11y-obligations` | Coverage matrix, gaps, suppressions |
 | **Explanation** | `explaining-a11y-results` | Fact-checked explanations per finding |
 | **Validation** | `validating-a11y-output` | Report accessibility validation |
@@ -103,7 +100,7 @@ interface AuditConfig {
   };
   tiers: {
     automated: boolean;                // Automated Test Generation: VSR + axe/Playwright
-    screenReader: boolean;             // Regression AT Tests: Real SR (nightly)
+    screenReader: boolean;             // Mandatory tier; real SR not executed here (not_run)
     manual: boolean;                   // Manual AT Tests: Paid experts
   };
   schedule?: {
@@ -112,7 +109,7 @@ interface AuditConfig {
     manualFrequency: 'pre-release' | 'quarterly';
   };
   output: {
-    formats: ('html' | 'pdf' | 'json' | 'earl' | 'sarif')[];
+    formats: ('html' | 'json')[];      // pdf, earl and sarif output are not implemented
     executiveSummary: boolean;
     technicalReport: boolean;
     accessibilityStatement: boolean;
@@ -130,7 +127,7 @@ interface AuditConfig {
 | **Screen Reader** | 13 | 13 | 11 | 2 | 0 |
 | **Mixed** | 8 | 5 | 4 | 1 | 3 |
 | **Untested** | 5 | 0 | 0 | 0 | 5 |
-| **TOTAL** | 71 | 58 | 51 | 7 | 13 |
+| **TOTAL** | 55 (WCAG 2.2 AA baseline) | - | - | - | - |
 
 ### 5. Remediation Roadmap
 
@@ -168,14 +165,14 @@ interface AuditOutput {
     accessibilityStatement?: string;  // HTML/Markdown
     remediationRoadmap?: string;      // JSON/Markdown
     earlReport: string;               // Path to merged EARL
-    sarifReport?: string;             // Path to SARIF
+    sarifReport?: string;             // Not implemented
   };
   explanations: ExplanationOutput;    // From explaining-a11y-results
 }
 
 interface AuditPhaseResult {
   phase: 'scope' | 'automated' | 'screenReader' | 'manual' | 'analysis' | 'explanation' | 'validation' | 'reporting';
-  status: 'pending' | 'running' | 'completed' | 'failed' | 'skipped';
+  status: 'pending' | 'running' | 'completed' | 'failed' | 'skipped' | 'not_run' | 'needs_human_review';
   startedAt: string;
   completedAt?: string;
   earlReportPath?: string;
@@ -251,7 +248,7 @@ await mcpTools.get_gaps({ auditId: 'audit-123' });
 | **CI/CD** | `run_audit` as pipeline step |
 | **Project Management** | Audit scheduling, tracking |
 | **Legal/Compliance** | Evidence for W013, BehiG compliance |
-| **Accessibility Statement** | Generates draft for publication |
+| **Accessibility Statement** | Generates draft; claims conformance only when `overallState` is `passed` |
 
 ---
 
@@ -275,5 +272,5 @@ await mcpTools.get_gaps({ auditId: 'audit-123' });
 - [W013 v1.0](https://www.bk.admin.ch/bit/de/home/das-bit/weisungen-und-standards/weisung-w013.html) — Audit requirements (2.3.1.5 Erklärung, 2.3.1.6 Feedback)
 - [eCH-0059 V3](https://www.ech.ch/vechweb/page?p=dossier&documentNumber=eCH-0059&documentVersion=3.0) — WCAG 2.1 AA baseline
 - [BIT Accessibility Methodology](https://www.bit.admin.ch/en/accessibility) — Three-tier model
-- [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) — 58 criteria baseline
+- [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) — 55 criteria baseline
 - [EARL 1.0](https://www.w3.org/TR/EARL10-Schema/) — Report format

@@ -1,22 +1,22 @@
 ---
 name: writing-a11y-tests
-description: Generates accessibility tests from component code and html or user  descriptions. Produces Playwright tests, ARIA snapshots, VSR tests for orca, nvda and voiceover and outputs EARL reports.
+description: Generates accessibility tests from component code or user journey descriptions. Produces Playwright test files, ARIA snapshot candidates and Guidepup test scaffolds. EARL output and approval enforcement are not implemented.
 ---
 # Skill: writing-a11y-tests
 
 **Version:** 0.1.0
 **Status:** PoC
-**Package:** @bit-a11y/a11y-quality
+**Package:** @bit-a11y/writing-a11y-tests
 
 ---
 
 ## Purpose
 
-Generates **Playwright tests, VSR tests** for accessibility from two input types:
+Generates **Playwright tests and Guidepup test scaffolds** from two input types:
 1. **Code** – Component selectors, Page Objects, Test IDs
 2. **User Journey** – Natural language description of a process (e.g., "Login, then fill form, then submit, then confirmation")
 
-Both input types produce the **same output format**: Playwright test files (`.spec.ts`) + ARIA snapshots (`.aria.yml`) + EARL results.
+Both input types produce Playwright test files (`.spec.ts`) and ARIA snapshot candidates. `.aria.yml` files, spoken-phrase logs and EARL reports are not produced by the current generator.
 
 ---
 
@@ -49,14 +49,12 @@ Both input types produce the **same output format**: Playwright test files (`.sp
 - Stores `spokenPhraseLog` as snapshot (unit test only, **not** SR proof)
 
 ### 4. ARIA Snapshots (Regression)
-- Generates `.aria.yml` via Playwright
-- **Important:** First snapshot **only after manual approval** (no frozen bugs)
+- Generates snapshot expectations/candidates; `.aria.yml` output is not implemented
+- The generator does not enforce approval; treat snapshots as candidates until a protected PR review approves them
 - For axe only fingerprint: `Rule-ID + Selector` (Playwright recommendation)
 
-### 5. EARL Output
-- Each test writes assertions to EARL 1.0 JSON-LD
-- `mode: "automatic"` for axe/Playwright
-- `mode: "screenreader"` for Guidepup VSR
+### 5. EARL Output (not implemented)
+- Generated tests do not write EARL JSON-LD in the current implementation
 
 ---
 
@@ -86,9 +84,7 @@ interface JourneyInput {
 | File | Content |
 |------|---------|
 | `tests/a11y/<component>.spec.ts` | Playwright Tests |
-| `snapshots/<component>.aria.yml` | ARIA Snapshot (after approval) |
-| `earl-reports/earl-<runId>.json` | EARL 1.0 Report |
-| `spoken-phrase-logs/<component>.json` | VSR spokenPhraseLog (optional) |
+| `snapshots/<component>.aria.yml` | Not implemented; snapshot candidates only |
 
 ---
 
@@ -209,9 +205,9 @@ test.describe('Newsletter Signup Journey', () => {
 
 ## Referenzen
 
-- [WCAG Map](../references/wcag-map.md) – criteria to tools mapping
-- [Methodology](../references/methodology.md) – Drei-Ebenen-Modell, EARL, Fact-Check
-- [Limits](../references/limits.md) – Statistische Grenzen, VSR Limitationen
+- [WCAG Map](../../references/wcag-map.md) – criteria to tools mapping
+- [Methodology](../../references/methodology.md) – Drei-Ebenen-Modell, EARL, Fact-Check
+- [Limits](../../references/limits.md) – Statistische Grenzen, VSR Limitationen
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Version:** 0.1.0
 **Status:** Draft
-**Package:** @bit-a11y/a11y-quality
+**Package:** @bit-a11y/writing-manual-sr-scripts
 
 ---
 
@@ -26,10 +26,9 @@ Each script documents: action, expected announcement, role, state – per screen
 
 ## Capabilities
 
-### 1. Script Generation from Journeys
-- Takes user journey (like `writing-a11y-tests`)
-- Extracts discrete steps
-- For each step: expected SR announcement per SR/browser combo
+### 1. Script Generation
+- Template-based step generation; parsing of a user journey or component source is not implemented
+- For each step: generic template expectations per SR/browser combo
 
 ### 2. Combination Selection (based on usage data)
 Based on [WebAIM #11](https://webaim.org/projects/screenreadersurvey11/) & [GOV.UK](https://www.gov.uk/service-manual/technology/testing-with-assistive-technologies):
@@ -148,7 +147,7 @@ interface ManualSRScriptInput {
 |------|--------|---------|
 | `sr-scripts/<scriptId>.md` | Markdown | Human-readable test script |
 | `sr-scripts/<scriptId>.json` | JSON | Machine-readable for tooling |
-| `sr-scripts/<scriptId>.xlsx` | Excel | Checklist for testers (optional) |
+| `.xlsx` | Excel | Not implemented; Markdown, JSON and YAML only |
 
 ---
 
@@ -206,6 +205,8 @@ interface ManualSRScriptInput {
 
 ## Piloting & Quality Measurement
 
+> **Implementation note:** generated metadata sets `targetUrl` to an empty string, `author` to `a11y-team`, and does not populate `reviewedBy`/`reviewedAt`. `.xlsx` output is not implemented (Markdown, JSON, YAML only).
+>
 > **Measurement:** Screen reader users execute each script once.
 > **Criteria:** Steps executable? Expected announcement matches? Time per script?
 
@@ -241,5 +242,5 @@ interface ManualSRScriptInput {
 - [WebAIM Screen Reader Survey #11](https://webaim.org/projects/screenreadersurvey11/) – Usage data
 - [GOV.UK Testing with AT](https://www.gov.uk/service-manual/technology/testing-with-assistive-technologies) – Combination recommendations
 - [W3C WAI Involving Users](https://www.w3.org/WAI/test-evaluate/involving-users) – Ethics
-- [Methodology](../references/methodology.md) – Combination selection
-- [Limits](../references/limits.md) – SR limitations
+- [Methodology](../../references/methodology.md) – Combination selection
+- [Limits](../../references/limits.md) – SR limitations

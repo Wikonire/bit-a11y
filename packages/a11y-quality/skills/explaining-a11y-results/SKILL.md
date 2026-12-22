@@ -2,7 +2,7 @@
 
 **Version:** 0.1.0
 **Status:** Draft
-**Package:** @bit-a11y/a11y-quality
+**Package:** @bit-a11y/explaining-a11y-results
 
 ---
 
@@ -30,7 +30,7 @@ Every claim in the output **must be traceable to an EARL assertion** — no hall
 ### 1. Fact-Checked Explanations
 - Input: EARL report(s)
 - Output: Structured explanation per criterion/assertion
-- **Every sentence cites assertion ID(s)**
+- Explanations reference assertion IDs; fact-check validates cited assertion metadata, not every sentence
 - Flags claims not backed by EARL data
 
 ### 2. Multi-Audience Output
@@ -38,7 +38,7 @@ Every claim in the output **must be traceable to an EARL assertion** — no hall
 |----------|--------|--------------|
 | **Developers** | Markdown/JSON | Technical (selector, rule, code fix hint) |
 | **Product Owners** | Markdown | Business impact, WCAG criterion, priority |
-| **Executives** | Markdown/PDF | Summary, risk, compliance status |
+| **Executives** | Markdown (PDF not implemented) | Summary, risk, compliance status |
 | **Screen Reader Users** | Markdown | SR-friendly (no icons, explicit labels) |
 
 ### 3. Explanation Types
@@ -46,7 +46,7 @@ Every claim in the output **must be traceable to an EARL assertion** — no hall
 |------|-------------|
 | **Violation Explanation** | What failed, why it matters, how to fix |
 | **Pass Explanation** | What passed, what was checked |
-| **Regression Explanation** | What broke, since when, impact |
+| **Regression Explanation** | Not implemented; explanations are generated per assertion/outcome |
 | **Suppression Explanation** | Why accepted, expiry, responsible |
 | **Coverage Gap** | What wasn't tested, why, risk |
 
@@ -114,7 +114,7 @@ interface ExplanationEntry {
 interface FactCheckResult {
   checked: number;
   verified: number;
-  flagged: number;                     // Claims without EARL backing
+  flagged: number;                     // Assertion references that failed fact-check
   hallucinated: string[];              // Claims removed
 }
 ```
@@ -126,10 +126,10 @@ interface FactCheckResult {
 1. **Parse EARL** → Extract all assertions with metadata
 2. **Generate Draft Explanation** → Template-based per criterion/outcome
 3. **Validate Each Claim** → Every factual statement must match an assertion
-4. **Flag/Remove Unsupported** → Any claim not in EARL → flagged or removed
+4. **Validate Cited Fields** → Checks cited criterion, outcome and selector (sentence-level claim extraction is not implemented)
 5. **Output + Report** → Explanation + fact-check summary
 
-> **Rule**: If a claim cannot be verified against EARL, it is either flagged with `[UNVERIFIED]` or omitted entirely.
+> **Rule**: Cited assertion fields are verified against the EARL report; sentence-level claims are not extracted.
 
 ---
 
@@ -209,5 +209,5 @@ interface FactCheckResult {
 
 - [EARL 1.0 Schema](https://www.w3.org/ns/earl)
 - [WCAG 2.2 Understanding Docs](https://www.w3.org/WAI/WCAG22/Understanding/)
-- [Methodology](../references/methodology.md) — Fact-check enforcement
-- [Limits](../references/limits.md) — What tools can't detect
+- [Methodology](../../references/methodology.md) — Fact-check enforcement
+- [Limits](../../references/limits.md) — What tools can't detect
