@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { GuidepupSkill } from './index.js';
-import type { GuidepupConfig } from './types.js';
+import { GuidepupSkill } from '../src/index.js';
+import type { GuidepupConfig } from '../src/types.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 interface MockGuidepupClient {
@@ -34,7 +34,7 @@ function getText(result: CallToolResult): string {
 
 const mockResult = (text: string) => ({ content: [{ type: 'text' as const, text }] });
 
-vi.mock('./guidepup-client.js', () => ({
+vi.mock('../src/guidepup-client.js', () => ({
 	GuidepupMCPClient: vi.fn().mockImplementation(() => ({
 		connect: vi.fn().mockResolvedValue(undefined),
 		disconnect: vi.fn().mockResolvedValue(undefined),
@@ -258,9 +258,63 @@ describe('GuidepupSkill', () => {
 		});
 	});
 
+	describe('report escaping', () => {
+		const payload = '<script>alert("xss")</script>';
+
+		function makeReport() {
+			return {
+				'@context': 'https://www.w3.org/ns/earl#',
+				type: 'earl:Report',
+				generatedBy: { type: 'Software', name: 'test', version: '0.1.0' },
+				date: new Date().toISOString(),
+				scope: { type: 'WebPage' },
+				assertions: [{
+					testCase: payload,
+					subject: { type: 'WebPage', source: 'https://example.ch' },
+					predicate: 'earl:passed',
+					object: { value: false, datatype: 'xsd:boolean' },
+					mode: 'earl:automatic',
+					confidence: 0.8,
+					description: payload,
+					wcag: '2.2',
+					level: 'AA',
+				}],
+				summary: { total: 1, passed: 0, failed: 1 },
+			};
+		}
+
+		it('generateHTMLReport escapes script payloads', () => {
+			type ReportInternals = {
+				generateHTMLReport: (report: ReturnType<typeof makeReport>, results: unknown[], baseline: null) => string;
+			};
+			const internals = skill as unknown as ReportInternals;
+
+			const html = internals.generateHTMLReport(makeReport(), [], null);
+
+			expect(html).not.toContain('<script>');
+			expect(html).not.toContain('alert("xss")');
+			expect(html).toContain('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;');
+		});
+
+		it('generateJUnitReport escapes XML payloads', () => {
+			type ReportInternals = {
+				generateJUnitReport: (report: ReturnType<typeof makeReport>) => string;
+			};
+			const internals = skill as unknown as ReportInternals;
+
+			const xml = internals.generateJUnitReport(makeReport());
+
+			expect(xml).not.toContain('<script>');
+			expect(xml).not.toContain('alert("xss")');
+			expect(xml).toContain('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;');
+			expect(xml).toContain(`name="&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;"`);
+			expect(xml).toContain(`message="&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;"`);
+		});
+	});
+
 	describe('createGuidepupSkill', () => {
 		it('should create GuidepupSkill instance', async () => {
-			const { createGuidepupSkill } = await import('./index.js');
+			const { createGuidepupSkill } = await import('../src/index.js');
 			const s = createGuidepupSkill({ mode: 'real' });
 			expect(s).toBeInstanceOf(GuidepupSkill);
 			expect(s.getConfig().mode).toBe('real');

@@ -9,7 +9,7 @@ import {
     type GuidepupConfig,
 } from './types.js';
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'fs';
-import { resolveSafePath } from '@bit-a11y/a11y-quality-shared';
+import { escapeHtml, escapeXml, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import { join } from 'path';
 
 interface StepResult {
@@ -400,21 +400,21 @@ export class GuidepupSkill {
 <html><head><title>Guidepup Validation Report</title>
 <style>body{font-family:sans-serif;max-width:800px;margin:2rem auto}.pass{color:green}.fail{color:red}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:8px}</style></head>
 <body><h1>Guidepup Validation Report</h1>
-<p>Generated: ${new Date().toISOString()}</p>
-<p>Total: ${report.summary?.total || 0} | Passed: ${report.summary?.passed || 0} | Failed: ${report.summary?.failed || 0}</p>
+<p>Generated: ${escapeHtml(new Date().toISOString())}</p>
+<p>Total: ${escapeHtml(report.summary?.total || 0)} | Passed: ${escapeHtml(report.summary?.passed || 0)} | Failed: ${escapeHtml(report.summary?.failed || 0)}</p>
 <table><tr><th>Test</th><th>Result</th><th>Description</th></tr>
-${report.assertions?.map(a => `<tr class="${a.object?.value ? 'pass' : 'fail'}"><td>${a.testCase}</td><td>${a.object?.value ? 'PASS' : 'FAIL'}</td><td>${a.description}</td></tr>`).join('') || ''}
+${report.assertions?.map(a => `<tr class="${a.object?.value ? 'pass' : 'fail'}"><td>${escapeHtml(a.testCase)}</td><td>${a.object?.value ? 'PASS' : 'FAIL'}</td><td>${escapeHtml(a.description)}</td></tr>`).join('') || ''}
 </table></body></html>`;
     }
 
     private generateJUnitReport(report: EARLReport) {
         const testCases = report.assertions?.map(a => `
-  <testcase name="${a.testCase}" classname="guidepup">
-    ${a.object.value ? '' : `<failure message="${a.description}">${a.description}</failure>`}
+  <testcase name="${escapeXml(a.testCase)}" classname="guidepup">
+    ${a.object.value ? '' : `<failure message="${escapeXml(a.description)}">${escapeXml(a.description)}</failure>`}
   </testcase>`).join('') || '';
 
         return `<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="guidepup" tests="${report.summary?.total || 0}" failures="${report.summary?.failed || 0}">
+<testsuite name="guidepup" tests="${escapeXml(report.summary?.total || 0)}" failures="${escapeXml(report.summary?.failed || 0)}">
 ${testCases}
 </testsuite>`;
     }

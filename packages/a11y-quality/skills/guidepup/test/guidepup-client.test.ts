@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { GuidepupMCPClient } from './guidepup-client.js';
+import { GuidepupMCPClient } from '../src/guidepup-client.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { GuidepupConfig } from './types.js';
 
