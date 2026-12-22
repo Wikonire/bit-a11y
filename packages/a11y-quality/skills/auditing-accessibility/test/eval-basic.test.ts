@@ -4,7 +4,6 @@
 
 import { describe, it, expect } from 'vitest';
 import { createAuditingAccessibilitySkill, AuditingAccessibilitySkill } from '../src/index.js';
-import type { AuditingConfig } from '../src/config.js';
 
 describe('auditing-accessibility Eval', () => {
   it('factory function creates skill instance', () => {
@@ -19,9 +18,8 @@ describe('auditing-accessibility Eval', () => {
     expect(skill.name).toBe('auditing-accessibility');
   });
 
-  it('skill class accepts config parameter', () => {
-    const config: Partial<AuditingConfig> = {};
-    const skill = new AuditingAccessibilitySkill(config);
+  it('skill class accepts reportsDir parameter', () => {
+    const skill = new AuditingAccessibilitySkill('./reports');
     expect(skill.name).toBe('auditing-accessibility');
   });
 });

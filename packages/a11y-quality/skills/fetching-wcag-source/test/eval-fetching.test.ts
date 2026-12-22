@@ -40,7 +40,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     await skill.initialize();
   });
 
-  afterAll(async () => {
+  afterAll(() => {
     // Clean up test cache directory
     try {
       rmSync(TEST_CACHE_DIR, { recursive: true, force: true });
@@ -154,7 +154,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     const result = await skill.fetchCriterionTool({ criterion: 'invalid', version: '2.2' });
     expect(result.isError).toBe(true);
     const textContent = result.content.find((content): content is { type: 'text'; text: string } => content.type === 'text');
-    const parsed = JSON.parse(textContent?.text ?? '{}');
+    const parsed: unknown = JSON.parse(textContent?.text ?? '{}');
     expect(parsed).toHaveProperty('error');
   });
 
@@ -203,7 +203,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
     const result = await skill.fetchCriterionTool({ criterion: 'invalid', version: '2.2' });
     expect(result.isError).toBe(true);
     const resultContent = result.content.find((value) => value.type === 'text')
-    const parsed = JSON.parse(resultContent.text);
+    const parsed: unknown = JSON.parse(resultContent?.text ?? '{}');
     expect(parsed).toHaveProperty('error');
   });
 

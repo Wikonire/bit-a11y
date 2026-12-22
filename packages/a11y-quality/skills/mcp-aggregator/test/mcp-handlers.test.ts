@@ -16,67 +16,67 @@ describe('MCP Aggregator - Prompt Template Logic', () => {
   // This avoids importing the full server module
 
   const validateCheckComponentTemplate = (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Analyze the component at \`${args.componentPath}\` for accessibility per ${args.profile || 'wcag22-aa'}. Use tool \`a11y:testgen:analyze_component\` and generate test cases with \`a11y:testgen:generate_test_cases\`.` },
+    { role: 'user' as const, content: `Analyze the component at \`${args['componentPath']}\` for accessibility per ${args['profile'] || 'wcag22-aa'}. Use tool \`a11y:testgen:analyze_component\` and generate test cases with \`a11y:testgen:generate_test_cases\`.` },
   ];
 
   const validateCliOutputTemplate = (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Run command \`${args.command}\` with args ${args.args || '[]'} and check output for screen reader accessibility (linear text structure, no spinners/tables/emoji, Title-Case labels). Use tool \`a11y:cli:validate_cli_output\`.` },
+    { role: 'user' as const, content: `Run command \`${args['command']}\` with args ${args['args'] || '[]'} and check output for screen reader accessibility (linear text structure, no spinners/tables/emoji, Title-Case labels). Use tool \`a11y:cli:validate_cli_output\`.` },
   ];
 
   const storyExtendTemplate = (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Extend this user story with accessibility acceptance criteria, WCAG ${args.wcagLevel || 'wcag22-aa'} mapping, and Three-Tier DoD:\n\n${args.story}\n\nProject: ${args.projectContext || 'BIT/FOITT'}\n\nUse tool \`a11y:story:extend_story\`.` },
+    { role: 'user' as const, content: `Extend this user story with accessibility acceptance criteria, WCAG ${args['wcagLevel'] || 'wcag22-aa'} mapping, and Three-Tier DoD:\n\n${args['story']}\n\nProject: ${args['projectContext'] || 'BIT/FOITT'}\n\nUse tool \`a11y:story:extend_story\`.` },
   ];
 
   const storyReviewTemplate = (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Check this user story for gaps in accessibility ACs, WCAG 2.2 AA coverage, and testability:\n\n${args.story}\n\nProject: ${args.projectContext || 'BIT/FOITT'}\n\nUse tool \`a11y:story:review_story\`.` },
+    { role: 'user' as const, content: `Check this user story for gaps in accessibility ACs, WCAG 2.2 AA coverage, and testability:\n\n${args['story']}\n\nProject: ${args['projectContext'] || 'BIT/FOITT'}\n\nUse tool \`a11y:story:review_story\`.` },
   ];
 
   const auditRunFullTemplate = (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Run a full accessibility audit (8 phases) for these URLs:\n${args.urls}\n\nWCAG Level: ${args.wcagLevel || 'wcag22-aa'}\nManual tests: ${args.includeManual || 'false'}\n\nUse tool \`a11y:audit:run_audit\`.` },
+    { role: 'user' as const, content: `Run a full accessibility audit (8 phases) for these URLs:\n${args['urls']}\n\nWCAG Level: ${args['wcagLevel'] || 'wcag22-aa'}\nManual tests: ${args['includeManual'] || 'false'}\n\nUse tool \`a11y:audit:run_audit\`.` },
   ];
 
   const obligationsCheckProjectTemplate = (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Check legal accessibility obligations for:\n- Organization: ${args.orgName} (${args.orgType}${args.canton ? `, Canton: ${args.canton}` : ''})\n- Project: ${args.projectType}, Scope: ${args.scope}\n\nUse tool \`a11y:obligations:check_obligations\`.` },
+    { role: 'user' as const, content: `Check legal accessibility obligations for:\n- Organization: ${args['orgName']} (${args['orgType']}${args['canton'] ? `, Canton: ${args['canton']}` : ''})\n- Project: ${args['projectType']}, Scope: ${args['scope']}\n\nUse tool \`a11y:obligations:check_obligations\`.` },
   ];
 
   const srScriptsGenerateTemplate = (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Generate a manual screen reader test script for journey \`${args.journeyRef}\`.\nCombinations: ${args.combinations || '[]'}\n\nUse tool \`a11y:sr-scripts:generate_script\` with source="journey".` },
+    { role: 'user' as const, content: `Generate a manual screen reader test script for journey \`${args['journeyRef']}\`.\nCombinations: ${args['combinations'] || '[]'}\n\nUse tool \`a11y:sr-scripts:generate_script\` with source="journey".` },
   ];
 
   const explainAssertionTemplate = (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Explain assertion \`${args.assertionId}\` from EARL report \`${args.earlReportPath}\` for developers - fact-checked, with code example and fix hint.\n\nUse tool \`a11y:explain:explain_assertion\` with audience="developer".` },
+    { role: 'user' as const, content: `Explain assertion \`${args['assertionId']}\` from EARL report \`${args['earlReportPath']}\` for developers - fact-checked, with code example and fix hint.\n\nUse tool \`a11y:explain:explain_assertion\` with audience="developer".` },
   ];
 
   it('should generate correct prompt messages for validate:check_component', () => {
     const result = validateCheckComponentTemplate({ componentPath: 'src/app/button.ts', profile: 'wcag22-aa' });
 
     expect(result).toHaveLength(1);
-    expect(result[0].role).toBe('user');
-    expect(result[0].content).toContain('src/app/button.ts');
-    expect(result[0].content).toContain('wcag22-aa');
-    expect(result[0].content).toContain('a11y:testgen:analyze_component');
-    expect(result[0].content).toContain('a11y:testgen:generate_test_cases');
+    expect(result[0]!.role).toBe('user');
+    expect(result[0]!.content).toContain('src/app/button.ts');
+    expect(result[0]!.content).toContain('wcag22-aa');
+    expect(result[0]!.content).toContain('a11y:testgen:analyze_component');
+    expect(result[0]!.content).toContain('a11y:testgen:generate_test_cases');
   });
 
   it('should use default profile when not provided for validate:check_component', () => {
     const result = validateCheckComponentTemplate({ componentPath: 'src/app/button.ts' });
 
-    expect(result[0].content).toContain('wcag22-aa');
+    expect(result[0]!.content).toContain('wcag22-aa');
   });
 
   it('should generate correct prompt messages for validate:validate_cli_output', () => {
     const result = validateCliOutputTemplate({ command: 'npm run build', args: '["--prod"]' });
 
     expect(result).toHaveLength(1);
-    expect(result[0].content).toContain('npm run build');
-    expect(result[0].content).toContain('["--prod"]');
-    expect(result[0].content).toContain('a11y:cli:validate_cli_output');
+    expect(result[0]!.content).toContain('npm run build');
+    expect(result[0]!.content).toContain('["--prod"]');
+    expect(result[0]!.content).toContain('a11y:cli:validate_cli_output');
   });
 
   it('should use default args when not provided for validate:validate_cli_output', () => {
     const result = validateCliOutputTemplate({ command: 'npm test' });
 
-    expect(result[0].content).toContain('[]');
+    expect(result[0]!.content).toContain('[]');
   });
 
   it('should generate correct prompt messages for story:extend_with_a11y', () => {
@@ -87,17 +87,17 @@ describe('MCP Aggregator - Prompt Template Logic', () => {
     });
 
     expect(result).toHaveLength(1);
-    expect(result[0].content).toContain('As a user I want to login');
-    expect(result[0].content).toContain('BIT/FOITT');
-    expect(result[0].content).toContain('wcag22-aa');
-    expect(result[0].content).toContain('a11y:story:extend_story');
+    expect(result[0]!.content).toContain('As a user I want to login');
+    expect(result[0]!.content).toContain('BIT/FOITT');
+    expect(result[0]!.content).toContain('wcag22-aa');
+    expect(result[0]!.content).toContain('a11y:story:extend_story');
   });
 
   it('should use defaults for story:extend_with_a11y', () => {
     const result = storyExtendTemplate({ story: 'Test story' });
 
-    expect(result[0].content).toContain('BIT/FOITT');
-    expect(result[0].content).toContain('wcag22-aa');
+    expect(result[0]!.content).toContain('BIT/FOITT');
+    expect(result[0]!.content).toContain('wcag22-aa');
   });
 
   it('should generate correct prompt messages for story:review_story', () => {
@@ -107,9 +107,9 @@ describe('MCP Aggregator - Prompt Template Logic', () => {
     });
 
     expect(result).toHaveLength(1);
-    expect(result[0].content).toContain('Test story');
-    expect(result[0].content).toContain('BIT/FOITT');
-    expect(result[0].content).toContain('a11y:story:review_story');
+    expect(result[0]!.content).toContain('Test story');
+    expect(result[0]!.content).toContain('BIT/FOITT');
+    expect(result[0]!.content).toContain('a11y:story:review_story');
   });
 
   it('should generate correct prompt messages for audit:run_full', () => {
@@ -120,16 +120,16 @@ describe('MCP Aggregator - Prompt Template Logic', () => {
     });
 
     expect(result).toHaveLength(1);
-    expect(result[0].content).toContain('https://example.ch');
-    expect(result[0].content).toContain('https://test.ch');
-    expect(result[0].content).toContain('a11y:audit:run_audit');
+    expect(result[0]!.content).toContain('https://example.ch');
+    expect(result[0]!.content).toContain('https://test.ch');
+    expect(result[0]!.content).toContain('a11y:audit:run_audit');
   });
 
   it('should use defaults for audit:run_full', () => {
     const result = auditRunFullTemplate({ urls: 'https://example.ch' });
 
-    expect(result[0].content).toContain('wcag22-aa');
-    expect(result[0].content).toContain('false');
+    expect(result[0]!.content).toContain('wcag22-aa');
+    expect(result[0]!.content).toContain('false');
   });
 
   it('should generate correct prompt messages for obligations:check_project', () => {
@@ -142,11 +142,11 @@ describe('MCP Aggregator - Prompt Template Logic', () => {
     });
 
     expect(result).toHaveLength(1);
-    expect(result[0].content).toContain('BIT');
-    expect(result[0].content).toContain('bund');
-    expect(result[0].content).toContain('new');
-    expect(result[0].content).toContain('website');
-    expect(result[0].content).toContain('a11y:obligations:check_obligations');
+    expect(result[0]!.content).toContain('BIT');
+    expect(result[0]!.content).toContain('bund');
+    expect(result[0]!.content).toContain('new');
+    expect(result[0]!.content).toContain('website');
+    expect(result[0]!.content).toContain('a11y:obligations:check_obligations');
   });
 
   it('should include canton when provided for obligations:check_project', () => {
@@ -158,7 +158,7 @@ describe('MCP Aggregator - Prompt Template Logic', () => {
       canton: 'Zurich'
     });
 
-    expect(result[0].content).toContain('Canton: Zurich');
+    expect(result[0]!.content).toContain('Canton: Zurich');
   });
 
   it('should generate correct prompt messages for sr-scripts:generate_for_journey', () => {
@@ -168,9 +168,9 @@ describe('MCP Aggregator - Prompt Template Logic', () => {
     });
 
     expect(result).toHaveLength(1);
-    expect(result[0].content).toContain('journeys/login.json');
-    expect(result[0].content).toContain('nvda');
-    expect(result[0].content).toContain('a11y:sr-scripts:generate_script');
+    expect(result[0]!.content).toContain('journeys/login.json');
+    expect(result[0]!.content).toContain('nvda');
+    expect(result[0]!.content).toContain('a11y:sr-scripts:generate_script');
   });
 
   it('should generate correct prompt messages for explain:assertion_for_dev', () => {
@@ -180,10 +180,10 @@ describe('MCP Aggregator - Prompt Template Logic', () => {
     });
 
     expect(result).toHaveLength(1);
-    expect(result[0].content).toContain('assert-123');
-    expect(result[0].content).toContain('./reports/audit.earl.json');
-    expect(result[0].content).toContain('a11y:explain:explain_assertion');
-    expect(result[0].content).toContain('audience="developer"');
+    expect(result[0]!.content).toContain('assert-123');
+    expect(result[0]!.content).toContain('./reports/audit.earl.json');
+    expect(result[0]!.content).toContain('a11y:explain:explain_assertion');
+    expect(result[0]!.content).toContain('audience="developer"');
   });
 });
 
@@ -230,7 +230,7 @@ describe('MCP Aggregator - Resource Loader Tests', () => {
     expect(Array.isArray(WCAG_CRITERIA)).toBe(true);
   });
 
-  it('should load legal resource with Swiss federal laws', async () => {
+  it('should load legal resource with Swiss federal laws', () => {
     // The legal resource returns a static object - test the expected structure
     const legal = {
       behig: { sr: '151.3', articles: [8, 9, 10], title: 'Behindertengleichstellungsgesetz' },

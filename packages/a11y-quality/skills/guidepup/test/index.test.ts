@@ -1,29 +1,30 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import type { Mock } from 'vitest';
 import { GuidepupSkill } from '../src/index.js';
 import type { GuidepupConfig } from '../src/types.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 interface MockGuidepupClient {
-	connect: ReturnType<typeof vi.fn>;
-	disconnect: ReturnType<typeof vi.fn>;
-	detect: ReturnType<typeof vi.fn>;
-	start: ReturnType<typeof vi.fn>;
-	stop: ReturnType<typeof vi.fn>;
-	next: ReturnType<typeof vi.fn>;
-	previous: ReturnType<typeof vi.fn>;
-	act: ReturnType<typeof vi.fn>;
-	click: ReturnType<typeof vi.fn>;
-	type: ReturnType<typeof vi.fn>;
-	press: ReturnType<typeof vi.fn>;
-	interact: ReturnType<typeof vi.fn>;
-	stopInteracting: ReturnType<typeof vi.fn>;
-	lastSpokenPhrase: ReturnType<typeof vi.fn>;
-	spokenPhraseLog: ReturnType<typeof vi.fn>;
-	itemText: ReturnType<typeof vi.fn>;
-	itemTextLog: ReturnType<typeof vi.fn>;
-	listCommands: ReturnType<typeof vi.fn>;
-	perform: ReturnType<typeof vi.fn>;
-	[key: string]: ReturnType<typeof vi.fn>;
+	connect: Mock<(...args: unknown[]) => Promise<unknown>>;
+	disconnect: Mock<(...args: unknown[]) => Promise<unknown>>;
+	detect: Mock<(...args: unknown[]) => Promise<unknown>>;
+	start: Mock<(...args: unknown[]) => Promise<unknown>>;
+	stop: Mock<(...args: unknown[]) => Promise<unknown>>;
+	next: Mock<(...args: unknown[]) => Promise<unknown>>;
+	previous: Mock<(...args: unknown[]) => Promise<unknown>>;
+	act: Mock<(...args: unknown[]) => Promise<unknown>>;
+	click: Mock<(...args: unknown[]) => Promise<unknown>>;
+	type: Mock<(...args: unknown[]) => Promise<unknown>>;
+	press: Mock<(...args: unknown[]) => Promise<unknown>>;
+	interact: Mock<(...args: unknown[]) => Promise<unknown>>;
+	stopInteracting: Mock<(...args: unknown[]) => Promise<unknown>>;
+	lastSpokenPhrase: Mock<(...args: unknown[]) => Promise<unknown>>;
+	spokenPhraseLog: Mock<(...args: unknown[]) => Promise<unknown>>;
+	itemText: Mock<(...args: unknown[]) => Promise<unknown>>;
+	itemTextLog: Mock<(...args: unknown[]) => Promise<unknown>>;
+	listCommands: Mock<(...args: unknown[]) => Promise<unknown>>;
+	perform: Mock<(...args: unknown[]) => Promise<unknown>>;
+	[key: string]: Mock<(...args: unknown[]) => Promise<unknown>>;
 }
 
 function getText(result: CallToolResult): string {
@@ -35,7 +36,8 @@ function getText(result: CallToolResult): string {
 const mockResult = (text: string) => ({ content: [{ type: 'text' as const, text }] });
 
 vi.mock('../src/guidepup-client.js', () => ({
-	GuidepupMCPClient: vi.fn().mockImplementation(() => ({
+	GuidepupMCPClient: vi.fn(function () {
+		return {
 		connect: vi.fn().mockResolvedValue(undefined),
 		disconnect: vi.fn().mockResolvedValue(undefined),
 		detect: vi.fn().mockResolvedValue(mockResult('true')),
@@ -55,7 +57,8 @@ vi.mock('../src/guidepup-client.js', () => ({
 		itemTextLog: vi.fn().mockResolvedValue(mockResult('log')),
 		listCommands: vi.fn().mockResolvedValue(mockResult('commands')),
 		perform: vi.fn().mockResolvedValue(mockResult('performed')),
-	})),
+		};
+	}),
 }));
 
 describe('GuidepupSkill', () => {

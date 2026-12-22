@@ -6,15 +6,19 @@ const mockConnect = vi.fn().mockResolvedValue(undefined);
 const mockClose = vi.fn().mockResolvedValue(undefined);
 
 vi.mock('@modelcontextprotocol/sdk/server/index.js', () => ({
-	Server: vi.fn().mockImplementation(() => ({
-		setRequestHandler: mockSetRequestHandler,
-		connect: mockConnect,
-		close: mockClose,
-	})),
+	Server: vi.fn(function () {
+		return {
+			setRequestHandler: mockSetRequestHandler,
+			connect: mockConnect,
+			close: mockClose,
+		};
+	}),
 }));
 
 vi.mock('@modelcontextprotocol/sdk/client/stdio.js', () => ({
-	StdioServerTransport: vi.fn().mockImplementation(() => ({})),
+	StdioServerTransport: vi.fn(function () {
+		return {};
+	}),
 }));
 
 const mockGetTools = vi.fn();

@@ -19,13 +19,13 @@ describe('fetching-wcag-source Eval', () => {
     expect(skill.name).toBe('fetching-wcag-source');
   });
 
-  it('skill class accepts cacheDir parameter', () => {
-    const skill = new FetchingWCAGSourceSkill('/tmp/test-cache');
+  it('skill class accepts fetcher options with cacheDir', () => {
+    const skill = new FetchingWCAGSourceSkill(undefined, { cacheDir: '/tmp/test-cache' });
     expect(skill.name).toBe('fetching-wcag-source');
   });
 
-  it('factory function accepts cacheDir and githubToken', () => {
-    const skill = createFetchingWCAGSourceSkill('/tmp/test-cache', 'test-token');
+  it('factory function accepts fetcher options with cacheDir', () => {
+    const skill = createFetchingWCAGSourceSkill({ cacheDir: '/tmp/test-cache' });
     expect(skill.name).toBe('fetching-wcag-source');
   });
 });
