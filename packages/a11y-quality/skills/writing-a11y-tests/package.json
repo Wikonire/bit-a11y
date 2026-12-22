@@ -25,7 +25,9 @@
     "test:only": "vitest run",
     "start:test-app": "cd ../../../../test-apps/oblique-a11y-test && npm run start",
     "wait:test-app": "node -e \"const http = require('http'); const check = () => http.get('http://localhost:4200/a11y-test', res => { if (res.statusCode === 200) process.exit(0); setTimeout(check, 1000); }).on('error', () => setTimeout(check, 1000)); check();\"",
-    "lint": "eslint . --ext .ts"
+    "lint": "eslint . --ext .ts",
+    "build:tests": "tsc -p tsconfig.spec.json",
+    "typecheck": "npm run build && npm run build:tests"
   },
   "bin": {
     "writing-a11y-tests-mcp": "dist/mcp-server.js"
@@ -43,9 +45,9 @@
     "concurrently": "^8.2.0",
     "eslint": "^8.56.0",
     "typescript": "^5.3.0",
-    "vitest": "^1.0.0"
+    "vitest": "^4.1.12"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   }
 }

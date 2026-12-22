@@ -17,7 +17,9 @@
     "dev": "tsx watch src/core/cli.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint src --ext .ts"
+    "lint": "eslint src --ext .ts",
+    "build:tests": "tsc -p tsconfig.spec.json",
+    "typecheck": "npm run build && npm run build:tests"
   },
   "bin": {
     "accessible-cli-output": "dist/core/cli.js",
@@ -46,9 +48,9 @@
     "@types/node": "^20.10.0",
     "tsx": "^4.7.0",
     "typescript": "^5.3.0",
-    "vitest": "^1.0.0"
+    "vitest": "^4.1.12"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   }
 }
