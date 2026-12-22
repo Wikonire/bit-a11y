@@ -24,6 +24,7 @@
 ### Changed
 - **Breaking**: `guidepup_*` MCP tools are unregistered until the guidepup-mcp child process has source code and a reproducible build in this repository. `serverArgs` is removed from `GuidepupConfig`, `guidepup_config`, and the aggregator; the client uses fixed server arguments.
 - MCP client configuration (`opencode.json`): pinned `@angular/cli` to 22.3.2 and `@playwright/mcp` to 0.0.88; configured Oblique MCP as remote endpoint instead of unpublished npm package.
+- **Breaking**: Suppression evaluation uses `applied`, `expired`, and `invalid` (not the shared `CheckState`). Suppressions store `originalOutcome` and restore it on expiry; missing or invalid `expiresAt` is `invalid`. Existing suppressed assertions without a stored original outcome are reported as invalid with `originalOutcomeUnknown` and are not guessed. `add_suppression` returns the evaluated state.
 - CLI Scripts: 10 → 11 (added check-lang-mismatch.ts)
 - Context Rules: +2 for Language of Parts (WCAG 3.1.2)
 - WCAG 2.2 AA criteria count corrected: 55 (not 58) — 4.1.1 removed in 2.2

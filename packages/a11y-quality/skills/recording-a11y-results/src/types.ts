@@ -4,6 +4,7 @@
  */
 
 export type EARLOutcome = 'passed' | 'failed' | 'cantTell' | 'inapplicable';
+export type SuppressionEvaluationState = 'applied' | 'expired' | 'invalid';
 export type TestMode = 'automatic' | 'manual' | 'screenreader' | 'semiauto';
 export type AgentType = 'Software' | 'Person';
 
@@ -24,6 +25,7 @@ export interface EARLReport {
   url?: string;
   environment?: TestEnvironment;
   coverageSummary?: CoverageSummary;
+  suppressionReport?: SuppressionReportEntry[];
 }
 
 export interface EARLAssertion {
@@ -58,6 +60,21 @@ export interface Result {
   description?: string;
   pointer?: string;
   confidence?: number;
+  suppression?: {
+    id: string;
+    originalOutcome: EARLOutcome;
+    originalDescription?: string;
+    expiresAt: string;
+  };
+}
+
+export interface SuppressionReportEntry {
+  id: string;
+  state: SuppressionEvaluationState;
+  reason?: string;
+  assertionIds: string[];
+  restoredOutcome?: EARLOutcome;
+  originalOutcomeUnknown?: boolean;
 }
 
 export interface Agent {
