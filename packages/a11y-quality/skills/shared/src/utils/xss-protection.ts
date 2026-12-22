@@ -140,6 +140,75 @@ export function validateURL(input: string): string {
 }
 
 /**
+ * Escapes a value for safe use in HTML text and attribute contexts
+ * @param input - Value to escape (non-strings are stringified)
+ * @returns Escaped HTML string
+ */
+export function escapeHtml(input: unknown): string {
+  return String(input ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Escapes a value for safe use in XML text and attribute contexts.
+ * Removes characters that are not allowed in XML 1.0 (control characters,
+ * lone surrogates, U+FFFE and U+FFFF).
+ * @param input - Value to escape (non-strings are stringified)
+ * @returns Escaped XML string
+ */
+export function escapeXml(input: unknown): string {
+  let sanitized = '';
+  for (const char of String(input ?? '')) {
+    const code = char.codePointAt(0) ?? 0;
+    const validXmlChar =
+      code === 0x9 ||
+      code === 0xa ||
+      code === 0xd ||
+      (code >= 0x20 && code <= 0xd7ff) ||
+      (code >= 0xe000 && code <= 0xfffd) ||
+      (code >= 0x10000 && code <= 0x10ffff);
+    if (validXmlChar) {
+      sanitized += char;
+    }
+  }
+  return sanitized
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+/**
+ * Checks whether a URL is safe to use in an href attribute
+ * Rejects script-capable schemes, ignoring whitespace and control characters
+ * @param input - URL string to check
+ * @returns True if the URL scheme is safe for links
+ */
+export function isSafeHref(input: string): boolean {
+  if (typeof input !== 'string') {
+    return false;
+  }
+  let normalized = '';
+  for (const char of input.trim().toLowerCase()) {
+    if (char.charCodeAt(0) > 0x20) {
+      normalized += char;
+    }
+  }
+  return !(
+    normalized.startsWith('javascript:') ||
+    normalized.startsWith('data:') ||
+    normalized.startsWith('vbscript:') ||
+    normalized.startsWith('blob:') ||
+    normalized.startsWith('file:')
+  );
+}
+
+/**
  * Validates a CSS selector for basic safety
  * @param input - Selector string
  * @returns Validated selector or throws
