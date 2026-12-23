@@ -6,14 +6,18 @@
 import {
   aggregateCheckStates,
   listIncompleteChecks,
+  mapEarlOutcome,
   WCAG_22_AA_BASELINE,
   type CheckResult,
   type CheckState,
+  type EarlOutcome,
 } from '@bit-a11y/a11y-quality-shared';
 import type { TiersConfig, WCAGTarget } from '../types.js';
 
 export const MANDATORY_AUDIT_TIERS = ['automated', 'screenReader', 'manual'] as const;
 export type MandatoryAuditTier = (typeof MANDATORY_AUDIT_TIERS)[number];
+
+export type CriterionOutcomes = Record<string, EarlOutcome[]>;
 
 export interface AuditVerdictInput {
   tiers: TiersConfig;
@@ -21,7 +25,7 @@ export interface AuditVerdictInput {
   automatedFailed?: boolean;
   screenReaderExecuted: boolean;
   manualExpertEvidence: boolean;
-  testedCriteria: string[];
+  criterionOutcomes: CriterionOutcomes;
   wcagTarget: WCAGTarget;
 }
 
@@ -35,6 +39,70 @@ export function applicableAuditCriteria(_target: WCAGTarget): string[] {
   return WCAG_22_AA_BASELINE
     .filter(criterion => criterion.removedIn !== '2.2')
     .map(criterion => criterion.id);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function normalizeOutcome(value: unknown): EarlOutcome | null {
+  if (typeof value !== 'string') return null;
+  const outcome = value.replace(/^earl:/, '');
+  if (outcome === 'passed' || outcome === 'failed' || outcome === 'cantTell' || outcome === 'untested' || outcome === 'inapplicable') {
+    return outcome;
+  }
+  return null;
+}
+
+/**
+ * Collect per-criterion EARL outcomes from raw or normalised EARL reports.
+ * Accepts `@graph`, `earl:assertions` and `assertions` shapes.
+ */
+export function collectCriterionOutcomes(reports: unknown[]): CriterionOutcomes {
+  const outcomes: CriterionOutcomes = {};
+
+  for (const report of reports) {
+    if (!isRecord(report)) continue;
+    const assertions = report['assertions'] ?? report['earl:assertions'] ?? report['@graph'];
+    if (!Array.isArray(assertions)) continue;
+
+    for (const assertion of assertions) {
+      if (!isRecord(assertion)) continue;
+      const test = assertion['test'] ?? assertion['earl:test'];
+      const result = assertion['result'] ?? assertion['earl:result'];
+      if (!isRecord(test) || !isRecord(result)) continue;
+      const criterion = test['wcagCriterion'];
+      const outcome = normalizeOutcome(result['outcome'] ?? result['earl:outcome']);
+      if (typeof criterion !== 'string' || outcome === null) continue;
+      (outcomes[criterion] ??= []).push(outcome);
+    }
+  }
+
+  return outcomes;
+}
+
+/**
+ * Aggregate all outcomes of one criterion. A failed outcome always wins.
+ */
+export function resolveCriterionState(outcomes: EarlOutcome[]): { state: CheckState; reason?: string } {
+  if (outcomes.length === 0) {
+    return { state: 'not_run', reason: 'No test result recorded' };
+  }
+
+  const states = outcomes.map(mapEarlOutcome);
+  if (states.includes('failed')) {
+    return { state: 'failed', reason: 'Test result failed' };
+  }
+  if (states.includes('needs_human_review')) {
+    return { state: 'needs_human_review', reason: 'Test result needs human review' };
+  }
+  if (states.includes('passed')) {
+    return { state: 'passed' };
+  }
+  if (states.includes('not_applicable')) {
+    return { state: 'not_applicable', reason: 'Marked inapplicable' };
+  }
+  return { state: 'not_run', reason: 'No test result recorded' };
 }
 
 export function buildAuditVerdict(input: AuditVerdictInput): AuditVerdict {
@@ -69,13 +137,12 @@ export function buildAuditVerdict(input: AuditVerdictInput): AuditVerdict {
     checks.push({ id: `tier:${tier}`, state, reason });
   }
 
-  const tested = new Set(input.testedCriteria);
   for (const criterion of applicableAuditCriteria(input.wcagTarget)) {
-    const passed = tested.has(criterion);
+    const criterionResult = resolveCriterionState(input.criterionOutcomes[criterion] ?? []);
     checks.push({
       id: `criterion:${criterion}`,
-      state: passed ? 'passed' : 'not_run',
-      reason: passed ? undefined : 'No test result recorded'
+      state: criterionResult.state,
+      reason: criterionResult.reason
     });
   }
 

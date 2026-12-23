@@ -32,7 +32,7 @@ import type {
   CheckResult,
   CheckState,
 } from '../types.js';
-import { buildAuditVerdict } from './audit-verdict.js';
+import { buildAuditVerdict, collectCriterionOutcomes, resolveCriterionState, type CriterionOutcomes } from './audit-verdict.js';
 import { resolveSafePath, logWriteAccess } from '@bit-a11y/a11y-quality-shared';
 
 import {
@@ -502,7 +502,8 @@ export class AuditOrchestrator {
             reportPaths: run.earlReports,
             wcagBaseline: run.config.project.wcagCriteria || [],
           });
-          run.coverageMatrix = this.parseCoverageMatrix(coverageResult, run.config.project.wcagCriteria || []);
+          const criterionOutcomes = await this.collectCriterionOutcomes(run);
+          run.coverageMatrix = this.parseCoverageMatrix(coverageResult, run.config.project.wcagCriteria || [], criterionOutcomes);
         }
 
         // Gap analysis
@@ -601,14 +602,25 @@ export class AuditOrchestrator {
   // Private: Report Generation
   // ============================================
 
-  private buildAuditOutput(run: AuditRun): Promise<AuditOutput> {
+  private async collectCriterionOutcomes(run: AuditRun): Promise<CriterionOutcomes> {
+    const reports: unknown[] = [];
+    if (run.earlReportContent) reports.push(run.earlReportContent);
+    for (const reportPath of run.earlReports) {
+      try {
+        const safePath = await resolveSafePath(reportPath);
+        const content = await readFile(safePath, 'utf-8');
+        reports.push(JSON.parse(content) as unknown);
+      } catch {
+        // Unreadable report paths are skipped; missing outcomes never pass criteria
+      }
+    }
+    return collectCriterionOutcomes(reports);
+  }
+
+  private async buildAuditOutput(run: AuditRun): Promise<AuditOutput> {
     const coverageMatrix = run.coverageMatrix || this.createEmptyCoverageMatrix();
     const metadata = run.metadata || {};
-    const testedCriteria = new Set<string>();
-    for (const category of coverageMatrix.categories) {
-      if (category.category === 'untested' || category.tested === 0) continue;
-      for (const criterion of category.criteria) testedCriteria.add(criterion);
-    }
+    const criterionOutcomes = await this.collectCriterionOutcomes(run);
     const automatedErrors = metadata['errors'];
     const automatedFailed = Boolean(metadata['automatedExecutionError']) ||
       (Array.isArray(automatedErrors) && automatedErrors.length > 0);
@@ -618,11 +630,11 @@ export class AuditOrchestrator {
       automatedFailed,
       screenReaderExecuted: metadata['srExecutionCompleted'] === true,
       manualExpertEvidence: metadata['manualExpertEvidence'] === true || metadata['manualExecutionCompleted'] === true,
-      testedCriteria: Array.from(testedCriteria),
+      criterionOutcomes,
       wcagTarget: run.config.project.wcagTarget,
     });
 
-    return Promise.resolve({
+    return {
       auditId: run.id,
       startedAt: run.startedAt,
       completedAt: run.completedAt,
@@ -648,7 +660,7 @@ export class AuditOrchestrator {
       overallState: verdict.overallState,
       missingMandatoryChecks: verdict.missingMandatoryChecks,
       incompleteChecks: verdict.incompleteChecks,
-    });
+    };
   }
 
   private describeIncompleteCheck(check: CheckResult): string {
@@ -933,7 +945,7 @@ ${this.renderStateBlockHtml(output)}
     }
   }
 
-  private parseCoverageMatrix(result: CallToolResult, wcagCriteria: string[]): CoverageMatrix {
+  private parseCoverageMatrix(result: CallToolResult, wcagCriteria: string[], criterionOutcomes: CriterionOutcomes): CoverageMatrix {
     try {
       const text = extractText(result);
       const data = JSON.parse(text) as {
@@ -952,14 +964,18 @@ ${this.renderStateBlockHtml(output)}
       const screenReaderCriteria = criteria.filter(criterion => (byCriterion[criterion]?.screenreader || 0) > 0);
       const testedCriteria = [...new Set([...automaticCriteria, ...manualCriteria, ...screenReaderCriteria])];
       const untestedCriteria = wcagCriteria.filter(criterion => !testedCriteria.includes(criterion));
+
+      const stateOf = (criterion: string): CheckState => resolveCriterionState(criterionOutcomes[criterion] ?? []).state;
+      const countPassed = (list: string[]): number => list.filter(criterion => stateOf(criterion) === 'passed').length;
+      const countFailed = (list: string[]): number => list.filter(criterion => stateOf(criterion) === 'failed').length;
       
       const categories = [
         {
           category: 'automatic' as const,
           criteriaCount: automaticCriteria.length,
           tested: automaticCriteria.length,
-          passed: automaticCriteria.filter(criterion => (byCriterion[criterion]?.automatic ?? 0) > 0).length,
-          failed: 0, // Would need more detailed data
+          passed: countPassed(automaticCriteria),
+          failed: countFailed(automaticCriteria),
           gaps: 0,
           criteria: automaticCriteria,
         },
@@ -967,8 +983,8 @@ ${this.renderStateBlockHtml(output)}
           category: 'manual' as const,
           criteriaCount: manualCriteria.length,
           tested: manualCriteria.length,
-          passed: 0,
-          failed: 0,
+          passed: countPassed(manualCriteria),
+          failed: countFailed(manualCriteria),
           gaps: manualCriteria.length,
           criteria: manualCriteria,
         },
@@ -976,8 +992,8 @@ ${this.renderStateBlockHtml(output)}
           category: 'screenReader' as const,
           criteriaCount: screenReaderCriteria.length,
           tested: screenReaderCriteria.length,
-          passed: 0,
-          failed: 0,
+          passed: countPassed(screenReaderCriteria),
+          failed: countFailed(screenReaderCriteria),
           gaps: screenReaderCriteria.length,
           criteria: screenReaderCriteria,
         },
@@ -1003,8 +1019,8 @@ ${this.renderStateBlockHtml(output)}
       
       const totalCriteria = criteria.length + untestedCriteria.length;
       const totalTested = testedCriteria.length;
-      const totalPassed = automaticCriteria.length; // Simplified
-      const totalFailed = 0;
+      const totalPassed = countPassed(testedCriteria);
+      const totalFailed = countFailed(testedCriteria);
       const totalGaps = untestedCriteria.length + manualCriteria.length + screenReaderCriteria.length;
       const coveragePercent = totalCriteria > 0 ? (totalTested / totalCriteria) * 100 : 0;
       

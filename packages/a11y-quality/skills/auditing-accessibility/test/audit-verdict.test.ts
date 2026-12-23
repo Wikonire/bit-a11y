@@ -1,10 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { buildAuditVerdict, applicableAuditCriteria } from '../src/core/audit-verdict.js';
-import type { AuditOutput, AuditRun } from '../src/types.js';
+import { buildAuditVerdict, applicableAuditCriteria, collectCriterionOutcomes, resolveCriterionState, type CriterionOutcomes } from '../src/core/audit-verdict.js';
+import type { AuditOutput, AuditRun, CoverageMatrix } from '../src/types.js';
 import { AuditOrchestrator } from '../src/core/audit-orchestrator.js';
 import { WCAG_22_AA_BASELINE } from '@bit-a11y/a11y-quality-shared';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 const allCriteria = applicableAuditCriteria('2.2-aa');
+
+function allPassedOutcomes(): CriterionOutcomes {
+  return Object.fromEntries(allCriteria.map(criterion => [criterion, ['passed' as const]]));
+}
 
 function fullVerdictInput() {
   return {
@@ -12,7 +17,7 @@ function fullVerdictInput() {
     automatedExecuted: true,
     screenReaderExecuted: true,
     manualExpertEvidence: true,
-    testedCriteria: allCriteria,
+    criterionOutcomes: allPassedOutcomes(),
     wcagTarget: '2.2-aa' as const,
   };
 }
@@ -65,7 +70,7 @@ describe('audit verdict', () => {
       automatedExecuted: false,
       screenReaderExecuted: false,
       manualExpertEvidence: false,
-      testedCriteria: [],
+      criterionOutcomes: {},
       wcagTarget: '2.2-aa',
     });
 
@@ -79,9 +84,11 @@ describe('audit verdict', () => {
 
   it('requires a result for every applicable criterion in the shared WCAG registry', () => {
     const missingCriterion = allCriteria[0]!;
+    const outcomes = allPassedOutcomes();
+    delete outcomes[missingCriterion];
     const verdict = buildAuditVerdict({
       ...fullVerdictInput(),
-      testedCriteria: allCriteria.filter(criterion => criterion !== missingCriterion),
+      criterionOutcomes: outcomes,
     });
 
     expect(verdict.overallState).toBe('not_run');
@@ -89,12 +96,79 @@ describe('audit verdict', () => {
     expect(verdict.missingMandatoryChecks).toEqual([]);
   });
 
-  it('reports passed only with all tiers and every applicable criterion covered', () => {
+  it('reports passed only with all tiers and every applicable criterion passed', () => {
     const verdict = buildAuditVerdict(fullVerdictInput());
 
     expect(verdict.overallState).toBe('passed');
     expect(verdict.incompleteChecks).toEqual([]);
     expect(allCriteria).toHaveLength(WCAG_22_AA_BASELINE.length);
+  });
+
+  it('reports failed when a criterion has a failed outcome, even with passed outcomes', () => {
+    const failedCriterion = allCriteria[0]!;
+    const outcomes = allPassedOutcomes();
+    outcomes[failedCriterion] = ['passed', 'failed'];
+    const verdict = buildAuditVerdict({
+      ...fullVerdictInput(),
+      criterionOutcomes: outcomes,
+    });
+
+    expect(verdict.overallState).toBe('failed');
+    const check = verdict.incompleteChecks.find(item => item.id === `criterion:${failedCriterion}`);
+    expect(check?.state).toBe('failed');
+    expect(check?.reason).toBe('Test result failed');
+    expect(verdict.incompleteChecks.some(item => item.id.startsWith('criterion:'))).toBe(true);
+  });
+
+  it('reports needs_human_review when a criterion has a cantTell outcome', () => {
+    const reviewCriterion = allCriteria[1]!;
+    const outcomes = allPassedOutcomes();
+    outcomes[reviewCriterion] = ['cantTell'];
+    const verdict = buildAuditVerdict({
+      ...fullVerdictInput(),
+      criterionOutcomes: outcomes,
+    });
+
+    expect(verdict.overallState).toBe('needs_human_review');
+    const check = verdict.incompleteChecks.find(item => item.id === `criterion:${reviewCriterion}`);
+    expect(check?.state).toBe('needs_human_review');
+  });
+
+  it('does not treat a tested criterion without an outcome as passed', () => {
+    const untestedCriterion = allCriteria[2]!;
+    const outcomes = allPassedOutcomes();
+    delete outcomes[untestedCriterion];
+    const verdict = buildAuditVerdict({
+      ...fullVerdictInput(),
+      criterionOutcomes: outcomes,
+    });
+
+    expect(verdict.overallState).not.toBe('passed');
+    const check = verdict.incompleteChecks.find(item => item.id === `criterion:${untestedCriterion}`);
+    expect(check?.state).toBe('not_run');
+    expect(check?.reason).toBe('No test result recorded');
+  });
+
+  it('collects per-criterion outcomes from raw and normalised EARL reports', () => {
+    const rawReport = {
+      '@type': 'earl:Report',
+      '@graph': [
+        { '@type': 'earl:Assertion', 'earl:test': { wcagCriterion: '1.1.1' }, 'earl:result': { 'earl:outcome': 'earl:failed' } },
+        { '@type': 'earl:Assertion', 'earl:test': { wcagCriterion: '1.1.1' }, 'earl:result': { 'earl:outcome': 'earl:passed' } },
+      ],
+    };
+    const normalizedReport = {
+      '@type': 'Report',
+      assertions: [
+        { test: { wcagCriterion: '1.4.3' }, result: { outcome: 'cantTell' } },
+      ],
+    };
+
+    const outcomes = collectCriterionOutcomes([rawReport, normalizedReport]);
+
+    expect(outcomes['1.1.1']).toEqual(['failed', 'passed']);
+    expect(outcomes['1.4.3']).toEqual(['cantTell']);
+    expect(resolveCriterionState(outcomes['1.1.1'] ?? []).state).toBe('failed');
   });
 
   it('does not let a disabled mandatory tier downgrade or pass the audit', () => {
@@ -132,6 +206,57 @@ describe('audit verdict', () => {
     expect(output.missingMandatoryChecks.map(check => check.id)).toEqual(
       expect.arrayContaining(['tier:automated', 'tier:screenReader', 'tier:manual'])
     );
+  });
+
+  it('reports failed and real failure counts when the EARL report contains violations', async () => {
+    const orchestrator = new AuditOrchestrator();
+    const internal = orchestrator as unknown as {
+      buildAuditOutput(run: AuditRun): Promise<AuditOutput>;
+      parseCoverageMatrix(result: CallToolResult, wcagCriteria: string[], outcomes: CriterionOutcomes): CoverageMatrix;
+    };
+    const rawEarl = {
+      '@type': 'earl:Report',
+      '@graph': [
+        { '@type': 'earl:Assertion', 'earl:test': { wcagCriterion: '1.4.3' }, 'earl:result': { 'earl:outcome': 'earl:failed' } },
+        { '@type': 'earl:Assertion', 'earl:test': { wcagCriterion: '4.1.2' }, 'earl:result': { 'earl:outcome': 'earl:passed' } },
+      ],
+    };
+    const coverageResult = {
+      content: [{
+        type: 'text',
+        text: JSON.stringify({
+          summary: { byCriterion: { '1.4.3': { automatic: 1 }, '4.1.2': { automatic: 1 } } },
+        }),
+      }],
+    } as unknown as CallToolResult;
+    const outcomes = collectCriterionOutcomes([rawEarl]);
+    const coverageMatrix = internal.parseCoverageMatrix(coverageResult, ['1.4.3', '4.1.2'], outcomes);
+
+    expect(coverageMatrix.summary.totalPassed).toBe(1);
+    expect(coverageMatrix.summary.totalFailed).toBe(1);
+    const automatic = coverageMatrix.categories.find(category => category.category === 'automatic');
+    expect(automatic?.passed).toBe(1);
+    expect(automatic?.failed).toBe(1);
+
+    const run: AuditRun = {
+      id: 'audit-test',
+      config: outputFixture().config,
+      status: 'completed',
+      startedAt: '2026-01-01T00:00:00Z',
+      completedAt: '2026-01-01T01:00:00Z',
+      phases: [],
+      earlReports: [],
+      suppressions: [],
+      earlReportContent: rawEarl,
+      metadata: { automatedExecutionCompleted: true, srExecutionCompleted: true, manualExpertEvidence: true },
+      coverageMatrix,
+    };
+
+    const output = await internal.buildAuditOutput(run);
+
+    expect(output.overallState).toBe('failed');
+    const failedCheck = output.incompleteChecks.find(check => check.id === 'criterion:1.4.3');
+    expect(failedCheck?.state).toBe('failed');
   });
 });
 
