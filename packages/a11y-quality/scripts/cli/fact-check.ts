@@ -4,7 +4,7 @@
  * Prevents hallucinated rule IDs, criterion numbers, statistics
  */
 
-import { readFileSync, writeFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import type { EARLReport, FactCheckResult, FactCheckIssue } from '../../src/types.js';
 import { printError, printOkay, printWarning } from './accessible-output.js';
 
@@ -107,19 +107,27 @@ function extractClaimsFromText(text: string): {
     if (match[1] && match[2]) ruleIds.add(`${match[1]}:${match[2]}`);
   }
 
-  // Pattern: WCAG 1.4.3 or 1.4.3
-  const wcagPattern = /\b(?:WCAG\s*)?(\d\.\d\.\d)\b/gi;
-  while ((match = wcagPattern.exec(text)) !== null) {
+  // Tool versions: "axe-core 4.8.0" or "Playwright 1.40.0"
+  const versionPattern = /\b(axe-core|playwright|guidepup|@guidepup\/(?:playwright|virtual-screen-reader)|earl\.js)\s+(\d+(?:\.\d+)+)\b/gi;
+  while ((match = versionPattern.exec(text)) !== null) {
+    if (match[1] && match[2]) toolVersions[match[1]] = match[2];
+  }
+  const textWithoutVersions = text.replace(versionPattern, ' ');
+
+  // Pattern: WCAG 1.4.3, 1.4.10 or 2.4.11
+  const wcagPattern = /\b(?:WCAG\s*)?(\d\.\d\.\d{1,2})\b/gi;
+  while ((match = wcagPattern.exec(textWithoutVersions)) !== null) {
     if (match[1]) wcagCriteria.add(match[1]);
   }
 
   // Pattern: X violations, Y passed, Z failed, N assertions
+  // Keys match the EARL fact keys from extractFactsFromEARL.
   const numberPatterns = [
-    { pattern: /(\d+)\s*(?:violations?|failed?)\b/gi, key: 'violations' },
+    { pattern: /(\d+)\s*(?:violations?|failed?)\b/gi, key: 'failed' },
     { pattern: /(\d+)\s*(?:passed?|passes?)\b/gi, key: 'passed' },
     { pattern: /(\d+)\s*(?:cannot tell|cantTell|cant tell)\b/gi, key: 'cantTell' },
     { pattern: /(\d+)\s*(?:inapplicable|not applicable)\b/gi, key: 'inapplicable' },
-    { pattern: /(\d+)\s*(?:assertions?|checks?|tests?|results?)\b/gi, key: 'assertions' },
+    { pattern: /(\d+)\s*(?:assertions?|checks?|tests?|results?)\b/gi, key: 'total_assertions' },
     { pattern: /(\d+(?:\.\d+)?)\s*%\s*(?:pass rate|failure rate|detection rate)\b/gi, key: 'rate' }
   ];
 
@@ -127,12 +135,6 @@ function extractClaimsFromText(text: string): {
     while ((match = pattern.exec(text)) !== null) {
       if (match[1]) numbers.set(key, parseFloat(match[1]));
     }
-  }
-
-  // Tool versions: "axe-core 4.8.0" or "Playwright 1.40.0"
-  const versionPattern = /\b(axe-core|playwright|guidepup|@guidepup\/(?:playwright|virtual-screen-reader)|earl\.js)\s+(\d+(?:\.\d+)+)\b/gi;
-  while ((match = versionPattern.exec(text)) !== null) {
-    if (match[1] && match[2]) toolVersions[match[1]] = match[2];
   }
 
   // Other specific claims we might want to flag
@@ -186,7 +188,15 @@ function compareFacts(claims: ReturnType<typeof extractClaimsFromText>, facts: E
   // Check numbers
   for (const [key, claimedValue] of claims.numbers) {
     const factValue = facts.numbers.get(key);
-    if (factValue !== undefined && factValue !== claimedValue) {
+    if (factValue === undefined) {
+      issues.push({
+        type: 'unverified-claim',
+        message: `Numeric claim "${key}" (${claimedValue}) cannot be verified against EARL data`,
+        location: 'text',
+        expectedInEARL: 'No matching EARL fact',
+        severity: 'warning'
+      });
+    } else if (factValue !== claimedValue) {
       issues.push({
         type: 'missing-number',
         message: `Number mismatch for "${key}": claimed ${claimedValue}, EARL shows ${factValue}`,
@@ -199,16 +209,36 @@ function compareFacts(claims: ReturnType<typeof extractClaimsFromText>, facts: E
 
   // Check tool versions
   for (const [tool, claimedVersion] of Object.entries(claims.toolVersions)) {
-    const factVersion = facts.toolVersions[tool];
-    if (factVersion && factVersion !== claimedVersion) {
+    const toolName = tool.toLowerCase();
+    const factEntry = Object.entries(facts.toolVersions).find(([name]) => name.toLowerCase() === toolName);
+    if (!factEntry) {
+      issues.push({
+        type: 'unverified-claim',
+        message: `Tool version for "${tool}" cannot be verified: tool not present in EARL data`,
+        location: 'text',
+        expectedInEARL: `Tool versions: ${Object.keys(facts.toolVersions).join(', ') || 'none'}`,
+        severity: 'warning'
+      });
+    } else if (factEntry[1] !== claimedVersion) {
       issues.push({
         type: 'missing-number',
-        message: `Tool version mismatch for "${tool}": claimed ${claimedVersion}, EARL shows ${factVersion}`,
+        message: `Tool version mismatch for "${tool}": claimed ${claimedVersion}, EARL shows ${factEntry[1]}`,
         location: 'text',
-        expectedInEARL: factVersion,
+        expectedInEARL: factEntry[1],
         severity: 'warning'
       });
     }
+  }
+
+  // Check other claims that cannot be verified against EARL data
+  for (const claim of claims.otherClaims) {
+    issues.push({
+      type: 'unverified-claim',
+      message: `Claim "${claim}" cannot be verified against EARL data`,
+      location: 'text',
+      expectedInEARL: 'No matching EARL fact',
+      severity: 'warning'
+    });
   }
 
   return issues;
@@ -257,6 +287,7 @@ export function factCheck(options: FactCheckOptions): Promise<FactCheckResult> {
   console.log(`   - WCAG criteria: ${claims.wcagCriteria.size}`);
   console.log(`   - Numbers: ${claims.numbers.size}`);
   console.log(`   - Tool versions: ${Object.keys(claims.toolVersions).length}`);
+  console.log(`   - Other claims: ${claims.otherClaims.length}`);
 
   if (issues.length === 0) {
     printOkay('All claims verified against EARL data');
