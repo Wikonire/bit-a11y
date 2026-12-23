@@ -161,6 +161,13 @@ function normalizeForSearch(text: string): string {
     .toLowerCase();
 }
 
+function normalizeForTextComparison(text: string): string {
+  return text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s\u00AD-]+/g, '');
+}
+
 function extractArticleFromTitle(title: string): { full: string; variants: string[] } | null {
   const match = title.match(/(Art\.|§)\s+([\w\d]+)/);
   if (!match) return null;
@@ -390,13 +397,15 @@ function checkCantonalLaws(register: LegalRegisterEntry[]): { missing: string[];
   return { missing, unverified };
 }
 
-function checkFixtures(register: LegalRegisterEntry[]): { missing: string[]; unverified: string[] } {
+async function checkFixtures(register: LegalRegisterEntry[]): Promise<{ missing: string[]; unverified: string[]; textMismatches: string[] }> {
   const fixtureDirs = [
     join(PACKAGE_ROOT, 'skills/advising-a11y-obligations/test/fixtures/fedlex'),
   ];
 
   const missing: string[] = [];
   const unverified: string[] = [];
+  const textMismatches: string[] = [];
+  const pdfTextCache = new Map<string, string>();
 
   for (const dir of fixtureDirs) {
     const files = readdirSync(dir, { recursive: true, encoding: 'utf-8' })
@@ -407,6 +416,9 @@ function checkFixtures(register: LegalRegisterEntry[]): { missing: string[]; unv
         srNumber: string;
         articleNumber?: string;
         eliId?: string | null;
+        title?: string;
+        text?: string | null;
+        verified?: boolean;
       };
       const srNumber = content.srNumber;
       const articleNumber = content.articleNumber;
@@ -431,10 +443,36 @@ function checkFixtures(register: LegalRegisterEntry[]): { missing: string[]; unv
       if (content.eliId !== null && content.eliId !== registerEntry.url) {
         console.warn(`WARN: ${key} (${file}): eliId (${content.eliId}) weicht von Register-URL (${registerEntry.url}) ab`);
       }
+
+      if (content.verified === true && hasLocalPdf) {
+        const fixturePath = loadLocalPdfFixture(registerEntry);
+        if (fixturePath) {
+          let pdfText = pdfTextCache.get(fixturePath);
+          if (pdfText === undefined) {
+            pdfText = await extractPdfText(readFileSync(fixturePath));
+            pdfTextCache.set(fixturePath, pdfText);
+          }
+          if (pdfText.startsWith('[PDF extraction failed')) {
+            textMismatches.push(`${key} (${file}): PDF text extraction failed`);
+          } else {
+            const normalizedPdfText = normalizeForTextComparison(pdfText);
+            const fields = [
+              { label: 'Text', value: content.text },
+              { label: 'Titel', value: content.title },
+            ];
+            for (const field of fields) {
+              if (typeof field.value !== 'string' || field.value.trim() === '') continue;
+              if (!normalizedPdfText.includes(normalizeForTextComparison(field.value))) {
+                textMismatches.push(`${key} (${file}): ${field.label} nicht im PDF ${registerEntry.localPdfPath} gefunden`);
+              }
+            }
+          }
+        }
+      }
     }
   }
 
-  return { missing, unverified };
+  return { missing, unverified, textMismatches };
 }
 
 function collectMatches(text: string, pattern: RegExp): string[] {
@@ -523,7 +561,7 @@ async function main() {
   console.log('');
 
   console.log('--- Fixtures (advising-a11y-obligations) ---');
-  const fixtures = checkFixtures(register);
+  const fixtures = await checkFixtures(register);
   if (fixtures.missing.length > 0) {
     console.log('MISSING register entries:');
     for (const missingEntry of fixtures.missing) console.log(`  - ${missingEntry}`);
@@ -533,8 +571,13 @@ async function main() {
     console.log('UNVERIFIED fixtures:');
     for (const unverifiedEntry of fixtures.unverified) console.log(`  - ${unverifiedEntry}`);
   }
-  if (fixtures.missing.length === 0 && fixtures.unverified.length === 0) {
-    console.log('OK: All fixtures have register entries with URL.');
+  if (fixtures.textMismatches.length > 0) {
+    console.log('TEXT MISMATCHES (fixture text or title not found in local PDF):');
+    for (const mismatch of fixtures.textMismatches) console.log(`  - ${mismatch}`);
+    hasError = true;
+  }
+  if (fixtures.missing.length === 0 && fixtures.unverified.length === 0 && fixtures.textMismatches.length === 0) {
+    console.log('OK: All fixtures have register entries with URL and verbatim text in local PDF.');
   }
   console.log('');
 
