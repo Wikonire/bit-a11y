@@ -7,6 +7,8 @@ import { resolve } from 'path';
 
 import { execSync } from 'child_process';
 import { randomUUID } from 'crypto';
+import axe from 'axe-core';
+import { getWcagCriterionFromAxeTags } from '../../skills/shared/src/wcag/axe-tags.js';
 import type { TestRun, TestMode } from '../../src/types.js';
 import type { ToolResult } from './record-earl.js';
 import { recordEARLReport, createAssertionsFromToolResults } from './record-earl.js';
@@ -34,10 +36,11 @@ export interface AxeResult {
     description: string;
     help: string;
     helpUrl: string;
+    tags?: string[];
   }>;
-  passes: Array<{ id: string }>;
-  incomplete: Array<{ id: string }>;
-  inapplicable: Array<{ id: string }>;
+  passes: Array<{ id: string; tags?: string[] }>;
+  incomplete: Array<{ id: string; tags?: string[] }>;
+  inapplicable: Array<{ id: string; tags?: string[] }>;
   timestamp: string;
   url: string;
   toolOptions: object;
@@ -89,61 +92,22 @@ export async function runAxeChecks(
   }
 }
 
-export function mapAxeRuleToWCAG(axeRuleId: string): string {
-  const mapping: Record<string, string> = {
-    'color-contrast': '1.4.3',
-    'label': '3.3.2',
-    'button-name': '4.1.2',
-    'link-name': '2.4.4',
-    'image-alt': '1.1.1',
-    'keyboard': '2.1.1',
-    'focus-order': '2.4.3',
-    'aria-allowed-attr': '4.1.2',
-    'aria-required-attr': '4.1.2',
-    'aria-valid-attr-value': '4.1.2',
-    'document-title': '2.4.2',
-    'html-has-lang': '3.1.1',
-    'landmark-one-main': '1.3.1',
-    'region': '1.3.1',
-    'bypass': '2.4.1',
-    'heading-order': '1.3.1',
-    'list': '1.3.1',
-    'listitem': '1.3.1',
-    'table-header': '1.3.1',
-    'td-has-header': '1.3.1',
-    'th-has-data-cells': '1.3.1',
-    'frame-title': '2.4.1',
-    'iframe-title': '2.4.1',
-    'object-alt': '1.1.1',
-    'area-alt': '1.1.1',
-    'input-image-alt': '1.1.1',
-    'form-field-multiple-labels': '3.3.2',
-    'label-title-only': '3.3.2',
-    'duplicate-id': '4.1.1',
-    'duplicate-id-active': '4.1.1',
-    'duplicate-id-aria': '4.1.1',
-    'meta-refresh': '2.2.2',
-    'meta-viewport': '1.4.10',
-    'scrollable-region-focusable': '2.1.1',
-    'skip-link': '2.4.1',
-    'landmark-unique': '1.3.1',
-    'main-landmark': '1.3.1',
-    'page-has-heading-one': '1.3.1',
-    'table-fake-caption': '1.3.1',
-    'td-headers-attr': '1.3.1',
-    'html-lang-valid': '3.1.1',
-    'text-spacing': '1.4.12',
-    'link-in-text-block': '2.4.4',
-    'target-size': '2.5.8',
-    'focus-visible': '2.4.7',
-    'focus-order-semantics': '2.4.3',
-    'heading-role': '1.3.1',
-    'section-heading': '1.3.1',
-    'select-name': '4.1.2',
-    'valid-lang': '3.1.1',
-  };
+let axeRuleTagsById: Map<string, string[]> | null = null;
 
-  return mapping[axeRuleId] || 'unknown';
+function getAxeRuleTags(axeRuleId: string): string[] | undefined {
+  if (!axeRuleTagsById) {
+    axeRuleTagsById = new Map(axe.getRules().map(rule => [rule.ruleId, rule.tags]));
+  }
+  return axeRuleTagsById.get(axeRuleId);
+}
+
+/**
+ * Maps an axe rule to its WCAG criterion using the axe rule tags.
+ * Returns 'unknown' for best-practice rules without a WCAG tag.
+ */
+export function mapAxeRuleToWCAG(axeRuleId: string, axeTags?: string[]): string {
+  const tags = axeTags && axeTags.length > 0 ? axeTags : getAxeRuleTags(axeRuleId) ?? [];
+  return getWcagCriterionFromAxeTags(tags) ?? 'unknown';
 }
 
 export function axeResultToToolResults(axeResult: AxeResult, toolVersion: string): ToolResult[] {
@@ -155,7 +119,7 @@ export function axeResultToToolResults(axeResult: AxeResult, toolVersion: string
         tool: 'axe-core',
         toolVersion,
         ruleId: violation.id,
-        wcagCriterion: mapAxeRuleToWCAG(violation.id),
+        wcagCriterion: mapAxeRuleToWCAG(violation.id, violation.tags),
         selector: node.target.join(' '),
         outcome: 'failed',
         message: `${violation.impact}: ${violation.description}`,
@@ -170,7 +134,7 @@ export function axeResultToToolResults(axeResult: AxeResult, toolVersion: string
       tool: 'axe-core',
       toolVersion,
       ruleId: pass.id,
-      wcagCriterion: mapAxeRuleToWCAG(pass.id),
+      wcagCriterion: mapAxeRuleToWCAG(pass.id, pass.tags),
       selector: 'document',
       outcome: 'passed',
       url: axeResult.url,
@@ -183,7 +147,7 @@ export function axeResultToToolResults(axeResult: AxeResult, toolVersion: string
       tool: 'axe-core',
       toolVersion,
       ruleId: incomplete.id,
-      wcagCriterion: mapAxeRuleToWCAG(incomplete.id),
+      wcagCriterion: mapAxeRuleToWCAG(incomplete.id, incomplete.tags),
       selector: 'document',
       outcome: 'cantTell',
       url: axeResult.url,

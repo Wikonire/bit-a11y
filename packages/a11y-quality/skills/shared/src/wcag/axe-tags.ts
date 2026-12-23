@@ -3,6 +3,26 @@
  * Maps WCAG 2.1/2.2 criteria to axe-core rule tags for targeted testing
  */
 
+import { WCAG_CRITERIA } from './criteria-registry.js';
+
+const CRITERION_BY_COMPACT_TAG = new Map<string, string>(
+  WCAG_CRITERIA.map(criterion => [criterion.id.replace(/\./g, ''), criterion.id])
+);
+
+/**
+ * Derives the WCAG criterion from axe-core rule tags such as wcag141.
+ * Returns undefined for best-practice rules without a WCAG tag.
+ */
+export function getWcagCriterionFromAxeTags(tags: string[]): string | undefined {
+  for (const tag of tags) {
+    const match = tag.match(/^wcag(\d+)$/);
+    if (!match) continue;
+    const criterion = CRITERION_BY_COMPACT_TAG.get(match[1] ?? '');
+    if (criterion) return criterion;
+  }
+  return undefined;
+}
+
 export const WCAG_TO_AXE_TAGS: Record<string, string[]> = {
   // 1.1.1 Non-text Content
   '1.1.1': ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'section508', 'section508.22.a'],
