@@ -79,7 +79,6 @@ import {
   generateTestCasesTool,
 } from '@bit-a11y/writing-a11y-tests/tools';
 import { createWritingManualSRScriptsSkill } from '@bit-a11y/writing-manual-sr-scripts';
-import { createGuidepupSkill } from '@bit-a11y/guidepup';
 import { createACTLookupSkill } from '@bit-a11y/act-lookup';
 
 // Tool namespace prefix
@@ -846,30 +845,6 @@ function createSrScriptsTools(): ToolDef[] {
   ];
 }
 
-function createGuidepupTools(): ToolDef[] {
-  const skill = createGuidepupSkill();
-  const makeHandler = (method: (args: unknown) => Promise<unknown>) => async (args: unknown) => wrapResult(await method(args));
-
-  return [
-    {
-      name: 'guidepup_action',
-      description: 'Perform a navigation or interaction action with Guidepup',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          action: { type: 'string', enum: ['next', 'previous', 'act', 'click', 'type', 'press', 'interact', 'stopInteracting'] },
-          selector: { type: 'string' },
-          text: { type: 'string' },
-          key: { type: 'string' },
-          screenReader: { type: 'string', enum: ['voiceover', 'nvda'] },
-        },
-        required: ['action'],
-      },
-      handler: makeHandler(skill.actionTool.bind(skill)),
-    },
-  ];
-}
-
 function createActTools(): ToolDef[] {
   const skill = createACTLookupSkill();
   const makeHandler = (method: (args: unknown) => Promise<unknown>) => async (args: unknown) => wrapResult(await method(args));
@@ -908,7 +883,6 @@ const skillFactories: Array<{
   { namespace: 'record', metadata: { name: 'recording-a11y-results', version: '0.1.0', description: 'Records and aggregates accessibility test results into EARL 1.0 JSON-LD' }, toolDefinitions: createRecordTools },
   { namespace: 'testgen', metadata: { name: 'writing-a11y-tests', version: '0.1.0', description: 'Generates accessibility tests from component code, user journeys' }, toolDefinitions: createTestGenTools },
   { namespace: 'sr-scripts', metadata: { name: 'writing-manual-sr-scripts', version: '0.1.0', description: 'Generates human-executable manual screenreader test scripts' }, toolDefinitions: createSrScriptsTools },
-  { namespace: 'guidepup', metadata: { name: 'guidepup', version: '0.1.0', description: 'Guidepup screen reader automation (Playwright + Guidepup + virtual SR)' }, toolDefinitions: createGuidepupTools },
   { namespace: 'act', metadata: { name: 'act-lookup', version: '0.1.0', description: 'Microsoft Accessibility Considerations Toolkit (ACT) lookup' }, toolDefinitions: createActTools },
 ];
 

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { GuidepupSkill } from './index.js';
+import type { GuidepupConfig } from './types.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 interface MockGuidepupClient {
@@ -93,6 +94,12 @@ describe('GuidepupSkill', () => {
 			expect(config.mode).toBe('real');
 			expect(config.serverPath).toBe('/custom/path');
 			expect(config.defaultScreenReader).toBe('nvda');
+		});
+
+		it('should reject serverArgs in config', () => {
+			expect(() => new GuidepupSkill({
+				serverArgs: ['-e', 'process.exit(1)'],
+			} as unknown as Partial<GuidepupConfig>)).toThrow();
 		});
 	});
 
@@ -241,87 +248,13 @@ describe('GuidepupSkill', () => {
 	});
 
 	describe('getTools', () => {
-		it('should return 9 tool definitions', () => {
-			const tools = skill.getTools();
-			expect(tools).toHaveLength(9);
+		it('should not expose any tool while the child process has no source or reproducible build', () => {
+			expect(skill.getTools()).toEqual([]);
 		});
 
-		it('should have correct tool names', () => {
-			const tools = skill.getTools();
-			const names = tools.map((t) => t.name);
-			expect(names).toEqual([
-				'guidepup_detect',
-				'guidepup_start',
-				'guidepup_stop',
-				'guidepup_action',
-				'guidepup_query',
-				'guidepup_perform',
-				'guidepup_config',
-				'guidepup_execute',
-				'guidepup_validate',
-			]);
-		});
-
-		it('each tool should have name, description, inputSchema, handler', () => {
-			const tools = skill.getTools();
-			for (const tool of tools) {
-				expect(tool).toHaveProperty('name');
-				expect(tool).toHaveProperty('description');
-				expect(tool).toHaveProperty('inputSchema');
-				expect(tool).toHaveProperty('handler');
-				expect(typeof tool.handler).toBe('function');
-			}
-		});
-
-		it('guidepup_config handler should update config and return JSON', async () => {
-			const tools = skill.getTools();
-			const configTool = tools.find((t) => t.name === 'guidepup_config');
-			expect(configTool).toBeDefined();
-
-			const result = await configTool!.handler({ mode: 'real', defaultScreenReader: 'nvda' }) as CallToolResult;
-
-			const config = skill.getConfig();
-			expect(config.mode).toBe('real');
-			expect(config.defaultScreenReader).toBe('nvda');
-
-			const parsed = JSON.parse(getText(result));
-			expect(parsed.mode).toBe('real');
-			expect(parsed.defaultScreenReader).toBe('nvda');
-		});
-
-		it('guidepup_detect handler should call detectTool', async () => {
-			const tools = skill.getTools();
-			const detectTool = tools.find((t) => t.name === 'guidepup_detect');
-			await detectTool!.handler({});
-			expect(mockClient.detect).toHaveBeenCalled();
-		});
-
-		it('guidepup_start handler should call startTool', async () => {
-			const tools = skill.getTools();
-			const startTool = tools.find((t) => t.name === 'guidepup_start');
-			await startTool!.handler({ html: '<h1>Test</h1>' });
-			expect(mockClient.start).toHaveBeenCalledWith({ html: '<h1>Test</h1>' });
-		});
-
-		it('guidepup_action handler should call actionTool', async () => {
-			const tools = skill.getTools();
-			const actionTool = tools.find((t) => t.name === 'guidepup_action');
-			await actionTool!.handler({ action: 'next', screenReader: 'voiceover' });
-			expect(mockClient.next).toHaveBeenCalledWith('voiceover');
-		});
-
-		it('guidepup_query handler should call queryTool', async () => {
-			const tools = skill.getTools();
-			const queryTool = tools.find((t) => t.name === 'guidepup_query');
-			await queryTool!.handler({ query: 'lastSpoken', screenReader: 'nvda' });
-			expect(mockClient.lastSpokenPhrase).toHaveBeenCalledWith('nvda');
-		});
-
-		it('guidepup_perform handler should call performTool', async () => {
-			const tools = skill.getTools();
-			const performTool = tools.find((t) => t.name === 'guidepup_perform');
-			await performTool!.handler({ command: 'test', screenReader: 'voiceover' });
-			expect(mockClient.perform).toHaveBeenCalledWith('test', 'voiceover');
+		it('should not expose guidepup_action', () => {
+			const names = skill.getTools().map((t) => t.name);
+			expect(names).not.toContain('guidepup_action');
 		});
 	});
 

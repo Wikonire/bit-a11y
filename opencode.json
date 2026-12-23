@@ -12,22 +12,20 @@
         "type": "local",
         "command": [
           "npx",
-          "@angular/cli@latest",
+          "@angular/cli@22.3.2",
           "mcp"
         ]
       },
       "oblique-mcp": {
-        "type": "local",
-        "command": [
-          "npx",
-          "@oblique/mcp@latest"
-        ]
+        "type": "remote",
+        "url": "https://bit-oblique-mcp-bit-oblique-d.apps.p-szb-ros-shrd-npr-01.cloud.admin.ch/mcp",
+        "oauth": false
       },
       "playwright": {
         "type": "local",
         "command": [
           "npx",
-          "@playwright/mcp@latest"
+          "@playwright/mcp@0.0.88"
         ]
       }
     }

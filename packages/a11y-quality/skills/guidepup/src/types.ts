@@ -2,10 +2,9 @@ import { z } from 'zod';
 
 export const GuidepupConfigSchema = z.object({
     serverPath: z.string().default('node'),
-    serverArgs: z.array(z.string()).default(['dist/guidepup-mcp/index.js']),
     mode: z.enum(['virtual', 'real']).default('virtual'),
     defaultScreenReader: z.enum(['voiceover', 'nvda']).optional(),
-});
+}).strict();
 
 export type GuidepupConfig = z.infer<typeof GuidepupConfigSchema>;
 

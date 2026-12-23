@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { GuidepupMCPClient } from './guidepup-client.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import type { GuidepupConfig } from './types.js';
 
 const mockCallTool = vi.fn();
 const mockConnect = vi.fn();
@@ -25,7 +26,6 @@ describe('GuidepupMCPClient', () => {
 		vi.clearAllMocks();
 		client = new GuidepupMCPClient({
 			serverPath: 'npx',
-			serverArgs: ['-y', 'guidepup-mcp'],
 			mode: 'virtual',
 		});
 	});
@@ -44,11 +44,16 @@ describe('GuidepupMCPClient', () => {
 		it('should create instance with custom config', () => {
 			const c = new GuidepupMCPClient({
 				serverPath: '/custom/path',
-				serverArgs: ['arg1'],
 				mode: 'real',
 				defaultScreenReader: 'nvda',
 			});
 			expect(c.isConnected()).toBe(false);
+		});
+
+		it('should reject serverArgs in config', () => {
+			expect(() => new GuidepupMCPClient({
+				serverArgs: ['-e', 'process.exit(1)'],
+			} as unknown as Partial<GuidepupConfig>)).toThrow();
 		});
 	});
 
