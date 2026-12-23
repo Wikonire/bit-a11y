@@ -16,7 +16,7 @@ import {
   type SRAnnouncementProfile,
 } from '../types.js';
 import { generateScriptId, getAnnouncementProfile, mergeOutputFormat, formatStep, formatHeading, formatKeyValue, formatBullet, formatIcon } from '../config.js';
-import { writeFile, ensureDir, resolveSafePath, logWriteAccess } from '@bit-a11y/a11y-quality-shared';
+import { writeFileAsync, ensureDirAsync, resolveSafePath, logWriteAccess } from '@bit-a11y/a11y-quality-shared';
 import * as yaml from 'yaml';
 import path from 'path';
 
@@ -55,7 +55,7 @@ export async function generateManualSRScript(
   const scriptCombinations: SRScriptCombination[] = [];
 
   for (const combo of combinations) {
-    const steps = await generateStepsForCombination(combo, input, metadata);
+    const steps = generateStepsForCombination(combo, input, metadata);
     scriptCombinations.push({ combination: combo, steps });
   }
 
@@ -71,11 +71,11 @@ export async function generateManualSRScript(
 /**
  * Generate test steps for a specific SR/browser/OS combination
  */
-async function generateStepsForCombination(
+function generateStepsForCombination(
   combo: SRCombination,
   input: ManualSRScriptInput,
   _metadata: SRScriptMetadata
-): Promise<SRScriptStep[]> {
+): SRScriptStep[] {
   const profile = getAnnouncementProfile(combo.screenreader);
 
   // In a real implementation, this would parse the source (journey/component/diff)
@@ -207,24 +207,24 @@ async function writeScriptOutputs(
   projectRoot: string
 ): Promise<{ markdownPath: string; jsonPath: string; yamlPath: string }> {
   const outputDir = await resolveSafePath(path.join(projectRoot, 'sr-scripts'), { root: projectRoot, mustExist: false });
-  await ensureDir(outputDir);
+  await ensureDirAsync(outputDir);
 
   const baseName = script.metadata.scriptId;
 
   // Markdown (human-readable)
   const markdown = generateMarkdown(script, format);
   const markdownPath = await resolveSafePath(path.join(outputDir, `${baseName}.md`), { root: projectRoot, mustExist: false });
-  await writeFile(markdownPath, markdown);
+  await writeFileAsync(markdownPath, markdown);
   logWriteAccess('writing-manual-sr-scripts:generate_script', markdownPath);
 
   // JSON (machine-readable)
   const jsonPath = await resolveSafePath(path.join(outputDir, `${baseName}.json`), { root: projectRoot, mustExist: false });
-  await writeFile(jsonPath, JSON.stringify(script, null, 2));
+  await writeFileAsync(jsonPath, JSON.stringify(script, null, 2));
   logWriteAccess('writing-manual-sr-scripts:generate_script', jsonPath);
 
   // YAML (metadata + structure)
   const yamlPath = await resolveSafePath(path.join(outputDir, `${baseName}.yml`), { root: projectRoot, mustExist: false });
-  await writeFile(yamlPath, yaml.stringify(script));
+  await writeFileAsync(yamlPath, yaml.stringify(script));
   logWriteAccess('writing-manual-sr-scripts:generate_script', yamlPath);
 
   return { markdownPath, jsonPath, yamlPath };
