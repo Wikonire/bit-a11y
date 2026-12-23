@@ -3,10 +3,31 @@
  * Shared helpers for evaluation scripts (matching, results writing, axe runs)
  */
 
-import { mkdirSync, writeFileSync } from 'fs';
-import { join } from 'path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
 import type { AxeResults } from 'axe-core';
+
+const AXE_SCRIPT_PATH = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  'node_modules',
+  'axe-core',
+  'axe.min.js'
+);
+
+export interface AxeRunOptions {
+  type: 'tag' | 'rule';
+  values: string[];
+  rules?: Record<string, { enabled: boolean }>;
+}
+
+const DEFAULT_AXE_RUN_OPTIONS: AxeRunOptions = {
+  type: 'tag',
+  values: ['wcag2aa', 'wcag21aa', 'wcag2aaa', 'best-practice'],
+};
 
 declare const axe: {
   run: (
@@ -108,22 +129,39 @@ export function matchInjectedToViolations(
   return { detected, missed, falsePositives };
 }
 
-export async function executeAxe(page: Page): Promise<AxeResults> {
-  const results = await page.evaluate(() => {
-    return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2aa', 'wcag21aa', 'wcag2aaa', 'best-practice'] } });
-  });
+export async function executeAxe(page: Page, runOptions: AxeRunOptions = DEFAULT_AXE_RUN_OPTIONS): Promise<AxeResults> {
+  const results = await page.evaluate((options) => {
+    const axeOptions: { runOnly: { type: 'tag' | 'rule'; values: string[] }; rules?: Record<string, { enabled: boolean }> } = {
+      runOnly: { type: options.type, values: options.values },
+    };
+    if (options.rules) {
+      axeOptions.rules = options.rules;
+    }
+    return axe.run(document, axeOptions);
+  }, runOptions);
 
   return results;
 }
 
-export async function runAxeOnHtmlContent(page: Page, html: string): Promise<AxeResults> {
+export async function runAxeOnHtmlContent(page: Page, html: string, runOptions: AxeRunOptions = DEFAULT_AXE_RUN_OPTIONS): Promise<AxeResults> {
   const dataUrl = 'data:text/html,' + encodeURIComponent(html);
-  await page.goto(dataUrl, { waitUntil: 'networkidle' });
+  const axeSource = readFileSync(AXE_SCRIPT_PATH, 'utf-8');
 
-  // Inject axe-core script
-  await page.addScriptTag({ url: 'https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.8.4/axe.min.js' });
+  await page.route('**/*', route => {
+    const requestUrl = route.request().url();
+    if (requestUrl.startsWith('data:') || requestUrl.startsWith('about:')) {
+      return route.continue();
+    }
+    return route.abort();
+  });
 
-  return executeAxe(page);
+  try {
+    await page.goto(dataUrl, { waitUntil: 'load' });
+    await page.addScriptTag({ content: axeSource });
+    return await executeAxe(page, runOptions);
+  } finally {
+    await page.unroute('**/*');
+  }
 }
 
 export function writeEvalResults(outputDir: string, prefix: string, data: unknown): string {

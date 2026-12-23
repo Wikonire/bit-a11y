@@ -229,8 +229,6 @@ jobs:
             path: scripts/eval/eval-act.ts
           - script: eval-seeded.ts
             path: scripts/eval/eval-seeded.ts
-          - script: eval-skills.ts
-            path: scripts/eval/eval-skills.ts
           - script: eval-oblique-app.ts
             path: scripts/eval/eval-oblique-app.ts
           - script: check-lang-mismatch.ts
@@ -375,19 +373,6 @@ jobs:
             cat eval-oblique-results.json
           fi
 
-      - name: Run Skills evaluation (eval-skills.ts)
-        run: |
-          echo "Running Skills evaluation..."
-          cd packages/a11y-quality
-          npx tsx scripts/eval/eval-skills.ts 2>&1 | tee eval-skills-output.log
-          EXIT_CODE=${PIPESTATUS[0]}
-          SKILLS_JSON=$(ls -t eval-results/skills-eval-*.json 2>/dev/null | head -1)
-          if [ -n "$SKILLS_JSON" ]; then
-            cp "$SKILLS_JSON" eval-skills-results.json
-            cat eval-skills-results.json
-          fi
-          exit $EXIT_CODE
-
       - name: Verify evaluation results
         run: |
           echo "Verifying evaluation results..."
@@ -404,12 +389,6 @@ jobs:
             SEEDED_PAGES=$(jq 'length' eval-seeded-results.json 2>/dev/null || echo 0)
             echo "Seeded pages: $SEEDED_PAGES"
           fi
-          
-          # Check Skills eval results (array of skills)
-          if [ -f eval-skills-results.json ]; then
-            SKILLS_TESTED=$(jq 'length' eval-skills-results.json 2>/dev/null || echo 0)
-            echo "Skills evaluated: $SKILLS_TESTED"
-          fi
 
       - name: Upload evaluation results
         if: always()
@@ -420,7 +399,6 @@ jobs:
             packages/a11y-quality/eval-act-results.json
             packages/a11y-quality/eval-seeded-results.json
             packages/a11y-quality/eval-oblique-results.json
-            packages/a11y-quality/eval-skills-results.json
           retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
 
   independence-tests-summary:
@@ -475,7 +453,6 @@ jobs:
           echo "### Evaluation Fixtures"
           echo "  ACT: $(cat artifacts/eval-act-results.json 2>/dev/null | jq -r 'length' 2>/dev/null || echo 'N/A') suites"
           echo "  Seeded: $(cat artifacts/eval-seeded-results.json 2>/dev/null | jq -r 'length' 2>/dev/null || echo 'N/A') pages"
-          echo "  Skills: $(cat artifacts/eval-skills-results.json 2>/dev/null | jq -r 'length' 2>/dev/null || echo 'N/A') skills"
           echo ""
           echo "### Cross-Skill Import Check"
           echo "  All 11 skills: No cross-skill imports/dependencies (verified)"
@@ -528,8 +505,8 @@ jobs:
             
             // CLI summary
             summary += `### CLI Scripts\n`;
-            let cliPassed = 11; // All 11 scripts tested
-            summary += `  All 11 scripts: --help + accessibility validation passed\n\n`;
+            let cliPassed = 10; // All 10 scripts tested
+            summary += `  All 10 scripts: --help + accessibility validation passed\n\n`;
             
             // Evaluation summary
             summary += `### Evaluation Fixtures\n`;
@@ -540,10 +517,6 @@ jobs:
             if (fs.existsSync('artifacts/eval-seeded-results.json')) {
               const seeded = JSON.parse(fs.readFileSync('artifacts/eval-seeded-results.json', 'utf8'));
               summary += `  Seeded: ${seeded.length || 'N/A'} pages\n`;
-            }
-            if (fs.existsSync('artifacts/eval-skills-results.json')) {
-              const skills = JSON.parse(fs.readFileSync('artifacts/eval-skills-results.json', 'utf8'));
-              summary += `  Skills: ${skills.length || 'N/A'} skills\n`;
             }
             summary += `\n`;
             

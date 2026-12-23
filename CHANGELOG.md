@@ -240,7 +240,6 @@
 | `suppression-register.ts` | Manage suppression entries |
 | `eval-act.ts` | Evaluate against ACT test cases |
 | `eval-seeded.ts` | Evaluate against seeded error pages |
-| `eval-skills.ts` | Skill evaluation runner |
 
 ### Added — Documentation
 - `README.md` — Project overview, CoP context, Jira link (FECOP-19)

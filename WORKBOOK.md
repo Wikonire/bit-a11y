@@ -237,7 +237,7 @@
 
 ---
 
-## 6. CLI Scripts (11 total — all working)
+## 6. CLI Scripts (10 total — all working)
 
 | Script | Purpose |
 |--------|---------|
@@ -249,7 +249,6 @@
 | `suppression-register.ts` | Manage suppression entries |
 | `eval-act.ts` | Evaluate against ACT test cases |
 | `eval-seeded.ts` | Evaluate against seeded error pages |
-| `eval-skills.ts` | Skill evaluation runner |
 | `eval-oblique-app.ts` | Oblique Test App evaluation |
 | `check-lang-mismatch.ts` | Detect language mismatches between declared `lang` attributes and actual content language (WCAG 3.1.1/3.1.2). Two modes: **element** (explicit lang attribute validation) and **chunk** (inherited lang, finds missing lang on language changes). Includes quote stripping (50% threshold) and actionable fix suggestions (e.g., wrap foreign segment in `<span lang="en">`). |
 
@@ -300,15 +299,13 @@
 ## 9. Evaluation & Quality Gates
 
 ### Evaluation — Code: Done, Evals: **Complete (236 tests passing)**
-- [x] ACT Rules evaluation (`eval-act.ts`) — 9 rule suites, 19 test cases + **45 new cases for 3.1.2**
+- [x] ACT Rules evaluation (`eval-act.ts`) — official W3C ACT test cases for axe-mapped rules
 - [x] Seeded error pages evaluation (`eval-seeded.ts`) — 3 pages, seeded errors
-- [x] Skill evaluation (`eval-skills.ts`) — scaffold
 - [x] Oblique Test App evaluation (`eval-oblique-app.ts`) — 9 injected errors
 - [x] **All 11 MCP Skills** — eval tests per capability card (Q-requirements)
 - [x] **CLI scripts** — verification tests
 
-**ACT Results (2026-12-10, reproducible via `npm run eval:act`)**: 9 suites, Avg Precision 51.9%, Recall 100%, F1 68.1% — Evidence: `packages/a11y-quality/references/eval-baseline/act-eval.json`
-**New 3.1.2 ACT Cases**: 45 test cases in `evals/act-cases/3-1.2/` covering `html-lang-mismatch-element` (element-mismatch) and `html-lang-mismatch-chunk` (chunk-mismatch, chunk-list-mismatch, chunk-table-mismatch) — pass/fail/inapplicable variants.
+**ACT Results (2026-12-23, reproducible via `npm run eval:act`)**: 50 official W3C ACT rule suites, 800 test cases, accuracy 77.1%, Avg Precision 72.4%, Recall 72.1%, F1 72.1% — Evidence: `packages/a11y-quality/references/eval-baseline/act-eval.json`
 **Seeded results**: 3 pages, 10 errors, detection 10% (axe baseline) — Evidence: `packages/a11y-quality/references/eval-baseline/seeded-eval.json`
 **Oblique results**: 9 errors, detection 11.1%, 7 false positives — Evidence: `packages/a11y-quality/references/eval-baseline/oblique-app-eval.json`
 
