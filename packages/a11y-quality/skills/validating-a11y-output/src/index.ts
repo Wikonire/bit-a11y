@@ -57,11 +57,10 @@ export class ValidatingA11yOutputSkill {
   /**
    * MCP Tool: get_rules
    */
-  async getRulesTool(): Promise<CallToolResult> {
-    await Promise.resolve();
+  getRulesTool(): Promise<CallToolResult> {
     const rules = this.getRules();
 
-    return {
+    return Promise.resolve({
       content: [{
         type: 'text',
         text: JSON.stringify(rules.map(rule => ({
@@ -72,7 +71,7 @@ export class ValidatingA11yOutputSkill {
           defaultSeverity: rule.defaultSeverity,
         })), null, 2),
       }],
-    };
+    });
   }
 
   /**
@@ -96,11 +95,10 @@ export class ValidatingA11yOutputSkill {
   /**
    * MCP Tool: validate_cli_help
    */
-  async validateCliHelpTool(args: unknown): Promise<CallToolResult> {
-    await Promise.resolve();
+  validateCliHelpTool(args: unknown): Promise<CallToolResult> {
     const { command } = args as { command: string; args?: string[] };
 
-    return {
+    return Promise.resolve({
       content: [{
         type: 'text',
         text: JSON.stringify({
@@ -111,7 +109,7 @@ export class ValidatingA11yOutputSkill {
         }, null, 2),
       }],
       isError: true,
-    };
+    });
   }
 }
 

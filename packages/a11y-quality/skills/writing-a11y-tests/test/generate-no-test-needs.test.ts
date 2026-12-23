@@ -14,7 +14,7 @@ describe('Generating tests from code — without test-needs.json', () => {
     output: { baseDir: 'tests/a11y', testsDir: 'tests', vsrDir: 'tests', snapshotsDir: 'snapshots', journeysDir: 'journeys', guidepupDir: 'guidepup', earlDir: 'earl-reports' },
     snapshot: { enabled: true, requireApproval: true, directory: 'snapshots/aria' },
     vsr: { enabled: true, separateFile: true, inlineSteps: true, screenreader: 'vsr', generateJourneyVSR: true, generateSeparateVSRFile: true, includePhraseAssertions: true },
-    generator: { includeFocusOrderTest: true, includeReflowTest: true, includeFocusVisibleTest: true, includeAriaSnapshotTest: true, testTimeout: 30000 },
+    generator: { includeFocusOrderTest: true, includeReflowTest: true, includeFocusVisibleTest: true, includeAriaSnapshotTest: true, includeAxeSelectorTests: true, testTimeout: 30000 },
     selectorValidation: { enabled: false, failOnInvalid: false, runtimeCheck: true, customHeuristics: [] },
     viewports: [{ name: 'desktop', width: 1280, height: 720 }],
     wcag: { version: '2.2', level: 'AA' },

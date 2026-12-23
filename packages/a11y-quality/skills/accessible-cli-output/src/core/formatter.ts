@@ -379,21 +379,7 @@ export function generateHTMLReport(
   const { title = 'Accessibility Report', lang = 'en', includeStyles = true } = options;
 
   // Language-specific labels
-  const labels: Record<string, {
-    rule: string;
-    page: string;
-    nextStep: string;
-    summary: string;
-    total: string;
-    critical: string;
-    high: string;
-    medium: string;
-    low: string;
-    info: string;
-    report: string;
-    generatedOn: string;
-    details: string;
-  }> = {
+  const labels = {
     en: {
       rule: 'Rule',
       page: 'Page',
@@ -456,7 +442,8 @@ export function generateHTMLReport(
     },
   };
 
-  const locLabels = labels[lang] || labels.en;
+  const labelKey = lang in labels ? lang as keyof typeof labels : 'en';
+  const locLabels = labels[labelKey];
   const locale = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(lang) ? lang : 'en';
 
   const styles = includeStyles ? `
@@ -563,6 +550,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
 
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex];
+    if (line === undefined) continue;
     const lineNum = lineIndex + 1;
 
     // No spinners/animations
@@ -676,6 +664,7 @@ export function validateOutput(text: string, _config?: Partial<AccessibleCLIConf
   const jargonPatterns = [/\bRegex\b/i, /\bSelector\b/i, /\bXPath\b/i, /\bAST\b/i, /\bDOM\b/i];
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex];
+    if (line === undefined) continue;
     if (/^(ERROR|FEHLER):/i.test(line.trim())) {
       for (const pattern of jargonPatterns) {
         if (pattern.test(line)) {

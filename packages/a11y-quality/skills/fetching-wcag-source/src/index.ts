@@ -348,25 +348,24 @@ export class FetchingWCAGSourceSkill {
   // MCP Tool: check_updates
   // ============================================
 
-  async checkUpdatesTool(args: unknown): Promise<CallToolResult> {
-    await Promise.resolve();
+  checkUpdatesTool(args: unknown): Promise<CallToolResult> {
     let input: CheckUpdatesInputMCP;
     try {
       input = CheckUpdatesInputSchema.parse(args);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return {
+        return Promise.resolve({
           content: [{
             type: 'text',
             text: JSON.stringify({ error: 'Invalid input', details: error.flatten().fieldErrors }, null, 2),
           }],
           isError: true,
-        };
+        });
       }
       throw error;
     }
 
-    return {
+    return Promise.resolve({
       content: [{
         type: 'text',
         text: JSON.stringify({
@@ -377,7 +376,7 @@ export class FetchingWCAGSourceSkill {
         }, null, 2),
       }],
       isError: true,
-    };
+    });
   }
 
   // ============================================

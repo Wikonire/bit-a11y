@@ -6,9 +6,13 @@ on:
   pull_request:
     branches: [main]
 
+defaults:
+  run:
+    working-directory: packages/a11y-quality
+
 jobs:
   lint:
-    name: Lint (import restrictions)
+    name: Lint and typecheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,18 +20,21 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-      - run: npm ci
+          cache-dependency-path: packages/a11y-quality/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint root package
+        run: npm run lint
       - name: Lint all skills
+        run: npm run lint:skills
+      - name: Typecheck all packages
+        run: npm run typecheck
+      - name: Verify B1/B5 independence (writing-a11y-tests)
         run: |
-          for skill in packages/a11y-quality/skills/*/; do
-            if [ -f "$skill/package.json" ] && [ -f "$skill/.eslintrc.json" ]; then
-              echo "Linting $skill"
-              (cd "$skill" && npx eslint src --max-warnings=0) || exit 1
-            fi
-          done
-      - name: Lint shared package
+          cd skills/writing-a11y-tests && ../../node_modules/.bin/eslint src --rule 'no-restricted-imports: error'
+      - name: Verify shared does not import main package
         run: |
-          cd packages/a11y-quality/skills/shared && npx eslint src --max-warnings=0
+          cd skills/shared && ../../node_modules/.bin/eslint src --rule 'no-restricted-imports: error'
 
   build:
     name: Build all packages
@@ -38,8 +45,19 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-      - run: npm ci
-      - run: npm run build --workspaces --if-present
+          cache-dependency-path: packages/a11y-quality/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Build root package
+        run: npm run build
+      - name: Build all skills
+        run: |
+          for skill in skills/*/; do
+            if [ -f "$skill/package.json" ]; then
+              echo "Building $skill"
+              (cd "$skill" && npm run build) || exit 1
+            fi
+          done
 
   test:
     name: Run tests
@@ -50,32 +68,19 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-      - run: npm ci
-      - name: Test shared package (deriveTestNeeds Eval)
+          cache-dependency-path: packages/a11y-quality/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Build all packages
         run: |
-          cd packages/a11y-quality/skills/shared && npx vitest run
-      - name: Test all skills
-        run: |
-          for skill in packages/a11y-quality/skills/*/; do
-            if [ -f "$skill/package.json" ] && [ -f "$skill/vitest.config.ts" ]; then
-              echo "Testing $skill"
-              (cd "$skill" && npx vitest run) || exit 1
+          npm run build
+          for skill in skills/*/; do
+            if [ -f "$skill/package.json" ]; then
+              echo "Building $skill"
+              (cd "$skill" && npm run build) || exit 1
             fi
           done
-
-  import-restrictions:
-    name: Check import restrictions
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-      - run: npm ci
-      - name: Verify B1/B5 independence (writing-a11y-tests)
-        run: |
-          cd packages/a11y-quality/skills/writing-a11y-tests && npx eslint src --rule 'no-restricted-imports: error'
-      - name: Verify shared does not import main package
-        run: |
-          cd packages/a11y-quality/skills/shared && npx eslint src --rule 'no-restricted-imports: error'
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+      - name: Run tests (scripts and skills)
+        run: npm test

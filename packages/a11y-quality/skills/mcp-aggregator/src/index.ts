@@ -1172,10 +1172,9 @@ const resourceFactories: Array<{
         name: 'Swiss Federal Law – Accessibility',
         description: 'BehiG, W013, eCH-0059, DigiV, EMBAG, EN 301 549 with articles & citations',
         mimeType: 'application/json',
-        loader: async () => {
-          await Promise.resolve();
+        loader: () => {
           // From references/legal-ch-bund.md or shared config
-          return {
+          return Promise.resolve({
             behig: { sr: '151.3', articles: [8, 9, 10], title: 'Disability Equality Act (BehiG)' },
             w013: { version: '1.0', date: '2026-01-01', title: 'W013 – Accessible Websites' },
             ech0059: { version: '3.0', title: 'eCH-0059 V3 – Accessibility of Web Offerings' },
@@ -1190,7 +1189,7 @@ const resourceFactories: Array<{
               wcagReference: 'WCAG 2.1 Level AA (normative)',
               legalStatus: 'Harmonized standard under EU Web Accessibility Directive (2016/2102) and European Accessibility Act (2019/882)'
             },
-          };
+          });
         },
       },
       {
@@ -1198,9 +1197,8 @@ const resourceFactories: Array<{
         name: 'EU Accessibility Standards & Directives',
         description: 'EN 301 549, Web Accessibility Directive, European Accessibility Act',
         mimeType: 'application/json',
-        loader: async () => {
-          await Promise.resolve();
-          return {
+        loader: () => {
+          return Promise.resolve({
             en301549: { 
               version: '3.2.1', 
               date: '2021', 
@@ -1224,7 +1222,7 @@ const resourceFactories: Array<{
               complianceStandard: 'EN 301 549',
               deadline: '2025-06-28'
             },
-          };
+          });
         },
       },
     ],
@@ -1332,14 +1330,12 @@ const server = new Server(
 );
 
 // List tools handler
-server.setRequestHandler(ListToolsRequestSchema, async () => {
-  await Promise.resolve();
+server.setRequestHandler(ListToolsRequestSchema, () => {
   return { tools: allTools };
 });
 
 // Call tool handler
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  await Promise.resolve();
   const { name, arguments: args } = request.params;
 
   // Parse namespaced tool name: a11y:<skill>:<tool>
@@ -1378,8 +1374,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 // Prompt Handlers
 // ============================================
 
-server.setRequestHandler(ListPromptsRequestSchema, async () => {
-  await Promise.resolve();
+server.setRequestHandler(ListPromptsRequestSchema, () => {
   return { prompts: allPrompts.map(prompt => ({
     name: prompt.name,
     description: prompt.description,
@@ -1388,8 +1383,7 @@ server.setRequestHandler(ListPromptsRequestSchema, async () => {
   })) };
 });
 
-server.setRequestHandler(GetPromptRequestSchema, async (request) => {
-  await Promise.resolve();
+server.setRequestHandler(GetPromptRequestSchema, (request) => {
   const { name, arguments: args } = request.params;
 
   // Parse namespaced prompt name: a11y:<skill>:<prompt>
@@ -1424,8 +1418,7 @@ server.setRequestHandler(GetPromptRequestSchema, async (request) => {
 // Resource Handlers
 // ============================================
 
-server.setRequestHandler(ListResourcesRequestSchema, async () => {
-  await Promise.resolve();
+server.setRequestHandler(ListResourcesRequestSchema, () => {
   return {
     resources: allResources.map(resource => ({
       uri: resource.uri,
@@ -1486,8 +1479,7 @@ function notifyResourceUpdated(uri: string): void {
   }
 }
 
-server.setRequestHandler(SubscribeRequestSchema, async (request) => {
-  await Promise.resolve();
+server.setRequestHandler(SubscribeRequestSchema, (request) => {
   const { uri } = request.params;
   
   // Verify resource exists (support template URIs like a11y:earl://report/{reportId})
@@ -1509,8 +1501,7 @@ server.setRequestHandler(SubscribeRequestSchema, async (request) => {
   return { subscribed: true };
 });
 
-server.setRequestHandler(UnsubscribeRequestSchema, async (request) => {
-  await Promise.resolve();
+server.setRequestHandler(UnsubscribeRequestSchema, (request) => {
   const { uri } = request.params;
   const sessionId = (request as { sessionId?: string }).sessionId || 'default';
   

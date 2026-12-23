@@ -233,7 +233,7 @@ export async function loadBaseline(
   const fs = await import('fs/promises');
 
   const fileName = `${baselineName(result.selector)}-${result.screenreader}-${result.version}.sr-protokoll.json`;
-  const filePath = await resolveSafePath(path.join(projectRoot, config.baselineDir, fileName), { root: projectRoot });
+  const filePath = await resolveSafePath(path.join(projectRoot, config.baselineDir, fileName), { root: projectRoot, mustExist: false });
 
   try {
     const content = await fs.readFile(filePath, 'utf-8');

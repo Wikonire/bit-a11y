@@ -210,10 +210,10 @@ export interface ColorPreferences {
 }
 
 export function getColorPreferences(): ColorPreferences {
-  const noColor = process.env.NO_COLOR !== undefined && process.env.NO_COLOR !== '';
-  const cliColor = process.env.CLICOLOR === '0';
-  const termDumb = process.env.TERM === 'dumb';
-  const srMode = process.env.BIT_A11Y_SR_MODE === '1';
+  const noColor = process.env['NO_COLOR'] !== undefined && process.env['NO_COLOR'] !== '';
+  const cliColor = process.env['CLICOLOR'] === '0';
+  const termDumb = process.env['TERM'] === 'dumb';
+  const srMode = process.env['BIT_A11Y_SR_MODE'] === '1';
 
   return {
     noColor,

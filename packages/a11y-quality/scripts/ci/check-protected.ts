@@ -102,15 +102,15 @@ function main() {
   console.log('Protected Paths Check\n');
 
   const validTags = getValidSignedApprovalTags();
+  const [lastTag] = validTags;
 
-  if (validTags.length === 0) {
+  if (lastTag === undefined) {
     console.log('ERROR: No validly signed approval-* tag found (git tag -v).');
     console.log('       Create a signed tag: git tag -s approval-<name> -m "Message"');
     process.exitCode = 1;
     return;
   }
 
-  const lastTag = validTags[0];
   console.log(`Last validly signed approval-* tag: ${lastTag}`);
 
   const changedFiles = getChangedFiles(lastTag);

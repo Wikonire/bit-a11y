@@ -158,8 +158,7 @@ export class ExplainingA11yResultsSkill {
   /**
    * MCP Tool: get_templates
    */
-  async getTemplatesTool(args: unknown): Promise<CallToolResult> {
-    await Promise.resolve();
+  getTemplatesTool(args: unknown): Promise<CallToolResult> {
     const filters = z.object({
       audience: z.enum(['developer', 'product-owner', 'executive', 'screenreader-user']).optional(),
       language: z.enum(['de', 'fr', 'it', 'en']).optional(),
@@ -167,7 +166,7 @@ export class ExplainingA11yResultsSkill {
     }).optional().parse(args);
     const templates = this.getTemplates(filters);
 
-    return {
+    return Promise.resolve({
       content: [{
         type: 'text',
         text: JSON.stringify(templates.map(template => ({
@@ -179,7 +178,7 @@ export class ExplainingA11yResultsSkill {
           variables: template.variables,
         })), null, 2),
       }],
-    };
+    });
   }
 
   /**

@@ -305,8 +305,7 @@ export class AuditOrchestrator {
     }
   }
 
-  async listAudits(input: ListAuditsInput): Promise<AuditRun[]> {
-    await Promise.resolve();
+  listAudits(input: ListAuditsInput): Promise<AuditRun[]> {
     let audits = Array.from(this.runs.values());
 
     if (input.status) {
@@ -320,18 +319,17 @@ export class AuditOrchestrator {
 
     const offset = input.offset || 0;
     const limit = input.limit || 50;
-    return audits.slice(offset, offset + limit);
+    return Promise.resolve(audits.slice(offset, offset + limit));
   }
 
-  async cancelAudit(input: CancelAuditInput): Promise<boolean> {
-    await Promise.resolve();
+  cancelAudit(input: CancelAuditInput): Promise<boolean> {
     const run = this.runs.get(input.auditId);
     if (!run || run.status === 'completed' || run.status === 'failed') {
-      return false;
+      return Promise.resolve(false);
     }
     run.status = 'cancelled';
     run.completedAt = new Date().toISOString();
-    return true;
+    return Promise.resolve(true);
   }
 
   // ============================================
@@ -378,22 +376,23 @@ export class AuditOrchestrator {
           }
 
           run.metadata = run.metadata || {};
-          run.metadata.automatedTestsGenerated = true;
-          run.metadata.testFiles = run.generatedTestFiles || [];
+          run.metadata['automatedTestsGenerated'] = true;
+          run.metadata['testFiles'] = run.generatedTestFiles || [];
           
           // If execute=true, actually run the tests inline with Playwright + axe-core
           const executeInline = run.input?.execute === true;
           if (executeInline && run.earlReports.length === 0) {
             await this.executeAutomatedTests(run);
           } else if (run.earlReports.length === 0) {
-            run.metadata.automatedExecutionPending = true;
+            run.metadata['automatedExecutionPending'] = true;
           }
 
           const automatedMetadata = run.metadata || {};
-          if (automatedMetadata.automatedExecutionError || (Array.isArray(automatedMetadata.errors) && automatedMetadata.errors.length > 0)) {
+          const automatedErrors = automatedMetadata['errors'];
+          if (automatedMetadata['automatedExecutionError'] || (Array.isArray(automatedErrors) && automatedErrors.length > 0)) {
             return { status: 'failed' as PhaseStatus, state: 'failed' as CheckState, reason: 'Automated tests failed' };
           }
-          if (!automatedMetadata.automatedExecutionCompleted && run.earlReports.length === 0) {
+          if (!automatedMetadata['automatedExecutionCompleted'] && run.earlReports.length === 0) {
             return { status: 'not_run' as PhaseStatus, state: 'not_run' as CheckState, reason: 'Automated tests not executed' };
           }
         });
@@ -421,12 +420,12 @@ export class AuditOrchestrator {
           
           // Store SR check config for CI pipeline
           run.metadata = run.metadata || {};
-          run.metadata.srCheckConfig = srCheckConfig;
-          run.metadata.srMatrixCombinations = checkingSRSkill.getMatrixCombinations();
+          run.metadata['srCheckConfig'] = srCheckConfig;
+          run.metadata['srMatrixCombinations'] = checkingSRSkill.getMatrixCombinations();
           
           // Note: Actual SR execution requires Playwright test context with Guidepup fixtures
           // This runs in CI nightly via: npx tsx scripts/cli/run-checks.ts --screenreader nvda|voiceover
-          run.metadata.srExecutionPending = true;
+          run.metadata['srExecutionPending'] = true;
           return {
             status: 'not_run' as PhaseStatus,
             state: 'not_run' as CheckState,
@@ -467,11 +466,11 @@ export class AuditOrchestrator {
           }
           
           run.metadata = run.metadata || {};
-          run.metadata.manualScripts = scripts;
+          run.metadata['manualScripts'] = scripts;
           
           // Note: Manual execution requires paid disabled experts with own devices
           // Scripts are saved to manual-sr-scripts/ for expert testers
-          run.metadata.manualExecutionPending = true;
+          run.metadata['manualExecutionPending'] = true;
           return {
             status: 'needs_human_review' as PhaseStatus,
             state: 'needs_human_review' as CheckState,
@@ -602,8 +601,7 @@ export class AuditOrchestrator {
   // Private: Report Generation
   // ============================================
 
-  private async buildAuditOutput(run: AuditRun): Promise<AuditOutput> {
-    await Promise.resolve();
+  private buildAuditOutput(run: AuditRun): Promise<AuditOutput> {
     const coverageMatrix = run.coverageMatrix || this.createEmptyCoverageMatrix();
     const metadata = run.metadata || {};
     const testedCriteria = new Set<string>();
@@ -611,19 +609,20 @@ export class AuditOrchestrator {
       if (category.category === 'untested' || category.tested === 0) continue;
       for (const criterion of category.criteria) testedCriteria.add(criterion);
     }
-    const automatedFailed = Boolean(metadata.automatedExecutionError) ||
-      (Array.isArray(metadata.errors) && metadata.errors.length > 0);
+    const automatedErrors = metadata['errors'];
+    const automatedFailed = Boolean(metadata['automatedExecutionError']) ||
+      (Array.isArray(automatedErrors) && automatedErrors.length > 0);
     const verdict = buildAuditVerdict({
       tiers: run.config.tiers,
-      automatedExecuted: metadata.automatedExecutionCompleted === true || run.earlReports.length > 0,
+      automatedExecuted: metadata['automatedExecutionCompleted'] === true || run.earlReports.length > 0,
       automatedFailed,
-      screenReaderExecuted: metadata.srExecutionCompleted === true,
-      manualExpertEvidence: metadata.manualExpertEvidence === true || metadata.manualExecutionCompleted === true,
+      screenReaderExecuted: metadata['srExecutionCompleted'] === true,
+      manualExpertEvidence: metadata['manualExpertEvidence'] === true || metadata['manualExecutionCompleted'] === true,
       testedCriteria: Array.from(testedCriteria),
       wcagTarget: run.config.project.wcagTarget,
     });
 
-    return {
+    return Promise.resolve({
       auditId: run.id,
       startedAt: run.startedAt,
       completedAt: run.completedAt,
@@ -649,7 +648,7 @@ export class AuditOrchestrator {
       overallState: verdict.overallState,
       missingMandatoryChecks: verdict.missingMandatoryChecks,
       incompleteChecks: verdict.incompleteChecks,
-    };
+    });
   }
 
   private describeIncompleteCheck(check: CheckResult): string {
@@ -816,15 +815,13 @@ ${this.renderStateBlockHtml(output)}
     return JSON.stringify({ executiveSummary: true }, null, 2);
   }
 
-  private async generateTechnicalReport(output: AuditOutput, _format: string): Promise<string> {
-    await Promise.resolve();
+  private generateTechnicalReport(output: AuditOutput, _format: string): Promise<string> {
     // Simplified - would generate detailed technical report
     const header = this.renderStateBlockText(output);
-    return `${header}\n\n${JSON.stringify({ technicalReport: true, details: 'Full technical report would be here' }, null, 2)}`;
+    return Promise.resolve(`${header}\n\n${JSON.stringify({ technicalReport: true, details: 'Full technical report would be here' }, null, 2)}`);
   }
 
-  private async generateAccessibilityStatement(output: AuditOutput, _format: string): Promise<string> {
-    await Promise.resolve();
+  private generateAccessibilityStatement(output: AuditOutput, _format: string): Promise<string> {
     const { config, gaps } = output;
     const nonAccessible = gaps.filter(gap => gap.severity === 'critical' || gap.severity === 'high').length;
     const passed = output.overallState === 'passed';
@@ -832,7 +829,7 @@ ${this.renderStateBlockHtml(output)}
       ? (nonAccessible === 0 ? 'vollständig konform' : 'teilweise konform')
       : 'nicht abschliessend geprüft';
 
-    return `<!DOCTYPE html>
+    return Promise.resolve(`<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -869,11 +866,10 @@ ${this.renderStateBlockHtml(output)}
   <h2>Überprüfung</h2>
   <p>Nächste planmässige Überprüfung: ${escapeHtml(new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toLocaleDateString('de-DE'))}</p>
 </body>
-</html>`;
+</html>`);
   }
 
-  private async generateRemediationRoadmap(output: AuditOutput, _format: string): Promise<string> {
-    await Promise.resolve();
+  private generateRemediationRoadmap(output: AuditOutput, _format: string): Promise<string> {
     const { gaps } = output;
 
     const roadmap: RemediationRoadmap = {
@@ -903,22 +899,22 @@ ${this.renderStateBlockHtml(output)}
     };
 
     if (_format === 'json') {
-      return JSON.stringify(roadmap, null, 2);
+      return Promise.resolve(JSON.stringify(roadmap, null, 2));
     }
 
-    return roadmap.items.map((item: RemediationItem) => `
+    return Promise.resolve(roadmap.items.map((item: RemediationItem) => `
 ## ${item.priority.toUpperCase()}: ${item.criteria.join(', ')}
 - **Legal Basis**: ${item.legalBasis.join(', ')}
 - **Effort**: ${item.effort}
 - **Description**: ${item.description}
 - **Target**: ${item.targetDate}
-`).join('\n');
+`).join('\n'));
   }
 
   private calculateTargetDate(priority: Priority): string {
     const now = new Date();
     const days = priority === 'critical' ? 14 : priority === 'high' ? 30 : priority === 'medium' ? 90 : 180;
-    return new Date(now.getTime() + days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+    return new Date(now.getTime() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   }
 
   private async saveReports(_run: AuditRun): Promise<void> {
@@ -1114,7 +1110,10 @@ ${this.renderStateBlockHtml(output)}
         } catch (err) {
           console.error(`Failed to audit ${url}:`, err);
           const metadata = run.metadata ?? {};
-          const errors = Array.isArray(metadata.errors) ? metadata.errors : [];
+          const storedErrors = metadata['errors'];
+          const errors: Array<{ url: string; error: string }> = Array.isArray(storedErrors)
+            ? storedErrors as Array<{ url: string; error: string }>
+            : [];
           errors.push({ url, error: err instanceof Error ? err.message : String(err) });
           run.metadata = { ...metadata, errors };
           throw err; // Re-throw to fail the automated phase
@@ -1132,7 +1131,7 @@ ${this.renderStateBlockHtml(output)}
     } catch (err) {
       // Playwright or axe-core not available
       run.metadata = run.metadata || {};
-      run.metadata.automatedExecutionError = err instanceof Error ? err.message : String(err);
+      run.metadata['automatedExecutionError'] = err instanceof Error ? err.message : String(err);
       console.warn('Inline automated execution failed:', err);
     }
   }
@@ -1140,8 +1139,7 @@ ${this.renderStateBlockHtml(output)}
   /**
    * Convert axe-core results to EARL 1.0 JSON-LD format
    */
-  private async convertAxeToEarl(axeResults: AxeResultsLike, url: string): Promise<Record<string, unknown>> {
-    await Promise.resolve();
+  private convertAxeToEarl(axeResults: AxeResultsLike, url: string): Promise<Record<string, unknown>> {
     const reportId = randomUUID();
     const subjectId = randomUUID();
     
@@ -1214,7 +1212,7 @@ ${this.renderStateBlockHtml(output)}
       });
     }
     
-    return {
+    return Promise.resolve({
       '@context': 'http://www.w3.org/ns/earl#',
       '@type': 'earl:Report',
       '@id': `urn:uuid:${reportId}`,
@@ -1234,6 +1232,6 @@ ${this.renderStateBlockHtml(output)}
       'earl:assertions': assertions,
       'dc:date': new Date().toISOString(),
       'dc:title': `Accessibility Audit: ${url}`,
-    };
+    });
   }
 }

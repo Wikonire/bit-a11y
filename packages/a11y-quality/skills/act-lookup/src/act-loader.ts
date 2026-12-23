@@ -331,10 +331,10 @@ export class ACTLoader {
     const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/);
     const frontmatter: Record<string, string | string[] | Record<string, unknown>> = frontmatterMatch && frontmatterMatch[1] ? this.parseFrontmatter(frontmatterMatch[1]) : {};
     
-    const status = ((frontmatter.status as string) || 'elaborated') as 'elaborated' | 'stub';
-    const alias = (frontmatter.alias as string) || filename.replace('.md', '');
-    const clause = (frontmatter.clause as string) || '';
-    const title = (frontmatter.title as string) || '';
+    const status = ((frontmatter['status'] as string) || 'elaborated') as 'elaborated' | 'stub';
+    const alias = (frontmatter['alias'] as string) || filename.replace('.md', '');
+    const clause = (frontmatter['clause'] as string) || '';
+    const title = (frontmatter['title'] as string) || '';
 
     if (status === 'stub') {
       return {
@@ -342,7 +342,7 @@ export class ACTLoader {
         title,
         alias,
         status: 'stub' as const,
-        provenance: (frontmatter.provenance as unknown as ACTProvenance) || this.getDefaultProvenance()
+        provenance: (frontmatter['provenance'] as unknown as ACTProvenance) || this.getDefaultProvenance()
       };
     }
 
@@ -356,7 +356,7 @@ export class ACTLoader {
     const learning = this.parseLearningItems(sections['learning considerations'] || '');
     const heuristic_overrides = this.parseHeuristicOverrides(sections['heuristic lens overrides'] || '');
 
-    const shared_excludes = (frontmatter.shared_excludes as string[]) || [];
+    const shared_excludes = (frontmatter['shared_excludes'] as string[]) || [];
 
     // Filter out excluded shared strategies
     const filteredStrategies = strategies.filter(strategy => !shared_excludes.includes(strategy.id));
@@ -364,12 +364,12 @@ export class ACTLoader {
     return {
       clause,
       title,
-      fps_statement: (frontmatter.fps_statement as string) || this.extractFPSStatement(content),
+      fps_statement: (frontmatter['fps_statement'] as string) || this.extractFPSStatement(content),
       alias,
       status,
-      device_context: frontmatter.device_context as 'desktop' | 'mobile' | 'all' | undefined,
+      device_context: frontmatter['device_context'] as 'desktop' | 'mobile' | 'all' | undefined,
       shared_excludes,
-      provenance: (frontmatter.provenance as unknown as ACTProvenance) || this.getDefaultProvenance(),
+      provenance: (frontmatter['provenance'] as unknown as ACTProvenance) || this.getDefaultProvenance(),
       evaluation,
       assistive_tech,
       strategies: filteredStrategies,

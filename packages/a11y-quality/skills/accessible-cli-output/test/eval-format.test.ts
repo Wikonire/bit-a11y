@@ -234,7 +234,7 @@ describe('accessible-cli-output screen reader mode', () => {
   };
 
   it('screenReaderMode produces the same text as forceTextOnly (no ANSI codes)', () => {
-    const sr = formatFinding(finding, { useColor: true, screenReaderMode: true }).lines[0];
+    const sr = formatFinding(finding, { useColor: true, screenReaderMode: true }).lines[0] ?? '';
     const forced = formatFinding(finding, { useColor: true, forceTextOnly: true }).lines[0];
     expect(sr).toBe(forced);
     expect(sr.includes('\u001b')).toBe(false);
@@ -242,14 +242,14 @@ describe('accessible-cli-output screen reader mode', () => {
 
   it('screenReaderMode does not add or remove icons (orthogonal to iconMode)', () => {
     const plain = formatFinding(finding, { screenReaderMode: true }).lines[0];
-    const icons = formatFinding(finding, { screenReaderMode: true, iconMode: 'text' }).lines[0];
+    const icons = formatFinding(finding, { screenReaderMode: true, iconMode: 'text' }).lines[0] ?? '';
     expect(plain).not.toContain('[Fail]');
     expect(icons).toMatch(/^\[Fail\]/);
     expect(icons.includes('\u001b')).toBe(false);
   });
 
   it('screenReaderMode on summaries suppresses ANSI color output', () => {
-    const sr = formatSummary(summary, { useColor: true, screenReaderMode: true }).lines[0];
+    const sr = formatSummary(summary, { useColor: true, screenReaderMode: true }).lines[0] ?? '';
     expect(sr.includes('\u001b')).toBe(false);
   });
 });
@@ -265,12 +265,12 @@ describe('accessible-cli-output --no-color', () => {
   };
 
   it('useColor false suppresses all ANSI escapes', () => {
-    const line = formatFinding(finding, { useColor: false }).lines[0];
+    const line = formatFinding(finding, { useColor: false }).lines[0] ?? '';
     expect(line.includes('\u001b')).toBe(false);
   });
 
   it('useColor false composes with iconMode', () => {
-    const line = formatFinding(finding, { useColor: false, iconMode: 'text' }).lines[0];
+    const line = formatFinding(finding, { useColor: false, iconMode: 'text' }).lines[0] ?? '';
     expect(line).toMatch(/^\[Fail\] Error:/);
     expect(line.includes('\u001b')).toBe(false);
   });

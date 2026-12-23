@@ -13,12 +13,11 @@ import {
 } from '@bit-a11y/a11y-quality-shared';
 import type { StoryInput, ValidationResult, ValidationItem, DoDVerdict, TierCoverage, AccessibilityAC, ValidationEvidence } from './types.js';
 
-export async function validateStory(
+export function validateStory(
   input: StoryInput,
   evidence: ValidationEvidence[],
   dod: { automatedTestGeneration: boolean; regressionATTests: boolean; manualDevTests: boolean; manualATTests: boolean }
 ): Promise<ValidationResult> {
-  await Promise.resolve();
   const { existingACs = [] } = input;
 
   // Build AC list with tier coverage
@@ -72,14 +71,14 @@ export async function validateStory(
   const overallPass = overallState === 'passed';
   const incompleteChecks = listIncompleteChecks(allChecks);
 
-  return {
+  return Promise.resolve({
     results,
     dodVerdict,
     overallState,
     overallPass,
     disabledTiers,
     incompleteChecks
-  };
+  });
 }
 
 function computeTierCoverage(criteria: string[]): TierCoverage {

@@ -262,19 +262,18 @@ export function formatSarifOutput(output: ValidateOutput): string {
 /**
  * Validate CLI help text
  */
-export async function validateCliHelp(command: string, _args: string[] = []): Promise<{
+export function validateCliHelp(command: string, _args: string[] = []): Promise<{
   command: string;
   state: 'not_run';
   implemented: false;
   reason: string;
 }> {
-  await Promise.resolve();
-  return {
+  return Promise.resolve({
     command,
     state: 'not_run',
     implemented: false,
     reason: 'CLI help validation is not implemented',
-  };
+  });
 }
 
 /**

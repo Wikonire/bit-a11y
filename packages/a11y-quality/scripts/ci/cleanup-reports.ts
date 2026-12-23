@@ -48,7 +48,7 @@ function loadConfig(): ReportsConfig {
 }
 
 function shouldSkip(): boolean {
-  return process.env.A11Y_SKIP_CLEANUP === '1' || process.env.A11Y_SKIP_CLEANUP === 'true';
+  return process.env['A11Y_SKIP_CLEANUP'] === '1' || process.env['A11Y_SKIP_CLEANUP'] === 'true';
 }
 
 function getFilesByPattern(pattern: string, baseDir: string): string[] {
