@@ -144,25 +144,11 @@ export const PATTERNS = {
   // CLI spinners
   spinner: /[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏|/\\-]/g,
 
-  // Status with icons only (emoji are surrogate pairs - match with \u{...} notation)
-  iconStatus: /^[\u2705\u274C\u26A0\u2139\u23F0\u23F3\u1F41B\u267B\u1F4DD\u267F]/gu,
+  // Status with icons only (emoji beyond U+FFFF need \u{...} notation)
+  iconStatus: /^[\u2705\u274C\u26A0\u2139\u23F0\u23F3\u{1F41B}\u267B\u{1F4DD}\u267F]/gu,
 
   // HTML in markdown
   htmlTags: /<[^>]+>/g,
-
-  // New patterns from accessible-cli-output (Sampath et al. CHI 2021)
-  // Table/ASCII art patterns
-  tableAscii: /^[┌┐└┘├┤┬┴┼│─]+$|^\+[-+]+\+$|^\|.*\|.*\|/gm,
-
-  // Box drawing characters
-  boxDrawing: /[┌┐└┘├┤┬┴┼│─━┃┄┅┆┇┈┉┊┋┎┏┐┑┒┓└┕┖┗┘┙┚┛├┝┞┟┠┡┢┣┤┥┦┧┨┩┪┫┬┭┮┯┰┱┲┳┴┵┶┷┸┹┺┻┼┽┾┿]/g,
-
-  // ANSI color codes
-  // eslint-disable-next-line no-control-regex
-  ansiColor: /\u001b\[[0-9;]*m/g,
-
-  // Text labels that should prefix lines
-  textLabel: /^(ERROR|WARNING|OKAY|INFO|CRITICAL|HIGH|MEDIUM|LOW):/i,
 
   // Progress patterns
   progressPattern: /Check page \d+ of \d+|Processing \d+\/\d+|Step \d+ of \d+/i,

@@ -28,6 +28,11 @@ describe('validating-a11y-output rules', () => {
       expect(checkRule('no-all-caps-words', 'WCAG 2.2 AA is okay')).toHaveLength(0);
     });
 
+    it('ignores ALL CAPS words inside fenced code blocks', () => {
+      expect(checkRule('no-all-caps-words', '```\nTHIS IS CODE\n```')).toHaveLength(0);
+      expect(checkRule('no-all-caps-words', '```\nTHIS IS CODE\n```\nBROKEN')).toHaveLength(1);
+    });
+
     it('flags unicode symbols', () => {
       expect(checkRule('no-unicode-symbols', 'Next → step')).toHaveLength(1);
     });
@@ -35,6 +40,11 @@ describe('validating-a11y-output rules', () => {
     it('flags square brackets', () => {
       expect(checkRule('no-brackets-announced', 'Status [Done]')).toHaveLength(1);
       expect(checkRule('no-brackets-announced', 'Status: Done')).toHaveLength(0);
+    });
+
+    it('ignores markdown task list checkboxes', () => {
+      expect(checkRule('no-brackets-announced', '- [x] Done')).toHaveLength(0);
+      expect(checkRule('no-brackets-announced', '1. [ ] Open')).toHaveLength(0);
     });
 
     it('flags emoji', () => {
@@ -78,7 +88,9 @@ describe('validating-a11y-output rules', () => {
 
     it('flags icon-only status messages', () => {
       expect(checkRule('cli-explicit-status', '✅')).toHaveLength(1);
+      expect(checkRule('cli-explicit-status', '🐛')).toHaveLength(1);
       expect(checkRule('cli-explicit-status', '✅ Done')).toHaveLength(0);
+      expect(checkRule('cli-explicit-status', 'B')).toHaveLength(0);
     });
 
     it('flags raw HTML in markdown but not in code blocks', () => {
@@ -88,6 +100,7 @@ describe('validating-a11y-output rules', () => {
 
     it('flags ASCII tables and box drawing', () => {
       expect(checkRule('no-tables-ascii', '│ A │ B │')).toHaveLength(1);
+      expect(checkRule('no-tables-ascii', '| A | B |')).toHaveLength(1);
       expect(checkRule('no-tables-ascii', 'Label: value')).toHaveLength(0);
     });
 
@@ -96,12 +109,17 @@ describe('validating-a11y-output rules', () => {
       expect(checkRule('no-color-only-meaning', 'Error: failed')).toHaveLength(0);
     });
 
-    it('flags long output without progress and summary', () => {
+    it('flags long output without progress', () => {
       const longOutput = Array.from({ length: 12 }, (_, index) => `Line ${index + 1}`).join('\n');
-      const violations = checkRule('progress-reported', longOutput);
-      expect(violations.some(violation => violation.ruleId === 'progress-reported')).toBe(true);
-      expect(violations.some(violation => violation.ruleId === 'important-at-end')).toBe(true);
+      expect(checkRule('progress-reported', longOutput)).toHaveLength(1);
       expect(checkRule('progress-reported', `${longOutput}\nStep 1 of 2\nResult: ok`)).toHaveLength(0);
+    });
+
+    it('flags output without a summary line at the end', () => {
+      const longOutput = Array.from({ length: 12 }, (_, index) => `Line ${index + 1}`).join('\n');
+      expect(checkRule('important-at-end', longOutput)).toHaveLength(1);
+      expect(checkRule('important-at-end', `${longOutput}\nResult: ok`)).toHaveLength(0);
+      expect(checkRule('important-at-end', 'Line 1\nLine 2')).toHaveLength(0);
     });
 
     it('flags long output without export option', () => {
@@ -156,6 +174,16 @@ describe('validating-a11y-output rules', () => {
       expect(result.violations.some(violation => violation.ruleId === 'no-brackets-announced')).toBe(false);
       expect(result.summary.errors).toBe(0);
       expect(result.summary.warnings).toBeGreaterThan(0);
+    });
+
+    it('accepts info severity overrides', async () => {
+      const result = await validateContent('output.txt', 'THIS IS BAD\n', [
+        { id: 'no-all-caps-words', severity: 'info' },
+      ]);
+      expect(result.violations.length).toBeGreaterThan(0);
+      expect(result.violations.every(violation => violation.severity === 'info')).toBe(true);
+      expect(result.summary.errors).toBe(0);
+      expect(result.summary.warnings).toBe(0);
     });
 
     it('runs the shared rules through the validation engine', async () => {

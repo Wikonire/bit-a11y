@@ -9,7 +9,7 @@ export const ValidateInputSchema = z.object({
   paths: z.array(z.string()).min(1),
   rules: z.array(z.object({
     id: z.string(),
-    severity: z.enum(['error', 'warning', 'off']),
+    severity: z.enum(['error', 'warning', 'info', 'off']),
   })).optional(),
   fix: z.boolean().default(false),
   format: z.enum(['console', 'json', 'sarif']).default('console'),
@@ -18,7 +18,7 @@ export const ValidateInputSchema = z.object({
 
 export const RuleConfigSchema = z.object({
   id: z.string(),
-  severity: z.enum(['error', 'warning', 'off']),
+  severity: z.enum(['error', 'warning', 'info', 'off']),
 });
 
 export function validateValidateInput(input: unknown) {

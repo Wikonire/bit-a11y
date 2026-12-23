@@ -15,6 +15,12 @@ describe('shared validation rules', () => {
       expect(getRule('no-tables-ascii').check('Label: value')).toHaveLength(0);
     });
 
+    it('flags single pipe rows and ASCII separators per line', () => {
+      expect(getRule('no-tables-ascii').check('| A | B |')).toHaveLength(1);
+      expect(getRule('no-tables-ascii').check('+---+---+')).toHaveLength(1);
+      expect(getRule('no-tables-ascii').check('| A | B |\n| C | D |')).toHaveLength(2);
+    });
+
     it('ignores markdown table separators and horizontal rules', () => {
       expect(getRule('no-tables-ascii').check('|---|---|')).toHaveLength(0);
       expect(getRule('no-tables-ascii').check('---')).toHaveLength(0);

@@ -5,7 +5,7 @@
 
 import type { Rule, CheckContext, Violation } from '../types.js';
 import { PATTERNS, REPLACEMENTS } from '../types.js';
-import { collectPatternViolations, createViolation } from './utils.js';
+import { collectPatternViolations, createViolation, isInsideCodeBlock } from './utils.js';
 
 /**
  * Helper: Check if word is common abbreviation
@@ -58,6 +58,7 @@ export const noAllCapsWordsRule: Rule = {
   category: 'text-content',
   defaultSeverity: 'error',
   check: (context: CheckContext): Violation[] => collectPatternViolations(context, PATTERNS.allCapsWords, 'no-all-caps-words', 'error', match => {
+    if (isInsideCodeBlock(context.content, match.index)) return null;
     const word = match[0];
     if (isCommonAbbreviation(word)) return null;
     return {
@@ -112,7 +113,9 @@ export const noBracketsAnnouncedRule: Rule = {
 
       const lineStart = content.lastIndexOf('\n', match.index) + 1;
       const linePrefix = content.slice(lineStart, match.index).trim();
-      if (linePrefix === '' && (match[0] === '[x]' || match[0] === '[X]' || match[0] === '[ ]')) continue;
+      const isTaskListCheckbox = (match[0] === '[x]' || match[0] === '[X]' || match[0] === '[ ]')
+        && /^(?:[-*+]|\d+[.)])?$/.test(linePrefix);
+      if (isTaskListCheckbox) continue;
       if (match[0].startsWith('[^')) continue;
 
       violations.push(createViolation(context, 'no-brackets-announced', 'warning', match.index, `Square brackets "${match[0]}" will be announced as "left bracket / right bracket"`, 'Use "Status: Done" format instead of "[Done]"'));

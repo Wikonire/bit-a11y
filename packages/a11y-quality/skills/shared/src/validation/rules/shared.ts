@@ -25,66 +25,28 @@ export const noTablesAsciiRule: Rule = {
       /\|.*\|.*\|/,     // Multiple pipes in a line (table-like)
     ];
     const boxDrawingPattern = /[┌┐└┘├┤┬┴┼│─━┃┄┅┆┇┈┉┊┋┎┏┐┑┒┓└┕┖┗┘┙┚┛├┝┞┟┠┡┢┣┤┥┦┧┨┩┪┫┬┭┮┯┰┱┲┳┴┵┶┷┸┹┺┻┼┽┾┿]/;
-    const markdownSeparatorPattern = /^\|[\s:-]+\|$/;
+    const markdownSeparatorPattern = /^\|[\s|:-]+\|$/;
     const horizontalRulePattern = /^[\s]*[-*_]{3,}[\s]*$/;
 
-    // Detect box drawing characters line by line (one violation per line)
+    // Detect table lines one by one (one violation per line)
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
       const trimmed = lines[lineIndex]!.trim();
-      if (!boxDrawingPattern.test(trimmed)) continue;
       if (markdownSeparatorPattern.test(trimmed)) continue;
       if (horizontalRulePattern.test(trimmed)) continue;
 
+      const isBoxDrawing = boxDrawingPattern.test(trimmed);
+      if (!isBoxDrawing && !tablePatterns.some(regex => regex.test(trimmed))) continue;
+
       violations.push({
         ruleId: 'no-tables-ascii',
         severity: 'error',
-        message: 'Box drawing characters detected. Screen readers cannot navigate tables. Use flat "Label: Value" format instead.',
+        message: isBoxDrawing
+          ? 'Box drawing characters detected. Screen readers cannot navigate tables. Use flat "Label: Value" format instead.'
+          : 'ASCII table detected. Screen readers cannot navigate tables. Use flat "Label: Value" format instead.',
         file: filePath,
         line: lineIndex + 1,
-        column: trimmed.search(boxDrawingPattern) + 1,
+        column: isBoxDrawing ? trimmed.search(boxDrawingPattern) + 1 : 1,
         snippet: trimmed.substring(0, 100),
-        fixable: false,
-      });
-    }
-    
-    let inTable = false;
-    let tableStartLine = -1;
-    
-    for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-      const line = lines[lineIndex]!;
-      const isTableLine = tablePatterns.some(regex => regex.test(line));
-      
-      if (isTableLine && !inTable) {
-        inTable = true;
-        tableStartLine = lineIndex;
-      } else if (!isTableLine && inTable) {
-        // Table ended
-        if (lineIndex - tableStartLine >= 2) { // At least header + separator + row
-          violations.push({
-            ruleId: 'no-tables-ascii',
-            severity: 'error',
-            message: 'ASCII table detected. Screen readers cannot navigate tables. Use flat "Label: Value" format instead.',
-            file: filePath,
-            line: tableStartLine + 1,
-            column: 1,
-            snippet: lines.slice(tableStartLine, Math.min(tableStartLine + 3, lines.length)).join('\n'),
-            fixable: false,
-          });
-        }
-        inTable = false;
-      }
-    }
-    
-    // Check if table continues to end of file
-    if (inTable && lines.length - tableStartLine >= 2) {
-      violations.push({
-        ruleId: 'no-tables-ascii',
-        severity: 'error',
-        message: 'ASCII table detected. Screen readers cannot navigate tables. Use flat "Label: Value" format instead.',
-        file: filePath,
-        line: tableStartLine + 1,
-        column: 1,
-        snippet: lines.slice(tableStartLine, Math.min(tableStartLine + 3, lines.length)).join('\n'),
         fixable: false,
       });
     }
