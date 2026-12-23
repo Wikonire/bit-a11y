@@ -24,6 +24,33 @@ async function getBrowser() {
   return browser;
 }
 
+function toAxeResult(
+  results: Awaited<ReturnType<typeof getAxeResults>>,
+  url: string,
+  tags: string[]
+): AxeResult {
+  return {
+    violations: results.violations.map(violation => ({
+      id: violation.id,
+      impact: violation.impact || 'moderate',
+      nodes: violation.nodes.map(node => ({
+        target: node.target.map(selector => typeof selector === 'string' ? selector : JSON.stringify(selector)),
+        html: node.html,
+        failureSummary: node.failureSummary || '',
+      })),
+      description: violation.description,
+      help: violation.help,
+      helpUrl: violation.helpUrl,
+    })),
+    passes: results.passes?.map(pass => ({ id: pass.id })) || [],
+    incomplete: results.incomplete?.map(incompleteResult => ({ id: incompleteResult.id })) || [],
+    inapplicable: results.inapplicable?.map(inapplicableResult => ({ id: inapplicableResult.id })) || [],
+    timestamp: new Date().toISOString(),
+    url,
+    toolOptions: { tags },
+  };
+}
+
 export async function runAxeCore({ html, url, tags = ['wcag2a', 'wcag2aa'] }: AxeRunnerOptions): Promise<AxeResult> {
   const activeBrowser = await getBrowser();
   const page = await activeBrowser.newPage();
@@ -36,28 +63,33 @@ export async function runAxeCore({ html, url, tags = ['wcag2a', 'wcag2aa'] }: Ax
       runOnly: { type: 'tag', values: tags },
     });
 
-    return {
-      violations: results.violations.map(violation => ({
-        id: violation.id,
-        impact: violation.impact || 'moderate',
-        nodes: violation.nodes.map(node => ({
-          target: node.target.map(selector => typeof selector === 'string' ? selector : JSON.stringify(selector)),
-          html: node.html,
-          failureSummary: node.failureSummary || '',
-        })),
-        description: violation.description,
-        help: violation.help,
-        helpUrl: violation.helpUrl,
-      })),
-      passes: results.passes?.map(pass => ({ id: pass.id })) || [],
-      incomplete: results.incomplete?.map(incompleteResult => ({ id: incompleteResult.id })) || [],
-      inapplicable: results.inapplicable?.map(inapplicableResult => ({ id: inapplicableResult.id })) || [],
-      timestamp: new Date().toISOString(),
-      url,
-      toolOptions: { tags },
-    };
+    return toAxeResult(results, url, tags);
   } finally {
     await page.close();
+  }
+}
+
+export async function runAxeOnUrl(
+  url: string,
+  tags: string[] = ['wcag2aa'],
+  viewport: { width: number; height: number } = { width: 1280, height: 720 }
+): Promise<AxeResult> {
+  const activeBrowser = await chromium.launch();
+  const context = await activeBrowser.newContext({ viewport });
+  const page = await context.newPage();
+
+  try {
+    await page.goto(url, { waitUntil: 'load' });
+    await injectAxe(page);
+
+    const results = await getAxeResults(page, undefined, {
+      runOnly: { type: 'tag', values: tags },
+    });
+
+    return toAxeResult(results, url, tags);
+  } finally {
+    await context.close();
+    await activeBrowser.close();
   }
 }
 

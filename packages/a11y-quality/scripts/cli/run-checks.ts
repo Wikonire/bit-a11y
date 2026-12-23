@@ -131,7 +131,10 @@ async function main() {
 
 // Only run main when executed directly (not imported)
 if (process.argv[1]?.endsWith('/run-checks.ts') === true) {
-  main().catch(console.error);
+  main().catch(error => {
+    printError(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  });
 }
 
 export { runChecksCore, automatedChecksCore } from './automated-checks.js';
