@@ -576,12 +576,13 @@ export async function loadEARLReport(filepath: string): Promise<EARLReport> {
   }
 
   // Normalize assertions: convert EARL 1.0 prefixed properties to internal format
-  const assertions = rawAssertions.map((assertion: any) => {
-    const test = assertion['earl:test'] ?? assertion.test;
-    const result = assertion['earl:result'] ?? assertion.result;
-    const mode = assertion['earl:mode'] ?? assertion.mode;
-    const subject = assertion['earl:subject'] ?? assertion.subject;
-    const assertionId = assertion['@id'] ?? assertion.assertionId;
+  const assertions = rawAssertions.map((value: unknown) => {
+    const assertion = value as Record<string, unknown>;
+    const test = assertion['earl:test'] ?? assertion['test'];
+    const result = assertion['earl:result'] ?? assertion['result'];
+    const mode = assertion['earl:mode'] ?? assertion['mode'];
+    const subject = assertion['earl:subject'] ?? assertion['subject'];
+    const assertionId = assertion['@id'] ?? assertion['assertionId'];
 
     return {
       '@type': assertion['@type'] ?? 'Assertion',
@@ -590,8 +591,8 @@ export async function loadEARLReport(filepath: string): Promise<EARLReport> {
       test,
       result,
       mode,
-      date: assertion['dc:date'] ?? assertion.date,
-      testedBy: assertion['earl:testedBy'] ?? assertion.testedBy,
+      date: assertion['dc:date'] ?? assertion['date'],
+      testedBy: assertion['earl:testedBy'] ?? assertion['testedBy'],
     };
   });
 

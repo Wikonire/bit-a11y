@@ -3,7 +3,7 @@
  * Extract WCAG Understanding docs from local w3c/wcag repo
  * Saves as JSON snapshot with provenance metadata
  * 
- * Source: /home/nicolewidmer/IdeaProjects/wcag (local clone of https://github.com/w3c/wcag)
+ * Source: local clone of https://github.com/w3c/wcag (set WCAG_REPO_PATH env var)
  * Date: 2026-12-11
  */
 

@@ -125,7 +125,7 @@ export interface AuditReports {
   accessibilityStatement?: string;
   remediationRoadmap?: string;
   earlReport: string;
-  earlReportContent?: any; // Inline EARL content for environments without filesystem
+  earlReportContent?: Record<string, unknown>; // Inline EARL content for environments without filesystem
   sarifReport?: string;
 }
 
@@ -243,7 +243,7 @@ export interface AuditRun {
   phases: AuditPhaseResult[];
   currentPhase?: AuditPhase;
   earlReports: string[];
-  earlReportContent?: any; // Inline EARL report content for environments without filesystem
+  earlReportContent?: Record<string, unknown>; // Inline EARL report content for environments without filesystem
   suppressions: SuppressionEntry[];
   coverageMatrix?: CoverageMatrix;
   gaps?: Gap[];
@@ -254,6 +254,10 @@ export interface AuditRun {
   // Extended properties for audit orchestration
   obligations?: ObligationResult;
   generatedTestFiles?: string[];
+  input?: {
+    execute?: boolean;
+    executionOptions?: RunAuditInput['executionOptions'];
+  };
 }
 
 // ============================================
