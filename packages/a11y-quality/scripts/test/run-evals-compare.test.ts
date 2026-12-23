@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { compareFindings } from '../../review/evals/run-evals.js';
+import { compareFindings, evalExitCode } from '../../review/evals/run-evals.js';
 
 function review(findings: Array<{ severity: 'blocking' | 'note'; criterion: string; path: string; deterministic?: boolean }>, exitCode: number) {
   const blocking = findings.filter(finding => finding.severity === 'blocking').length;
@@ -58,6 +58,12 @@ describe('review eval comparison', () => {
 
     expect(result.match).toBe(true);
     expect(result.findingsMatch.hints.expected).toBe(0);
+  });
+
+  it('fails the eval run when all cases are skipped', () => {
+    expect(evalExitCode([{ passed: false, skipped: true }, { passed: false, skipped: true }])).toBe(1);
+    expect(evalExitCode([{ passed: false, skipped: true }, { passed: true, skipped: false }])).toBe(0);
+    expect(evalExitCode([{ passed: false, skipped: false }])).toBe(1);
   });
 
   it('fails when review.json is missing', () => {

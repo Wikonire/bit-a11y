@@ -6,7 +6,7 @@ diff --git a/packages/a11y-quality/skills/advising-a11y-obligations/src/core/obl
        checkedAt: new Date().toISOString(),
        language,
 -      dataQuality,
-+      applicableLaws: [], // fallback without dataQuality
++      applicableLaws: applicableLaws ?? [], // fallback without dataQuality
      };
    }
  

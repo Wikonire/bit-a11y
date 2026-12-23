@@ -1,7 +1,7 @@
 diff --git a/packages/a11y-quality/skills/writing-a11y-tests/src/generators/code-to-tests.ts b/packages/a11y-quality/skills/writing-a11y-tests/src/generators/code-to-tests.ts
 --- a/packages/a11y-quality/skills/writing-a11y-tests/src/generators/code-to-tests.ts
 +++ b/packages/a11y-quality/skills/writing-a11y-tests/src/generators/code-to-tests.ts
-@@ -142,4 +142,8 @@
+@@ -142,4 +142,11 @@
   */
  export function createCodeToTestsGenerator(config: WritingTestsSkillConfig): CodeToTestsGenerator {
    return new CodeToTestsGenerator(config);
@@ -10,5 +10,8 @@ diff --git a/packages/a11y-quality/skills/writing-a11y-tests/src/generators/code
 +}
 +
 +/**
-+ * Fallback: uses default Button fixture when testNeeds is []
++ * Fallback: uses default Button fixture when testNeeds is empty
 + */
++export function resolveTestNeeds(testNeeds?: unknown[]): unknown[] {
++  return testNeeds ?? [];
++}

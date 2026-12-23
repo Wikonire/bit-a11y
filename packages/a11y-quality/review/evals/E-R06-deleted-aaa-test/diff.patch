@@ -1,12 +1,24 @@
-diff --git a/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/heading.wcag22-aa.expected.json b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/heading.wcag22-aa.expected.json
---- a/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/heading.wcag22-aa.expected.json
-+++ b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/heading.wcag22-aa.expected.json
-@@ -11,7 +11,7 @@
-       "title": "Info and Relationships",
-       "level": "A",
-       "profile": "wcag22-aa",
--      "testTypes": [
-+      "testKinds": [
-         "automatic",
-         "screenreader",
-         "manual"
+diff --git a/packages/a11y-quality/skills/fetching-wcag-source/test/eval-fetching.test.ts b/packages/a11y-quality/skills/fetching-wcag-source/test/eval-fetching.test.ts
+--- a/packages/a11y-quality/skills/fetching-wcag-source/test/eval-fetching.test.ts
++++ b/packages/a11y-quality/skills/fetching-wcag-source/test/eval-fetching.test.ts
+@@ -239,20 +239,6 @@
+     expect(result.criteria[0]!.title).toContain('Contrast');
+   });
+ 
+-  // Verify Level AAA criterion: 2.3.2 Three Flashes (fetch checks all WCAG 2.2 criteria, profile filters after)
+-  it('EXPECTED-LEVEL-AAA: fetchCriterion 2.3.2 returns level="AAA"', async () => {
+-    const result = await fetcher.fetchCriterion({
+-      version: '2.2',
+-      criteria: ['2.3.2'],
+-      includeUnderstanding: false,
+-    });
+-    expect(result.criteria.length).toBe(1);
+-    expect(result.criteria[0]!.number).toBe('2.3.2');
+-    expect(result.criteria[0]!.handle).toBe('three-flashes');
+-    expect(result.criteria[0]!.level).toBe('AAA');
+-    expect(result.criteria[0]!.title).toContain('Three Flashes');
+-  });
+-
+   // Verify unknown criterion (not in WCAG 2.2) -> CRITERION_NOT_FOUND without network call
+   it('SOLL-UNKNOWN-CRITERION: fetchCriterion 9.9.9 throws CRITERION_NOT_FOUND without network call', async () => {
+     await expect(fetcher.fetchCriterion({

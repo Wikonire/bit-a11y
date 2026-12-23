@@ -337,6 +337,12 @@ function countSeverity(findings: any[], severity: 'blocking' | 'note'): number {
   return findings.filter(finding => finding.severity === severity).length;
 }
 
+export function evalExitCode(results: Array<Pick<EvalResult, 'passed' | 'skipped'>>): number {
+  const failed = results.filter(result => !result.passed && !result.skipped).length;
+  const evaluated = results.filter(result => !result.skipped).length;
+  return failed > 0 || evaluated === 0 ? 1 : 0;
+}
+
 function generateMarkdownReport(results: EvalResult[]): string {
   const lines: string[] = [];
   lines.push('# Reviewer Mock Smoke Test Report');
@@ -446,7 +452,7 @@ function generateMarkdownReport(results: EvalResult[]): string {
   lines.push('');
   lines.push('---');
   lines.push(`**Command:** \`npx tsx packages/a11y-quality/review/evals/run-evals.ts\``);
-  lines.push(`**Exit Code:** \`echo $?\` → ${failed > 0 ? 1 : 0}`);
+  lines.push(`**Exit Code:** \`echo $?\` → ${evalExitCode(results)}`);
   
   // Calculate hit rates over mock-checkable (deterministic) expectations only
   const evaluated = results.filter(r => !r.skipped);
@@ -503,8 +509,7 @@ async function main() {
   console.log('');
   console.log(markdown);
   
-  const failed = results.filter(r => !r.passed && !r.skipped).length;
-  process.exit(failed > 0 ? 1 : 0);
+  process.exit(evalExitCode(results));
 }
 
 if (process.argv[1]?.endsWith('/run-evals.ts') === true) {

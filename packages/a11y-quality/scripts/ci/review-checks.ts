@@ -152,12 +152,19 @@ export function checkExpectedValueChanges(gitDiff: string): DeterministicFinding
   return findings;
 }
 
+function isTestFile(file: string): boolean {
+  return /(^|\/)(__tests__|tests?)\//.test(file) || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file);
+}
+
+const REMOVED_TEST_PATTERN = /(?:^|[^a-zA-Z0-9_])(?:it|test|describe)(?:\.(?:only|skip|todo))?\s*\(/;
+
 export function checkDeletedTests(gitDiff: string): DeterministicFinding[] {
   const findings: DeterministicFinding[] = [];
 
   for (const { text, file } of annotateDiff(gitDiff)) {
     if (text.startsWith('---') || text.startsWith('+++')) continue;
-    if (text.startsWith('-') && (text.includes('test') || text.includes('Test') || text.includes('describe') || text.includes('it('))) {
+    if (!isTestFile(file)) continue;
+    if (text.startsWith('-') && REMOVED_TEST_PATTERN.test(text.substring(1))) {
       findings.push({
         severity: 'blocking',
         criterion: 'P-04',
@@ -171,19 +178,40 @@ export function checkDeletedTests(gitDiff: string): DeterministicFinding[] {
 
 export function checkSilentFallbacks(gitDiff: string): DeterministicFinding[] {
   const findings: DeterministicFinding[] = [];
+  const addedByFile = new Map<string, string[]>();
+  const addedEntries = annotateDiff(gitDiff)
+    .filter(entry => entry.text.startsWith('+') && !entry.text.startsWith('+++'));
 
-  for (const { text, file } of annotateDiff(gitDiff)) {
-    if (!text.startsWith('+') || text.startsWith('+++')) continue;
-    const content = text.substring(1);
-    if (content.includes('[]') || content.toLowerCase().includes('fallback') || content.includes('undefined')) {
+  for (const entry of addedEntries) {
+    const content = entry.text.substring(1);
+    const entries = addedByFile.get(entry.file) ?? [];
+    entries.push(content);
+    addedByFile.set(entry.file, entries);
+    if (/^\s*(?:\/\/|\*|\/\*)/.test(content)) continue;
+    if (/(\?\?|\|\|)\s*\[\]/.test(content)) {
       findings.push({
         severity: 'blocking',
         criterion: 'P-04',
-        evidence: { type: 'file', path: file, quote: content.trim() },
-        proposal: 'Silent fallback detected (empty list, mock fallback, undefined). Handle it explicitly instead of hiding it silently.',
+        evidence: { type: 'file', path: entry.file, quote: content.trim() },
+        proposal: 'Silent fallback detected (empty list). Handle it explicitly instead of hiding it silently.',
       });
     }
   }
+
+  for (const [file, entries] of addedByFile) {
+    const joined = entries.join('\n');
+    if (!/catch\s*(?:\([^)]*\))?\s*\{[\s\S]*?return\s*\[\]\s*;?/.test(joined)) continue;
+    const returnLine = entries.find(content => /^\s*(?:\/\/|\*|\/\*)/.test(content) ? false : /\breturn\s*\[\]\s*;?/.test(content));
+    if (!returnLine) continue;
+    if (findings.some(finding => finding.evidence.path === file && finding.evidence.quote === returnLine.trim())) continue;
+    findings.push({
+      severity: 'blocking',
+      criterion: 'P-04',
+      evidence: { type: 'file', path: file, quote: returnLine.trim() },
+      proposal: 'Silent fallback detected (catch block returns empty list). Handle it explicitly instead of hiding it silently.',
+    });
+  }
+
   return findings;
 }
 

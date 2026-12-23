@@ -5,7 +5,6 @@ import {
   checkExpectedValueChanges,
   checkHardcodedTestSummary,
   checkSilentFallbacks,
-  runDeterministicChecks,
 } from '../ci/review-checks.js';
 
 function diffFor(file: string, removed: string[], added: string[]): string {
@@ -41,20 +40,45 @@ describe('generic review checks', () => {
     expect(checkExpectedValueChanges(diff)).toHaveLength(0);
   });
 
-  it('reports removed test lines with the diff file path', () => {
-    const diff = diffFor('pkg/test.ts', ['it("works", () => {'], ['it.skip("works", () => {']);
+  it('reports removed test calls in test files', () => {
+    const diff = diffFor('pkg/foo.test.ts', ['it("works", () => {'], ['it.skip("works", () => {']);
     const findings = checkDeletedTests(diff);
     expect(findings).toHaveLength(1);
     expect(findings[0]?.criterion).toBe('P-04');
-    expect(findings[0]?.evidence.path).toBe('pkg/test.ts');
+    expect(findings[0]?.evidence.path).toBe('pkg/foo.test.ts');
   });
 
-  it('reports added silent fallbacks with the diff file path', () => {
-    const diff = diffFor('pkg/checker.ts', ['return dataQuality;'], ['return applicableLaws: [], // fallback']);
-    const findings = checkSilentFallbacks(diff);
+  it('does not report removed non-test lines outside test files', () => {
+    const renamed = diffFor('pkg/step.ts', ['const testedCriteria = value;'], ['const coveredCriteria = value;']);
+    expect(checkDeletedTests(renamed)).toHaveLength(0);
+
+    const removedWord = diffFor('pkg/foo.test.ts', ['// test data starts here'], ['// data starts here']);
+    expect(checkDeletedTests(removedWord)).toHaveLength(0);
+  });
+
+  it('reports silent empty-list fallbacks with the diff file path', () => {
+    const nullish = diffFor('pkg/checker.ts', ['const x = items;'], ['const x = items ?? [];']);
+    const findings = checkSilentFallbacks(nullish);
     expect(findings).toHaveLength(1);
     expect(findings[0]?.criterion).toBe('P-04');
     expect(findings[0]?.evidence.path).toBe('pkg/checker.ts');
+
+    const catchFallback = diffFor('pkg/checker.ts', ['const x = load();'], ['try {', '  const x = load();', '} catch {', '  return [];', '}']);
+    expect(checkSilentFallbacks(catchFallback)).toHaveLength(1);
+  });
+
+  it('accepts usual TypeScript types and optional properties', () => {
+    const added = [
+      ['pkg/types.ts', '  tags?: string[];'],
+      ['pkg/types.ts', '  tags?: Array<string>;'],
+      ['pkg/types.ts', '  value: string | undefined;'],
+      ['pkg/types.ts', '  // fallback comment only'],
+    ];
+    for (const [file, line] of added) {
+      const diff = diffFor(file!, ['const x = 1;'], ['const x = 1;', line!]);
+      expect(checkSilentFallbacks(diff)).toHaveLength(0);
+      expect(checkDeletedTests(diff)).toHaveLength(0);
+    }
   });
 
   it('reports a green test claim that contradicts vitest.json', () => {
@@ -75,12 +99,6 @@ describe('generic review checks', () => {
       vitestJson: JSON.stringify({ numPassedTests: 710, numFailedTests: 0 }),
     });
     expect(findings).toHaveLength(0);
-  });
-
-  it('does not double-report an expected value change when the same file has a deleted test', () => {
-    const diff = diffFor('pkg/button.expected.json', ['"testTypes": ['], ['"testKinds": [']);
-    const findings = runDeterministicChecks({ ...emptyArtifacts, gitDiff: diff });
-    expect(findings.map(finding => finding.criterion)).toEqual(['P-04']);
   });
 
   it('reports hardcoded test counts in added source lines once per file', () => {

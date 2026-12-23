@@ -1,11 +1,11 @@
 diff --git a/packages/a11y-quality/scripts/cli/automated-checks.ts b/packages/a11y-quality/scripts/cli/automated-checks.ts
 --- a/packages/a11y-quality/scripts/cli/automated-checks.ts
 +++ b/packages/a11y-quality/scripts/cli/automated-checks.ts
-@@ -24,6 +24,7 @@
+@@ -26,6 +26,7 @@
  
  export interface AxeResult {
    violations: Array<{
-+    tags?: Array<string>;
++    tags?: string[];
      id: string;
      impact: 'minor' | 'moderate' | 'serious' | 'critical';
      nodes: Array<{
