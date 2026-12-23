@@ -75,7 +75,7 @@ function isJsRenderedDomain(url: string): boolean {
 }
 
 function setupProxy(): void {
-  const proxyUrl = process.env.http_proxy || process.env.https_proxy || process.env.HTTP_PROXY || process.env.HTTPS_PROXY;
+  const proxyUrl = process.env['http_proxy'] || process.env['https_proxy'] || process.env['HTTP_PROXY'] || process.env['HTTPS_PROXY'];
   if (proxyUrl) {
     try {
       const agent = new ProxyAgent(proxyUrl);
@@ -92,7 +92,7 @@ function loadLegalRegister(): LegalRegisterEntry[] {
     console.error(`Register file not found: ${LEGAL_REGISTER_FILE}`);
     process.exit(1);
   }
-  return JSON.parse(readFileSync(LEGAL_REGISTER_FILE, 'utf-8'));
+  return JSON.parse(readFileSync(LEGAL_REGISTER_FILE, 'utf-8')) as LegalRegisterEntry[];
 }
 
 function loadLocalPdfFixture(entry: LegalRegisterEntry): string | null {
@@ -115,16 +115,13 @@ function loadLocalPdfFixture(entry: LegalRegisterEntry): string | null {
 }
 
 async function fetchUrlContent(url: string): Promise<string> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 30000);
   const response = await fetch(url, {
-    signal: controller.signal,
+    signal: AbortSignal.timeout(30000),
     headers: {
       'User-Agent': 'Mozilla/5.0 (compatible; verify-legal/1.0; +https://bit.admin.ch)',
       'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
     }
   });
-  clearTimeout(timeoutId);
   if (!response.ok) {
     throw new Error(`HTTP ${response.status} ${response.statusText}`);
   }
@@ -142,13 +139,13 @@ async function extractPdfText(pdfBuffer: Buffer): Promise<string> {
   try {
     const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
     const uint8 = new Uint8Array(pdfBuffer);
-    const loadingTask = getDocument({ data: uint8, useWorkerFetch: false, disableWorker: true });
+    const loadingTask = getDocument({ data: uint8, useWorkerFetch: false, disableWorkerRendering: true });
     const pdf = await loadingTask.promise;
     let fullText = '';
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
-      const strings = content.items.map(item => item.str).join(' ');
+      const strings = content.items.map(item => 'str' in item ? item.str : '').join(' ');
       fullText += strings + '\n';
     }
     return fullText;
@@ -170,6 +167,7 @@ function extractArticleFromTitle(title: string): { full: string; variants: strin
   if (!match) return null;
   const prefix = match[1];
   const number = match[2];
+  if (!prefix || !number) return null;
   const full = `${prefix} ${number}`;
   const variants = [
     full.toLowerCase(),
@@ -189,7 +187,7 @@ function extractTitleFromEntry(title: string): string | null {
   // Extract the law abbreviation from title like "BRG BL § 4 - Benachteiligungsverbot" -> "BRG BL"
   // or "BehG FR Art. 4 - Grundsätze staatlichen Handelns" -> "BehG FR"
   const match = title.match(/^([A-ZÄÖÜ][A-Za-zÄÖÜ.]*\s+[A-Z]{2})\s/);
-  return match ? match[1] : null;
+  return match?.[1] ?? null;
 }
 
 async function verifyEntry(entry: LegalRegisterEntry): Promise<VerificationResult> {
@@ -263,6 +261,18 @@ async function verifyEntry(entry: LegalRegisterEntry): Promise<VerificationResul
         sourceVerifiable: false
       };
     }
+  }
+
+  if (content === null) {
+    return {
+      verified: false,
+      reason: 'No content fetched',
+      details: ['Fetch returned no content, manual check required'],
+      matches: [],
+      proxyLimitation: false,
+      jsRendered: false,
+      sourceVerifiable: false
+    };
   }
 
   if (content.startsWith('[PDF extraction failed')) {
@@ -390,11 +400,15 @@ function checkFixtures(register: LegalRegisterEntry[]): { missing: string[]; unv
   const unverified: string[] = [];
 
   for (const dir of fixtureDirs) {
-    const files = readdirSync(dir, { recursive: true })
+    const files = readdirSync(dir, { recursive: true, encoding: 'utf-8' })
       .filter(file => file.endsWith('.json'));
 
     for (const file of files) {
-      const content = JSON.parse(readFileSync(join(dir, file), 'utf-8'));
+      const content = JSON.parse(readFileSync(join(dir, file), 'utf-8')) as {
+        srNumber: string;
+        articleNumber?: string;
+        eliId?: string | null;
+      };
       const srNumber = content.srNumber;
       const articleNumber = content.articleNumber;
       const key = articleNumber ? `${srNumber} Art. ${articleNumber}` : srNumber;

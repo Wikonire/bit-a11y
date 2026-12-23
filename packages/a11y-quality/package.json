@@ -1,7 +1,7 @@
 {
   "name": "@bit-a11y/a11y-quality",
   "version": "0.1.0",
-  "description": "Accessibility Quality Assurance Toolkit – WCAG 2.2 AA compliance testing, auditing, and reporting for BIT/FOITT projects",
+  "description": "Accessibility Quality Assurance Toolkit \u2013 WCAG 2.2 AA compliance testing, auditing, and reporting for BIT/FOITT projects",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -55,7 +55,11 @@
     "axe-playwright": "^2.2.2",
     "jsdom": "^31.0.1",
     "playwright": "^1.40.0",
-    "zod": "^3.22.4"
+    "zod": "^3.22.4",
+    "franc-min": "^6.2.0",
+    "iso-639-3": "^3.0.1",
+    "glob": "^15.0.9",
+    "undici": "^8.14.1"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",

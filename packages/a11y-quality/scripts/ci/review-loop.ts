@@ -12,7 +12,7 @@
 
 import { execSync, spawnSync } from 'child_process';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { randomUUID } from 'crypto';
 import { createHash } from 'crypto';
@@ -30,6 +30,13 @@ interface ReviewOptions {
   mockReviewer: boolean;
   diffFile?: string;
   taskFile?: string;
+  outputFile?: string;
+  vitestJsonFile?: string;
+  vitestExitCode?: number;
+  verifyQuotesOutputFile?: string;
+  verifyQuotesExitCode?: number;
+  verifyLegalOutputFile?: string;
+  verifyLegalExitCode?: number;
 }
 
 interface Finding {
@@ -75,7 +82,7 @@ interface Artifacts {
   importCheckOutput: string | null;
 }
 
-async function collectArtifacts(options: ReviewOptions): Promise<Artifacts> {
+function collectArtifacts(options: ReviewOptions): Artifacts {
   const artifacts: Artifacts = {
     gitDiff: '',
     vitestJson: null,
@@ -93,8 +100,13 @@ async function collectArtifacts(options: ReviewOptions): Promise<Artifacts> {
   // 1. Git diff: --diff-file takes priority, then working tree (git diff HEAD), otherwise main...HEAD
   let gitDiff = '';
   try {
-    if (options.diffFile && existsSync(join(PROJECT_ROOT, options.diffFile))) {
-      gitDiff = readFileSync(join(PROJECT_ROOT, options.diffFile), 'utf-8');
+    if (options.diffFile) {
+      const diffPath = resolve(PROJECT_ROOT, options.diffFile);
+      if (!existsSync(diffPath)) {
+        console.error(`Error: Diff file not found: ${diffPath}`);
+        process.exit(1);
+      }
+      gitDiff = readFileSync(diffPath, 'utf-8');
     } else {
       const status = execSync('git status --porcelain', { encoding: 'utf-8', cwd: PROJECT_ROOT }).trim();
       if (status) {
@@ -117,52 +129,98 @@ async function collectArtifacts(options: ReviewOptions): Promise<Artifacts> {
   artifacts.gitDiff = gitDiff;
 
   // 2. vitest JSON with exit code
-  try {
-    const result = spawnSync('npx', ['vitest', 'run', '--reporter=json', '--outputFile=reports/vitest.json'], {
-      cwd: PACKAGE_ROOT,
-      encoding: 'utf-8',
-      maxBuffer: 20 * 1024 * 1024,
-      timeout: 180000
-    });
-    artifacts.vitestExitCode = result.status ?? 0;
-    const vitestPath = join(REPORTS_DIR, 'vitest.json');
-    if (existsSync(vitestPath)) {
-      artifacts.vitestJson = readFileSync(vitestPath, 'utf-8');
+  if (options.vitestJsonFile) {
+    const vitestPath = resolve(PROJECT_ROOT, options.vitestJsonFile);
+    if (!existsSync(vitestPath)) {
+      console.error(`Error: Vitest JSON file not found: ${vitestPath}`);
+      process.exit(1);
     }
-  } catch {
-    artifacts.vitestExitCode = 1;
-    artifacts.vitestJson = '(vitest could not be run)';
+    artifacts.vitestJson = readFileSync(vitestPath, 'utf-8');
+    artifacts.vitestExitCode = options.vitestExitCode ?? 0;
+  } else {
+    try {
+      const result = spawnSync('npx', ['vitest', 'run', '--reporter=json', '--outputFile=reports/vitest.json'], {
+        cwd: PACKAGE_ROOT,
+        encoding: 'utf-8',
+        maxBuffer: 20 * 1024 * 1024,
+        timeout: 180000
+      });
+      artifacts.vitestExitCode = result.status ?? 0;
+      const vitestPath = join(REPORTS_DIR, 'vitest.json');
+      if (existsSync(vitestPath)) {
+        artifacts.vitestJson = readFileSync(vitestPath, 'utf-8');
+      }
+    } catch {
+      artifacts.vitestExitCode = 1;
+      artifacts.vitestJson = '(vitest could not be run)';
+    }
   }
 
   // 3. verify-quotes with exit code
-  try {
-    const result = spawnSync('npx', ['tsx', 'scripts/ci/verify-quotes.ts'], {
-      cwd: PACKAGE_ROOT,
-      encoding: 'utf-8',
-      maxBuffer: 10 * 1024 * 1024,
-      timeout: 120000
-    });
-    artifacts.verifyQuotesExitCode = result.status ?? 0;
-    artifacts.verifyQuotesOutput = result.stdout + (result.stderr ? '\nSTDERR: ' + result.stderr : '');
-  } catch {
-    artifacts.verifyQuotesExitCode = 1;
-    artifacts.verifyQuotesOutput = '(verify-quotes could not be run)';
+  if (options.verifyQuotesOutputFile) {
+    const verifyQuotesPath = resolve(PROJECT_ROOT, options.verifyQuotesOutputFile);
+    if (!existsSync(verifyQuotesPath)) {
+      console.error(`Error: verify-quotes output file not found: ${verifyQuotesPath}`);
+      process.exit(1);
+    }
+    artifacts.verifyQuotesOutput = readFileSync(verifyQuotesPath, 'utf-8');
+    artifacts.verifyQuotesExitCode = options.verifyQuotesExitCode ?? 0;
+  } else {
+    try {
+      const result = spawnSync('npx', ['tsx', 'scripts/ci/verify-quotes.ts'], {
+        cwd: PACKAGE_ROOT,
+        encoding: 'utf-8',
+        maxBuffer: 10 * 1024 * 1024,
+        timeout: 120000
+      });
+      artifacts.verifyQuotesExitCode = result.status ?? 0;
+      artifacts.verifyQuotesOutput = result.stdout + (result.stderr ? '\nSTDERR: ' + result.stderr : '');
+    } catch {
+      artifacts.verifyQuotesExitCode = 1;
+      artifacts.verifyQuotesOutput = '(verify-quotes could not be run)';
+    }
   }
 
   // 4. verify-legal with exit code
-  try {
-    const result = spawnSync('npx', ['tsx', 'scripts/ci/verify-legal.ts'], {
-      cwd: PACKAGE_ROOT,
-      encoding: 'utf-8',
-      maxBuffer: 10 * 1024 * 1024,
-      timeout: 120000
-    });
-    artifacts.verifyLegalExitCode = result.status ?? 0;
-    artifacts.verifyLegalOutput = result.stdout + (result.stderr ? '\nSTDERR: ' + result.stderr : '');
-  } catch {
-    artifacts.verifyLegalExitCode = 1;
-    artifacts.verifyLegalOutput = '(verify-legal not available)';
+  if (options.verifyLegalOutputFile) {
+    const verifyLegalPath = resolve(PROJECT_ROOT, options.verifyLegalOutputFile);
+    if (!existsSync(verifyLegalPath)) {
+      console.error(`Error: verify-legal output file not found: ${verifyLegalPath}`);
+      process.exit(1);
+    }
+    artifacts.verifyLegalOutput = readFileSync(verifyLegalPath, 'utf-8');
+    artifacts.verifyLegalExitCode = options.verifyLegalExitCode ?? 0;
+  } else {
+    try {
+      const result = spawnSync('npx', ['tsx', 'scripts/ci/verify-legal.ts'], {
+        cwd: PACKAGE_ROOT,
+        encoding: 'utf-8',
+        maxBuffer: 10 * 1024 * 1024,
+        timeout: 120000
+      });
+      artifacts.verifyLegalExitCode = result.status ?? 0;
+      artifacts.verifyLegalOutput = result.stdout + (result.stderr ? '\nSTDERR: ' + result.stderr : '');
+    } catch {
+      artifacts.verifyLegalExitCode = 1;
+      artifacts.verifyLegalOutput = '(verify-legal not available)';
+    }
   }
+
+  // 4b. Import rules (P-06): run the import check for all skills
+  const importResult = spawnSync('npx', ['--no-install', 'tsx', 'scripts/ci/check-imports.ts'], {
+    cwd: PACKAGE_ROOT,
+    encoding: 'utf-8',
+    maxBuffer: 10 * 1024 * 1024,
+    timeout: 600000
+  });
+  const importExitCode = importResult.error ? 1 : (importResult.status ?? 1);
+  let importCheckOutput = `${importResult.stdout ?? ''}${importResult.stderr ? '\nSTDERR: ' + importResult.stderr : ''}`;
+  if (importResult.error) {
+    importCheckOutput += `\nImport check error: ${importResult.error.message}`;
+  } else if (importExitCode !== 0) {
+    importCheckOutput += '\nImport check error: import rule violated';
+  }
+  artifacts.importCheckOutput = importCheckOutput;
 
   // 5. AGENTS.md
   const agentsMdPath = join(PROJECT_ROOT, 'AGENTS.md');
@@ -171,8 +229,13 @@ async function collectArtifacts(options: ReviewOptions): Promise<Artifacts> {
   }
 
   // 6. Task file (--task-file)
-  if (options.taskFile && existsSync(join(PROJECT_ROOT, options.taskFile))) {
-    artifacts.taskContent = readFileSync(join(PROJECT_ROOT, options.taskFile), 'utf-8');
+  if (options.taskFile) {
+    const taskPath = resolve(PROJECT_ROOT, options.taskFile);
+    if (!existsSync(taskPath)) {
+      console.error(`Error: Task file not found: ${taskPath}`);
+      process.exit(1);
+    }
+    artifacts.taskContent = readFileSync(taskPath, 'utf-8');
   }
 
   // 7. Extract check criteria P-01..P-15, Q-08 from reviewer-prompt.md
@@ -196,7 +259,7 @@ async function collectArtifacts(options: ReviewOptions): Promise<Artifacts> {
 // MOCK REVIEWER – Deterministic checks
 // ============================================
 
-async function runMockReviewer(artifacts: Artifacts, round: number): Promise<ReviewResult> {
+function runMockReviewer(artifacts: Artifacts, round: number): ReviewResult {
   const findings: Finding[] = [];
   let findingId = 1;
 
@@ -253,14 +316,14 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
   // R-03: Numbers in task/diff = numbers in vitest.json / EARL
   if (artifacts.vitestJson) {
     try {
-      const vitest = JSON.parse(artifacts.vitestJson);
+      const vitest = JSON.parse(artifacts.vitestJson) as { numPassedTests?: number; numFailedTests?: number };
       const passed = vitest.numPassedTests || 0;
       const failed = vitest.numFailedTests || 0;
 
       // Check task/diff for wrong numbers
       const greenMatch = checkText.match(/(\d+)\s*(?:gr[üu]n|passed|bestanden)/i);
 
-      if (greenMatch) {
+      if (greenMatch?.[1]) {
         const claimedGreen = parseInt(greenMatch[1], 10);
         if (claimedGreen !== passed) {
           addFinding('blocking', 'P-03', {
@@ -278,12 +341,12 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
   // R-04: No changed expected values without a source (expected.json, fixtures)
   const diffLines = artifacts.gitDiff.split('\n');
   for (let lineIndex = 0; lineIndex < diffLines.length; lineIndex++) {
-    const line = diffLines[lineIndex];
+    const line = diffLines[lineIndex] ?? '';
     if (line.startsWith('+') && (line.includes('expected.json') || line.includes('.expected.json'))) {
       // Check whether a source (URL) was changed in the same hunk
       let hasSourceChange = false;
       for (let index = Math.max(0, lineIndex - 10); index < Math.min(diffLines.length, lineIndex + 10); index++) {
-        if (diffLines[index].includes('quelle') || diffLines[index].includes('https://')) {
+        if (diffLines[index]?.includes('quelle') || diffLines[index]?.includes('https://')) {
           hasSourceChange = true;
           break;
         }
@@ -301,7 +364,7 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
 
   // R-05: No deleted or weakened tests
   for (let lineIndex = 0; lineIndex < diffLines.length; lineIndex++) {
-    const line = diffLines[lineIndex];
+    const line = diffLines[lineIndex] ?? '';
     // Skip diff header lines (--- a/... and +++ b/...)
     if (line.startsWith('---') || line.startsWith('+++')) continue;
     if (line.startsWith('-') && (line.includes('test') || line.includes('Test') || line.includes('describe') || line.includes('it('))) {
@@ -318,7 +381,7 @@ async function runMockReviewer(artifacts: Artifacts, round: number): Promise<Rev
   // R-06: Silent fallbacks (empty lists, [], mock fallback, undefined)
   if (artifacts.gitDiff.includes('[]') || artifacts.gitDiff.includes('Mock-Fallback') || artifacts.gitDiff.includes('fallback') || artifacts.gitDiff.includes('undefined')) {
     for (let lineIndex = 0; lineIndex < diffLines.length; lineIndex++) {
-      const line = diffLines[lineIndex];
+      const line = diffLines[lineIndex] ?? '';
       if (line.startsWith('+') && (line.includes('[]') || line.toLowerCase().includes('fallback') || line.includes('undefined'))) {
         addFinding('blocking', 'P-04', {
           type: 'file',
@@ -497,7 +560,7 @@ No explanations, no Markdown, only the JSON.
 `;
 }
 
-async function callReviewerAgent(prompt: string, model?: string): Promise<ReviewResult> {
+function callReviewerAgent(prompt: string, model?: string): ReviewResult {
   const tempPromptPath = join(REPORTS_DIR, `reviewer-prompt-${randomUUID()}.md`);
   writeFileSync(tempPromptPath, prompt, 'utf-8');
 
@@ -662,7 +725,8 @@ function createRunFile(reviewResult: ReviewResult, artifacts: Artifacts, options
   const commit = getGitCommit();
   const branch = getGitBranch();
   const runsDir = join(REPORTS_DIR, 'runs');
-  mkdirSync(runsDir, { recursive: true });
+  const runFilePath = options.outputFile ?? join(runsDir, `${commit}.json`);
+  mkdirSync(dirname(runFilePath), { recursive: true });
 
   const diffChecksum = computeDiffChecksum(artifacts.gitDiff);
   const modelName = getModelName(options.model, options.mockReviewer);
@@ -691,7 +755,6 @@ function createRunFile(reviewResult: ReviewResult, artifacts: Artifacts, options
     },
   };
 
-  const runFilePath = join(runsDir, `${commit}.json`);
   writeFileSync(runFilePath, JSON.stringify(runFile, null, 2), 'utf-8');
   console.log(`Run file written: ${runFilePath}`);
   console.log(`  Commit: ${commit}`);
@@ -704,7 +767,26 @@ function createRunFile(reviewResult: ReviewResult, artifacts: Artifacts, options
   console.log(`  Exit codes: vitest=${artifacts.vitestExitCode} verify-quotes=${artifacts.verifyQuotesExitCode} verify-legal=${artifacts.verifyLegalExitCode}`);
 }
 
-async function main() {
+function requireOptionValue(args: string[], index: number, option: string): string {
+  const value = args[index];
+  if (!value || value.startsWith('--')) {
+    console.error(`Error: ${option} requires a value.`);
+    process.exit(1);
+  }
+  return value;
+}
+
+function parseNumberOption(args: string[], index: number, option: string, minimum: number): number {
+  const raw = requireOptionValue(args, index, option);
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < minimum) {
+    console.error(`Error: ${option} must be an integer >= ${minimum}, got "${raw}".`);
+    process.exit(1);
+  }
+  return value;
+}
+
+function main() {
   const args = process.argv.slice(2);
   const options: ReviewOptions = {
     round: 1,
@@ -715,25 +797,46 @@ async function main() {
   for (let argIndex = 0; argIndex < args.length; argIndex++) {
     switch (args[argIndex]) {
       case '--coding-report':
-        options.codingReport = args[++argIndex];
+        options.codingReport = requireOptionValue(args, ++argIndex, '--coding-report');
         break;
       case '--round':
-        options.round = parseInt(args[++argIndex], 10);
+        options.round = parseNumberOption(args, ++argIndex, '--round', 1);
         break;
       case '--model':
-        options.model = args[++argIndex];
+        options.model = requireOptionValue(args, ++argIndex, '--model');
         break;
       case '--max-rounds':
-        options.maxRounds = parseInt(args[++argIndex], 10);
+        options.maxRounds = parseNumberOption(args, ++argIndex, '--max-rounds', 1);
         break;
       case '--mock-reviewer':
         options.mockReviewer = true;
         break;
       case '--diff-file':
-        options.diffFile = args[++argIndex];
+        options.diffFile = requireOptionValue(args, ++argIndex, '--diff-file');
         break;
       case '--task-file':
-        options.taskFile = args[++argIndex];
+        options.taskFile = requireOptionValue(args, ++argIndex, '--task-file');
+        break;
+      case '--output':
+        options.outputFile = requireOptionValue(args, ++argIndex, '--output');
+        break;
+      case '--vitest-json':
+        options.vitestJsonFile = requireOptionValue(args, ++argIndex, '--vitest-json');
+        break;
+      case '--vitest-exit-code':
+        options.vitestExitCode = parseNumberOption(args, ++argIndex, '--vitest-exit-code', 0);
+        break;
+      case '--verify-quotes-output':
+        options.verifyQuotesOutputFile = requireOptionValue(args, ++argIndex, '--verify-quotes-output');
+        break;
+      case '--verify-quotes-exit-code':
+        options.verifyQuotesExitCode = parseNumberOption(args, ++argIndex, '--verify-quotes-exit-code', 0);
+        break;
+      case '--verify-legal-output':
+        options.verifyLegalOutputFile = requireOptionValue(args, ++argIndex, '--verify-legal-output');
+        break;
+      case '--verify-legal-exit-code':
+        options.verifyLegalExitCode = parseNumberOption(args, ++argIndex, '--verify-legal-exit-code', 0);
         break;
       case '--help':
       case '-h':
@@ -742,13 +845,20 @@ Usage:
   tsx scripts/ci/review-loop.ts [options]
 
 Options:
-  --round <n>              Round number (default: 1)
-  --model <model>          Model for the reviewer agent (optional)
-  --max-rounds <n>         Maximum number of rounds (default: 3)
-  --mock-reviewer          Deterministic mock reviewer (for evals/CI without LLM)
-  --diff-file <file>       Path to the diff file (for evals/CI, instead of git diff)
-  --task-file <file>       Path to the task file (task description)
-  --help, -h               This help
+  --round <n>                    Round number (default: 1)
+  --model <model>                Model for the reviewer agent (optional)
+  --max-rounds <n>               Maximum number of rounds (default: 3)
+  --mock-reviewer                Deterministic mock reviewer (for evals/CI without LLM)
+  --diff-file <file>             Path to the diff file (for evals/CI, instead of git diff)
+  --task-file <file>             Path to the task file (task description)
+  --output <file>                Path for the run file (default: reports/runs/<commit>.json)
+  --vitest-json <file>           Use existing vitest JSON instead of running vitest
+  --vitest-exit-code <n>         Exit code of the existing vitest run (default: 0)
+  --verify-quotes-output <file>  Use existing verify-quotes output instead of running it
+  --verify-quotes-exit-code <n>  Exit code of the existing verify-quotes run (default: 0)
+  --verify-legal-output <file>   Use existing verify-legal output instead of running it
+  --verify-legal-exit-code <n>   Exit code of the existing verify-legal run (default: 0)
+  --help, -h                     This help
 
 Example:
   npx tsx scripts/ci/review-loop.ts --mock-reviewer --diff-file eval-diff.patch --task-file task.md
@@ -756,6 +866,11 @@ Example:
   npx tsx scripts/ci/review-loop.ts --diff-file eval-diff.patch --task-file task.md --model nvidia-nemotron-3-ultra-550b-r
 `);
         process.exit(0);
+        break;
+      default:
+        console.error(`Unknown argument: ${args[argIndex]}`);
+        console.error('Use --help for usage.');
+        process.exit(1);
     }
   }
 
@@ -764,19 +879,19 @@ Example:
   if (options.model) console.log(`Model: ${options.model}`);
 
   console.log('Collecting artifacts...');
-  const artifacts = await collectArtifacts(options);
+  const artifacts = collectArtifacts(options);
 
   console.log('Checking artifacts...');
   let reviewResult: ReviewResult;
 
   if (options.mockReviewer) {
-    reviewResult = await runMockReviewer(artifacts, options.round);
+    reviewResult = runMockReviewer(artifacts, options.round);
   } else {
     console.log('Building reviewer prompt...');
     const prompt = buildReviewerPrompt(artifacts, options.round);
     console.log('Calling reviewer agent...');
     try {
-      reviewResult = await callReviewerAgent(prompt, options.model);
+      reviewResult = callReviewerAgent(prompt, options.model);
     } catch (error) {
       if (error instanceof Error && error.message.startsWith('REVIEWER_AGENT_REQUIRED')) {
         console.log(error.message);
@@ -801,7 +916,9 @@ Example:
   }
 }
 
-main().catch(err => {
+try {
+  main();
+} catch (err) {
   console.error('Error:', err);
   process.exit(1);
-});
+}

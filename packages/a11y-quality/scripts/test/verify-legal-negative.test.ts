@@ -30,24 +30,24 @@ let originalRegister: LegalRegisterEntry[];
 let originalFixtures: string[] = [];
 
 function loadRegister(): LegalRegisterEntry[] {
-  return JSON.parse(readFileSync(REGISTER_FILE, 'utf-8'));
+  return JSON.parse(readFileSync(REGISTER_FILE, 'utf-8')) as LegalRegisterEntry[];
 }
 
 function saveRegister(register: LegalRegisterEntry[]): void {
   writeFileSync(REGISTER_FILE, JSON.stringify(register, null, 2));
 }
 
-async function runVerifyLegal(args: string[] = []): Promise<{ exitCode: number; stdout: string; stderr: string }> {
+function runVerifyLegal(args: string[] = []): Promise<{ exitCode: number; stdout: string; stderr: string }> {
   const result = spawnSync('npx', ['tsx', VERIFY_LEGAL_SCRIPT, ...args], {
     cwd: PACKAGE_ROOT,
     encoding: 'utf-8',
     timeout: 120000
   });
-  return {
+  return Promise.resolve({
     exitCode: result.status ?? 0,
     stdout: result.stdout,
     stderr: result.stderr
-  };
+  });
 }
 
 describe('verify-legal negative tests', () => {

@@ -54,17 +54,19 @@ function githubRawUrlFromCriterion(criterion: string, filename: string): string 
 }
 
 function extractQuotesFromFixture(filePath: string): QuoteEntry[] {
-  const content = JSON.parse(readFileSync(filePath, 'utf-8'));
+  const content = JSON.parse(readFileSync(filePath, 'utf-8')) as {
+    testNeeds: Array<{ quelle?: string; criterion: string }>;
+  };
   const entries: QuoteEntry[] = [];
 
   for (const need of content.testNeeds) {
-    const quelle = need.quelle as string;
+    const quelle = need.quelle;
     if (!quelle) continue;
 
     const parts = quelle.split(' — ');
     if (parts.length < 2) continue;
 
-    const url = parts[0].trim();
+    const url = (parts[0] ?? '').trim();
     const quote = parts.slice(1).join(' — ').trim();
     const isUngeprueft = quote === 'ungeprueft';
 
@@ -76,7 +78,7 @@ function extractQuotesFromFixture(filePath: string): QuoteEntry[] {
 
 async function fetchPage(url: string): Promise<string | null> {
   try {
-    const proxy = process.env.http_proxy || process.env.HTTP_PROXY;
+    const proxy = process.env['http_proxy'] || process.env['HTTP_PROXY'];
     const { fetch: undiciFetch, ProxyAgent } = await import('undici');
     const dispatcher = proxy ? new ProxyAgent(proxy) : undefined;
     const response = await undiciFetch(url, {
@@ -157,7 +159,7 @@ async function verifyQuoteOnline(entry: QuoteEntry): Promise<{ status: 'passed' 
   return { status: 'not found', details: `Quote not present in page text (source: ${source} checked)`, source };
 }
 
-async function verifyQuoteOffline(entry: QuoteEntry, fixturesDir: string): Promise<{ status: 'passed' | 'not found' | 'unreachable' | 'unverified'; details: string; source: string }> {
+function verifyQuoteOffline(entry: QuoteEntry, fixturesDir: string): { status: 'passed' | 'not found' | 'unreachable' | 'unverified'; details: string; source: string } {
   if (entry.isUngeprueft) {
     return { status: 'unverified', details: 'Marked as unverified', source: '-' };
   }
@@ -209,7 +211,7 @@ async function main() {
 
   for (const entry of allEntries) {
     const result = offline
-      ? await verifyQuoteOffline(entry, understandingFixturesDir)
+      ? verifyQuoteOffline(entry, understandingFixturesDir)
       : await verifyQuoteOnline(entry);
 
     const symbol = result.status === 'passed' ? '+' : result.status === 'not found' ? '-' : result.status === 'unreachable' ? '!' : 'o';
@@ -221,7 +223,7 @@ async function main() {
     }
     console.log(`   → ${result.details}\n`);
 
-    counts[result.status as keyof typeof counts]++;
+    counts[result.status]++;
 
     if (result.status === 'not found' || result.status === 'unreachable') {
       hasFailure = true;

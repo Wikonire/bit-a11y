@@ -6,7 +6,7 @@
  * 2. Modified quote (negative fixture) -> "not found"
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
@@ -152,7 +152,7 @@ describe('verify-quotes Integration — Temp Fixtures', () => {
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('SHALL: Script with correct quote -> Exit 0', async () => {
+  it('SHALL: Script with correct quote -> Exit 0', () => {
     // Create temporary fixture file
     const fixtureHtml = `
       <!DOCTYPE html>
@@ -172,7 +172,7 @@ describe('verify-quotes Integration — Temp Fixtures', () => {
     expect(result).toBe(true);
   });
 
-  it('SHALL-NEGATIVE: Script with wrong quote -> Exit 1', async () => {
+  it('SHALL-NEGATIVE: Script with wrong quote -> Exit 1', () => {
     const fixtureHtml = `
       <!DOCTYPE html>
       <html><body>
