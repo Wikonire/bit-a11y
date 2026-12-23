@@ -58,11 +58,11 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
 
     expect(result.version).toBe('2.2');
     expect(result.criteria.length).toBe(1);
-    expect(result.criteria[0].number).toBe('1.4.3');
-    expect(result.criteria[0].handle).toBe('contrast-minimum');
-    expect(result.criteria[0].level).toBe('AA');
-    expect(result.criteria[0].title).toContain('Contrast');
-    expect(result.criteria[0].text.length).toBeGreaterThan(0);
+    expect(result.criteria[0]!.number).toBe('1.4.3');
+    expect(result.criteria[0]!.handle).toBe('contrast-minimum');
+    expect(result.criteria[0]!.level).toBe('AA');
+    expect(result.criteria[0]!.title).toContain('Contrast');
+    expect(result.criteria[0]!.text.length).toBeGreaterThan(0);
     expect(result.errors).toHaveLength(0);
   });
 
@@ -164,7 +164,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
       criteria: ['1.4.3'],
       includeUnderstanding: true,
     });
-    expect(result.criteria[0].level).toBe('AA');
+    expect(result.criteria[0]!.level).toBe('AA');
   });
 
   // Expected: fetchAllCriteria returns criteria with fixtures for AA (2 criteria: 1.1.1, 1.4.3)
@@ -219,10 +219,10 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
       includeUnderstanding: false,
     });
     expect(result.criteria.length).toBe(1);
-    expect(result.criteria[0].number).toBe('1.1.1');
-    expect(result.criteria[0].handle).toBe('non-text-content');
-    expect(result.criteria[0].level).toBe('A');
-    expect(result.criteria[0].title).toContain('Non-text');
+    expect(result.criteria[0]!.number).toBe('1.1.1');
+    expect(result.criteria[0]!.handle).toBe('non-text-content');
+    expect(result.criteria[0]!.level).toBe('A');
+    expect(result.criteria[0]!.title).toContain('Non-text');
   });
 
   // Verify Level AA criterion: 1.4.3 Contrast Minimum
@@ -233,10 +233,10 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
       includeUnderstanding: false,
     });
     expect(result.criteria.length).toBe(1);
-    expect(result.criteria[0].number).toBe('1.4.3');
-    expect(result.criteria[0].handle).toBe('contrast-minimum');
-    expect(result.criteria[0].level).toBe('AA');
-    expect(result.criteria[0].title).toContain('Contrast');
+    expect(result.criteria[0]!.number).toBe('1.4.3');
+    expect(result.criteria[0]!.handle).toBe('contrast-minimum');
+    expect(result.criteria[0]!.level).toBe('AA');
+    expect(result.criteria[0]!.title).toContain('Contrast');
   });
 
   // Verify Level AAA criterion: 2.3.2 Three Flashes (fetch checks all WCAG 2.2 criteria, profile filters after)
@@ -247,10 +247,10 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
       includeUnderstanding: false,
     });
     expect(result.criteria.length).toBe(1);
-    expect(result.criteria[0].number).toBe('2.3.2');
-    expect(result.criteria[0].handle).toBe('three-flashes');
-    expect(result.criteria[0].level).toBe('AAA');
-    expect(result.criteria[0].title).toContain('Three Flashes');
+    expect(result.criteria[0]!.number).toBe('2.3.2');
+    expect(result.criteria[0]!.handle).toBe('three-flashes');
+    expect(result.criteria[0]!.level).toBe('AAA');
+    expect(result.criteria[0]!.title).toContain('Three Flashes');
   });
 
   // Verify unknown criterion (not in WCAG 2.2) -> CRITERION_NOT_FOUND without network call
@@ -295,7 +295,7 @@ describe('fetching-wcag-source Eval — Core Functions (OFFLINE)', () => {
       includeUnderstanding: false,
     });
     expect(result.criteria.length).toBe(1);
-    expect(result.criteria[0].number).toBe('4.1.1');
+    expect(result.criteria[0]!.number).toBe('4.1.1');
     expect(result.errors).toHaveLength(0);
   });
 

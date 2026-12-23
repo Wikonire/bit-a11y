@@ -69,7 +69,7 @@ import {
 
 // Generate JSON schemas from Zod schemas (single source of truth)
 function generateInputSchema(zodSchema: z.ZodType): object {
-  return z.toJSONSchema(zodSchema, { target: 'draft-7' }) as object;
+  return z.toJSONSchema(zodSchema, { target: 'draft-7' });
 }
 
 /**

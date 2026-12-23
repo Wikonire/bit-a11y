@@ -98,7 +98,9 @@ describe(`Automated testing — Seeded Pages with ACT rule reference (Commit ${A
   for (const [pageName, expectedFindings] of Object.entries(EXPECTED_FINDINGS)) {
     it(`${pageName} — finds expected violations per ACT rules`, () => {
       const result = pageResults[pageName];
-      expect(result).toBeDefined();
+      if (result === undefined) {
+        throw new Error(`No axe results for ${pageName}`);
+      }
 
       for (const expected of expectedFindings) {
         const actualCount = findViolationsForCriterion(result.violations, expected.wcagCriterion);
@@ -134,6 +136,9 @@ describe(`Automated testing — Seeded Pages with ACT rule reference (Commit ${A
 
   it('test-needs.json focuses check on button selector (via axe rule select-name)', () => {
     const result = pageResults['page-5-forms-landmarks.html'];
+    if (result === undefined) {
+      throw new Error('No axe results for page-5-forms-landmarks.html');
+    }
     const selectViolations = result.violations.filter(violation => violation.id === 'select-name');
     expect(selectViolations.length).toBeGreaterThan(0);
   });

@@ -587,7 +587,7 @@ describe('MCP Aggregator - Security Tests', () => {
     } as any;
 
     const result = templates['validate:check_component'](maliciousArgs);
-    expect(result[0].content).toContain('safe.ts');
+    expect(result[0]!.content).toContain('safe.ts');
     expect((Object.prototype as any).polluted).toBeUndefined();
   });
 
@@ -796,19 +796,7 @@ describe('MCP Aggregator - Resource Loader Properties', () => {
 
 describe('MCP Aggregator - Validation Functions', () => {
   // Import validation functions from the validation module
-  let validationModule: {
-    validateWcagLevel: (value: string, defaultValue?: string) => string;
-    validateProfile: (value: string, defaultValue?: string) => string;
-    validateOrgType: (value: string) => string;
-    validateProjectType: (value: string) => string;
-    validateScope: (value: string) => string;
-    validateBooleanString: (value: string, defaultValue?: string) => string;
-    VALID_WCAG_LEVELS: readonly string[];
-    VALID_PROFILES: readonly string[];
-    VALID_ORG_TYPES: readonly string[];
-    VALID_PROJECT_TYPES: readonly string[];
-    VALID_SCOPES: readonly string[];
-  };
+  let validationModule: typeof import('../src/validation.js');
 
   beforeAll(async () => {
     validationModule = await import('../src/validation.js');
@@ -820,7 +808,6 @@ describe('MCP Aggregator - Validation Functions', () => {
     });
 
     it('should return default for undefined', () => {
-      // @ts-expect-error - testing undefined handling
       expect(validationModule.validateWcagLevel(undefined)).toBe('wcag22-aa');
     });
 

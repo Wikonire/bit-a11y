@@ -145,8 +145,8 @@ describe('MCP Config Validation', () => {
     expect(Array.isArray(toolsResult.tools)).toBe(true);
     expect(toolsResult.tools.length).toBeGreaterThan(0);
 
-    // Should have tools from 12 skills (31 tools total, guidepup stays disabled)
-    expect(toolsResult.tools.length).toBe(31);
+    // Should have tools from 11 skills (30 tools total, guidepup and wcag stay unregistered)
+    expect(toolsResult.tools.length).toBe(30);
 
     // Verify each tool has required fields
     for (const tool of toolsResult.tools) {
@@ -157,11 +157,11 @@ describe('MCP Config Validation', () => {
       expect(tool.name).toMatch(/^a11y:[a-z_-]+:[a-z_-]+$/);
     }
 
-    // Verify all 12 active skill namespaces are present (guidepup stays disabled)
+    // Verify all 11 active skill namespaces are present (guidepup and wcag stay unregistered)
     const namespaces = new Set(toolsResult.tools.map(tool => tool.name.split(':')[1]));
     const expectedNamespaces = [
       'validate', 'cli', 'story', 'obligations', 'audit',
-      'sr-support', 'explain', 'wcag', 'record', 'testgen',
+      'sr-support', 'explain', 'record', 'testgen',
       'sr-scripts', 'act'
     ];
     for (const ns of expectedNamespaces) {

@@ -60,6 +60,10 @@ interface AxeViolation {
   nodes: unknown[];
 }
 
+interface AxeResults {
+  violations: AxeViolation[];
+}
+
 interface ExpectedDetection {
   id: string;
   criterion: string;
