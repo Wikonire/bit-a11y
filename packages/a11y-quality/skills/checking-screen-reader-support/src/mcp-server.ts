@@ -10,7 +10,7 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-import { createCheckingScreenReaderSupportSkill, SRCheckInputSchema } from './index.js';
+import { createCheckingScreenReaderSupportSkill } from './index.js';
 import { z } from 'zod';
 
 // Create skill instance
@@ -31,29 +31,6 @@ const server = new Server(
 
 // Tool definitions
 const TOOLS = [
-  {
-    name: 'run_sr_checks',
-    description: 'Runs real screenreader regression tests (NVDA, VoiceOver via Guidepup fixtures, Orca experimental via own fixture, opt-in).',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        urls: { type: 'array', items: { type: 'string', format: 'uri' }, minItems: 1 },
-        selectors: { type: 'array', items: { type: 'string' }, minItems: 1 },
-        matrix: {
-          type: 'object',
-          properties: {
-            screenreaders: { type: 'array', items: { type: 'string', enum: ['nvda', 'voiceover', 'orca'] } },
-            os: { type: 'array', items: { type: 'string', enum: ['macos-14', 'macos-15', 'windows-2022', 'windows-2025', 'linux'] } },
-            browsers: { type: 'array', items: { type: 'string', enum: ['chrome', 'edge', 'safari', 'firefox'] } },
-          },
-        },
-        baselineDir: { type: 'string' },
-        resultsDir: { type: 'string' },
-        earlDir: { type: 'string' },
-      },
-      required: ['urls', 'selectors'],
-    },
-  },
   {
     name: 'get_matrix_combinations',
     description: 'Returns all valid screenreader/OS/browser matrix combinations',
@@ -123,11 +100,6 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   try {
     switch (name) {
-      case 'run_sr_checks': {
-        const input = SRCheckInputSchema.parse(args);
-        const result = await skill.runSrChecksTool(input);
-        return result;
-      }
       case 'get_matrix_combinations': {
         const result = await skill.getMatrixCombinationsTool();
         return result;

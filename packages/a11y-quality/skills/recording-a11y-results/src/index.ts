@@ -17,6 +17,7 @@ import {
   loadEARLReport,
   listEARLReports,
   generateCoverageMatrix,
+  processSuppressions,
 } from './core/recorder.js';
 export {
   diffReports,
@@ -34,6 +35,8 @@ export type {
   RecordingInput,
   CoverageMatrix,
   SuppressionEntry,
+  SuppressionReportEntry,
+  SuppressionEvaluationState,
   EARLAssertion,
   EARLOutcome,
   TestMode,
@@ -259,31 +262,28 @@ export class RecordingA11yResultsSkill {
 
     const report = await this.loadReport(reportPath);
 
-    // Apply suppression
-    const activeSuppressions = [suppression].filter(s => s.status === 'active');
-    for (const assertion of report.assertions) {
-      for (const sup of activeSuppressions) {
-        const matches = (
-          (assertion.test.actRule === sup.ruleId || assertion.test.wcagCriterion === sup.ruleId) &&
-          assertion.result.pointer?.includes(sup.selector)
-        );
-        if (matches) {
-          assertion.result.outcome = 'cantTell';
-          assertion.result.description = `[SUPPRESSED] ${sup.justification} (${sup.id})`;
-          break;
-        }
-      }
-    }
+    processSuppressions(report, [suppression]);
+    const evaluation = report.suppressionReport?.find(entry => entry.id === suppression.id);
 
     // Save updated report
     const { writeFile } = await import('fs/promises');
     await writeFile(reportPath, JSON.stringify(report, null, 2));
 
+    const state = evaluation?.state ?? 'invalid';
+    const payload = {
+      reportPath,
+      suppressionId: suppression.id,
+      state,
+      reason: evaluation?.reason,
+      matchedAssertions: evaluation?.assertionIds.length ?? 0,
+    };
+
     return {
       content: [{
         type: 'text',
-        text: `Suppression ${suppression.id} applied to ${reportPath}`,
+        text: JSON.stringify(payload, null, 2),
       }],
+      ...(state === 'invalid' ? { isError: true } : {}),
     };
   }
 

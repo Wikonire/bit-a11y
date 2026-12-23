@@ -27,7 +27,10 @@ import type {
   RemediationRoadmap,
   Priority,
   Effort,
+  CheckResult,
+  CheckState,
 } from '../types.js';
+import { buildAuditVerdict } from './audit-verdict.js';
 
 import {
   mergeAuditConfig,
@@ -374,6 +377,14 @@ export class AuditOrchestrator {
           } else if (run.earlReports.length === 0) {
             run.metadata.automatedExecutionPending = true;
           }
+
+          const automatedMetadata = run.metadata || {};
+          if (automatedMetadata.automatedExecutionError || (Array.isArray(automatedMetadata.errors) && automatedMetadata.errors.length > 0)) {
+            return { status: 'failed' as PhaseStatus, state: 'failed' as CheckState, reason: 'Automated tests failed' };
+          }
+          if (!automatedMetadata.automatedExecutionCompleted && run.earlReports.length === 0) {
+            return { status: 'not_run' as PhaseStatus, state: 'not_run' as CheckState, reason: 'Automated tests not executed' };
+          }
         });
       } else {
         this.skipPhase(run, 'automated');
@@ -405,6 +416,11 @@ export class AuditOrchestrator {
           // Note: Actual SR execution requires Playwright test context with Guidepup fixtures
           // This runs in CI nightly via: npx tsx scripts/cli/run-checks.ts --screenreader nvda|voiceover
           run.metadata.srExecutionPending = true;
+          return {
+            status: 'not_run' as PhaseStatus,
+            state: 'not_run' as CheckState,
+            reason: 'Screen reader tests not executed',
+          };
         });
       } else {
         this.skipPhase(run, 'screenReader');
@@ -445,6 +461,11 @@ export class AuditOrchestrator {
           // Note: Manual execution requires paid disabled experts with own devices
           // Scripts are saved to manual-sr-scripts/ for expert testers
           run.metadata.manualExecutionPending = true;
+          return {
+            status: 'needs_human_review' as PhaseStatus,
+            state: 'needs_human_review' as CheckState,
+            reason: 'Manual AT expert results not provided',
+          };
         });
       } else {
         this.skipPhase(run, 'manual');
@@ -531,7 +552,7 @@ export class AuditOrchestrator {
   private async runPhase(
     run: AuditRun,
     phase: AuditPhase,
-    executor: () => Promise<void>
+    executor: () => Promise<{ status?: PhaseStatus; state?: CheckState; reason?: string } | void>
   ): Promise<void> {
     const phaseResult = run.phases.find(p => p.phase === phase);
     if (!phaseResult) return;
@@ -541,11 +562,14 @@ export class AuditOrchestrator {
     run.currentPhase = phase;
 
     try {
-      await executor();
-      phaseResult.status = 'completed';
+      const outcome = await executor();
+      phaseResult.status = outcome?.status ?? 'completed';
+      phaseResult.state = outcome?.state ?? (phaseResult.status === 'completed' ? 'passed' : undefined);
+      if (outcome?.reason) phaseResult.reason = outcome.reason;
       phaseResult.completedAt = new Date().toISOString();
     } catch (error) {
       phaseResult.status = 'failed';
+      phaseResult.state = 'failed';
       phaseResult.errors = [error instanceof Error ? error.message : 'Unknown error'];
       phaseResult.completedAt = new Date().toISOString();
       throw error;
@@ -556,6 +580,8 @@ export class AuditOrchestrator {
     const phaseResult = run.phases.find(p => p.phase === phase);
     if (phaseResult) {
       phaseResult.status = 'skipped';
+      phaseResult.state = 'not_run';
+      phaseResult.reason = 'disabled';
       phaseResult.startedAt = new Date().toISOString();
       phaseResult.completedAt = new Date().toISOString();
     }
@@ -566,6 +592,25 @@ export class AuditOrchestrator {
   // ============================================
 
   private async buildAuditOutput(run: AuditRun): Promise<AuditOutput> {
+    const coverageMatrix = run.coverageMatrix || this.createEmptyCoverageMatrix();
+    const metadata = run.metadata || {};
+    const testedCriteria = new Set<string>();
+    for (const category of coverageMatrix.categories) {
+      if (category.category === 'untested' || category.tested === 0) continue;
+      for (const criterion of category.criteria) testedCriteria.add(criterion);
+    }
+    const automatedFailed = Boolean(metadata.automatedExecutionError) ||
+      (Array.isArray(metadata.errors) && metadata.errors.length > 0);
+    const verdict = buildAuditVerdict({
+      tiers: run.config.tiers,
+      automatedExecuted: metadata.automatedExecutionCompleted === true || run.earlReports.length > 0,
+      automatedFailed,
+      screenReaderExecuted: metadata.srExecutionCompleted === true,
+      manualExpertEvidence: metadata.manualExpertEvidence === true || metadata.manualExecutionCompleted === true,
+      testedCriteria: Array.from(testedCriteria),
+      wcagTarget: run.config.project.wcagTarget,
+    });
+
     return {
       auditId: run.id,
       startedAt: run.startedAt,
@@ -573,7 +618,7 @@ export class AuditOrchestrator {
       status: run.status,
       config: run.config,
       phases: run.phases,
-      coverageMatrix: run.coverageMatrix || this.createEmptyCoverageMatrix(),
+      coverageMatrix,
       gaps: run.gaps || [],
       suppressions: run.suppressions,
       reports: run.reports || { 
@@ -589,7 +634,41 @@ export class AuditOrchestrator {
         factCheck: { checked: 0, verified: 0, flagged: 0, hallucinated: [] },
       },
       obligations: run.obligations,
+      overallState: verdict.overallState,
+      missingMandatoryChecks: verdict.missingMandatoryChecks,
+      incompleteChecks: verdict.incompleteChecks,
     };
+  }
+
+  private describeIncompleteCheck(check: CheckResult): string {
+    const labels: Record<string, string> = {
+      'tier:automated': 'Automatisierte Prüfungen',
+      'tier:screenReader': 'Screenreader-Regressionstests',
+      'tier:manual': 'Manuelle AT-Tests',
+    };
+    let label = labels[check.id] ?? check.id;
+    if (check.id.startsWith('criterion:')) {
+      label = `WCAG ${check.id.slice('criterion:'.length)}`;
+    }
+    const suffix = check.reason ? `: ${check.reason}` : '';
+    return `${label} (${check.id}): ${check.state}${suffix}`;
+  }
+
+  private renderIncompleteChecks(output: AuditOutput): string {
+    if (output.incompleteChecks.length === 0) return 'keine';
+    return output.incompleteChecks.map(check => this.describeIncompleteCheck(check)).join('; ');
+  }
+
+  private renderStateBlockHtml(output: AuditOutput): string {
+    const incomplete = this.renderIncompleteChecks(output);
+    return `  <div class="audit-status" role="status">
+    <p><strong>Gesamtstatus:</strong> ${output.overallState}</p>
+    <p><strong>Nicht geprüft:</strong> ${incomplete}</p>
+  </div>`;
+  }
+
+  private renderStateBlockText(output: AuditOutput): string {
+    return `Gesamtstatus: ${output.overallState}\nNicht geprüft: ${this.renderIncompleteChecks(output)}`;
   }
 
   private createEmptyCoverageMatrix(): CoverageMatrix {
@@ -653,6 +732,7 @@ export class AuditOrchestrator {
   </style>
 </head>
 <body>
+${this.renderStateBlockHtml(output)}
   <h1>Accessibility Audit - Executive Summary</h1>
   <p class="meta">Organization: ${config.organization.name} (${config.organization.type})</p>
   <p class="meta">Project: ${config.project.type} ${config.project.scope} (WCAG ${config.project.wcagTarget})</p>
@@ -720,15 +800,19 @@ export class AuditOrchestrator {
     return JSON.stringify({ executiveSummary: true }, null, 2);
   }
 
-  private async generateTechnicalReport(_output: AuditOutput, _format: string): Promise<string> {
+  private async generateTechnicalReport(output: AuditOutput, _format: string): Promise<string> {
     // Simplified - would generate detailed technical report
-    return JSON.stringify({ technicalReport: true, details: 'Full technical report would be here' }, null, 2);
+    const header = this.renderStateBlockText(output);
+    return `${header}\n\n${JSON.stringify({ technicalReport: true, details: 'Full technical report would be here' }, null, 2)}`;
   }
 
   private async generateAccessibilityStatement(output: AuditOutput, _format: string): Promise<string> {
     const { config, gaps } = output;
     const nonAccessible = gaps.filter(g => g.severity === 'critical' || g.severity === 'high').length;
-    const compliance = nonAccessible === 0 ? 'vollständig konform' : 'teilweise konform';
+    const passed = output.overallState === 'passed';
+    const compliance = passed
+      ? (nonAccessible === 0 ? 'vollständig konform' : 'teilweise konform')
+      : 'nicht abschliessend geprüft';
 
     return `<!DOCTYPE html>
 <html lang="de">
@@ -737,6 +821,7 @@ export class AuditOrchestrator {
   <title>Erklärung zur Barrierefreiheit - ${config.organization.name}</title>
 </head>
 <body>
+${this.renderStateBlockHtml(output)}
   <h1>Erklärung zur Barrierefreiheit</h1>
   <p><strong>Organisation:</strong> ${config.organization.name}</p>
   <p><strong>Geltungsbereich:</strong> ${config.project.urls.join(', ')}</p>
@@ -753,16 +838,18 @@ export class AuditOrchestrator {
     <li>WCAG ${g.criterion}: ${g.title} - ${g.description}</li>
     `).join('')}
   </ul>
-  ` : '<p>Alle Inhalte erfüllen die Anforderungen der WCAG 2.2 AA / eCH-0059 V3.</p>'}
+  ` : passed
+    ? '<p>Alle Inhalte erfüllen die Anforderungen der WCAG 2.2 AA / eCH-0059 V3.</p>'
+    : `<p>Die Konformität ist nicht abschliessend geprüft. Nicht geprüfte Kontrollen: ${this.renderIncompleteChecks(output)}</p>`}
 
-  <h2>Offene Punkte</h2>
-  <p><strong>Hinweis:</strong> Prüfung durch bezahlte Expert*innen mit Behinderung (Manual AT Tests) liegt nicht vor. Dies ist für Frontend-Features verpflichtend.</p>
+  ${passed ? '' : `<h2>Offene Punkte</h2>
+  <p><strong>Hinweis:</strong> Die Prüfung ist nicht abschliessend. Die Prüfung durch bezahlte Expert*innen mit Behinderung (Manual AT Tests) liegt nicht vor. Dies ist für Frontend-Features verpflichtend.</p>`}
 
   <h2>Feedback-Mechanismus</h2>
-  <p>Barrieren melden: [E-Mail/Link gemäß W013 2.3.1.6 — UNGEPRÜFT]</p>
+  <p>Barrieren melden: [E-Mail/Link gemäss W013 2.3.1.6 — UNGEPRÜFT]</p>
 
   <h2>Überprüfung</h2>
-  <p>Nächste planmäßige Überprüfung: ${new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toLocaleDateString('de-DE')}</p>
+  <p>Nächste planmässige Überprüfung: ${new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toLocaleDateString('de-DE')}</p>
 </body>
 </html>`;
   }

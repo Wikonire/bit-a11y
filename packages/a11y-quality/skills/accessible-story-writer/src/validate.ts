@@ -3,6 +3,14 @@
  * Pass/Fail per AC against DoD with evidence and tier coverage
  */
 
+import {
+  aggregateCheckStates,
+  listIncompleteChecks,
+  MANDATORY_TEST_TIERS,
+  type CheckResult,
+  type CheckState,
+  type MandatoryTestTier,
+} from '@bit-a11y/a11y-quality-shared';
 import type { StoryInput, ValidationResult, ValidationItem, DoDVerdict, TierCoverage, AccessibilityAC, ValidationEvidence } from './types.js';
 
 export async function validateStory(
@@ -23,31 +31,53 @@ export async function validateStory(
     obliqueComponent: undefined
   }));
 
-  // Validate each AC against evidence
+  // Validate each AC against evidence. Missing evidence is not_run, never fail
+  // or pass.
   const results: ValidationItem[] = acsWithCoverage.map(ac => {
     const acEvidence = evidence.filter(e => e.acId === ac.id);
-    const passed = acEvidence.some(e => e.passed);
-    const partial = !passed && acEvidence.length > 0;
+    let status: CheckState;
+    let reason: string | undefined;
+    if (acEvidence.length === 0) {
+      status = 'not_run';
+      reason = 'No evidence provided';
+    } else if (acEvidence.some(e => e.passed)) {
+      status = 'passed';
+    } else {
+      status = 'failed';
+    }
 
     return {
       acId: ac.id,
-      status: passed ? 'pass' : partial ? 'partial' : 'fail',
+      status,
       evidence: acEvidence.length > 0
         ? acEvidence.map(e => `${e.source}: ${e.details}`).join('; ')
         : 'No evidence provided',
+      reason,
       tierCoverage: ac.tierCoverage
     };
   });
 
-  // Compute DoD verdict per tier
-  const dodVerdict = computeDoDVerdict(results, acsWithCoverage, dod);
+  // Compute DoD verdict per tier. Mandatory tiers are defined in shared and
+  // cannot be disabled into passed by tool input.
+  const { dodVerdict, disabledTiers, tierChecks } = computeDoDVerdict(results, acsWithCoverage, dod);
 
-  const overallPass = Object.values(dodVerdict).every(v => v === 'pass');
+  const acChecks: CheckResult[] = results.map(result => ({
+    id: `ac:${result.acId}`,
+    state: result.status,
+    reason: result.reason
+  }));
+  const allChecks = [...acChecks, ...tierChecks];
+  const overallState = aggregateCheckStates(allChecks);
+  const overallPass = overallState === 'passed';
+  const incompleteChecks = listIncompleteChecks(allChecks);
 
   return {
     results,
     dodVerdict,
-    overallPass
+    overallState,
+    overallPass,
+    disabledTiers,
+    incompleteChecks
   };
 }
 
@@ -85,36 +115,58 @@ function computeDoDVerdict(
   results: ValidationItem[],
   acs: AccessibilityAC[],
   dod: { automatedTestGeneration: boolean; regressionATTests: boolean; manualDevTests: boolean; manualATTests: boolean }
-): DoDVerdict {
-  const tiers: Array<keyof TierCoverage> = ['automatedTestGeneration', 'regressionATTests', 'manualDevTests', 'manualATTests'];
-  const verdict: DoDVerdict = { automatedTestGeneration: 'pass', regressionATTests: 'pass', manualDevTests: 'pass', manualATTests: 'pass' };
+): { dodVerdict: DoDVerdict; disabledTiers: MandatoryTestTier[]; tierChecks: CheckResult[] } {
+  const dodVerdict: DoDVerdict = {
+    automatedTestGeneration: 'not_run',
+    regressionATTests: 'not_run',
+    manualDevTests: 'not_run',
+    manualATTests: 'not_run'
+  };
+  const disabledTiers: MandatoryTestTier[] = [];
+  const tierChecks: CheckResult[] = [];
 
-  for (const tier of tiers) {
-    if (!dod[tier]) {
-      verdict[tier] = 'pass'; // Test type not required
-      continue;
-    }
+  for (const tier of MANDATORY_TEST_TIERS) {
+    const disabled = dod[tier] === false;
+    if (disabled) disabledTiers.push(tier);
 
     const tierACs = acs.filter(ac => ac.tierCoverage[tier]);
     if (tierACs.length === 0) {
-      verdict[tier] = 'pass';
+      dodVerdict[tier] = 'not_run';
+      tierChecks.push({
+        id: `tier:${tier}`,
+        state: 'not_run',
+        reason: disabled ? 'disabled' : 'No acceptance criteria cover this tier'
+      });
       continue;
     }
 
     const tierResults = results.filter(r => tierACs.some(ac => ac.id === r.acId));
-    const partial = tierResults.filter(r => r.status === 'partial').length;
-    const failed = tierResults.filter(r => r.status === 'fail').length;
-
-    if (failed > 0) {
-      verdict[tier] = 'fail';
-    } else if (partial > 0) {
-      verdict[tier] = 'partial';
+    let state: CheckState;
+    if (tierResults.some(r => r.status === 'failed')) {
+      state = 'failed';
+    } else if (tierResults.some(r => r.status === 'needs_human_review')) {
+      state = 'needs_human_review';
+    } else if (tierResults.some(r => r.status === 'not_run')) {
+      state = 'not_run';
+    } else if (tierResults.length > 0 && tierResults.every(r => r.status === 'passed')) {
+      state = 'passed';
     } else {
-      verdict[tier] = 'pass';
+      state = 'not_run';
     }
+
+    if (disabled && state === 'passed') {
+      state = 'not_run';
+    }
+
+    dodVerdict[tier] = state;
+    tierChecks.push({
+      id: `tier:${tier}`,
+      state,
+      reason: disabled ? 'disabled' : state === 'not_run' ? 'Evidence missing' : undefined
+    });
   }
 
-  return verdict;
+  return { dodVerdict, disabledTiers, tierChecks };
 }
 
 // Helper to generate evidence from test results
