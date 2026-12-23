@@ -8,15 +8,11 @@
  */
 
 import { readFile, writeFile, readdir } from 'fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join } from 'path';
 import * as cheerio from 'cheerio';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-// Configurable via env vars (required)
-const LOCAL_WCAG_PATH = process.env.WCAG_REPO_PATH || (() => { throw new Error('Set WCAG_REPO_PATH env var to local w3c/wcag repo path'); })();
-const OUTPUT_PATH = process.env.WCAG_SNAPSHOT_OUTPUT || join(__dirname, '..', 'references', 'wcag-snapshot-2026-12-11.json');
+const LOCAL_WCAG_PATH = '/home/nicolewidmer/IdeaProjects/wcag';
+const OUTPUT_PATH = '/home/nicolewidmer/IdeaProjects/bit-a11y/packages/a11y-quality/references/wcag-snapshot-2026-12-11.json';
 const TODAY = '2026-12-11';
 
 interface WCAGSnapshotCriterion {
