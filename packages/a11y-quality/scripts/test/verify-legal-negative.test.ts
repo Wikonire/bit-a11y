@@ -197,4 +197,24 @@ describe('verify-legal negative tests', () => {
     // Should be JS-RENDERED (unchecked) since clex is JS-rendered (not verifiable)
     expect(result.stdout).toMatch(/JS-RENDERED/);
   });
+
+  it('fails when a verified fixture text does not appear in the local PDF', async () => {
+    const fakeTextDir = join(FIXTURES_DIR, 'fake-text');
+    mkdirSync(fakeTextDir, { recursive: true });
+    writeFileSync(join(fakeTextDir, 'behig_wrong_text.json'), JSON.stringify({
+      srNumber: '151.3',
+      articleNumber: '6',
+      title: 'Art. 6 Dienstleistungen Privater',
+      eliId: 'https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2003/667/20200701/de/pdf-a/fedlex-data-admin-ch-eli-cc-2003-667-20200701-de-pdf-a.pdf',
+      text: 'Dieser Satz steht nicht im Gesetz.',
+      retrievedAt: '2025-12-06',
+      verified: true
+    }, null, 2));
+
+    const result = await runVerifyLegal();
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toContain('TEXT MISMATCHES');
+    expect(result.stdout).toContain('151.3 Art. 6');
+  });
 });

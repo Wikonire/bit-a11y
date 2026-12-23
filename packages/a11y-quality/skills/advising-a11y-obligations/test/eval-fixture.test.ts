@@ -63,9 +63,9 @@ function createMockFedlexClient() {
       // BehiG Art. 14 Abs. 2
       if (srNumber === '151.3' && article === '14 Abs. 2') {
         const text = lang === 'fr'
-          ? "Les autorités fédérales veillent à ce que leurs sites Internet et applications mobiles satisfont aux exigences d'accessibilité. Elles vérifient et documentent régulièrement le respect de ces exigences."
+          ? 'Texte de test FR'
           : lang === 'it'
-          ? 'Le autorità federali garantiscono che i loro siti Internet e applicazioni mobili soddisfino i requisiti di accessibilità. Verificano e documentano regolarmente il rispetto di tali requisiti.'
+          ? 'Testo di test IT'
           : BEHIG_ART_14.text;
         return {
           ...BEHIG_ART_14,
@@ -77,9 +77,9 @@ function createMockFedlexClient() {
       // BehiG Art. 6 - Dienstleistungen Privater
       if (srNumber === '151.3' && article === '6') {
         const text = lang === 'fr'
-          ? 'Les privés qui offrent des services au public ne doivent pas discriminer les personnes handicapées en raison de leur handicap.'
+          ? 'Texte de test FR'
           : lang === 'it'
-          ? 'I privati che offrono servizi al pubblico non devono discriminare le persone con disabilità a causa della loro disabilità.'
+          ? 'Testo di test IT'
           : BEHIG_ART_6.text;
         return {
           ...BEHIG_ART_6,
@@ -99,9 +99,9 @@ function createMockFedlexClient() {
       // EMBAG Art. 3 Abs. 4
       if (srNumber === '172.019' && article === '3 Abs. 4') {
         const text = lang === 'fr'
-          ? 'Les services électroniques des autorités doivent être accessibles sans barrières. La Confédération veille à ce que ses services électroniques satisfont aux exigences de la Norme européenne harmonisée EN 301 549.'
+          ? 'Texte de test FR'
           : lang === 'it'
-          ? 'I servizi elettronici delle autorità devono essere accessibili senza barriere. La Confederazione vigila affinché i suoi servizi elettronici soddisfino i requisiti della Norma europea armonizzata EN 301 549.'
+          ? 'Testo di test IT'
           : EMBAG_ART_3.text;
         return {
           ...EMBAG_ART_3,
@@ -289,8 +289,8 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
       expect(article!.number).toBe('14 Abs. 2');
 
       // Woerterlicher Auszug (quote) - muss exakt dem Fixture entsprechen
-      expect(article!.text.de).toContain('Öffentliche Stellen des Bundes stellen sicher, dass ihre Internetauftritte');
-      expect(article!.text.de).toContain('Anforderungen an die Barrierefreiheit genügen');
+      expect(article!.text.de).toContain('Soweit sie ihre Dienstleistungen auf Internet anbieten');
+      expect(article!.text.de).toContain('ohne erschwerende Bedingungen zugänglich sein');
 
       // Abrufdatum ueber eliId im Gesetz
       expect(behig!.eliId).toBeDefined();
@@ -325,11 +325,9 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
       expect(article).toBeDefined();
 
       // Woerterlicher Auszug
-      expect(article!.text.de).toContain('Harmonisierten Europäischen Norm EN 301 549');
-      expect(article!.text.de).toContain('WCAG 2.1 Level AA');
-      expect(article!.text.de).toContain('Textalternativen');
-      expect(article!.text.de).toContain('Kontrast');
-      expect(article!.text.de).toContain('Tastatur');
+      expect(article!.text.de).toContain('Richtlinien des World Wide Web Konsortiums (W3C)');
+      expect(article!.text.de).toContain('nationalen Informatikstandards');
+      expect(article!.text.de).toContain('Sprach-, Hör- und Sehbehinderte');
 
       // Abrufdatum ueber eliId
       expect(behiv!.eliId).toBeDefined();
@@ -366,7 +364,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
       const embag = result.applicableLaws.find(law => law.srNumber === '172.019');
       const article = embag!.articles.find(articleItem => articleItem.number === '3 Abs. 4');
       expect(article).toBeDefined();
-      expect(article!.text.de).toContain('Elektronische Behördendienste müssen barrierefrei zugänglich sein');
+      expect(article!.text.de).toContain('Sie achten darauf, dass ihre Leistungen der gesamten Bevölkerung zugänglich sind');
       expect(embag!.eliId).toContain('fedlex.admin.ch');
     });
   });
@@ -609,7 +607,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
       expect(article!.title.fr).toBeDefined();
       expect(article!.title.fr.length).toBeGreaterThan(0);
       expect(article!.text.fr).toBeDefined();
-      expect(article!.text.fr).toContain('autorités fédérales');
+      expect(article!.text.fr).toContain('Texte de test FR');
 
       // Andere Sprachen leer
       expect(article!.title.de).toBe('');
@@ -631,7 +629,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
       expect(article!.title.it).toBeDefined();
       expect(article!.title.it.length).toBeGreaterThan(0);
       expect(article!.text.it).toBeDefined();
-      expect(article!.text.it).toContain('autorità federali');
+      expect(article!.text.it).toContain('Testo di test IT');
 
       expect(article!.title.de).toBe('');
       expect(article!.title.fr).toBe('');
@@ -652,7 +650,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
       expect(article!.title.de).toBeDefined();
       expect(article!.title.de.length).toBeGreaterThan(0);
       expect(article!.text.de).toBeDefined();
-      expect(article!.text.de).toContain('Öffentliche Stellen des Bundes');
+      expect(article!.text.de).toContain('Soweit sie ihre Dienstleistungen auf Internet anbieten');
 
       expect(article!.title.fr).toBe('');
       expect(article!.title.it).toBe('');
