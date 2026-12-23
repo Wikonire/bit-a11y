@@ -5,23 +5,38 @@
 
 import { EventEmitter } from 'events';
 import {
-  FedlexConfig,
   DEFAULT_CONFIG,
+  FedlexError,
+  FEDLEX_SR_MAPPING
+} from './types.js';
+import type {
+  FedlexConfig,
   FedlexArticle,
   FedlexSearchResult,
   FedlexLawMetadata,
-  FedlexArticleRef,
   FedlexReference,
-  FedlexError,
   SearchOptions,
   ArticleFetchOptions,
-  FEDLEX_SR_MAPPING,
   SrToEliMapping
 } from './types.js';
 
+type JsonLdDocument = Record<string, unknown>;
+
+function pickLocalizedText(value: unknown, lang: 'de' | 'fr' | 'it'): string {
+  if (typeof value === 'string') {
+    return value;
+  }
+  if (value && typeof value === 'object') {
+    const localized = value as Record<string, unknown>;
+    const candidate = localized[lang] ?? localized['de'] ?? localized['fr'] ?? localized['it'];
+    return typeof candidate === 'string' ? candidate : '';
+  }
+  return '';
+}
+
 export class FedlexClient extends EventEmitter {
   private config: FedlexConfig;
-  private cache: Map<string, { data: any; expiry: number }> = new Map();
+  private cache: Map<string, { data: unknown; expiry: number }> = new Map();
   private srMapping: SrToEliMapping;
 
   constructor(config: Partial<FedlexConfig> = {}, customMapping?: SrToEliMapping) {
@@ -287,7 +302,7 @@ export class FedlexClient extends EventEmitter {
     }
 
     try {
-      const jsonld = await this.fetchWithRetry<any>(url);
+      const jsonld = await this.fetchWithRetry<JsonLdDocument>(url);
       const articleData = this.parseArticleJsonLd(jsonld, srNumber, article, lang);
       this.setCache(cacheKey, articleData);
       this.emit('cacheMiss', { srNumber, article, source: 'rest' });
@@ -307,42 +322,37 @@ export class FedlexClient extends EventEmitter {
   /**
    * Parse JSON-LD response from Fedlex REST API
    */
-  private parseArticleJsonLd(jsonld: any, srNumber: string, articleNumber: string, lang: 'de' | 'fr' | 'it'): FedlexArticle {
+  private parseArticleJsonLd(jsonld: JsonLdDocument, srNumber: string, articleNumber: string, lang: 'de' | 'fr' | 'it'): FedlexArticle {
     // JSON-LD structure from Fedlex
-    const description = jsonld['eli:description'] || jsonld['description'] || {};
-    const title = jsonld['eli:title'] || jsonld['title'] || {};
-    const date = jsonld['eli:date_document'] || jsonld['date_document'] || jsonld['eli:date'] || '';
+    const description = jsonld['eli:description'] ?? jsonld['description'];
+    const title = jsonld['eli:title'] ?? jsonld['title'];
+    const rawDate = jsonld['eli:date_document'] ?? jsonld['date_document'] ?? jsonld['eli:date'];
+    const date = typeof rawDate === 'string' ? rawDate : '';
 
     // Extract text content (may be in different properties)
-    let text = '';
-    if (typeof description === 'object') {
-      text = description[lang] || description.de || description.fr || description.it || '';
-    } else if (typeof description === 'string') {
-      text = description;
-    }
-
-    let titleStr = '';
-    if (typeof title === 'object') {
-      titleStr = title[lang] || title.de || title.fr || title.it || '';
-    } else if (typeof title === 'string') {
-      titleStr = title;
-    }
+    const text = pickLocalizedText(description, lang);
+    const titleStr = pickLocalizedText(title, lang);
 
     // Extract paragraph/letter if present in ID
     let paragraph: string | undefined;
     let letter: string | undefined;
-    const idMatch = jsonld['@id']?.match(/article_\d+[_-](\d+)([_-]([a-z]))?/i);
+    const rawId = jsonld['@id'];
+    const idMatch = typeof rawId === 'string'
+      ? rawId.match(/article_\d+[_-](\d+)([_-]([a-z]))?/i)
+      : null;
     if (idMatch) {
       paragraph = idMatch[1];
       letter = idMatch[3]?.toLowerCase();
     }
 
     return {
-      id: jsonld['@id'] || `${this.config.baseUrl}/eli/cc/${this.getEliId(srNumber)}/${lang}/article_${articleNumber}`,
+      id: typeof rawId === 'string'
+        ? rawId
+        : `${this.config.baseUrl}/eli/cc/${this.getEliId(srNumber)}/${lang}/article_${articleNumber}`,
       title: titleStr || `Art. ${articleNumber}`,
       text: this.cleanHtml(text),
       language: lang,
-      date: date || new Date().toISOString().split('T')[0],
+      date: date || new Date().toISOString().split('T')[0] || '',
       law: `${this.config.baseUrl}/eli/cc/${this.getEliId(srNumber)}`,
       srNumber,
       articleNumber,
@@ -386,7 +396,9 @@ export class FedlexClient extends EventEmitter {
 
     // Fetch the law's main resource
     const url = `${this.config.baseUrl}/eli/cc/${eliId}/${this.config.defaultLanguage}`;
-    const jsonld = await this.fetchWithRetry<any>(url);
+    const jsonld = await this.fetchWithRetry<JsonLdDocument>(url);
+    const rawCurrentVersion = jsonld['eli:date_document'];
+    const rawFirstVersion = jsonld['eli:first_date_entry_in_force'];
 
     const metadata: FedlexLawMetadata = {
       eliId,
@@ -401,8 +413,10 @@ export class FedlexClient extends EventEmitter {
         fr: this.getLawAbbreviation(srNumber, 'fr') || '',
         it: this.getLawAbbreviation(srNumber, 'it') || ''
       },
-      currentVersion: jsonld['eli:date_document'] || new Date().toISOString().split('T')[0],
-      firstVersion: jsonld['eli:first_date_entry_in_force'] || '',
+      currentVersion: typeof rawCurrentVersion === 'string'
+        ? rawCurrentVersion
+        : new Date().toISOString().split('T')[0] ?? '',
+      firstVersion: typeof rawFirstVersion === 'string' ? rawFirstVersion : '',
       status: 'in_force', // Would need to check for repeal status
       languages: ['de', 'fr', 'it'],
       articles: [] // Would need separate API call or parsing
@@ -466,7 +480,7 @@ export class FedlexClient extends EventEmitter {
         sourceArticle: this.extractArticleNumberFromUri(binding.sourceArticle.value),
         targetLaw: targetSrNumber,
         targetArticle,
-        referenceType: (binding.referenceType?.value as any) || 'citation',
+        referenceType: (binding.referenceType?.value as FedlexReference['referenceType']) || 'citation',
         context: binding.context?.value
       }));
 
@@ -517,7 +531,7 @@ export class FedlexClient extends EventEmitter {
       const response = await this.fetchWithRetry<{
         results: { bindings: Array<{ date: { value: string } }> };
       }>(url);
-      return (response.results?.bindings || []).map(b => b.date.value);
+      return (response.results?.bindings || []).map(binding => binding.date.value);
     } catch {
       return [];
     }
@@ -547,9 +561,9 @@ export class FedlexClient extends EventEmitter {
     // Simple word-level diff (could be enhanced with proper diff algorithm)
     const set1 = new Set(words1);
     const set2 = new Set(words2);
-    const added = words2.filter(w => !set1.has(w));
-    const removed = words1.filter(w => !set2.has(w));
-    const unchanged = words1.filter(w => set2.has(w));
+    const added = words2.filter(word => !set1.has(word));
+    const removed = words1.filter(word => !set2.has(word));
+    const unchanged = words1.filter(word => set2.has(word));
     return { added, removed, unchanged };
   }
 }
