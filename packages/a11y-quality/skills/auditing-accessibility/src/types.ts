@@ -270,30 +270,31 @@ export interface AuditRun {
 // Factory Functions
 // ============================================
 
+export const DEFAULT_AUDIT_CONFIG: AuditConfig = {
+  organization: {
+    type: 'bund',
+    name: 'Unknown',
+  },
+  project: {
+    type: 'new',
+    scope: 'website',
+    wcagTarget: '2.2-aa',
+    urls: [],
+  },
+  tiers: {
+    automated: true,
+    screenReader: true,
+    manual: true,
+  },
+  output: {
+    formats: ['html', 'json', 'earl'],
+    executiveSummary: true,
+    technicalReport: true,
+    accessibilityStatement: true,
+    remediationRoadmap: true,
+  },
+};
+
 export function createDefaultAuditConfig(overrides: Partial<AuditConfig> = {}): AuditConfig {
-  return {
-    organization: {
-      type: 'bund',
-      name: 'Unknown',
-    },
-    project: {
-      type: 'new',
-      scope: 'website',
-      wcagTarget: '2.2-aa',
-      urls: [],
-    },
-    tiers: {
-      automated: true,
-      screenReader: true,
-      manual: true,
-    },
-    output: {
-      formats: ['html', 'json', 'earl'],
-      executiveSummary: true,
-      technicalReport: true,
-      accessibilityStatement: true,
-      remediationRoadmap: true,
-    },
-    ...overrides,
-  };
+  return { ...DEFAULT_AUDIT_CONFIG, ...overrides };
 }

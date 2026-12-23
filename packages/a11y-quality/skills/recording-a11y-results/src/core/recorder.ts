@@ -3,7 +3,7 @@
  */
 
 import { randomUUID } from 'crypto';
-import { writeFile, ensureDir, resolveSafePath, logWriteAccess } from '@bit-a11y/a11y-quality-shared';
+import { writeFileAsync, ensureDirAsync, resolveSafePath, logWriteAccess } from '@bit-a11y/a11y-quality-shared';
 import path from 'path';
 
 import type {
@@ -54,10 +54,10 @@ export async function createEARLReport(options: {
   const filepath = await resolveSafePath(requestedPath, { root: projectRoot, mustExist: false });
 
   // Ensure directory exists
-  await ensureDir(path.dirname(filepath));
+  await ensureDirAsync(path.dirname(filepath));
 
   // Write report
-  await writeFile(filepath, JSON.stringify(report, null, 2));
+  await writeFileAsync(filepath, JSON.stringify(report, null, 2));
   logWriteAccess('recording-a11y-results:create_earl_report', filepath);
 
   return { report, filepath };
@@ -111,9 +111,9 @@ function convertAxeResults(
 
   // Helper to extract WCAG criterion from axe tags
   function extractWCAGCriterion(tags: string[]): string {
-    const wcagTags = tags?.filter((t: string) => t.startsWith('wcag')) ?? [];
+    const wcagTags = tags?.filter((tag: string) => tag.startsWith('wcag')) ?? [];
     // Find specific criterion tags (e.g., wcag143, wcag211, wcag131)
-    const criterionTag = wcagTags.find(t => /^wcag\d{3}$/.test(t));
+    const criterionTag = wcagTags.find(tag => /^wcag\d{3}$/.test(tag));
     if (criterionTag) {
       const num = criterionTag.replace('wcag', '');
       // Convert 143 -> 1.4.3, 211 -> 2.1.1, 131 -> 1.3.1, etc.
@@ -232,8 +232,8 @@ function convertSRResults(
       result: {
         outcome,
         description: outcome === 'passed'
-          ? `Screenreader announced: ${result.spokenPhraseLog?.map((p: { phrase: string }) => p.phrase).join(', ') ?? 'N/A'}`
-          : `Screenreader announcement mismatch: expected ${result.expectedAnnouncement}, got ${result.spokenPhraseLog?.map((p: { phrase: string }) => p.phrase).join(', ') ?? 'N/A'}`,
+          ? `Screenreader announced: ${result.spokenPhraseLog?.map((entry: { phrase: string }) => entry.phrase).join(', ') ?? 'N/A'}`
+          : `Screenreader announcement mismatch: expected ${result.expectedAnnouncement}, got ${result.spokenPhraseLog?.map((entry: { phrase: string }) => entry.phrase).join(', ') ?? 'N/A'}`,
         pointer: result.selector,
         confidence: 0.9,
       },
@@ -384,10 +384,10 @@ function computeCoverageSummary(
   }
 
   const total = assertions.length;
-  const automatic = assertions.filter(a => a.mode === 'automatic').length;
-  const manual = assertions.filter(a => a.mode === 'manual').length;
-  const screenreader = assertions.filter(a => a.mode === 'screenreader').length;
-  const untested = wcagBaseline.filter(c => !byCriterion[c] || (byCriterion[c].automatic === 0 && byCriterion[c].manual === 0 && byCriterion[c].screenreader === 0)).length;
+  const automatic = assertions.filter(assertion => assertion.mode === 'automatic').length;
+  const manual = assertions.filter(assertion => assertion.mode === 'manual').length;
+  const screenreader = assertions.filter(assertion => assertion.mode === 'screenreader').length;
+  const untested = wcagBaseline.filter(criterion => !byCriterion[criterion] || (byCriterion[criterion].automatic === 0 && byCriterion[criterion].manual === 0 && byCriterion[criterion].screenreader === 0)).length;
 
   return {
     total,
@@ -593,10 +593,10 @@ export async function mergeEARLReports(
   const filepath = await resolveSafePath(outputPath ?? generateEARLPath(projectRoot), { mustExist: false });
 
   // Ensure directory exists
-  await ensureDir(path.dirname(filepath));
+  await ensureDirAsync(path.dirname(filepath));
 
   // Write merged report
-  await writeFile(filepath, JSON.stringify(mergedReport, null, 2));
+  await writeFileAsync(filepath, JSON.stringify(mergedReport, null, 2));
   logWriteAccess('recording-a11y-results:merge_earl_reports', filepath);
 
   return { report: mergedReport, filepath };
@@ -667,7 +667,11 @@ export async function loadEARLReport(filepath: string): Promise<EARLReport> {
   const safePath = await resolveSafePath(filepath);
   const fs = await import('fs/promises');
   const content = await fs.readFile(safePath, 'utf-8');
-  const rawReport = JSON.parse(content);
+  const parsed = JSON.parse(content) as unknown;
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new Error('Invalid EARL report: expected JSON object');
+  }
+  const rawReport = parsed as Record<string, unknown>;
 
   // Basic validation - accept both 'Report' and 'earl:Report'
   const reportType = rawReport['@type'];
@@ -676,14 +680,13 @@ export async function loadEARLReport(filepath: string): Promise<EARLReport> {
   }
 
   // Handle both 'assertions' and 'earl:assertions' (EARL 1.0 JSON-LD uses prefixed properties)
-  const rawAssertions = rawReport.assertions ?? rawReport['earl:assertions'] ?? rawReport['@graph'];
+  const rawAssertions = rawReport['assertions'] ?? rawReport['earl:assertions'] ?? rawReport['@graph'];
   if (!Array.isArray(rawAssertions)) {
     throw new Error('Invalid EARL report: missing assertions array');
   }
 
   // Normalize assertions: convert EARL 1.0 prefixed properties to internal format
-  const assertions = rawAssertions.map((value: unknown) => {
-    const assertion = value as Record<string, unknown>;
+  const assertions = rawAssertions.map((assertion: Record<string, unknown>) => {
     const test = assertion['earl:test'] ?? assertion['test'];
     const result = assertion['earl:result'] ?? assertion['result'];
     const mode = assertion['earl:mode'] ?? assertion['mode'];
@@ -715,14 +718,13 @@ export async function loadEARLReport(filepath: string): Promise<EARLReport> {
  */
 export async function listEARLReports(dir: string = 'earl-reports'): Promise<string[]> {
   const fs = await import('fs/promises');
-  const path = await import('path');
   const safeDir = await resolveSafePath(dir, { mustExist: false });
 
   try {
     const files = await fs.readdir(safeDir);
     return files
-      .filter(f => f.endsWith('.json') && f.startsWith('earl-'))
-      .map(f => path.join(safeDir, f))
+      .filter(file => file.endsWith('.json') && file.startsWith('earl-'))
+      .map(file => path.join(safeDir, file))
       .sort()
       .reverse(); // Newest first
   } catch {
@@ -778,8 +780,8 @@ export async function generateCoverageMatrix(options: {
   };
 
   const filepath = await resolveSafePath(outputPath ?? path.join(projectRoot, 'coverage-reports', `coverage-matrix-${Date.now()}.json`), { root: projectRoot, mustExist: false });
-  await ensureDir(path.dirname(filepath));
-  await writeFile(filepath, JSON.stringify(result, null, 2));
+  await ensureDirAsync(path.dirname(filepath));
+  await writeFileAsync(filepath, JSON.stringify(result, null, 2));
   logWriteAccess('recording-a11y-results:generate_coverage_matrix', filepath);
 
   return { matrix: result, filepath };

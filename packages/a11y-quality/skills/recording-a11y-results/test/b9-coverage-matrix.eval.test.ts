@@ -16,7 +16,7 @@ import path from 'path';
 import os from 'os';
 
 import { generateCoverageMatrix } from '../src/core/recorder.js';
-import { createCoverageMatrix } from '@bit-a11y/a11y-quality-shared';
+import { createCoverageMatrix, type EARLReport } from '@bit-a11y/a11y-quality-shared';
 
 const fixturePath = path.join(__dirname, 'fixtures', 'mixed-coverage.earl.json');
 const baseline = ['1.3.1', '1.4.3', '2.1.1'];
@@ -47,7 +47,7 @@ describe('K-06: coverage matrix without ranking', () => {
   });
 
   it('shared builders: byCoverage counts inclusion', () => {
-    const report = JSON.parse(readFileSync(fixturePath, 'utf-8'));
+    const report = JSON.parse(readFileSync(fixturePath, 'utf-8')) as EARLReport;
     const matrix = createCoverageMatrix([report], baseline);
 
     // builder covers any tested criterion as 'automatic' (its own rule),

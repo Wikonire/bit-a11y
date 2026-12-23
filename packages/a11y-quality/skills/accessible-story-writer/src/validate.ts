@@ -13,7 +13,7 @@ import {
 } from '@bit-a11y/a11y-quality-shared';
 import type { StoryInput, ValidationResult, ValidationItem, DoDVerdict, TierCoverage, AccessibilityAC, ValidationEvidence } from './types.js';
 
-export async function validateStory(
+export function validateStory(
   input: StoryInput,
   evidence: ValidationEvidence[],
   dod: { automatedTestGeneration: boolean; regressionATTests: boolean; manualDevTests: boolean; manualATTests: boolean }
@@ -34,13 +34,13 @@ export async function validateStory(
   // Validate each AC against evidence. Missing evidence is not_run, never fail
   // or pass.
   const results: ValidationItem[] = acsWithCoverage.map(ac => {
-    const acEvidence = evidence.filter(e => e.acId === ac.id);
+    const acEvidence = evidence.filter(item => item.acId === ac.id);
     let status: CheckState;
     let reason: string | undefined;
     if (acEvidence.length === 0) {
       status = 'not_run';
       reason = 'No evidence provided';
-    } else if (acEvidence.some(e => e.passed)) {
+    } else if (acEvidence.some(item => item.passed)) {
       status = 'passed';
     } else {
       status = 'failed';
@@ -50,7 +50,7 @@ export async function validateStory(
       acId: ac.id,
       status,
       evidence: acEvidence.length > 0
-        ? acEvidence.map(e => `${e.source}: ${e.details}`).join('; ')
+        ? acEvidence.map(item => `${item.source}: ${item.details}`).join('; ')
         : 'No evidence provided',
       reason,
       tierCoverage: ac.tierCoverage
@@ -71,14 +71,14 @@ export async function validateStory(
   const overallPass = overallState === 'passed';
   const incompleteChecks = listIncompleteChecks(allChecks);
 
-  return {
+  return Promise.resolve({
     results,
     dodVerdict,
     overallState,
     overallPass,
     disabledTiers,
     incompleteChecks
-  };
+  });
 }
 
 function computeTierCoverage(criteria: string[]): TierCoverage {
@@ -104,10 +104,10 @@ function computeTierCoverage(criteria: string[]): TierCoverage {
     return criterion ? map[criterion] ?? { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true } : { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true };
   });
   return {
-    automatedTestGeneration: coverage.some(c => c.automatedTestGeneration),
-    regressionATTests: coverage.some(c => c.regressionATTests),
-    manualDevTests: coverage.some(c => c.manualDevTests),
-    manualATTests: coverage.some(c => c.manualATTests)
+    automatedTestGeneration: coverage.some(item => item.automatedTestGeneration),
+    regressionATTests: coverage.some(item => item.regressionATTests),
+    manualDevTests: coverage.some(item => item.manualDevTests),
+    manualATTests: coverage.some(item => item.manualATTests)
   };
 }
 
@@ -140,15 +140,15 @@ function computeDoDVerdict(
       continue;
     }
 
-    const tierResults = results.filter(r => tierACs.some(ac => ac.id === r.acId));
+    const tierResults = results.filter(result => tierACs.some(ac => ac.id === result.acId));
     let state: CheckState;
-    if (tierResults.some(r => r.status === 'failed')) {
+    if (tierResults.some(result => result.status === 'failed')) {
       state = 'failed';
-    } else if (tierResults.some(r => r.status === 'needs_human_review')) {
+    } else if (tierResults.some(result => result.status === 'needs_human_review')) {
       state = 'needs_human_review';
-    } else if (tierResults.some(r => r.status === 'not_run')) {
+    } else if (tierResults.some(result => result.status === 'not_run')) {
       state = 'not_run';
-    } else if (tierResults.length > 0 && tierResults.every(r => r.status === 'passed')) {
+    } else if (tierResults.length > 0 && tierResults.every(result => result.status === 'passed')) {
       state = 'passed';
     } else {
       state = 'not_run';
@@ -180,20 +180,20 @@ export function generateEvidenceFromTestResults(
 
   // Axe violations -> fail evidence
   if (axeResults?.violations) {
-    for (const v of axeResults.violations) {
+    for (const violation of axeResults.violations) {
       // Map axe rule to AC IDs (would need mapping in real impl)
       evidence.push({
         acId: 'auto-mapped',
         source: 'axe',
-        details: `${v.id}: ${v.description} (${v.nodes.length} nodes)`,
+        details: `${violation.id}: ${violation.description} (${violation.nodes.length} nodes)`,
         passed: false
       });
     }
-    for (const p of axeResults.passes ?? []) {
+    for (const pass of axeResults.passes ?? []) {
       evidence.push({
         acId: 'auto-mapped',
         source: 'axe',
-        details: `${p.id}: passed`,
+        details: `${pass.id}: passed`,
         passed: true
       });
     }

@@ -1,3 +1,4 @@
+import { resolve } from 'path';
 /**
  * @bit-a11y/act-lookup — ACT Loader
  * Loads and parses Microsoft Accessibility Considerations Toolkit (ACT) documents
@@ -6,7 +7,6 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { fileURLToPath } from 'url';
 import { extractCommaSeparated, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import type {
   ACTConsideration,
@@ -23,7 +23,7 @@ import type {
   ACTProvenance
 } from './types.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = path.dirname(resolve(process.argv[1] ?? process.cwd()));
 
 // Default GitHub raw base URL for ACT repository
 const ACT_GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/microsoft/Microsoft-Accessibility/main/Accessibility-Considerations-Toolkit';
@@ -65,7 +65,7 @@ export class ACTLoader {
         // Already loaded in memory
         break;
       default:
-        throw new Error(`Unknown source: ${this.loadOptions.source}`);
+        throw new Error(`Unknown source: ${String(this.loadOptions.source)}`);
     }
 
     this.loaded = true;
@@ -90,13 +90,13 @@ export class ACTLoader {
 
     // Load considerations
     const considerationsDir = path.join(basePath, 'considerations');
-    const files = fs.readdirSync(considerationsDir).filter(f => f.endsWith('.md') && f !== '_shared-considerations.md');
+    const files = fs.readdirSync(considerationsDir).filter(file => file.endsWith('.md') && file !== '_shared-considerations.md');
 
     for (const file of files) {
       const content = await fs.promises.readFile(path.join(considerationsDir, file), 'utf-8');
       const parsed = this.parseConsideration(content, file);
       if (parsed.status === 'elaborated') {
-        this.considerations.set(parsed.alias, parsed as ACTConsideration);
+        this.considerations.set(parsed.alias, parsed);
       } else {
         this.stubs.set(parsed.alias, parsed as ACTConsiderationStub);
       }
@@ -124,7 +124,7 @@ export class ACTLoader {
       const content = await this.fetchWithCache(url);
       const parsed = this.parseConsideration(content, file);
       if (parsed.status === 'elaborated') {
-        this.considerations.set(parsed.alias, parsed as ACTConsideration);
+        this.considerations.set(parsed.alias, parsed);
       } else {
         this.stubs.set(parsed.alias, parsed as ACTConsiderationStub);
       }
@@ -142,8 +142,8 @@ export class ACTLoader {
     const response = await this.fetchWithCache(apiUrl);
     const files = JSON.parse(response) as Array<{ type: string; name: string }>;
     return files
-      .filter((f) => f.type === 'file' && f.name.endsWith('.md'))
-      .map((f) => f.name);
+      .filter((file) => file.type === 'file' && file.name.endsWith('.md'))
+      .map((file) => file.name);
   }
 
   /**
@@ -160,7 +160,7 @@ export class ACTLoader {
     }
 
     // Load individual heuristic files
-    const files = fs.readdirSync(heuristicsDir).filter(f => f.startsWith('h') && f.endsWith('.md'));
+    const files = fs.readdirSync(heuristicsDir).filter(file => file.startsWith('h') && file.endsWith('.md'));
     for (const file of files) {
       const content = await fs.promises.readFile(path.join(heuristicsDir, file), 'utf-8');
       const numMatch = file.match(/^h(\d+)-/);
@@ -180,11 +180,11 @@ export class ACTLoader {
     this.parseHeuristicsIndex(indexContent);
 
     // Load individual heuristic files (h1 through h10)
-    for (let i = 1; i <= 10; i++) {
-      const url = `${ACT_GITHUB_RAW_BASE}/heuristics/h${i}-${this.getHeuristicName(i)}.md`;
+    for (let index = 1; index <= 10; index++) {
+      const url = `${ACT_GITHUB_RAW_BASE}/heuristics/h${index}-${this.getHeuristicName(index)}.md`;
       try {
         const content = await this.fetchWithCache(url);
-        this.heuristics.set(i, this.parseHeuristicFile(content, i, `h${i}.md`));
+        this.heuristics.set(index, this.parseHeuristicFile(content, index, `h${index}.md`));
       } catch {
         // Heuristic file might not exist
       }
@@ -329,13 +329,12 @@ export class ACTLoader {
   private parseConsideration(content: string, filename: string): ACTConsideration | ACTConsiderationStub {
     // Parse frontmatter
     const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/);
-    const frontmatter = frontmatterMatch && frontmatterMatch[1] ? this.parseFrontmatter(frontmatterMatch[1]) : {};
+    const frontmatter: Record<string, string | string[] | Record<string, unknown>> = frontmatterMatch && frontmatterMatch[1] ? this.parseFrontmatter(frontmatterMatch[1]) : {};
     
-    const frontmatterTyped = frontmatter as Record<string, string | string[] | Record<string, unknown>>;
-    const status = ((frontmatterTyped.status as string) || 'elaborated') as 'elaborated' | 'stub';
-    const alias = (frontmatterTyped.alias as string) || filename.replace('.md', '');
-    const clause = (frontmatterTyped.clause as string) || '';
-    const title = (frontmatterTyped.title as string) || '';
+    const status = ((frontmatter['status'] as string) || 'elaborated') as 'elaborated' | 'stub';
+    const alias = (frontmatter['alias'] as string) || filename.replace('.md', '');
+    const clause = (frontmatter['clause'] as string) || '';
+    const title = (frontmatter['title'] as string) || '';
 
     if (status === 'stub') {
       return {
@@ -343,7 +342,7 @@ export class ACTLoader {
         title,
         alias,
         status: 'stub' as const,
-        provenance: (frontmatterTyped.provenance as unknown as ACTProvenance) || this.getDefaultProvenance()
+        provenance: (frontmatter['provenance'] as unknown as ACTProvenance) || this.getDefaultProvenance()
       };
     }
 
@@ -357,20 +356,20 @@ export class ACTLoader {
     const learning = this.parseLearningItems(sections['learning considerations'] || '');
     const heuristic_overrides = this.parseHeuristicOverrides(sections['heuristic lens overrides'] || '');
 
-    const shared_excludes = (frontmatterTyped.shared_excludes as string[]) || [];
+    const shared_excludes = (frontmatter['shared_excludes'] as string[]) || [];
 
     // Filter out excluded shared strategies
-    const filteredStrategies = strategies.filter(s => !shared_excludes.includes(s.id));
+    const filteredStrategies = strategies.filter(strategy => !shared_excludes.includes(strategy.id));
 
     return {
       clause,
       title,
-      fps_statement: (frontmatterTyped.fps_statement as string) || this.extractFPSStatement(content),
+      fps_statement: (frontmatter['fps_statement'] as string) || this.extractFPSStatement(content),
       alias,
       status,
-      device_context: frontmatterTyped.device_context as 'desktop' | 'mobile' | 'all' | undefined,
+      device_context: frontmatter['device_context'] as 'desktop' | 'mobile' | 'all' | undefined,
       shared_excludes,
-      provenance: (frontmatterTyped.provenance as unknown as ACTProvenance) || this.getDefaultProvenance(),
+      provenance: (frontmatter['provenance'] as unknown as ACTProvenance) || this.getDefaultProvenance(),
       evaluation,
       assistive_tech,
       strategies: filteredStrategies,
@@ -420,7 +419,7 @@ export class ACTLoader {
             // Inline array
             const arrMatch = value.match(/\[(.*)\]/);
             if (arrMatch && arrMatch[1]) {
-              result[key] = arrMatch[1].split(',').map(v => v.trim().replace(/['"]/g, ''));
+              result[key] = arrMatch[1].split(',').map(part => part.trim().replace(/['"]/g, ''));
               inArray = false;
             }
           }
@@ -526,7 +525,7 @@ export class ACTLoader {
       techs.push({
         id,
         category: categoryMatch && categoryMatch[1] ? categoryMatch[1].toLowerCase() : 'screen_reader',
-        platforms: platformsMatch && platformsMatch[1] ? platformsMatch[1].split(',').map(p => p.trim()) : ['Cross-platform'],
+        platforms: platformsMatch && platformsMatch[1] ? platformsMatch[1].split(',').map(part => part.trim()) : ['Cross-platform'],
         model: contentLines.trim().slice(0, 500) // First 500 chars as model summary
       });
     }
@@ -583,7 +582,7 @@ export class ACTLoader {
       
       // Extract AT used
       const atMatch = contentLines.match(/\*\*Primary AT\*\*:\s*([^\n]+)/);
-      const uses_at = atMatch && atMatch[1] ? atMatch[1].split(',').map(m => m.trim().toLowerCase().replace(/\s+/g, '-')) : [];
+      const uses_at = atMatch && atMatch[1] ? atMatch[1].split(',').map(part => part.trim().toLowerCase().replace(/\s+/g, '-')) : [];
       
       // Extract behavior
       const behaviorMatch = contentLines.match(/\*\*Behavior\*\*:\s*([^\n]+)/);
@@ -633,8 +632,8 @@ export class ACTLoader {
     const overrides: Record<string, string> = {};
     const lines = content.split('\n');
     
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
+    for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+      const line = lines[lineIndex];
       if (!line) continue;
       const match = line.match(/^###\s*Heuristic\s+(\d+)\s*[—-]\s*(.+)$/);
       if (match && match[1] && match[2]) {
@@ -642,8 +641,8 @@ export class ACTLoader {
         const text = match[2].trim();
         // Get the next lines until next heuristic
         let overrideText = text;
-        for (let j = i + 1; j < lines.length; j++) {
-          const nextLine = lines[j];
+        for (let index = lineIndex + 1; index < lines.length; index++) {
+          const nextLine = lines[index];
           if (!nextLine) break;
           if (nextLine.match(/^###\s*Heuristic\s+\d+/)) break;
           if (nextLine.trim()) overrideText += ' ' + nextLine.trim();
@@ -665,7 +664,7 @@ export class ACTLoader {
       repository_license: 'MIT',
       required_notice: 'Microsoft Accessibility Considerations Toolkit (ACT)',
       adaptation: true as const,
-      reviewed_on: (() => { const d = new Date().toISOString().split('T'); return d[0] ?? ''; })()
+      reviewed_on: (() => { const datePart = new Date().toISOString().split('T'); return datePart[0] ?? ''; })()
     };
   }
 
@@ -701,45 +700,45 @@ export class ACTLoader {
 
     // Apply filters
     if (options.clause) {
-      results = results.filter(c => c.clause === options.clause);
+      results = results.filter(consideration => consideration.clause === options.clause);
     }
     if (options.alias) {
-      results = results.filter(c => c.alias === options.alias);
+      results = results.filter(consideration => consideration.alias === options.alias);
     }
     if (options.status && options.status !== 'all') {
-      results = results.filter(c => c.status === options.status);
+      results = results.filter(consideration => consideration.status === options.status);
     }
     if (options.device_context) {
-      results = results.filter(c => c.device_context === options.device_context || c.device_context === 'all');
+      results = results.filter(consideration => consideration.device_context === options.device_context || consideration.device_context === 'all');
     }
     if (options.platform) {
-      results = results.filter(c => 
-        c.assistive_tech.some(at => at.platforms.some(p => p.toLowerCase().includes(options.platform!.toLowerCase())))
+      results = results.filter(consideration =>
+        consideration.assistive_tech.some(at => at.platforms.some(platform => platform.toLowerCase().includes(options.platform!.toLowerCase())))
       );
     }
     if (options.category) {
-      results = results.filter(c => 
-        c.assistive_tech.some(at => at.category.toLowerCase() === options.category!.toLowerCase())
+      results = results.filter(consideration =>
+        consideration.assistive_tech.some(at => at.category.toLowerCase() === options.category!.toLowerCase())
       );
     }
     if (options.assistive_tech_id) {
-      results = results.filter(c => 
-        c.assistive_tech.some(at => at.id.toLowerCase().includes(options.assistive_tech_id!.toLowerCase()))
+      results = results.filter(consideration =>
+        consideration.assistive_tech.some(at => at.id.toLowerCase().includes(options.assistive_tech_id!.toLowerCase()))
       );
     }
     if (options.strategy_id) {
-      results = results.filter(c => 
-        c.strategies.some(s => s.id === options.strategy_id)
+      results = results.filter(consideration =>
+        consideration.strategies.some(strategy => strategy.id === options.strategy_id)
       );
     }
     if (options.interaction_context_id) {
-      results = results.filter(c => 
-        c.interaction_contexts.some(ic => ic.id === options.interaction_context_id)
+      results = results.filter(consideration =>
+        consideration.interaction_contexts.some(ic => ic.id === options.interaction_context_id)
       );
     }
     if (options.heuristic_number) {
-      results = results.filter(c => 
-        c.heuristic_overrides[options.heuristic_number!.toString()]
+      results = results.filter(consideration =>
+        consideration.heuristic_overrides[options.heuristic_number!.toString()]
       );
     }
 
@@ -763,7 +762,7 @@ export class ACTLoader {
    * Get consideration by clause
    */
   getByClause(clause: string): ACTConsideration[] {
-    return Array.from(this.considerations.values()).filter(c => c.clause === clause);
+    return Array.from(this.considerations.values()).filter(consideration => consideration.clause === clause);
   }
 
   /**
@@ -785,8 +784,8 @@ export class ACTLoader {
    */
   getClauses(): string[] {
     const clauses = new Set<string>();
-    for (const c of this.considerations.values()) {
-      clauses.add(c.clause);
+    for (const consideration of this.considerations.values()) {
+      clauses.add(consideration.clause);
     }
     return Array.from(clauses).sort();
   }
@@ -817,7 +816,7 @@ export class ACTLoader {
    * Get all heuristics
    */
   getAllHeuristics(): ACTHeuristicLens[] {
-    return Array.from(this.heuristics.values()).sort((a, b) => a.number - b.number);
+    return Array.from(this.heuristics.values()).sort((first, second) => first.number - second.number);
   }
 
   /**

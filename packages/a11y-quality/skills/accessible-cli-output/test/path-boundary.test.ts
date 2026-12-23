@@ -4,7 +4,7 @@ import { resolve } from 'path';
 
 describe('accessible-cli-output path boundary', () => {
   it('exits non-zero when --file is outside the workspace', () => {
-    const tsx = resolve(__dirname, '../node_modules/.bin/tsx');
+    const tsx = resolve(__dirname, '../../../node_modules/.bin/tsx');
     const result = spawnSync(tsx, ['src/core/cli.ts', 'validate', '--file', '/etc/passwd'], {
       cwd: resolve(__dirname, '..'),
       encoding: 'utf-8',

@@ -31,11 +31,11 @@ export function validateRuleConfig(input: unknown) {
 
 export function mergeRules(defaults: RuleConfig[], overrides?: RuleConfig[]): RuleConfig[] {
   if (!overrides) return defaults;
-  const map = new Map(overrides.map(r => [r.id, r]));
-  return defaults.map(r => map.get(r.id) ?? r);
+  const map = new Map(overrides.map(ruleConfig => [ruleConfig.id, ruleConfig]));
+  return defaults.map(ruleConfig => map.get(ruleConfig.id) ?? ruleConfig);
 }
 
 export function getEffectiveSeverity(rules: RuleConfig[], ruleId: string): Severity {
-  const rule = rules.find(r => r.id === ruleId);
+  const rule = rules.find(ruleConfig => ruleConfig.id === ruleId);
   return rule?.severity ?? 'off';
 }

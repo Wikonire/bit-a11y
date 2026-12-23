@@ -5,13 +5,12 @@
  */
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
-import type { SuppressionEntry} from '../../src/types.js';
-import { randomUUID } from '../../src/types.js';
+import { join, dirname, resolve } from 'path';
+import { randomUUID } from 'crypto';
+import type { SuppressionEntry } from '../../src/types.js';
 import { printError, printOkay, printWarning } from './accessible-output.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const REGISTER_DIR = join(PROJECT_ROOT, 'suppression-register');
 const REGISTER_FILE = join(REGISTER_DIR, 'suppressions.json');
@@ -41,20 +40,24 @@ function saveRegister(entries: SuppressionEntry[]): void {
   writeFileSync(REGISTER_FILE, JSON.stringify(entries, null, 2), 'utf-8');
 }
 
-function addSuppression(options: SuppressionRegisterOptions['add']): SuppressionEntry {
+interface SuppressionEntryWithRemaining extends SuppressionEntry {
+  daysRemaining: number;
+}
+
+function addSuppression(options: NonNullable<SuppressionRegisterOptions['add']>): SuppressionEntry {
   const entries = loadRegister();
 
   const now = new Date();
   const expiresAt = new Date(now);
-  expiresAt.setDate(expiresAt.getDate() + (options?.expiresInDays || 90));
+  expiresAt.setDate(expiresAt.getDate() + (options.expiresInDays || 90));
 
   const entry: SuppressionEntry = {
     id: randomUUID(),
-    ruleId: options!.ruleId,
-    tool: options!.tool,
-    selector: options!.selector,
-    justification: options!.justification,
-    responsiblePerson: options!.responsiblePerson,
+    ruleId: options.ruleId,
+    tool: options.tool,
+    selector: options.selector,
+    justification: options.justification,
+    responsiblePerson: options.responsiblePerson,
     createdAt: now.toISOString(),
     expiresAt: expiresAt.toISOString(),
     status: 'active'
@@ -66,16 +69,16 @@ function addSuppression(options: SuppressionRegisterOptions['add']): Suppression
   return entry;
 }
 
-function listSuppressions(includeExpired = false): SuppressionEntry[] {
+function listSuppressions(includeExpired = false): SuppressionEntryWithRemaining[] {
   const entries = loadRegister();
   const now = new Date();
 
   return entries
-    .filter(e => includeExpired || e.status !== 'expired' || new Date(e.expiresAt) > now)
-    .map(e => ({
-      ...e,
-      status: new Date(e.expiresAt) <= now ? 'expired' : e.status,
-      daysRemaining: Math.ceil((new Date(e.expiresAt).getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+    .filter(suppression => includeExpired || suppression.status !== 'expired' || new Date(suppression.expiresAt) > now)
+    .map(suppression => ({
+      ...suppression,
+      status: new Date(suppression.expiresAt) <= now ? 'expired' : suppression.status,
+      daysRemaining: Math.ceil((new Date(suppression.expiresAt).getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
     }));
 }
 
@@ -86,18 +89,20 @@ function checkExpired(): { expired: SuppressionEntry[]; expiringSoon: Suppressio
   soon.setDate(soon.getDate() + 14); // 2 weeks warning
 
   return {
-    expired: entries.filter(e => e.status === 'active' && new Date(e.expiresAt) <= now),
-    expiringSoon: entries.filter(e => e.status === 'active' && new Date(e.expiresAt) <= soon && new Date(e.expiresAt) > now)
+    expired: entries.filter(suppression => suppression.status === 'active' && new Date(suppression.expiresAt) <= now),
+    expiringSoon: entries.filter(suppression => suppression.status === 'active' && new Date(suppression.expiresAt) <= soon && new Date(suppression.expiresAt) > now)
   };
 }
 
 function revokeSuppression(id: string): boolean {
   const entries = loadRegister();
-  const index = entries.findIndex(e => e.id === id);
+  const index = entries.findIndex(suppression => suppression.id === id);
 
   if (index === -1) return false;
 
-  entries[index].status = 'revoked';
+  const entry = entries[index];
+  if (!entry) return false;
+  entry.status = 'revoked';
   saveRegister(entries);
   return true;
 }
@@ -105,11 +110,12 @@ function revokeSuppression(id: string): boolean {
 function exportToCsv(outputPath: string): string {
   const entries = listSuppressions(true);
   const header = 'ID,Rule ID,Tool,Selector,Justification,Responsible Person,Created At,Expires At,Status,Days Remaining\n';
-  const rows = entries.map(e =>
-    `"${e.id}","${e.ruleId}","${e.tool}","${e.selector}","${e.justification.replace(/"/g, '""')}","${e.responsiblePerson}","${e.createdAt}","${e.expiresAt}","${e.status}",${e.daysRemaining ?? ''}`
-  ).join('\n');
+  const rows = entries.map(suppression =>
+    `"${suppression.id}","${suppression.ruleId}","${suppression.tool}","${suppression.selector}","${suppression.justification.replace(/"/g, '""')}","${suppression.responsiblePerson}","${suppression.createdAt}","${suppression.expiresAt}","${suppression.status}",${suppression.daysRemaining ?? ''}`
+  );
 
   const csv = header + rows.join('\n');
+
   writeFileSync(outputPath, csv, 'utf-8');
   return outputPath;
 }
@@ -118,7 +124,7 @@ function exportToCsv(outputPath: string): string {
 // CLI
 // ============================================
 
-async function main() {
+function main() {
   const args = process.argv.slice(2);
 
   if (args.includes('--help') || args.includes('-h')) {
@@ -150,14 +156,14 @@ Options:
   const command = args[0];
   const options: Record<string, string | boolean | undefined> = {};
 
-  for (let i = 1; i < args.length; i++) {
-    const arg = args[i];
+  for (let argIndex = 1; argIndex < args.length; argIndex++) {
+    const arg = args[argIndex] ?? '';
     if (arg.startsWith('--')) {
       const key = arg.slice(2).replace(/-/g, '');
-      const next = args[i + 1];
+      const next = args[argIndex + 1];
       if (next && !next.startsWith('--')) {
         options[key.replace(/([A-Z])/g, '_$1').toLowerCase()] = next;
-        i++;
+        argIndex++;
       } else {
         options[key.replace(/([A-Z])/g, '_$1').toLowerCase()] = true;
       }
@@ -166,17 +172,27 @@ Options:
 
   switch (command) {
     case 'add': {
-      if (!options.ruleid || !options.tool || !options.selector || !options.justification || !options.owner) {
+      if (!options['ruleid'] || !options['tool'] || !options['selector'] || !options['justification'] || !options['owner']) {
         printError('Missing required options for add: --rule-id, --tool, --selector, --justification, --owner');
         process.exit(1);
       }
+      const expiresRaw = options['expires'];
+      let expiresInDays = 90;
+      if (expiresRaw !== undefined) {
+        const parsed = typeof expiresRaw === 'string' ? Number(expiresRaw) : NaN;
+        if (!Number.isInteger(parsed) || parsed <= 0) {
+          printError('--expires must be a positive number of days');
+          process.exit(1);
+        }
+        expiresInDays = parsed;
+      }
       const entry = addSuppression({
-        ruleId: String(options.ruleid),
-        tool: String(options.tool),
-        selector: String(options.selector),
-        justification: String(options.justification),
-        responsiblePerson: String(options.owner),
-        expiresInDays: options.expires ? parseInt(String(options.expires), 10) : 90
+        ruleId: String(options['ruleid']),
+        tool: String(options['tool']),
+        selector: String(options['selector']),
+        justification: String(options['justification']),
+        responsiblePerson: String(options['owner']),
+        expiresInDays
       });
       printOkay('Suppression added:');
       console.log(`   ID: ${entry.id}`);
@@ -187,19 +203,19 @@ Options:
     }
 
     case 'list': {
-      const entries = listSuppressions(Boolean(options.includeexpired));
+      const entries = listSuppressions(Boolean(options['includeexpired']));
       if (entries.length === 0) {
         printOkay('No active suppressions');
         return;
       }
       console.log(`\nActive Suppressions (${entries.length}):\n`);
-      for (const e of entries) {
-        const statusLabel = e.status === 'expired' ? 'Expired' : e.daysRemaining && e.daysRemaining <= 14 ? 'Expiring soon' : 'Active';
-        console.log(`${statusLabel}: ${e.id.slice(0, 8)}... | ${e.ruleId} (${e.tool})`);
-        console.log(`   Selector: ${e.selector}`);
-        console.log(`   Responsible: ${e.responsiblePerson}`);
-        console.log(`   Expires: ${e.expiresAt} (${e.daysRemaining ?? '?'} days)`);
-        console.log(`   Justification: ${e.justification}`);
+      for (const suppression of entries) {
+        const statusLabel = suppression.status === 'expired' ? 'Expired' : suppression.daysRemaining && suppression.daysRemaining <= 14 ? 'Expiring soon' : 'Active';
+        console.log(`${statusLabel}: ${suppression.id.slice(0, 8)}... | ${suppression.ruleId} (${suppression.tool})`);
+        console.log(`   Selector: ${suppression.selector}`);
+        console.log(`   Responsible: ${suppression.responsiblePerson}`);
+        console.log(`   Expires: ${suppression.expiresAt} (${suppression.daysRemaining ?? '?'} days)`);
+        console.log(`   Justification: ${suppression.justification}`);
         console.log();
       }
       break;
@@ -209,14 +225,14 @@ Options:
       const { expired, expiringSoon } = checkExpired();
       if (expired.length > 0) {
         printError(`${expired.length} expired suppression(s):`);
-        for (const e of expired) {
-          console.log(`   - ${e.id.slice(0, 8)}... ${e.ruleId} (${e.tool}) - expired ${e.expiresAt}`);
+        for (const suppression of expired) {
+          console.log(`   - ${suppression.id.slice(0, 8)}... ${suppression.ruleId} (${suppression.tool}) - expired ${suppression.expiresAt}`);
         }
       }
       if (expiringSoon.length > 0) {
         printWarning(`${expiringSoon.length} expiring within 14 days:`);
-        for (const e of expiringSoon) {
-          console.log(`   - ${e.id.slice(0, 8)}... ${e.ruleId} (${e.tool}) - expires ${e.expiresAt}`);
+        for (const suppression of expiringSoon) {
+          console.log(`   - ${suppression.id.slice(0, 8)}... ${suppression.ruleId} (${suppression.tool}) - expires ${suppression.expiresAt}`);
         }
       }
       if (expired.length === 0 && expiringSoon.length === 0) {
@@ -226,15 +242,15 @@ Options:
     }
 
     case 'revoke': {
-      if (!options.id) {
+      if (!options['id']) {
         printError('--id required for revoke');
         process.exit(1);
       }
-      const ok = revokeSuppression(String(options.id));
+      const ok = revokeSuppression(String(options['id']));
       if (ok) {
-        printOkay(`Suppression ${String(options.id)} revoked`);
+        printOkay(`Suppression ${String(options['id'])} revoked`);
       } else {
-        printError(`Suppression ${String(options.id)} not found`);
+        printError(`Suppression ${String(options['id'])} not found`);
         process.exit(1);
       }
       break;
@@ -254,6 +270,10 @@ Options:
 }
 
 // Only run main when executed directly (not imported)
-if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(console.error);
+if (process.argv[1]?.endsWith('/suppression-register.ts') === true) {
+  try {
+    main();
+  } catch (error) {
+    console.error(error);
+  }
 }

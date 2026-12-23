@@ -163,7 +163,9 @@ export class GuidepupSkill {
         // 1. Detect
         const detectResult = await this.client.detect();
         const detectContent = detectResult.content[0];
-        const detectData = detectContent && detectContent.type === 'text' ? JSON.parse(detectContent.text) : {};
+        const detectData = detectContent && detectContent.type === 'text'
+            ? JSON.parse(detectContent.text) as Record<string, unknown>
+            : {};
 
         // 2. Start session
         let html = input.html;
@@ -243,11 +245,13 @@ export class GuidepupSkill {
         await this.client.stop();
 
         // 6. Return summary
-        const passed = results.filter(r => r.passed).length;
-        const failed = results.filter(r => !r.passed).length;
+        const passed = results.filter(stepResult => stepResult.passed).length;
+        const failed = results.filter(stepResult => !stepResult.passed).length;
 
         const startContent = startResult.content[0];
-        const startData = startContent && startContent.type === 'text' ? JSON.parse(startContent.text) : {};
+        const startData = startContent && startContent.type === 'text'
+            ? JSON.parse(startContent.text) as Record<string, unknown>
+            : {};
 
         return {
             content: [{
@@ -289,21 +293,21 @@ export class GuidepupSkill {
         }
 
         // Collect all result files
-        const files = readdirSync(resultsPath).filter(f => f.endsWith('.json'));
-        const allResults = [];
+        const files = readdirSync(resultsPath).filter(file => file.endsWith('.json'));
+        const allResults: TestResultFile[] = [];
 
         for (const file of files) {
             const content = readFileSync(join(resultsPath, file), 'utf-8');
             try {
-                const data = JSON.parse(content);
-                allResults.push({ file, ...data });
+                const data = JSON.parse(content) as Partial<TestResultFile>;
+                allResults.push({ ...data, file });
             } catch {
                 // skip invalid JSON
             }
         }
 
         // Generate EARL report
-        const earlReport = this.generateEARLReport(allResults as TestResultFile[], {
+        const earlReport = this.generateEARLReport(allResults, {
             wcagLevel: input.wcagLevel,
             wcagVersion: input.wcagVersion,
         });
@@ -335,7 +339,7 @@ export class GuidepupSkill {
             writeFileSync(await resolveSafePath(input.outputFile, { mustExist: false }), outputContent);
         }
 
-        const violationCount = earlReport.assertions?.filter(a => !a.object?.value).length || 0;
+        const violationCount = earlReport.assertions?.filter(assertion => !assertion.object?.value).length || 0;
         const hasViolations = violationCount > 0;
 
         if (input.failOnViolation && hasViolations) {
@@ -357,17 +361,17 @@ export class GuidepupSkill {
     }
 
     private generateEARLReport(results: TestResultFile[], options: { wcagLevel: string; wcagVersion: string }): EARLReport {
-        const assertions: EARLAssertion[] = results.flatMap(r => {
-            if (r.steps) {
-                return r.steps.map(s => ({
-                    testCase: `step-${s.step}`,
-                    subject: { type: 'WebPage', source: r.start?.url || 'unknown' },
+        const assertions: EARLAssertion[] = results.flatMap(resultFile => {
+            if (resultFile.steps) {
+                return resultFile.steps.map(stepResult => ({
+                    testCase: `step-${stepResult.step}`,
+                    subject: { type: 'WebPage', source: resultFile.start?.url || 'unknown' },
                     predicate: 'earl:passed',
-                    object: { value: s.passed, datatype: 'xsd:boolean' },
+                    object: { value: stepResult.passed, datatype: 'xsd:boolean' },
                     mode: 'earl:automatic',
-                    confidence: s.passed ? 0.9 : 0.8,
-                    description: s.spoken,
-                    expected: s.expected,
+                    confidence: stepResult.passed ? 0.9 : 0.8,
+                    description: stepResult.spoken,
+                    expected: stepResult.expected,
                     wcag: options.wcagVersion,
                     level: options.wcagLevel,
                 }));
@@ -384,8 +388,8 @@ export class GuidepupSkill {
             assertions,
             summary: {
                 total: assertions.length,
-                passed: assertions.filter(a => a.object.value).length,
-                failed: assertions.filter(a => !a.object.value).length,
+                passed: assertions.filter(assertion => assertion.object.value).length,
+                failed: assertions.filter(assertion => !assertion.object.value).length,
             },
         };
     }
@@ -403,14 +407,14 @@ export class GuidepupSkill {
 <p>Generated: ${escapeHtml(new Date().toISOString())}</p>
 <p>Total: ${escapeHtml(report.summary?.total || 0)} | Passed: ${escapeHtml(report.summary?.passed || 0)} | Failed: ${escapeHtml(report.summary?.failed || 0)}</p>
 <table><tr><th>Test</th><th>Result</th><th>Description</th></tr>
-${report.assertions?.map(a => `<tr class="${a.object?.value ? 'pass' : 'fail'}"><td>${escapeHtml(a.testCase)}</td><td>${a.object?.value ? 'PASS' : 'FAIL'}</td><td>${escapeHtml(a.description)}</td></tr>`).join('') || ''}
+${report.assertions?.map(assertion => `<tr class="${assertion.object?.value ? 'pass' : 'fail'}"><td>${escapeHtml(assertion.testCase)}</td><td>${assertion.object?.value ? 'PASS' : 'FAIL'}</td><td>${escapeHtml(assertion.description)}</td></tr>`).join('') || ''}
 </table></body></html>`;
     }
 
     private generateJUnitReport(report: EARLReport) {
-        const testCases = report.assertions?.map(a => `
-  <testcase name="${escapeXml(a.testCase)}" classname="guidepup">
-    ${a.object.value ? '' : `<failure message="${escapeXml(a.description)}">${escapeXml(a.description)}</failure>`}
+        const testCases = report.assertions?.map(assertion => `
+  <testcase name="${escapeXml(assertion.testCase)}" classname="guidepup">
+    ${assertion.object.value ? '' : `<failure message="${escapeXml(assertion.description)}">${escapeXml(assertion.description)}</failure>`}
   </testcase>`).join('') || '';
 
         return `<?xml version="1.0" encoding="UTF-8"?>

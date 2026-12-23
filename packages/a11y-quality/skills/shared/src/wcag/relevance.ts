@@ -60,10 +60,10 @@ export function createDefaultRelevance(profile: 'ech0059-v3' | 'wcag22-aa', crit
   return {
     version: '1.0',
     profile,
-    entries: criteria.map(c => ({
-      criterion: c,
-      relevance: profileCriteria.includes(c) ? 'profile' : 'voluntary',
-      profile: profileCriteria.includes(c) ? profile : undefined,
+    entries: criteria.map(criterion => ({
+      criterion: criterion,
+      relevance: profileCriteria.includes(criterion) ? 'profile' : 'voluntary',
+      profile: profileCriteria.includes(criterion) ? profile : undefined,
     })),
   };
 }

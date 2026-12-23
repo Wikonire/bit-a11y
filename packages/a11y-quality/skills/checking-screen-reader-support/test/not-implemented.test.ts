@@ -6,9 +6,15 @@ import { createCheckingScreenReaderSupportSkill } from '../src/index.js';
 const SKILL_ROOT = resolve(__dirname, '..');
 const TSX = resolve(__dirname, '../../../node_modules/.bin/tsx');
 
-function parseText(result: { content: Array<{ type: string; text?: string }> }): Record<string, unknown> {
+function parseText(result: { content: Array<{ type: string; text?: string }> }): {
+  state?: unknown;
+  implemented?: unknown;
+} {
   const content = result.content.find(entry => entry.type === 'text');
-  return JSON.parse(content?.text ?? '{}');
+  return JSON.parse(content?.text ?? '{}') as {
+    state?: unknown;
+    implemented?: unknown;
+  };
 }
 
 describe('unimplemented run_sr_checks', () => {

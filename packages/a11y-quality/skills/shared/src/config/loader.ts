@@ -14,6 +14,11 @@ import type { SkillConfig, CodeInput, JourneyInput, GenerationInput } from './sc
 import { deepMerge } from '../utils/objects.js';
 import { resolveSafePath } from '../utils/paths.js';
 
+function parseJson<T>(content: string): T {
+  const parsed = JSON.parse(content) as unknown;
+  return parsed as T;
+}
+
 /**
  * Finds project root by looking for package.json
  */
@@ -37,7 +42,7 @@ async function loadDotA11yrc(projectRoot: string): Promise<Partial<SkillConfig> 
 
   try {
     const content = readFileSync(configPath, 'utf-8');
-    return JSON.parse(content);
+    return parseJson<Partial<SkillConfig>>(content);
   } catch {
     return null;
   }
@@ -52,7 +57,7 @@ async function loadPackageJsonConfig(projectRoot: string): Promise<Partial<Skill
 
   try {
     const content = readFileSync(pkgPath, 'utf-8');
-    const pkg = JSON.parse(content);
+    const pkg = parseJson<{ a11yQuality?: Partial<SkillConfig> }>(content);
     return pkg.a11yQuality || null;
   } catch {
     return null;

@@ -3,9 +3,17 @@ import { existsSync, readdirSync, readFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { createCheckingScreenReaderSupportSkill } from '../src/index.js';
 
-function parseText(result: { content: Array<{ type: string; text?: string }> }): Record<string, unknown> {
+function parseText(result: { content: Array<{ type: string; text?: string }> }): {
+  state?: unknown;
+  approved?: unknown;
+  candidatePath?: unknown;
+} {
   const content = result.content.find(entry => entry.type === 'text');
-  return JSON.parse(content?.text ?? '{}');
+  return JSON.parse(content?.text ?? '{}') as {
+    state?: unknown;
+    approved?: unknown;
+    candidatePath?: unknown;
+  };
 }
 
 const cleanupDirs: string[] = [];
@@ -42,7 +50,12 @@ describe('baseline approval', () => {
     const candidatePath = String(data.candidatePath);
     expect(candidatePath.endsWith('.pending.json')).toBe(true);
     expect(existsSync(candidatePath)).toBe(true);
-    const candidate = JSON.parse(readFileSync(candidatePath, 'utf-8'));
+    const candidate = JSON.parse(readFileSync(candidatePath, 'utf-8')) as {
+      status: string;
+      state: string;
+      approved: boolean;
+      sha256: string;
+    };
     expect(candidate.status).toBe('pending');
     expect(candidate.state).toBe('needs_human_review');
     expect(candidate.approved).toBe(false);

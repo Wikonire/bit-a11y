@@ -45,11 +45,19 @@ jobs:
             package-lock.json
             packages/*/package-lock.json
 
-      - name: Install dependencies (root)
-        run: npm ci --workspaces=false
+      - name: Install dependencies
+        working-directory: packages/a11y-quality
+        run: npm ci
 
       - name: Build all packages
-        run: npm run build --workspaces=false
+        working-directory: packages/a11y-quality
+        run: |
+          npm run build
+          for skill in skills/*/; do
+            if [ -f "$skill/package.json" ]; then
+              (cd "$skill" && npm run build) || exit 1
+            fi
+          done
 
       - name: Cache skill fixtures
         id: cache
@@ -97,11 +105,19 @@ jobs:
             package-lock.json
             packages/*/package-lock.json
 
-      - name: Install dependencies (root only)
-        run: npm ci --workspaces=false
+      - name: Install dependencies
+        working-directory: packages/a11y-quality
+        run: npm ci
 
       - name: Build all packages
-        run: npm run build --workspaces=false
+        working-directory: packages/a11y-quality
+        run: |
+          npm run build
+          for skill in skills/*/; do
+            if [ -f "$skill/package.json" ]; then
+              (cd "$skill" && npm run build) || exit 1
+            fi
+          done
 
       - name: Run skill tests in isolation (${{ matrix.skill }})
         id: skill-test
@@ -238,11 +254,19 @@ jobs:
             package-lock.json
             packages/*/package-lock.json
 
-      - name: Install dependencies (root only)
-        run: npm ci --workspaces=false
+      - name: Install dependencies
+        working-directory: packages/a11y-quality
+        run: npm ci
 
       - name: Build all packages
-        run: npm run build --workspaces=false
+        working-directory: packages/a11y-quality
+        run: |
+          npm run build
+          for skill in skills/*/; do
+            if [ -f "$skill/package.json" ]; then
+              (cd "$skill" && npm run build) || exit 1
+            fi
+          done
 
       - name: Test CLI script help (${{ matrix.script }})
         id: cli-test
@@ -306,11 +330,19 @@ jobs:
             package-lock.json
             packages/*/package-lock.json
 
-      - name: Install dependencies (root only)
-        run: npm ci --workspaces=false
+      - name: Install dependencies
+        working-directory: packages/a11y-quality
+        run: npm ci
 
       - name: Build all packages
-        run: npm run build --workspaces=false
+        working-directory: packages/a11y-quality
+        run: |
+          npm run build
+          for skill in skills/*/; do
+            if [ -f "$skill/package.json" ]; then
+              (cd "$skill" && npm run build) || exit 1
+            fi
+          done
 
       - name: Run ACT evaluation (eval-act.ts)
         run: |

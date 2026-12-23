@@ -7,6 +7,50 @@ import { Command } from 'commander';
 import { createAdvisingA11yObligationsSkill } from '../index.js';
 import type { Language, OrganizationType, ProjectType, ProjectScope, WCAGTarget, OrganizationInfo, ListLawsInput } from '../types.js';
 
+interface CheckOptions {
+  orgType: string;
+  orgName: string;
+  canton?: string;
+  legalForm?: string;
+  mandate?: string;
+  projectType: string;
+  scope: string;
+  wcagTarget: string;
+  lang: string;
+}
+
+interface DeadlinesOptions {
+  laws?: string;
+  orgType?: string;
+  orgName?: string;
+  canton?: string;
+  lang: string;
+}
+
+interface GapOptions {
+  earl: string;
+  orgType: string;
+  orgName: string;
+  canton?: string;
+  legalForm?: string;
+  projectType: string;
+  scope: string;
+  wcagTarget: string;
+  lang: string;
+}
+
+interface LawOptions {
+  sr: string;
+  article?: string;
+  lang: string;
+  date?: string;
+}
+
+interface ListOptions {
+  category?: string;
+  lang: string;
+}
+
 const program = new Command();
 
 program
@@ -28,7 +72,7 @@ program
   .option('--lang <lang>', 'Language', 'de')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: CheckOptions) => {
     const skill = createAdvisingA11yObligationsSkill();
 
     const input = {
@@ -64,7 +108,7 @@ program
   .option('--lang <lang>', 'Language', 'de')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: DeadlinesOptions) => {
     const skill = createAdvisingA11yObligationsSkill();
 
     const input: { language: Language; laws?: string[]; organization?: OrganizationInfo } = {
@@ -72,7 +116,7 @@ program
     };
 
     if (options.laws) {
-      input.laws = options.laws.split(',').map((s: string) => s.trim());
+      input.laws = options.laws.split(',').map((part: string) => part.trim());
     }
 
     if (options.orgType) {
@@ -104,7 +148,7 @@ program
   .option('--lang <lang>', 'Language', 'de')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: GapOptions) => {
     const skill = createAdvisingA11yObligationsSkill();
 
     const input = {
@@ -139,7 +183,7 @@ program
   .option('--date <date>', 'Specific version date (ISO)')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: LawOptions) => {
     const skill = createAdvisingA11yObligationsSkill();
 
     const input = {
@@ -163,7 +207,7 @@ program
   .option('--lang <lang>', 'Language', 'de')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: ListOptions) => {
     const skill = createAdvisingA11yObligationsSkill();
 
     const input: ListLawsInput = {

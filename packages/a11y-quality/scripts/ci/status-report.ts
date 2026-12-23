@@ -7,10 +7,9 @@
 
 import { execSync } from 'child_process';
 import { writeFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 
-const __filename = fileURLToPath(import.meta.url);
+const __filename = resolve(process.argv[1] ?? process.cwd());
 const __dirname = dirname(__filename);
 
 interface VitestResult {
@@ -110,7 +109,7 @@ function mapTestToRequirement(testName: string, ancestorTitles: string[]): strin
 
   // Direct requirement ID matches (e.g., "B5-01:", "Q-05-01:")
   const reqIdMatch = fullContext.match(/\b([BQ]-\d+(?:-\d+)?)\b/);
-  if (reqIdMatch) {
+  if (reqIdMatch?.[1]) {
     const reqId = reqIdMatch[1].toUpperCase();
     if (REQUIREMENT_MAP[reqId]) return reqId;
   }
@@ -236,7 +235,7 @@ function mapTestToRequirement(testName: string, ancestorTitles: string[]): strin
 function runVitestJson(): VitestResult {
   const cmd = 'npx vitest run --reporter=json 2>/dev/null';
   const output = execSync(cmd, { encoding: 'utf-8', cwd: join(__dirname, '..', '..'), maxBuffer: 10 * 1024 * 1024 });
-  return JSON.parse(output);
+  return JSON.parse(output) as VitestResult;
 }
 
 function generateStatusMarkdown(result: VitestResult): string {
@@ -281,10 +280,10 @@ function generateStatusMarkdown(result: VitestResult): string {
   }
 
   // Sort requirements: mapped first, then UNMAPPED
-  const sortedReqs = Object.keys(byRequirement).sort((a, b) => {
-    if (a === 'UNMAPPED') return 1;
-    if (b === 'UNMAPPED') return -1;
-    return a.localeCompare(b);
+  const sortedReqs = Object.keys(byRequirement).sort((first, second) => {
+    if (first === 'UNMAPPED') return 1;
+    if (second === 'UNMAPPED') return -1;
+    return first.localeCompare(second);
   });
 
   // Table header
@@ -295,6 +294,7 @@ function generateStatusMarkdown(result: VitestResult): string {
 
   for (const reqId of sortedReqs) {
     const data = byRequirement[reqId];
+    if (!data) continue;
     const total = data.passed + data.failed;
     const status = data.failed > 0 ? 'FAILED' : (total > 0 ? 'PASSED' : 'NO TESTS');
     const desc = REQUIREMENT_MAP[reqId] || (reqId === 'UNMAPPED' ? 'Unmapped' : 'Unknown');
@@ -366,14 +366,13 @@ function generateStatusMarkdown(result: VitestResult): string {
       }
     }
 
-    if (!bySkill[skillKey]) {
-      bySkill[skillKey] = { passed: 0, failed: 0, total: 0 };
-    }
+    const skillStats = bySkill[skillKey] ?? { passed: 0, failed: 0, total: 0 };
+    bySkill[skillKey] = skillStats;
 
     for (const test of suite.assertionResults) {
-      bySkill[skillKey].total++;
-      if (test.status === 'passed') bySkill[skillKey].passed++;
-      else if (test.status === 'failed') bySkill[skillKey].failed++;
+      skillStats.total++;
+      if (test.status === 'passed') skillStats.passed++;
+      else if (test.status === 'failed') skillStats.failed++;
     }
   }
 
@@ -396,9 +395,16 @@ function generateStatusMarkdown(result: VitestResult): string {
 
 function main() {
   const args = process.argv.slice(2);
-  const outputPath = args.includes('--output')
-    ? args[args.indexOf('--output') + 1]
-    : join(__dirname, '..', '..', 'STATUS.md');
+  let outputPath = join(__dirname, '..', '..', 'STATUS.md');
+  const outputFlagIndex = args.indexOf('--output');
+  if (outputFlagIndex !== -1) {
+    const value = args[outputFlagIndex + 1];
+    if (!value || value.startsWith('--')) {
+      console.error('Error: --output requires a value');
+      process.exit(1);
+    }
+    outputPath = value;
+  }
 
   console.log('Running vitest with JSON reporter...');
   const result = runVitestJson();

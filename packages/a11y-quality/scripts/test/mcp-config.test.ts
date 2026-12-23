@@ -4,17 +4,24 @@
  * and that they correctly implement the MCP protocol.
  */
 
+import { existsSync } from 'fs';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { readFile } from 'fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, resolve } from 'path';
 import { spawn, type ChildProcess } from 'child_process';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const PROJECT_ROOT = process.env.PROJECT_ROOT || join(__dirname, '..', '..', '..', '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'scripts', 'test')) ? join(__cwd, 'scripts', 'test') : join(__packageRoot, 'scripts', 'test');
+const PROJECT_ROOT = process.env['PROJECT_ROOT'] || join(__dirname, '..', '..', '..', '..');
 const MCP_CONFIG_PATH = join(PROJECT_ROOT, '.opencode', 'mcp.json');
 
 interface MCPServerConfig {
@@ -36,20 +43,37 @@ interface MCPTestClient {
 
 async function loadMCPConfig(): Promise<MCPConfig> {
   const content = await readFile(MCP_CONFIG_PATH, 'utf-8');
-  return JSON.parse(content);
+  return JSON.parse(content) as MCPConfig;
+}
+
+function buildServerEnv(config: MCPServerConfig): Record<string, string> {
+  const merged: Record<string, string> = {};
+  for (const [key, value] of Object.entries({ ...process.env, ...config.env })) {
+    if (value !== undefined) merged[key] = value;
+  }
+  return merged;
+}
+
+function getAggregatorConfig(config: MCPConfig): MCPServerConfig {
+  const server = config.mcpServers['a11y-quality'];
+  if (!server) {
+    throw new Error('Missing a11y-quality MCP server config');
+  }
+  return server;
 }
 
 async function startMCPServer(config: MCPServerConfig): Promise<MCPTestClient> {
+  const env = buildServerEnv(config);
   const child = spawn(config.command, config.args, {
     cwd: PROJECT_ROOT,
-    env: { ...process.env, ...config.env },
+    env,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
 
   const transport = new StdioClientTransport({
     command: config.command,
     args: config.args,
-    env: { ...process.env, ...config.env },
+    env,
     cwd: PROJECT_ROOT,
   });
 
@@ -91,20 +115,24 @@ describe('MCP Config Validation', () => {
   });
 
   it('aggregator should use local node path (not npx)', () => {
-    const server = config.mcpServers['a11y-quality'];
+    const server = getAggregatorConfig(config);
     expect(server.command).toBe('node');
-    expect(server.args[0]).toMatch(/^packages\/a11y-quality\/skills\/mcp-aggregator\/dist\/index\.js$/);
+    expect(server.args[0] ?? '').toMatch(/^packages\/a11y-quality\/skills\/mcp-aggregator\/dist\/index\.js$/);
   });
 
   it('aggregator binary should exist', async () => {
-    const server = config.mcpServers['a11y-quality'];
-    const binaryPath = join(PROJECT_ROOT, server.args[0]);
+    const server = getAggregatorConfig(config);
+    const binaryArg = server.args[0];
+    if (!binaryArg) {
+      throw new Error('Missing aggregator binary argument');
+    }
+    const binaryPath = join(PROJECT_ROOT, binaryArg);
     const fs = await import('fs/promises');
     await expect(fs.access(binaryPath)).resolves.not.toThrow();
   });
 
   it('aggregator should implement MCP protocol (connect + list tools)', async () => {
-    const server = config.mcpServers['a11y-quality'];
+    const server = getAggregatorConfig(config);
     aggregatorClient = await startMCPServer(server);
 
     // connect() runs initialization automatically
@@ -117,8 +145,8 @@ describe('MCP Config Validation', () => {
     expect(Array.isArray(toolsResult.tools)).toBe(true);
     expect(toolsResult.tools.length).toBeGreaterThan(0);
 
-    // Should have tools from all 13 skills (33 tools total: testgen has 2 tools, plus check-lang-mismatch CLI)
-    expect(toolsResult.tools.length).toBe(33);
+    // Should have tools from 12 skills (31 tools total, guidepup stays disabled)
+    expect(toolsResult.tools.length).toBe(31);
 
     // Verify each tool has required fields
     for (const tool of toolsResult.tools) {
@@ -129,12 +157,12 @@ describe('MCP Config Validation', () => {
       expect(tool.name).toMatch(/^a11y:[a-z_-]+:[a-z_-]+$/);
     }
 
-    // Verify all 13 skill namespaces are present
-    const namespaces = new Set(toolsResult.tools.map(t => t.name.split(':')[1]));
+    // Verify all 12 active skill namespaces are present (guidepup stays disabled)
+    const namespaces = new Set(toolsResult.tools.map(tool => tool.name.split(':')[1]));
     const expectedNamespaces = [
       'validate', 'cli', 'story', 'obligations', 'audit',
       'sr-support', 'explain', 'wcag', 'record', 'testgen',
-      'sr-scripts', 'guidepup', 'act'
+      'sr-scripts', 'act'
     ];
     for (const ns of expectedNamespaces) {
       expect(namespaces.has(ns)).toBe(true);

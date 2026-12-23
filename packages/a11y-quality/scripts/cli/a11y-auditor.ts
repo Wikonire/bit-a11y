@@ -5,8 +5,7 @@
  */
 
 import { writeFile, readFile, mkdir } from 'fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 import { Command } from 'commander';
 
 import {
@@ -49,7 +48,7 @@ import {
 } from '@bit-a11y/accessible-cli-output';
 import {parseJsonResult, getTextContentOrEmpty} from '@bit-a11y/a11y-quality-shared';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const DEFAULT_OUTPUT_DIR = join(PROJECT_ROOT, 'audit-reports');
 
@@ -94,7 +93,7 @@ const DEFAULT_SELECTORS = [
 
 async function loadConfig(configPath: string): Promise<AuditorConfig> {
   const content = await readFile(configPath, 'utf-8');
-  return JSON.parse(content);
+  return JSON.parse(content) as AuditorConfig;
 }
 
 function printProgress(current: number, total: number, message: string): void {
@@ -147,7 +146,7 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
 
   const obligationsData = parseJsonResult<{ requiredCriteria?: { criterion: string }[]; applicableLaws?: unknown[]; deadlines?: unknown[] }>(obligations);
   
-  const requiredCriteria = (obligationsData.requiredCriteria?.map((c: { criterion?: string }) => c.criterion).filter((c): c is string => typeof c === 'string') || []);
+  const requiredCriteria = (obligationsData.requiredCriteria?.map((criterion: { criterion?: string }) => criterion.criterion).filter((criterion): criterion is string => typeof criterion === 'string') || []);
   console.log(`   Required WCAG criteria: ${requiredCriteria.length}`);
   console.log(`   Applicable laws: ${obligationsData.applicableLaws?.length || 0}`);
   console.log(`   Deadlines: ${obligationsData.deadlines?.length || 0}`);
@@ -162,15 +161,13 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
     ];
 
     for (const url of config.project.urls) {
-      const result = await writingTestsSkill.generateTestsTool({
+      const generated = await writingTestsSkill.generateTests({
         type: 'code',
         component: 'page',
         selectors: testSelectors,
         wcagCriteria,
         url,
       });
-      
-      const generated = parseJsonResult<{ files?: string[] }>(result);
       
       if (generated.files) {
         console.log(`   Generated ${generated.files.length} test files for ${url}`);
@@ -321,7 +318,7 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
   printProgress(7, 8, 'Phase 7: Validating all outputs');
   
   if (auditRunData.reports) {
-    const reportPaths = Object.values(auditRunData.reports).filter(Boolean) as string[];
+    const reportPaths = Object.values(auditRunData.reports).filter(Boolean);
     
     for (const reportPath of reportPaths) {
       const validateResult = await validatingSkill.validateOutputTool({
@@ -388,10 +385,10 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
   const coverage = auditRunData.coverageMatrix;
   if (coverage) {
     const total = coverage.summary.totalCriteria;
-    const critical = auditRunData.gaps?.filter((g: { severity?: string }) => g.severity === 'critical').length || 0;
-    const high = auditRunData.gaps?.filter((g: { severity?: string }) => g.severity === 'high').length || 0;
-    const medium = auditRunData.gaps?.filter((g: { severity?: string }) => g.severity === 'medium').length || 0;
-    const low = auditRunData.gaps?.filter((g: { severity?: string }) => g.severity === 'low').length || 0;
+    const critical = auditRunData.gaps?.filter((gap: { severity?: string }) => gap.severity === 'critical').length || 0;
+    const high = auditRunData.gaps?.filter((gap: { severity?: string }) => gap.severity === 'high').length || 0;
+    const medium = auditRunData.gaps?.filter((gap: { severity?: string }) => gap.severity === 'medium').length || 0;
+    const low = auditRunData.gaps?.filter((gap: { severity?: string }) => gap.severity === 'low').length || 0;
     
     printSummary(total, critical, high, medium, low, outputDir);
   }
@@ -400,6 +397,23 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
   console.log('Audit completed successfully!');
   console.log(`Reports available in: ${outputDir}`);
   console.log(`Audit ID: ${auditId}`);
+}
+
+interface RunCommandOptions {
+  config?: string;
+  outputDir?: string;
+  generateOnly?: boolean;
+  earlReport?: string;
+}
+
+interface ReportCommandOptions {
+  type?: string;
+  format?: string;
+  output?: string;
+}
+
+interface InitCommandOptions {
+  output?: string;
 }
 
 // CLI
@@ -417,7 +431,7 @@ program
   .option('-o, --output-dir <path>', 'Output directory for reports')
   .option('--generate-only', 'Only generate tests, do not execute')
   .option('--earl-report <path>', 'Path to existing EARL report for analysis')
-  .action(async (options) => {
+  .action(async (options: RunCommandOptions) => {
     let config: AuditorConfig;
     
     if (options.config) {
@@ -445,7 +459,7 @@ program
   .command('status')
   .description('Check audit status')
   .argument('<auditId>', 'Audit ID to check')
-  .action(async (auditId) => {
+  .action(async (auditId: string) => {
     const auditor = createAuditingAccessibilitySkill();
     const runResult = await auditor.getAuditStatusTool({ auditId });
     const run = parseJsonResult<{ id: string; status: string; startedAt: string; completedAt?: string; currentPhase?: string; phases?: { phase: string; status: string; startedAt: string; completedAt?: string }[] }>(runResult);
@@ -476,7 +490,7 @@ program
   .option('-t, --type <type>', 'Report type (executive, technical, accessibility-statement, remediation, all)')
   .option('-f, --format <format>', 'Output format (html, json)')
   .option('-o, --output <path>', 'Output file path')
-  .action(async (auditId, options) => {
+  .action(async (auditId: string, options: ReportCommandOptions) => {
     const auditor = createAuditingAccessibilitySkill();
     const type = options.type || 'all';
     const format = options.format || 'html';
@@ -506,7 +520,7 @@ program
   .command('init')
   .description('Create example auditor config')
   .option('-o, --output <path>', 'Output path for config file')
-  .action(async (options) => {
+  .action(async (options: InitCommandOptions) => {
     const exampleConfig: AuditorConfig = {
       project: {
         name: 'Example Project',

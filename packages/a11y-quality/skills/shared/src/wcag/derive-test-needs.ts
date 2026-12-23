@@ -305,15 +305,15 @@ function getCriteriaForRole(role: ComponentRole, profile: WCAGProfile): string[]
   const baseCriteria = ['1.3.1', '2.1.1', '2.4.7', '2.4.11', '4.1.2'];
 
   // Role-specific criteria from heuristics
-  const heuristic = ROLE_HEURISTICS.find(h => h.role === role);
+  const heuristic = ROLE_HEURISTICS.find(heuristicEntry => heuristicEntry.role === role);
   const roleCriteria = heuristic?.criteria || [];
 
   // Profile-specific criteria (all criteria in the profile)
-  const profileCriteria = getCriteriaByProfile(profile).map(c => c.id);
+  const profileCriteria = getCriteriaByProfile(profile).map(criterion => criterion.id);
 
   // Union of all, filtered to profile
   const allCriteria = new Set([...baseCriteria, ...roleCriteria]);
-  return Array.from(allCriteria).filter(c => profileCriteria.includes(c));
+  return Array.from(allCriteria).filter(criterion => profileCriteria.includes(criterion));
 }
 
 /**
@@ -342,7 +342,7 @@ export function deriveTestNeeds(input: DeriveTestNeedsInput): TestNeeds {
 
   // Build test needs for each criterion
   const testNeeds: TestNeed[] = criterionIds.map(criterionId => {
-    const criterion = WCAG_CRITERIA.find(c => c.id === criterionId);
+    const criterion = WCAG_CRITERIA.find(criterionEntry => criterionEntry.id === criterionId);
     const mapping = getCriterionMapping(criterionId);
 
     return {
@@ -403,17 +403,17 @@ export function validateTestNeeds(testNeeds: unknown): { valid: boolean; errors:
   if (!Array.isArray(tb['testNeeds'])) {
     errors.push('testNeeds must be an array');
   } else {
-    const testNeeds = tb['testNeeds'] as unknown[];
-    for (let i = 0; i < testNeeds.length; i++) {
-      const need = testNeeds[i] as { [key: string]: unknown };
+    const testNeedsList = tb['testNeeds'] as unknown[];
+    for (let needIndex = 0; needIndex < testNeedsList.length; needIndex++) {
+      const need = testNeedsList[needIndex] as { [key: string]: unknown };
       if (!need['criterion'] || typeof need['criterion'] !== 'string') {
-        errors.push(`testNeeds[${i}].criterion is required`);
+        errors.push(`testNeeds[${needIndex}].criterion is required`);
       }
       if (!need['testTypes'] || !Array.isArray(need['testTypes'])) {
-        errors.push(`testNeeds[${i}].testTypes must be an array`);
+        errors.push(`testNeeds[${needIndex}].testTypes must be an array`);
       }
       if (!need['navigationModes'] || !Array.isArray(need['navigationModes'])) {
-        errors.push(`testNeeds[${i}].navigationModes must be an array`);
+        errors.push(`testNeeds[${needIndex}].navigationModes must be an array`);
       }
     }
   }

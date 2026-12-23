@@ -6,11 +6,15 @@
 
 import type { Rule, CheckContext, Violation } from '../types.js';
 import { PATTERNS } from '../types.js';
+import { getLineNumber, createViolation } from './utils.js';
 
-/** Helper: Get line number from character index */
-function getLineNumber(content: string, index: number): number {
-  return content.slice(0, index).split('\n').length;
+function getTrimmedLineAt(content: string, index: number): { lineStart: number; trimmedLine: string } {
+  const lineStart = content.lastIndexOf('\n', index) + 1;
+  const lineEnd = content.indexOf('\n', index);
+  const line = content.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
+  return { lineStart, trimmedLine: line.trim() };
 }
+
 
 /**
  * Rule: cli-no-progress-spinner
@@ -24,25 +28,13 @@ export const cliNoProgressSpinnerRule: Rule = {
   defaultSeverity: 'error',
   check: (context: CheckContext): Violation[] => {
     const violations: Violation[] = [];
-    const { content, lines, filePath } = context;
+    const { content } = context;
 
     // Braille spinner characters - always flag these (exclusively used for spinners)
     const brailleSpinnerPattern = /[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/g;
     let match;
     while ((match = brailleSpinnerPattern.exec(content)) !== null) {
-      const lineNum = getLineNumber(content, match.index);
-      const column = match.index - content.lastIndexOf('\n', match.index);
-
-      violations.push({
-        ruleId: 'cli-no-progress-spinner',
-        severity: 'error',
-        file: filePath,
-        line: lineNum,
-        column,
-        message: `Braille spinner character "${match[0]}" not announced by screen readers`,
-        suggestion: 'Replace with explicit text like "Processing…" or "Working…"',
-        context: lines[lineNum - 1]?.trim() ?? '',
-      });
+      violations.push(createViolation(context, 'cli-no-progress-spinner', 'error', match.index, `Braille spinner character "${match[0]}" not announced by screen readers`, 'Replace with explicit text like "Processing…" or "Working…"'));
     }
 
     // ASCII spinner characters (|, /, -, \) - only flag in spinner-like context
@@ -94,19 +86,7 @@ export const cliNoProgressSpinnerRule: Rule = {
 
       if (!isSpinnerContext) continue;
 
-      const lineNum = getLineNumber(content, match.index);
-      const column = match.index - content.lastIndexOf('\n', match.index);
-
-      violations.push({
-        ruleId: 'cli-no-progress-spinner',
-        severity: 'error',
-        file: filePath,
-        line: lineNum,
-        column,
-        message: `ASCII spinner character "${char}" not announced by screen readers`,
-        suggestion: 'Replace with explicit text like "Processing…" or "Working…"',
-        context: lines[lineNum - 1]?.trim() ?? '',
-      });
+      violations.push(createViolation(context, 'cli-no-progress-spinner', 'error', match.index, `ASCII spinner character "${char}" not announced by screen readers`, 'Replace with explicit text like "Processing…" or "Working…"'));
     }
 
     return violations;
@@ -273,54 +253,24 @@ export const noColorOnlyMeaningRule: Rule = {
   defaultSeverity: 'error',
   check: (context: CheckContext): Violation[] => {
     const violations: Violation[] = [];
-    const { content, lines, filePath } = context;
+    const { content } = context;
 
     // Check for ANSI color codes without text label prefix
     let match;
     while ((match = PATTERNS.ansiColor.exec(content)) !== null) {
-      const lineStart = content.lastIndexOf('\n', match.index) + 1;
-      const lineEnd = content.indexOf('\n', match.index);
-      const line = content.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
-      const trimmedLine = line.trim();
+      const { lineStart, trimmedLine } = getTrimmedLineAt(content, match.index);
 
       if (trimmedLine && !PATTERNS.textLabel.test(trimmedLine)) {
-        const lineNum = getLineNumber(content, match.index);
-        const column = match.index - lineStart;
-
-        violations.push({
-          ruleId: 'no-color-only-meaning',
-          severity: 'error',
-          file: filePath,
-          line: lineNum,
-          column,
-          message: 'ANSI color codes found without text label prefix (Error:, Warning:, Okay:)',
-          suggestion: 'Add explicit text label prefix to every line',
-          context: lines[lineNum - 1]?.trim() ?? '',
-        });
+        violations.push(createViolation(context, 'no-color-only-meaning', 'error', match.index, 'ANSI color codes found without text label prefix (Error:, Warning:, Okay:)', 'Add explicit text label prefix to every line', match.index - lineStart));
       }
     }
 
     // Check for emoji without text label
     while ((match = PATTERNS.emoji.exec(content)) !== null) {
-      const lineStart = content.lastIndexOf('\n', match.index) + 1;
-      const lineEnd = content.indexOf('\n', match.index);
-      const line = content.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
-      const trimmedLine = line.trim();
+      const { lineStart, trimmedLine } = getTrimmedLineAt(content, match.index);
 
       if (trimmedLine && !PATTERNS.textLabel.test(trimmedLine)) {
-        const lineNum = getLineNumber(content, match.index);
-        const column = match.index - lineStart;
-
-        violations.push({
-          ruleId: 'no-color-only-meaning',
-          severity: 'error',
-          file: filePath,
-          line: lineNum,
-          column,
-          message: `Emoji "${match[0]}" without text label — meaning conveyed only via emoji`,
-          suggestion: 'Prefix line with text label: "Error:", "Warning:", "Okay:"',
-          context: lines[lineNum - 1]?.trim() ?? '',
-        });
+        violations.push(createViolation(context, 'no-color-only-meaning', 'error', match.index, `Emoji "${match[0]}" without text label — meaning conveyed only via emoji`, 'Prefix line with text label: "Error:", "Warning:", "Okay:"', match.index - lineStart));
       }
     }
 

@@ -5,6 +5,7 @@
 
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { WritingA11yTestsSkill } from '../index.js';
+import type { JourneyStep } from '../types.js';
 
 /**
  * Tool handler function signature
@@ -43,4 +44,21 @@ export function formatTextOutput(text: string): CallToolResult {
       text,
     }],
   };
+}
+export interface ActionInputStep {
+  action: string;
+  target?: string;
+  value?: string;
+  expected?: string;
+}
+
+export function convertInputSteps(steps?: ActionInputStep[]): JourneyStep[] | undefined {
+  if (!steps) return undefined;
+  return steps.map(step => ({
+    step: step.action,
+    action: step.action,
+    target: step.target,
+    value: step.value,
+    expected: step.expected,
+  }));
 }

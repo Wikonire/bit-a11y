@@ -29,16 +29,16 @@ export function rankSelectors(
   customHeuristics: SelectorHeuristic[] = []
 ): Array<{ selector: string; score: number; heuristic: SelectorHeuristic | null }> {
   const allHeuristics = [...DEFAULT_SELECTOR_HEURISTICS, ...customHeuristics].sort(
-    (a, b) => a.priority - b.priority
+    (first, second) => first.priority - second.priority
   );
 
   return selectors
     .map((selector) => {
-      const heuristic = allHeuristics.find((h) => new RegExp(h.pattern).test(selector)) || null;
+      const heuristic = allHeuristics.find((heuristicItem) => new RegExp(heuristicItem.pattern).test(selector)) || null;
       const score = heuristic ? heuristic.priority : 100;
       return { selector, score, heuristic };
     })
-    .sort((a, b) => a.score - b.score);
+    .sort((first, second) => first.score - second.score);
 }
 
 /**
@@ -68,7 +68,8 @@ export async function validateSelectorOnPage(
 
     return { valid: true, count };
   } catch (error) {
-    return { valid: false, count: 0, warning: `Error validating selector "${selector}": ${error}` };
+    const message = error instanceof Error ? error.message : String(error);
+    return { valid: false, count: 0, warning: `Error validating selector "${selector}": ${message}` };
   }
 }
 

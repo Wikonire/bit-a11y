@@ -47,7 +47,7 @@ const PLAYWRIGHT_METHODS: Record<string, (escaped: string) => string> = {
 function getActionType(stepLower: string): keyof typeof PLAYWRIGHT_METHODS {
   for (const [actionType, keywords] of Object.entries(ACTION_KEYWORDS)) {
     if (keywords.some((kw) => stepLower.includes(kw))) {
-      return actionType as keyof typeof PLAYWRIGHT_METHODS;
+      return actionType;
     }
   }
   return 'click'; // default

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { GuidepupMCPClient } from '../src/guidepup-client.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import type { GuidepupConfig } from './types.js';
+import type { GuidepupConfig } from '../src/types.js';
 
 const mockCallTool = vi.fn();
 const mockConnect = vi.fn();
@@ -36,18 +36,18 @@ describe('GuidepupMCPClient', () => {
 
 	describe('constructor', () => {
 		it('should create instance with default config', () => {
-			const c = new GuidepupMCPClient({});
-			expect(c).toBeInstanceOf(GuidepupMCPClient);
-			expect(c.isConnected()).toBe(false);
+			const defaultClient = new GuidepupMCPClient({});
+			expect(defaultClient).toBeInstanceOf(GuidepupMCPClient);
+			expect(defaultClient.isConnected()).toBe(false);
 		});
 
 		it('should create instance with custom config', () => {
-			const c = new GuidepupMCPClient({
+			const customClient = new GuidepupMCPClient({
 				serverPath: '/custom/path',
 				mode: 'real',
 				defaultScreenReader: 'nvda',
 			});
-			expect(c.isConnected()).toBe(false);
+			expect(customClient.isConnected()).toBe(false);
 		});
 
 		it('should reject serverArgs in config', () => {
@@ -146,14 +146,14 @@ describe('GuidepupMCPClient', () => {
 		});
 
 		it('start should use defaultScreenReader from config', async () => {
-			const c = new GuidepupMCPClient({
+			const defaultClient = new GuidepupMCPClient({
 				mode: 'virtual',
 				defaultScreenReader: 'voiceover',
 			});
 			mockConnect.mockClear();
 			mockCallTool.mockClear();
-			await c.connect();
-			await c.start({ html: '<h1>Test</h1>' });
+			await defaultClient.connect();
+			await defaultClient.start({ html: '<h1>Test</h1>' });
 			expect(mockCallTool).toHaveBeenCalledWith({
 				name: 'guidepup_start',
 				arguments: { html: '<h1>Test</h1>', screenReader: 'voiceover' },

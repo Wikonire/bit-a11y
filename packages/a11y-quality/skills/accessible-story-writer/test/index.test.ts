@@ -95,10 +95,10 @@ describe('Oblique-specific story', () => {
       .map(ac => ac.obliqueComponent);
     
     // Real Oblique components from oblique-mcp search
-    expect(obliqueRefs.some(r => r && r.includes('ob-autocomplete'))).toBe(true);
-    expect(obliqueRefs.some(r => r && r.includes('ob-file-upload'))).toBe(true);
-    expect(obliqueRefs.some(r => r && r.includes('ob-button'))).toBe(true);
-    expect(obliqueRefs.some(r => r && r.includes('ob-alert'))).toBe(true);
+    expect(obliqueRefs.some(ref => ref && ref.includes('ob-autocomplete'))).toBe(true);
+    expect(obliqueRefs.some(ref => ref && ref.includes('ob-file-upload'))).toBe(true);
+    expect(obliqueRefs.some(ref => ref && ref.includes('ob-button'))).toBe(true);
+    expect(obliqueRefs.some(ref => ref && ref.includes('ob-alert'))).toBe(true);
   });
 
   it('should map Oblique patterns to correct WCAG criteria', async () => {

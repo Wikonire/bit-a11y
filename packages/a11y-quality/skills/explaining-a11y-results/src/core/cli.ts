@@ -6,6 +6,28 @@ import { Command } from 'commander';
 import { generateExplanations, explainAssertion } from './explainer.js';
 import { writeFile, ensureDir } from '@bit-a11y/a11y-quality-shared';
 import * as path from 'path';
+import type { Audience, Language } from '../types.js';
+
+interface ExplainOptions {
+  reports: string[];
+  audience: Audience;
+  language: Language;
+  includePasses: boolean;
+  noSuppressed?: boolean;
+  output?: string;
+  maxLength?: string;
+  screenReader: boolean;
+  color: boolean;
+}
+
+interface ExplainAssertionOptions {
+  assertionId: string;
+  report: string;
+  audience: Audience;
+  language: Language;
+  screenReader: boolean;
+  color: boolean;
+}
 
 const program = new Command();
 
@@ -26,7 +48,7 @@ program
   .option('--max-length <number>', 'Maximum token length for LLM consumption')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: ExplainOptions) => {
     try {
       const input = {
         earlReportPaths: options.reports,
@@ -47,8 +69,8 @@ program
       const output = JSON.stringify(result, null, 2);
 
       if (options.output) {
-        await ensureDir(path.dirname(options.output));
-        await writeFile(options.output, output);
+        ensureDir(path.dirname(options.output));
+        writeFile(options.output, output);
         console.log(`Explanations written to: ${options.output}`);
       } else {
         console.log(output);
@@ -68,7 +90,7 @@ program
   .option('-l, --language <de|fr|it|en>', 'Language', 'de')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: ExplainAssertionOptions) => {
     try {
       const explanation = await explainAssertion(
         options.assertionId,
@@ -97,12 +119,12 @@ program
   .action(async () => {
     try {
       const { DEFAULT_TEMPLATES } = await import('../types.js');
-      console.log(JSON.stringify(DEFAULT_TEMPLATES.map(t => ({
-        id: t.id,
-        name: t.name,
-        audience: t.audience,
-        language: t.language,
-        type: t.type,
+      console.log(JSON.stringify(DEFAULT_TEMPLATES.map(template => ({
+        id: template.id,
+        name: template.name,
+        audience: template.audience,
+        language: template.language,
+        type: template.type,
       })), null, 2));
     } catch (error) {
       console.error('Error:', error instanceof Error ? error.message : error);

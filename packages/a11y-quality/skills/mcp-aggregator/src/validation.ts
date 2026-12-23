@@ -15,7 +15,7 @@ export type ValidOrgType = typeof VALID_ORG_TYPES[number];
 export type ValidProjectType = typeof VALID_PROJECT_TYPES[number];
 export type ValidScope = typeof VALID_SCOPES[number];
 
-export function validateWcagLevel(value: string, defaultValue: ValidWcagLevel = 'wcag22-aa'): ValidWcagLevel {
+export function validateWcagLevel(value: string | undefined, defaultValue: ValidWcagLevel = 'wcag22-aa'): ValidWcagLevel {
   if (!value || value.trim() === '') return defaultValue;
   const normalized = value.trim().toLowerCase();
   if (VALID_WCAG_LEVELS.includes(normalized as ValidWcagLevel)) {

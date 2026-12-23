@@ -4,14 +4,14 @@
  * Measures precision, recall, F1 per rule
  */
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync, existsSync, readdirSync } from 'fs';
+import { join, dirname, resolve } from 'path';
 import { chromium, type Page } from 'playwright';
 import type { AxeResults } from 'axe-core';
 import type { EvalResult, EvalDetail, EARLOutcome } from '../../src/types.js';
+import { runAxeOnHtmlContent, writeEvalResults } from './eval-utils.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const ACT_DIR = join(PROJECT_ROOT, 'evals', 'act-cases');
 const OUTPUT_DIR = join(PROJECT_ROOT, 'eval-results');
@@ -48,7 +48,7 @@ function loadACTCases(): ACTRuleSuite[] {
       } else if (entry.name.endsWith('.json')) {
         try {
           const content = readFileSync(fullPath, 'utf-8');
-          const data = JSON.parse(content);
+          const data = JSON.parse(content) as ACTTestCase;
           if (data.ruleId && data.testCaseId && data.html) {
             const key = data.ruleId;
             if (!suitesMap.has(key)) {
@@ -58,10 +58,10 @@ function loadACTCases(): ACTRuleSuite[] {
                 testCases: []
               });
             }
-            suitesMap.get(key)!.testCases.push(data as ACTTestCase);
+            suitesMap.get(key)!.testCases.push(data);
           }
-        } catch (e) {
-          console.warn(`Failed to parse ${fullPath}:`, e);
+        } catch (error) {
+          console.warn(`Failed to parse ${fullPath}:`, error);
         }
       }
     }
@@ -72,19 +72,7 @@ function loadACTCases(): ACTRuleSuite[] {
 }
 
 async function runAxeOnHTML(page: Page, html: string): Promise<AxeResults> {
-  const dataUrl = 'data:text/html,' + encodeURIComponent(html);
-  await page.goto(dataUrl, { waitUntil: 'networkidle' });
-
-  // Inject axe-core script
-  await page.addScriptTag({ url: 'https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.8.4/axe.min.js' });
-
-  // Run axe directly in the page context
-  const results = await page.evaluate(() => {
-    // @ts-expect-error - axe is injected globally
-    return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2aa', 'wcag21aa', 'wcag2aaa', 'best-practice'] } });
-  });
-
-  return results as AxeResults;
+  return runAxeOnHtmlContent(page, html);
 }
 
 function mapAxeResultToOutcome(axeResults: AxeResults, expectedRule: string): EARLOutcome {
@@ -95,10 +83,10 @@ function mapAxeResultToOutcome(axeResults: AxeResults, expectedRule: string): EA
   }
 
   // Check if any violation matches the expected rule
-  const hasMatchingViolation = axeResults.violations.some(v =>
-    v.id === expectedRule ||
-    v.tags.some(t => t === expectedRule.replace(/[^a-z]/g, '')) ||
-    v.description.toLowerCase().includes(expectedRule.toLowerCase())
+  const hasMatchingViolation = axeResults.violations.some(violation =>
+    violation.id === expectedRule ||
+    violation.tags.some(tag => tag === expectedRule.replace(/[^a-z]/g, '')) ||
+    violation.description.toLowerCase().includes(expectedRule.toLowerCase())
   );
 
   return hasMatchingViolation ? 'failed' : 'passed';
@@ -166,8 +154,8 @@ async function runACTEvaluation(): Promise<EvalResult[]> {
         const axeResults = await runAxeOnHTML(page, tc.html);
         const outcome = mapAxeResultToOutcome(axeResults, suite.ruleId);
         toolResults.set(tc.testCaseId, outcome);
-      } catch (e) {
-        console.warn(`  Error testing ${tc.testCaseId}:`, e);
+      } catch (error) {
+        console.warn(`  Error testing ${tc.testCaseId}:`, error);
         toolResults.set(tc.testCaseId, 'cantTell');
       }
     }
@@ -185,11 +173,7 @@ async function runACTEvaluation(): Promise<EvalResult[]> {
 }
 
 function writeResults(results: EvalResult[], outputDir: string = OUTPUT_DIR): string {
-  mkdirSync(outputDir, { recursive: true });
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const filepath = join(outputDir, `act-eval-${timestamp}.json`);
-  writeFileSync(filepath, JSON.stringify(results, null, 2), 'utf-8');
-  return filepath;
+  return writeEvalResults(outputDir, 'act-eval', results);
 }
 
 // ============================================
@@ -218,10 +202,10 @@ Options:
 
   // Summary
   const totalRules = results.length;
-  const passedRules = results.filter(r => r.passed).length;
-  const avgPrecision = results.reduce((sum, r) => sum + r.metrics.precision, 0) / (results.length || 1);
-  const avgRecall = results.reduce((sum, r) => sum + r.metrics.recall, 0) / (results.length || 1);
-  const avgF1 = results.reduce((sum, r) => sum + r.metrics.f1, 0) / (results.length || 1);
+  const passedRules = results.filter(evalResult => evalResult.passed).length;
+  const avgPrecision = results.reduce((sum, evalResult) => sum + evalResult.metrics.precision, 0) / (results.length || 1);
+  const avgRecall = results.reduce((sum, evalResult) => sum + evalResult.metrics.recall, 0) / (results.length || 1);
+  const avgF1 = results.reduce((sum, evalResult) => sum + evalResult.metrics.f1, 0) / (results.length || 1);
 
   console.log(`\nACT Evaluation Summary:`);
   console.log(`   Rules evaluated: ${totalRules}`);
@@ -233,6 +217,6 @@ Options:
 }
 
 // Only run main when executed directly (not imported)
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('/eval-act.ts') === true) {
   main().catch(console.error);
 }

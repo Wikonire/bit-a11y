@@ -70,7 +70,7 @@ import {
 
 // Generate JSON schemas from Zod schemas (single source of truth)
 function generateInputSchema(zodSchema: ZodObject<Record<string, ZodTypeAny>>): object {
-  return zodToJsonSchema(zodSchema, { target: 'jsonSchema7' }) as object;
+  return zodToJsonSchema(zodSchema, { target: 'jsonSchema7' });
 }
 
 /**

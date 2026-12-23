@@ -5,13 +5,12 @@
  */
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 import type { CoverageMatrix, CoverageEntry, WCAGCriterion, TestCoverageType, EARLReport, EARLAssertion, ScreenreaderConfig } from '../../src/types.js';
 import { WCAG_22_AA_BASELINE } from '../../src/wcag-criteria.js';
-import { printOkay } from './accessible-output.js';
+import { printOkay, printError } from './accessible-output.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const EARL_DIR = join(PROJECT_ROOT, 'earl-reports');
 const OUTPUT_DIR = join(PROJECT_ROOT, 'coverage-reports');
@@ -22,8 +21,8 @@ function loadWCAGCriteria(): WCAGCriterion[] {
 
 function loadEARLReports(dir: string): EARLReport[] {
   if (!existsSync(dir)) return [];
-  const files = readdirSync(dir).filter(f => f.endsWith('.json') && f.startsWith('earl-'));
-  return files.map(f => JSON.parse(readFileSync(join(dir, f), 'utf-8')) as EARLReport);
+  const files = readdirSync(dir).filter(file => file.endsWith('.json') && file.startsWith('earl-'));
+  return files.map(file => JSON.parse(readFileSync(join(dir, file), 'utf-8')) as EARLReport);
 }
 
 function mapAssertionToCoverage(assertion: EARLAssertion): { criterion: string; type: TestCoverageType } | null {
@@ -76,19 +75,19 @@ export function generateCoverageMatrix(
   // Build entries
   const entries: CoverageEntry[] = [];
   for (const criterion of criteria) {
-    const cov = coverageMap.get(criterion.id);
-    const testTypes: TestCoverageType[] = cov ? Array.from(cov.types).sort() : ['untested'];
+    const coverage = coverageMap.get(criterion.id);
+    const testTypes: TestCoverageType[] = coverage ? Array.from(coverage.types).sort() : ['untested'];
 
     entries.push({
       wcagCriterion: criterion.id,
       title: criterion.title,
       level: criterion.level,
       testTypes,
-      evidence: cov && cov.evidence.length > 0 ? cov.evidence : undefined,
-      automaticTools: cov ? Array.from(cov.tools).filter(t => ['axe-core', 'playwright', 'guidepup'].some(k => t.includes(k))) : undefined,
-      screenreaderCombos: cov && cov.srCombos.size > 0 ? Array.from(cov.srCombos).map(s => {
-        const [name, version] = s.split('-');
-        return { name: name as ScreenreaderConfig['name'], version, os: 'unknown', browser: 'chromium' };
+      evidence: coverage && coverage.evidence.length > 0 ? coverage.evidence : undefined,
+      automaticTools: coverage ? Array.from(coverage.tools).filter(tool => ['axe-core', 'playwright', 'guidepup'].some(toolName => tool.includes(toolName))) : undefined,
+      screenreaderCombos: coverage && coverage.srCombos.size > 0 ? Array.from(coverage.srCombos).map(combo => {
+        const [name, version] = combo.split('-');
+        return { name: name as ScreenreaderConfig['name'], version: version ?? 'unknown', os: 'unknown', browser: 'chromium' };
       }) : undefined,
       notes: testTypes.includes('untested') ? 'Not covered in current test runs' : undefined
     });
@@ -112,7 +111,8 @@ export function generateCoverageMatrix(
   for (const entry of entries) {
     for (const type of entry.testTypes) {
       byCoverage[type]++;
-      byLevel[entry.level][type]++;
+      const levelCounts = byLevel[entry.level];
+      if (levelCounts) levelCounts[type]++;
     }
   }
 
@@ -138,8 +138,8 @@ export function writeCoverageOutputs(matrix: CoverageMatrix, outputDir: string =
   // CSV
   const csvPath = join(outputDir, `coverage-matrix-${timestamp}.csv`);
   const csvHeader = 'WCAG Criterion,Title,Level,Test Types,Automatic Tools,Screenreader Combos,Notes\n';
-  const csvRows = matrix.entries.map(e =>
-    `"${e.wcagCriterion}","${e.title}","${e.level}","${e.testTypes.join(';') || 'untested'}","${e.automaticTools?.join(';') || ''}","${e.screenreaderCombos?.map(c => `${c.name}-${c.version}`).join(';') || ''}","${e.notes || ''}"`
+  const csvRows = matrix.entries.map(coverageEntry =>
+    `"${coverageEntry.wcagCriterion}","${coverageEntry.title}","${coverageEntry.level}","${coverageEntry.testTypes.join(';') || 'untested'}","${coverageEntry.automaticTools?.join(';') || ''}","${coverageEntry.screenreaderCombos?.map(screenreaderConfig => `${screenreaderConfig.name}-${screenreaderConfig.version}`).join(';') || ''}","${coverageEntry.notes || ''}"`
   ).join('\n');
   writeFileSync(csvPath, csvHeader + csvRows);
   files.push(csvPath);
@@ -160,7 +160,7 @@ export function writeCoverageOutputs(matrix: CoverageMatrix, outputDir: string =
   md += `\n## Details\n\n`;
   md += `| Criterion | Title | Level | Test Types | Tools | SR Combos | Notes |\n|---|---|---|---|---|---|---|\n`;
   for (const entry of matrix.entries) {
-    md += `| ${entry.wcagCriterion} | ${entry.title} | ${entry.level} | ${entry.testTypes.join(', ') || 'untested'} | ${entry.automaticTools?.join(', ') || '-'} | ${entry.screenreaderCombos?.map(c => `${c.name} ${c.version}`).join(', ') || '-'} | ${entry.notes || '-'} |\n`;
+    md += `| ${entry.wcagCriterion} | ${entry.title} | ${entry.level} | ${entry.testTypes.join(', ') || 'untested'} | ${entry.automaticTools?.join(', ') || '-'} | ${entry.screenreaderCombos?.map(screenreaderConfig => `${screenreaderConfig.name} ${screenreaderConfig.version}`).join(', ') || '-'} | ${entry.notes || '-'} |\n`;
   }
   writeFileSync(mdPath, md);
   files.push(mdPath);
@@ -172,7 +172,7 @@ export function writeCoverageOutputs(matrix: CoverageMatrix, outputDir: string =
 // CLI
 // ============================================
 
-async function main() {
+function main() {
   const args = process.argv.slice(2);
 
   if (args.includes('--help') || args.includes('-h')) {
@@ -191,9 +191,23 @@ Options:
   let earlDir = EARL_DIR;
   let outputDir = OUTPUT_DIR;
 
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--earl-dir') earlDir = args[++i];
-    if (args[i] === '--output-dir') outputDir = args[++i];
+  for (let argIndex = 0; argIndex < args.length; argIndex++) {
+    if (args[argIndex] === '--earl-dir') {
+      const value = args[++argIndex];
+      if (!value || value.startsWith('--')) {
+        printError('--earl-dir requires a value');
+        process.exit(1);
+      }
+      earlDir = value;
+    }
+    if (args[argIndex] === '--output-dir') {
+      const value = args[++argIndex];
+      if (!value || value.startsWith('--')) {
+        printError('--output-dir requires a value');
+        process.exit(1);
+      }
+      outputDir = value;
+    }
   }
 
   console.log('Generating coverage matrix...');
@@ -208,7 +222,7 @@ Options:
   const files = writeCoverageOutputs(matrix, outputDir);
 
   printOkay('Coverage matrix generated:');
-  files.forEach(f => console.log(`   ${f}`));
+  files.forEach(file => console.log(`   ${file}`));
 
   console.log('\nSummary:');
   console.log(`  Total criteria: ${matrix.totalCriteria}`);
@@ -219,6 +233,10 @@ Options:
 }
 
 // Only run main when executed directly (not imported)
-if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(console.error);
+if (process.argv[1]?.endsWith('/coverage-matrix.ts') === true) {
+  try {
+    main();
+  } catch (error) {
+    console.error(error);
+  }
 }

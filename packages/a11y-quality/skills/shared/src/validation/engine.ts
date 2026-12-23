@@ -85,11 +85,11 @@ export class ValidationEngineImpl implements ValidationEngine {
     const lines = content.split('\n');
     
     // Sort violations by line/column descending to fix from bottom up
-    const sorted = [...violations].sort((a, b) => {
-      const lineA = a.line ?? 0;
-      const lineB = b.line ?? 0;
+    const sorted = [...violations].sort((first, second) => {
+      const lineA = first.line ?? 0;
+      const lineB = second.line ?? 0;
       if (lineA !== lineB) return lineB - lineA;
-      return (b.column ?? 0) - (a.column ?? 0);
+      return (second.column ?? 0) - (first.column ?? 0);
     });
 
     for (const violation of sorted) {
@@ -137,14 +137,14 @@ export class ValidationEngineImpl implements ValidationEngine {
       for (const filePath of files) {
         const violations = await this.validateFile(filePath, effectiveRules);
         // Add file path to violations
-        for (const v of violations) {
-          v.file = filePath;
+        for (const violation of violations) {
+          violation.file = filePath;
         }
         allViolations.push(...violations);
         
-        if (fix && violations.some(v => v.fixable)) {
-          const content = await readFile(filePath, 'utf-8');
-          const fixed = this.fix(content, violations);
+        if (fix && violations.some(violation => violation.fixable)) {
+          const fileContent = await readFile(filePath, 'utf-8');
+          const fixed = this.fix(fileContent, violations);
           await writeFile(filePath, fixed);
           fixedFiles.push(filePath);
         }

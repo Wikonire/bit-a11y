@@ -4,7 +4,10 @@
  * Combines accessible-cli-output formatting with validating-a11y-output validation
  */
 
-import type { Finding, ProgressInfo, SummaryInfo } from '@bit-a11y/accessible-cli-output';
+import { mkdtemp, rm, writeFile } from 'fs/promises';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import type { Finding, JSONReport, ProgressInfo, SummaryInfo } from '@bit-a11y/accessible-cli-output';
 import { formatFinding, formatProgress, formatSummary, generateJSONReport, generateHTMLReport } from '@bit-a11y/accessible-cli-output';
 import { validateOutput as validateOutputSkill, type ValidateInput } from '@bit-a11y/validating-a11y-output';
 
@@ -23,7 +26,7 @@ export interface AccessibleOutputConfig {
  */
 export function formatFindingLine(finding: Finding, config?: AccessibleOutputConfig): string {
   const result = formatFinding(finding, config);
-  return result.lines[0];
+  return result.lines[0] ?? '';
 }
 
 /**
@@ -31,7 +34,7 @@ export function formatFindingLine(finding: Finding, config?: AccessibleOutputCon
  */
 export function formatProgressLine(progress: ProgressInfo, config?: AccessibleOutputConfig): string {
   const result = formatProgress(progress, config);
-  return result.lines[0];
+  return result.lines[0] ?? '';
 }
 
 /**
@@ -39,13 +42,13 @@ export function formatProgressLine(progress: ProgressInfo, config?: AccessibleOu
  */
 export function formatSummaryLine(summary: SummaryInfo, config?: AccessibleOutputConfig): string {
   const result = formatSummary(summary, config);
-  return result.lines[0];
+  return result.lines[0] ?? '';
 }
 
 /**
  * Generate JSON report
  */
-export function generateJSON(findings: Finding[], summary: SummaryInfo, tool?: string, version?: string): string {
+export function generateJSON(findings: Finding[], summary: SummaryInfo, tool?: string, version?: string): JSONReport {
   return generateJSONReport(findings, summary, tool, version);
 }
 
@@ -57,11 +60,25 @@ export function generateHTML(findings: Finding[], summary: SummaryInfo, options?
 }
 
 /**
+ * Validate text via a temporary file, because validating-a11y-output reads files.
+ */
+async function validateText(text: string, config?: ValidateInput) {
+  const directory = await mkdtemp(join(tmpdir(), 'bit-a11y-output-'));
+  const file = join(directory, 'output.log');
+  try {
+    await writeFile(file, text, 'utf-8');
+    return await validateOutputSkill({ ...config, paths: [file] });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+/**
  * Validate output using validating-a11y-output skill
  * Returns formatted validation result
  */
 export async function validateAndReport(text: string, config?: ValidateInput): Promise<{ passed: boolean; violations: string }> {
-  const result = await validateOutputSkill(config || { paths: ['-'], text });
+  const result = await validateText(text, config);
   return {
     passed: result.summary.errors === 0,
     violations: JSON.stringify(result, null, 2)
@@ -74,7 +91,16 @@ export async function validateAndReport(text: string, config?: ValidateInput): P
 export function printValidationResult(result: Awaited<ReturnType<typeof validateAndReport>>): void {
   // We'll parse the JSON and format nicely
   try {
-    const parsed = JSON.parse(result.violations);
+    const parsed = JSON.parse(result.violations) as {
+      passed?: boolean;
+      summary?: { errors?: number; warnings?: number };
+      violations?: Array<{
+        severity: string;
+        line: number;
+        message: string;
+        suggestion?: string;
+      }>;
+    };
     console.log('\nAccessible Output Validation');
     console.log('='.repeat(50));
     console.log('');
@@ -84,10 +110,10 @@ export function printValidationResult(result: Awaited<ReturnType<typeof validate
     if (parsed.violations && parsed.violations.length > 0) {
       console.log('Violations:');
       console.log('-'.repeat(30));
-      for (const v of parsed.violations) {
-        console.log(`  [${v.severity.toUpperCase()}] Line ${v.line}: ${v.message}`);
-        if (v.suggestion) {
-          console.log(`    Suggestion: ${v.suggestion}`);
+      for (const violation of parsed.violations) {
+        console.log(`  [${violation.severity.toUpperCase()}] Line ${violation.line}: ${violation.message}`);
+        if (violation.suggestion) {
+          console.log(`    Suggestion: ${violation.suggestion}`);
         }
       }
     }
@@ -147,10 +173,7 @@ export function printSummary(summary: SummaryInfo, config?: AccessibleOutputConf
  * Returns true if passed, false if violations found
  */
 export async function validateScriptOutput(output: string): Promise<boolean> {
-  const result = await validateOutputSkill({
-    paths: ['-'],
-    text: output
-  });
+  const result = await validateText(output);
   return result.summary.errors === 0;
 }
 

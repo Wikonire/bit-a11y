@@ -5,7 +5,8 @@
  */
 
 import type { Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
-import { apply, url, template, move, mergeWith, chain, MergeStrategy, noop } from '@angular-devkit/schematics';
+import { apply, url, template, move } from '@angular-devkit/schematics';
+import { applyTemplateWithGuard } from '../template-utils.js';
 import { strings } from '@angular-devkit/core';
 
 export interface A11yAccessibilityStatementSchematicOptions {
@@ -89,26 +90,6 @@ export function a11yAccessibilityStatementSchematic(options: A11yAccessibilitySt
       skipExisting: options.skipExisting ?? false,
     };
 
-    const force = defaultOptions.forceOverwrite;
-    const skipExisting = defaultOptions.skipExisting;
-
-    // Check if file exists BEFORE applying template
-    const configPath = 'ACCESSIBILITY.md';
-    const fileExisted = tree.exists(configPath);
-
-    // If file exists and we should skip, don't generate
-    if (fileExisted && skipExisting && !force) {
-      context.logger.info(`Skipped (exists): ${configPath}`);
-      return noop();
-    }
-
-    // If file exists and not force and not skip, error
-    if (fileExisted && !force && !skipExisting) {
-      throw new Error(`File already exists: ${configPath}. Use --force-overwrite to overwrite or --skip-existing to skip.`);
-    }
-
-    const mergeStrategy = force ? MergeStrategy.Overwrite : undefined;
-
     const templateSource = apply(url('./files'), [
       template({
         ...defaultOptions,
@@ -117,15 +98,7 @@ export function a11yAccessibilityStatementSchematic(options: A11yAccessibilitySt
       move('/'),
     ]);
 
-    return chain([
-      mergeWith(templateSource, mergeStrategy),
-      (tree: Tree, context: SchematicContext) => {
-        if (fileExisted && force) {
-          context.logger.info(`Overwritten: ${configPath}`);
-        }
-        return tree;
-      },
-    ])(tree, context);
+    return applyTemplateWithGuard(tree, context, 'ACCESSIBILITY.md', templateSource, defaultOptions.forceOverwrite, defaultOptions.skipExisting);
   };
 }
 

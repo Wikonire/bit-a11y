@@ -2,22 +2,20 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { createGuidepupSkill } from './index.js';
+import { createMcpServer, createToolErrorResult, runMcpServer } from '@bit-a11y/a11y-quality-shared';
 
 const skill = createGuidepupSkill();
 
-const server = new Server(
-    { name: 'guidepup', version: '0.1.0' },
-    { capabilities: { tools: {} } }
-);
+const server = createMcpServer(Server, 'guidepup');
 
-server.setRequestHandler(ListToolsRequestSchema, async () => ({
+server.setRequestHandler(ListToolsRequestSchema, () => ({
     tools: skill.getTools(),
 }));
 
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
     const tools = skill.getTools();
-    const tool = tools.find((t) => t.name === name);
+    const tool = tools.find((toolEntry) => toolEntry.name === name);
 
     if (!tool) {
         return {
@@ -29,21 +27,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     try {
         return await tool.handler(args);
     } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown error';
-        return {
-            content: [{ type: 'text', text: `Error: ${message}` }],
-            isError: true,
-        };
+      return createToolErrorResult(error);
     }
 });
 
-async function main() {
-    const transport = new StdioServerTransport();
-    await server.connect(transport);
-    console.error('guidepup MCP server running on stdio');
-}
-
-main().catch((error) => {
-    console.error('Server error:', error);
-    process.exit(1);
-});
+runMcpServer(server, () => new StdioServerTransport(), 'guidepup MCP server running on stdio');

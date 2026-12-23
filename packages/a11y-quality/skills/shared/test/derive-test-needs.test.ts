@@ -95,18 +95,18 @@ export class NavComponent {}`,
 
 function normalizeTestNeeds(tb: TestNeeds): Omit<TestNeeds, 'generatedAt'> & { generatedAt?: TestNeeds['generatedAt'] } {
   // Remove generatedAt for comparison (it's dynamic)
-  const rest: Omit<Testbedarf, 'generatedAt'> & { generatedAt?: Testbedarf['generatedAt'] } = { ...tb };
+  const rest: Omit<TestNeeds, 'generatedAt'> & { generatedAt?: TestNeeds['generatedAt'] } = { ...tb };
   delete rest.generatedAt;
   // Sort testNeeds by criterion for stable comparison
   if (rest.testNeeds) {
-    rest.testNeeds.sort((a, b) => a.criterion.localeCompare(b.criterion));
+    rest.testNeeds.sort((first, second) => first.criterion.localeCompare(second.criterion));
   }
   return rest;
 }
 
 function loadExpected(file: string): TestNeeds {
   const content = readFileSync(join(FIXTURES_DIR, file), 'utf-8');
-  return JSON.parse(content);
+  return JSON.parse(content) as TestNeeds;
 }
 
 describe('deriveTestNeeds Eval', () => {

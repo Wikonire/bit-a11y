@@ -3,14 +3,22 @@
  * Tests the extendStory function with real fixtures.
  */
 
+import { existsSync } from 'fs';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFile } from 'fs/promises';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { join, resolve } from 'path';
 import { extendStory } from '../../skills/accessible-story-writer/src/extend.js';
 import type { StoryInput } from '../../skills/accessible-story-writer/src/types.js';
 
-const __dirname = join(fileURLToPath(import.meta.url), '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'scripts', 'test')) ? join(__cwd, 'scripts', 'test') : join(__packageRoot, 'scripts', 'test');
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const FIXTURES_DIR = join(PROJECT_ROOT, 'packages/a11y-quality/skills/accessible-story-writer/fixtures');
 
@@ -108,7 +116,12 @@ describe('accessible-story-writer — extendStory (functional)', () => {
     expect(result.threeTierPlan.manualDevTests).toBeDefined();
     expect(result.threeTierPlan.manualATTests).toBeDefined();
     
-    for (const tierPlan of Object.values(result.threeTierPlan)) {
+    for (const tierPlan of [
+      result.threeTierPlan.automatedTestGeneration,
+      result.threeTierPlan.regressionATTests,
+      result.threeTierPlan.manualDevTests,
+      result.threeTierPlan.manualATTests,
+    ]) {
       expect(tierPlan.tool).toBeTruthy();
       expect(Array.isArray(tierPlan.coveredACs)).toBe(true);
       expect(tierPlan.testApproach).toBeTruthy();
@@ -139,15 +152,10 @@ describe('accessible-story-writer — extendStory (functional)', () => {
     
     // The returned story object IS the applied input
     expect(result.story).toBeDefined();
-    const storyObj = result.story as Record<string, unknown>;
-    
-    const storyText = storyObj.story as string | undefined;
-    
-    // The story field might be directly on the object
-    expect(typeof storyText).toBe('string');
-    expect(storyText!.length).toBeGreaterThan(0);
-    expect(storyObj.projectContext).toBe(baseInput.projectContext);
-    expect(storyObj.demandCoverage).toEqual(baseInput.demandCoverage);
+    expect(typeof result.story.story).toBe('string');
+    expect(result.story.story.length).toBeGreaterThan(0);
+    expect(result.story.projectContext).toBe(baseInput.projectContext);
+    expect(result.story.demandCoverage).toEqual(baseInput.demandCoverage);
   });
 
   it('should handle Oblique component patterns', async () => {
@@ -188,7 +196,7 @@ describe('accessible-story-writer — extendStory (functional)', () => {
     
     // Check for known Oblique components (component field may contain comma-separated list)
     const allComponents = obliqueACs.flatMap(ac => 
-      ac.obliqueComponent!.split(',').map(c => c.trim())
+      ac.obliqueComponent!.split(',').map(part => part.trim())
     );
     // The actual components depend on the Oblique patterns matched in the story
     expect(allComponents.length).toBeGreaterThan(0);

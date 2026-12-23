@@ -1,7 +1,7 @@
 {
   "root": false,
   "extends": ["../../.eslintrc.json"],
-  "parserOptions": { "project": ["./tsconfig.eslint.json", "../../tsconfig.eslint.json"] },
+  "parserOptions": { "project": ["./tsconfig.eslint.json"] },
   "ignorePatterns": ["dist/", "node_modules/", "*.d.ts", "*.js", "*.map"],
   "rules": {
     "@typescript-eslint/no-explicit-any": "error",
@@ -18,13 +18,5 @@
         ]
       }
     ]
-  },
-  "overrides": [
-    {
-      "files": ["**/*.ts"],
-      "rules": {
-        "id-length": ["warn", { "min": 2, "properties": "always", "exceptions": ["_", "i", "j", "k", "x", "y", "z", "e", "v", "r", "a", "b", "c", "d", "f", "g", "h", "m", "n", "p", "s", "t", "u", "w"] }]
-      }
-    }
-  ]
+  }
 }

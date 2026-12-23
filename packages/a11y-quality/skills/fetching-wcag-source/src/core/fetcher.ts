@@ -7,8 +7,7 @@
  */
 
 import { readFile, writeFile, mkdir, stat, readdir } from 'fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 
 import type {
   WCAGVersion,
@@ -39,7 +38,7 @@ import {
 // Snapshot Types
 // ============================================
 
-const __filename = fileURLToPath(import.meta.url);
+const __filename = resolve(process.argv[1] ?? process.cwd());
 const __dirname = dirname(__filename);
 /** Path to pre-extracted JSON snapshot (relative to package root) */
 const SNAPSHOT_PATH = join(__dirname, '..', '..', '..', 'references', 'wcag-snapshot-2026-12-11.json');
@@ -219,7 +218,7 @@ export class WCAGSourceFetcher {
     try {
       const content = await readFile(this.snapshotPath, 'utf-8');
       const data = JSON.parse(content) as { metadata: SnapshotMetadata; criteria: WCAGSnapshotCriterion[] };
-      this.snapshot = new Map(data.criteria.map(c => [c.number, c]));
+      this.snapshot = new Map(data.criteria.map(criterion => [criterion.number, criterion]));
       this.snapshotMetadata = data.metadata || null;
     } catch (error) {
       console.warn(`[WCAGSourceFetcher] Could not load snapshot from ${this.snapshotPath}: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -308,9 +307,9 @@ export class WCAGSourceFetcher {
     });
 
     const filtered = level === 'AA'
-      ? result.criteria.filter(c => c.level === 'A' || c.level === 'AA')
+      ? result.criteria.filter(criterion => criterion.level === 'A' || criterion.level === 'AA')
       : level === 'A'
-        ? result.criteria.filter(c => c.level === 'A')
+        ? result.criteria.filter(criterion => criterion.level === 'A')
         : result.criteria;
 
     return {
@@ -324,27 +323,27 @@ export class WCAGSourceFetcher {
     };
   }
 
-  async fetchUnderstanding(input: { criterion: string; version?: WCAGVersion }): Promise<WCAGUnderstandingDoc | null> {
+  fetchUnderstanding(input: { criterion: string; version?: WCAGVersion }): Promise<WCAGUnderstandingDoc | null> {
     const handle = criterionNumberToHandle(input.criterion);
     const snapshotEntry = this.getFromSnapshot(input.criterion);
     
-    if (!snapshotEntry) return null;
+    if (!snapshotEntry) return Promise.resolve(null);
 
     // Build minimal understanding doc from snapshot
     const sections = [
-      { id: 'brief', title: 'In brief', content: snapshotEntry.subPoints.map(s => `${s.handle}: ${s.text}`).join('\n') },
+      { id: 'brief', title: 'In brief', content: snapshotEntry.subPoints.map(point => `${point.handle}: ${point.text}`).join('\n') },
       { id: 'intent', title: 'Intent', content: snapshotEntry.text },
     ];
 
-    return {
+    return Promise.resolve({
       criterionNumber: input.criterion,
       criterionHandle: handle,
       sections,
-    };
+    });
   }
 
-  async fetchTechniques(_input: { criterion: string; version?: WCAGVersion; technologies?: string[] }): Promise<WCAGSuccessCriterion['techniques']> {
-    return [];
+  fetchTechniques(_input: { criterion: string; version?: WCAGVersion; technologies?: string[] }): Promise<WCAGSuccessCriterion['techniques']> {
+    return Promise.resolve([]);
   }
 
   async verifyToolkit(input: { version?: WCAGVersion; level?: 'A' | 'AA' | 'AAA' } = {}): Promise<VerifyToolkitResult> {
@@ -352,7 +351,7 @@ export class WCAGSourceFetcher {
 
     const version = input.version || FETCH_DEFAULTS.version;
     const sourceResult = await this.fetchAllCriteria(input);
-    const sourceCriteria = new Map(sourceResult.criteria.map((c: WCAGSuccessCriterion) => [c.number, c]));
+    const sourceCriteria = new Map(sourceResult.criteria.map((criterion: WCAGSuccessCriterion) => [criterion.number, criterion]));
 
     const profile = input.level === 'AA' ? 'wcag22-aa' : input.level === 'A' ? 'wcag22-aa' : 'wcag22-aaa';
     const toolkitCriteria = getCriteriaByProfile(profile);
@@ -387,8 +386,8 @@ export class WCAGSourceFetcher {
       }
     }
 
-    const filteredMissing = missing.filter(m => !expectedRemovals.includes(m));
-    const filteredExtra = extra.filter(e => !expectedRemovals.includes(e));
+    const filteredMissing = missing.filter(missingEntry => !expectedRemovals.includes(missingEntry));
+    const filteredExtra = extra.filter(extraEntry => !expectedRemovals.includes(extraEntry));
 
     return {
       version: input.version || FETCH_DEFAULTS.version,
@@ -404,14 +403,14 @@ export class WCAGSourceFetcher {
     };
   }
 
-  async checkUpdates(version: WCAGVersion = FETCH_DEFAULTS.version): Promise<CheckUpdatesResult> {
-    return {
+  checkUpdates(version: WCAGVersion = FETCH_DEFAULTS.version): Promise<CheckUpdatesResult> {
+    return Promise.resolve({
       version,
       checkedAt: new Date().toISOString(),
       state: 'not_run',
       implemented: false,
       reason: 'Upstream WCAG update checking is not implemented; the skill uses a local snapshot',
-    };
+    });
   }
 
   async getCacheStatus(version: WCAGVersion = FETCH_DEFAULTS.version): Promise<CacheStatus> {
@@ -422,7 +421,7 @@ export class WCAGSourceFetcher {
   // Private Methods
   // --------------------------------------------
 
-  private async fetchSingleCriterion(
+  private fetchSingleCriterion(
     number: string,
     version: WCAGVersion,
     _includeUnderstanding: boolean,
@@ -447,7 +446,7 @@ export class WCAGSourceFetcher {
       throw new Error(`Criterion ${number} not found in snapshot`);
     }
 
-    return {
+    return Promise.resolve({
       number: snapshotEntry.number,
       handle: snapshotEntry.handle,
       title: snapshotEntry.title,
@@ -458,6 +457,6 @@ export class WCAGSourceFetcher {
       notes: snapshotEntry.notes,
       understandingUrl: `https://github.com/w3c/wcag/blob/main/${snapshotEntry.sourceFile}`,
       techniques: [],
-    };
+    });
   }
 }

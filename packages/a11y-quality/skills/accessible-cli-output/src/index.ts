@@ -46,6 +46,10 @@ import { createValidationEngine } from '@bit-a11y/a11y-quality-shared/validation
 // Skill Class
 // ============================================
 
+function toToolResult(build: () => CallToolResult): Promise<CallToolResult> {
+  return new Promise((resolve) => resolve(build()));
+}
+
 export class AccessibleCLIOutputSkill {
   public readonly name = 'accessible-cli-output';
   public readonly version = '0.1.0';
@@ -64,15 +68,15 @@ export class AccessibleCLIOutputSkill {
     // Convert shared result to skill-specific format
     // Filter out 'off' severity and map to local types
     const violations: ValidationViolation[] = [];
-    for (const v of sharedResult.violations) {
-      if (v.severity === 'off') continue;
+    for (const violation of sharedResult.violations) {
+      if (violation.severity === 'off') continue;
       violations.push({
-        rule: v.ruleId as ValidationRuleId,
-        line: v.line ?? 1,
-        column: v.column,
-        message: v.message,
-        severity: v.severity === 'info' ? 'info' : (v.severity as 'error' | 'warning' | 'info'),
-        suggestion: v.fixable ? `Auto-fixable: ${v.replacement}` : undefined,
+        rule: violation.ruleId as ValidationRuleId,
+        line: violation.line ?? 1,
+        column: violation.column,
+        message: violation.message,
+        severity: violation.severity === 'info' ? 'info' : violation.severity,
+        suggestion: violation.fixable ? `Auto-fixable: ${violation.replacement}` : undefined,
       });
     }
 
@@ -97,141 +101,157 @@ export class AccessibleCLIOutputSkill {
   // MCP Tool: format_finding
   // ============================================
 
-  async formatFindingTool(args: unknown): Promise<CallToolResult> {
-    const input = FormatFindingInputSchema.parse(args);
-    const result = formatFinding(input.finding, input.config);
+  formatFindingTool(args: unknown): Promise<CallToolResult> {
+    return toToolResult(() => {
+      const input = FormatFindingInputSchema.parse(args);
+      const result = formatFinding(input.finding, input.config);
 
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify(result, null, 2),
-      }],
-    };
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify(result, null, 2),
+        }],
+      };
+    });
   }
 
   // ============================================
   // MCP Tool: format_progress
   // ============================================
 
-  async formatProgressTool(args: unknown): Promise<CallToolResult> {
-    const input = FormatProgressInputSchema.parse(args);
-    const result = formatProgress(input.progress, input.config);
+  formatProgressTool(args: unknown): Promise<CallToolResult> {
+    return toToolResult(() => {
+      const input = FormatProgressInputSchema.parse(args);
+      const result = formatProgress(input.progress, input.config);
 
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify(result, null, 2),
-      }],
-    };
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify(result, null, 2),
+        }],
+      };
+    });
   }
 
   // ============================================
   // MCP Tool: format_summary
   // ============================================
 
-  async formatSummaryTool(args: unknown): Promise<CallToolResult> {
-    const input = FormatSummaryInputSchema.parse(args);
-    const result = formatSummary(input.summary, input.config);
+  formatSummaryTool(args: unknown): Promise<CallToolResult> {
+    return toToolResult(() => {
+      const input = FormatSummaryInputSchema.parse(args);
+      const result = formatSummary(input.summary, input.config);
 
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify(result, null, 2),
-      }],
-    };
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify(result, null, 2),
+        }],
+      };
+    });
   }
 
   // ============================================
   // MCP Tool: detect_tty
   // ============================================
 
-  async detectTTYTool(_args: unknown): Promise<CallToolResult> {
-    const result = {
-      isTTY: isTTY(),
-      colorPrefs: getColorPreferences(),
-    };
+  detectTTYTool(_args: unknown): Promise<CallToolResult> {
+    return toToolResult(() => {
+      const result = {
+        isTTY: isTTY(),
+        colorPrefs: getColorPreferences(),
+      };
 
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify(result, null, 2),
-      }],
-    };
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify(result, null, 2),
+        }],
+      };
+    });
   }
 
   // ============================================
   // MCP Tool: get_env_color_prefs
   // ============================================
 
-  async getEnvColorPrefsTool(_args: unknown): Promise<CallToolResult> {
-    const result = getColorPreferences();
+  getEnvColorPrefsTool(_args: unknown): Promise<CallToolResult> {
+    return toToolResult(() => {
+      const result = getColorPreferences();
 
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify(result, null, 2),
-      }],
-    };
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify(result, null, 2),
+        }],
+      };
+    });
   }
 
   // ============================================
   // MCP Tool: generate_json_report
   // ============================================
 
-  async generateJSONReportTool(args: unknown): Promise<CallToolResult> {
-    const input = GenerateJSONReportInputSchema.parse(args);
-    const result = generateJSONReport(input.findings, input.summary, input.tool, input.version);
+  generateJSONReportTool(args: unknown): Promise<CallToolResult> {
+    return toToolResult(() => {
+      const input = GenerateJSONReportInputSchema.parse(args);
+      const result = generateJSONReport(input.findings, input.summary, input.tool, input.version);
 
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify(result, null, 2),
-      }],
-    };
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify(result, null, 2),
+        }],
+      };
+    });
   }
 
   // ============================================
   // MCP Tool: generate_html_report
   // ============================================
 
-  async generateHTMLReportTool(args: unknown): Promise<CallToolResult> {
-    const input = GenerateHTMLReportInputSchema.parse(args);
-    const result = generateHTMLReport(input.findings, input.summary, input.options);
+  generateHTMLReportTool(args: unknown): Promise<CallToolResult> {
+    return toToolResult(() => {
+      const input = GenerateHTMLReportInputSchema.parse(args);
+      const result = generateHTMLReport(input.findings, input.summary, input.options);
 
-    return {
-      content: [{
-        type: 'text',
-        text: result,
-      }],
-    };
+      return {
+        content: [{
+          type: 'text',
+          text: result,
+        }],
+      };
+    });
   }
 
   // ============================================
   // MCP Tool: get_output_schema
   // ============================================
 
-  async getOutputSchemaTool(args: unknown): Promise<CallToolResult> {
-    const input = z.object({
-      schema: z.enum(getOutputSchemaList() as [string, ...string[]]).optional(),
-    }).parse(args);
+  getOutputSchemaTool(args: unknown): Promise<CallToolResult> {
+    return toToolResult(() => {
+      const input = z.object({
+        schema: z.enum(getOutputSchemaList() as [string, ...string[]]).optional(),
+      }).parse(args);
 
-    if (input.schema) {
-      const schema = getOutputSchema(input.schema as OutputSchemaKey);
+      if (input.schema) {
+        const schema = getOutputSchema(input.schema as OutputSchemaKey);
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify(schema, null, 2),
+          }],
+        };
+      }
+
+      const allSchemas = getAllOutputSchemas();
       return {
         content: [{
           type: 'text',
-          text: JSON.stringify(schema, null, 2),
+          text: JSON.stringify(allSchemas, null, 2),
         }],
       };
-    }
-
-    const allSchemas = getAllOutputSchemas();
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify(allSchemas, null, 2),
-      }],
-    };
+    });
   }
 
   // ============================================
@@ -256,10 +276,10 @@ export class AccessibleCLIOutputSkill {
     if (result.violations.length > 0) {
       lines.push('Violations:');
       lines.push('-'.repeat(30));
-      for (const v of result.violations) {
-        lines.push(`  [${v.severity.toUpperCase()}] Line ${v.line}: ${v.message}`);
-        if (v.suggestion) {
-          lines.push(`    Suggestion: ${v.suggestion}`);
+      for (const violation of result.violations) {
+        lines.push(`  [${violation.severity.toUpperCase()}] Line ${violation.line}: ${violation.message}`);
+        if (violation.suggestion) {
+          lines.push(`    Suggestion: ${violation.suggestion}`);
         }
       }
     }
@@ -318,4 +338,6 @@ export {
   getOutputSchema,
   getAllOutputSchemas,
   getOutputSchemaList,
+  validateOutput,
+  autoFixOutput,
 } from './core/formatter.js';

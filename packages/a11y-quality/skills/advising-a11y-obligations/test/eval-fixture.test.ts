@@ -267,14 +267,14 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
     });
 
     it('liefert BehiG als anwendbares Gesetz mit SR-Nummer', () => {
-      const behig = result.applicableLaws.find(l => l.srNumber === '151.3');
+      const behig = result.applicableLaws.find(law => law.srNumber === '151.3');
       expect(behig).toBeDefined();
       expect(behig!.srNumber).toBe('151.3');
     });
 
     it('Artikel 14 Abs. 2 hat SR-Nummer, Artikel, Absatz, woerterlichen Auszug, Abrufdatum', () => {
-      const behig = result.applicableLaws.find(l => l.srNumber === '151.3');
-      const article = behig!.articles.find(a => a.number === '14 Abs. 2');
+      const behig = result.applicableLaws.find(law => law.srNumber === '151.3');
+      const article = behig!.articles.find(articleItem => articleItem.number === '14 Abs. 2');
 
       expect(article).toBeDefined();
       expect(article!.number).toBe('14 Abs. 2');
@@ -289,8 +289,8 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
     });
 
     it('kein "ungeprueft" bei verifizierten Bundesgesetzen', () => {
-      const behig = result.applicableLaws.find(l => l.srNumber === '151.3');
-      const article = behig!.articles.find(a => a.number === '14 Abs. 2');
+      const behig = result.applicableLaws.find(law => law.srNumber === '151.3');
+      const article = behig!.articles.find(articleItem => articleItem.number === '14 Abs. 2');
 
       expect(article).toBeDefined();
       expect(article!.text.de.length).toBeGreaterThan(50);
@@ -309,10 +309,10 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
     });
 
     it('liefert BehiV Art. 10 mit woerterlichem Auszug und Abrufdatum', () => {
-      const behiv = result.applicableLaws.find(l => l.srNumber === '151.31');
+      const behiv = result.applicableLaws.find(law => law.srNumber === '151.31');
       expect(behiv).toBeDefined();
 
-      const article = behiv!.articles.find(a => a.number === '10');
+      const article = behiv!.articles.find(articleItem => articleItem.number === '10');
       expect(article).toBeDefined();
 
       // Woerterlicher Auszug
@@ -340,7 +340,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
     });
 
     it('EMBAG gilt nur für Bund, nicht für Kanton', async () => {
-      const embag = result.applicableLaws.find(l => l.srNumber === '172.019');
+      const embag = result.applicableLaws.find(law => law.srNumber === '172.019');
       expect(embag).toBeDefined();
 
       const resultKanton = await skill.checkObligations({
@@ -349,13 +349,13 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
         language: 'de'
       });
 
-      const embagKanton = resultKanton.applicableLaws.find(l => l.srNumber === '172.019');
+      const embagKanton = resultKanton.applicableLaws.find(law => law.srNumber === '172.019');
       expect(embagKanton).toBeUndefined();
     });
 
     it('EMBAG Art. 3 Abs. 4 hat woerterlichen Auszug und Fedlex-URL', () => {
-      const embag = result.applicableLaws.find(l => l.srNumber === '172.019');
-      const article = embag!.articles.find(a => a.number === '3 Abs. 4');
+      const embag = result.applicableLaws.find(law => law.srNumber === '172.019');
+      const article = embag!.articles.find(articleItem => articleItem.number === '3 Abs. 4');
       expect(article).toBeDefined();
       expect(article!.text.de).toContain('Elektronische Behördendienste müssen barrierefrei zugänglich sein');
       expect(embag!.eliId).toContain('fedlex.admin.ch');
@@ -374,22 +374,22 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
     });
 
     it('W013 wird als anwendbar geliefert, aber als "ungeprueft" gekennzeichnet (text: null)', () => {
-      const w013 = result.applicableLaws.find(l => l.srNumber === 'W013');
+      const w013 = result.applicableLaws.find(law => law.srNumber === 'W013');
       expect(w013).toBeDefined();
 
-      const article = w013!.articles.find(a => a.number === '2.3.1.1');
+      const article = w013!.articles.find(articleItem => articleItem.number === '2.3.1.1');
       expect(article).toBeDefined();
 
       // Unverifizierte Gesetze haben text: null
       expect(article!.text.de).toBeNull();
 
       // WICHTIG: Unverifizierte Gesetze muessen als solche erkennbar sein
-      const w013Mapping = LAW_ARTICLE_MAPPINGS.find(m => m.srNumber === 'W013' && m.articleNumber === '2.3.1.1');
+      const w013Mapping = LAW_ARTICLE_MAPPINGS.find(mapping => mapping.srNumber === 'W013' && mapping.articleNumber === '2.3.1.1');
       expect(w013Mapping?.unverified).toBe(true);
     });
 
     it('W013 Deadline ist als unverified markiert', () => {
-      const w013Deadlines = result.deadlines.filter(d => d.law === 'W013');
+      const w013Deadlines = result.deadlines.filter(deadline => deadline.law === 'W013');
       expect(w013Deadlines.length).toBeGreaterThan(0);
 
       for (const dl of w013Deadlines) {
@@ -411,19 +411,19 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
     });
 
     it('DigiV Art. 40 wird geliefert, aber als "ungeprueft" gekennzeichnet (text: null)', () => {
-      const digiv = result.applicableLaws.find(l => l.srNumber === '172.019.1');
+      const digiv = result.applicableLaws.find(law => law.srNumber === '172.019.1');
       expect(digiv).toBeDefined();
 
-      const article = digiv!.articles.find(a => a.number === '40');
+      const article = digiv!.articles.find(articleItem => articleItem.number === '40');
       expect(article).toBeDefined();
       expect(article!.text.de).toBeNull();
 
-      const digivMapping = LAW_ARTICLE_MAPPINGS.find(m => m.srNumber === '172.019.1' && m.articleNumber === '40');
+      const digivMapping = LAW_ARTICLE_MAPPINGS.find(mapping => mapping.srNumber === '172.019.1' && mapping.articleNumber === '40');
       expect(digivMapping?.unverified).toBe(true);
     });
 
     it('DigiV Deadline ist als unverified markiert', () => {
-      const digivDeadlines = result.deadlines.filter(d => d.law === '172.019.1');
+      const digivDeadlines = result.deadlines.filter(deadline => deadline.law === '172.019.1');
       expect(digivDeadlines.length).toBeGreaterThan(0);
 
       for (const dl of digivDeadlines) {
@@ -445,20 +445,20 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
     });
 
     it('eCH-0059 wird geliefert mit 50 Kriterien (inkl. 4.1.1)', () => {
-      const ech = result.applicableLaws.find(l => l.srNumber === 'eCH-0059');
+      const ech = result.applicableLaws.find(law => law.srNumber === 'eCH-0059');
       expect(ech).toBeDefined();
 
-      const article = ech!.articles.find(a => a.number === 'V3');
+      const article = ech!.articles.find(articleItem => articleItem.number === 'V3');
       expect(article).toBeDefined();
 
       // Kriterien-Check
-      const criteria = result.requiredCriteria.map(c => c.criterion);
+      const criteria = result.requiredCriteria.map(criterion => criterion.criterion);
       expect(criteria).toContain('4.1.1'); // Parsing nur in ech0059-v3
       expect(criteria.length).toBeGreaterThanOrEqual(50);
     });
 
     it('eCH-0059 eliId verweist auf eCH.ch, nicht Fedlex', () => {
-      const ech = result.applicableLaws.find(l => l.srNumber === 'eCH-0059');
+      const ech = result.applicableLaws.find(law => law.srNumber === 'eCH-0059');
       expect(ech!.eliId).toContain('ech.ch');
       expect(ech!.eliId).not.toContain('fedlex.admin.ch');
     });
@@ -471,7 +471,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
   describe('SOLL-KANTONALRECHT: ZH hat KEIN Behindertengleichstellungsgesetz (EBGB April 2026)', () => {
     it('CANTONAL_LAW_MAPPINGS enthaelt ZH BehiG NICHT (kein Fedlex-Link)', async () => {
       const { CANTONAL_LAW_MAPPINGS } = await import('../src/config.js');
-      const zh = CANTONAL_LAW_MAPPINGS.find(c => c.canton === 'ZH');
+      const zh = CANTONAL_LAW_MAPPINGS.find(cantonalMapping => cantonalMapping.canton === 'ZH');
 
       // ZH hat laut EBGB (Stand April 2026) kein eigenes BehiG
       // Falls Mapping existiert: muss "ungeprueft" sein, Verweis auf kantonale Sammlung, KEIN eliId
@@ -493,7 +493,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
         language: 'de'
       });
 
-      const laws = result.applicableLaws.map(l => l.srNumber);
+      const laws = result.applicableLaws.map(law => law.srNumber);
       expect(laws).toContain('151.3');   // BehiG Bund
       expect(laws).toContain('151.31');  // BehiV Bund
       expect(laws).toContain('eCH-0059');
@@ -593,8 +593,8 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
         language: 'fr'
       });
 
-      const behig = result.applicableLaws.find(l => l.srNumber === '151.3');
-      const article = behig!.articles.find(a => a.number === '14 Abs. 2');
+      const behig = result.applicableLaws.find(law => law.srNumber === '151.3');
+      const article = behig!.articles.find(articleItem => articleItem.number === '14 Abs. 2');
 
       // Text im angeforderten Sprachfeld
       expect(article!.title.fr).toBeDefined();
@@ -616,8 +616,8 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
         language: 'it'
       });
 
-      const behig = result.applicableLaws.find(l => l.srNumber === '151.3');
-      const article = behig!.articles.find(a => a.number === '14 Abs. 2');
+      const behig = result.applicableLaws.find(law => law.srNumber === '151.3');
+      const article = behig!.articles.find(articleItem => articleItem.number === '14 Abs. 2');
 
       expect(article!.title.it).toBeDefined();
       expect(article!.title.it.length).toBeGreaterThan(0);
@@ -637,8 +637,8 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
         language: 'de'
       });
 
-      const behig = result.applicableLaws.find(l => l.srNumber === '151.3');
-      const article = behig!.articles.find(a => a.number === '14 Abs. 2');
+      const behig = result.applicableLaws.find(law => law.srNumber === '151.3');
+      const article = behig!.articles.find(articleItem => articleItem.number === '14 Abs. 2');
 
       expect(article!.title.de).toBeDefined();
       expect(article!.title.de.length).toBeGreaterThan(0);
@@ -668,14 +668,14 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
     });
 
     it('BehiG-Frist hat source mit SR-Nummer und Artikel', () => {
-      const behigDeadline = result.deadlines.find(d => d.law === '151.3' && d.article === '14 Abs. 2');
+      const behigDeadline = result.deadlines.find(deadline => deadline.law === '151.3' && deadline.article === '14 Abs. 2');
       expect(behigDeadline).toBeDefined();
       expect(behigDeadline!.source).toBe('151.3 Art. 14 Abs. 2');
       expect(behigDeadline!.unverified).toBe(false);
     });
 
     it('EMBAG-Frist hat fixes Datum 2024-01-01 — Status "passed" (Datum in Vergangenheit)', () => {
-      const embagDeadline = result.deadlines.find(d => d.law === '172.019' && d.article === '3 Abs. 4');
+      const embagDeadline = result.deadlines.find(deadline => deadline.law === '172.019' && deadline.article === '3 Abs. 4');
       expect(embagDeadline).toBeDefined();
       expect(embagDeadline!.deadline).toBe('2024-01-01');
       expect(embagDeadline!.status).toBe('passed');
@@ -684,7 +684,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
     });
 
     it('W013-Fristen sind als UNGEPRÜFT markiert (unverified=true)', () => {
-      const w013Deadlines = result.deadlines.filter(d => d.law === 'W013');
+      const w013Deadlines = result.deadlines.filter(deadline => deadline.law === 'W013');
       expect(w013Deadlines.length).toBeGreaterThan(0);
 
       for (const dl of w013Deadlines) {
@@ -694,7 +694,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
     });
 
     it('DigiV-Fristen sind als UNGEPRÜFT markiert (unverified=true)', () => {
-      const digivDeadlines = result.deadlines.filter(d => d.law === '172.019.1');
+      const digivDeadlines = result.deadlines.filter(deadline => deadline.law === '172.019.1');
       expect(digivDeadlines.length).toBeGreaterThan(0);
 
       for (const dl of digivDeadlines) {
@@ -717,7 +717,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
       });
 
       expect(result.requiredCriteria.length).toBeGreaterThanOrEqual(50);
-      const criteriaIds = result.requiredCriteria.map(c => c.criterion);
+      const criteriaIds = result.requiredCriteria.map(criterion => criterion.criterion);
       expect(criteriaIds).toContain('4.1.1'); // Parsing nur in ech0059-v3
     });
 
@@ -728,7 +728,7 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
         language: 'de'
       });
 
-      const laws = result.applicableLaws.map(l => l.srNumber);
+      const laws = result.applicableLaws.map(law => law.srNumber);
       expect(laws).toContain('eCH-0059');
       expect(laws).toContain('151.3'); // BehiG Art. 6 gilt für Private mit öffentlicher Dienstleistung
       expect(laws).not.toContain('172.019');
@@ -789,13 +789,13 @@ describe('advising-a11y-obligations Eval — Fixture-basiert (OFFLINE)', () => {
         language: 'de'
       });
 
-      const laws = result.applicableLaws.map(l => l.srNumber);
+      const laws = result.applicableLaws.map(law => law.srNumber);
       expect(laws).toContain('151.3'); // BehiG Art. 6
       expect(laws).toContain('eCH-0059'); // Best Practice
       expect(result.dataQuality).toBe('privat-mit-oeffentlicher-aufgabe');
 
-      const behig = result.applicableLaws.find(l => l.srNumber === '151.3');
-      const article = behig!.articles.find(a => a.number === '6');
+      const behig = result.applicableLaws.find(law => law.srNumber === '151.3');
+      const article = behig!.articles.find(articleItem => articleItem.number === '6');
       expect(article).toBeDefined();
       expect(article!.text.de).toContain('Private, die Dienstleistungen öffentlich anbieten');
     });

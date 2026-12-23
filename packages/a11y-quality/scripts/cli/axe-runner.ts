@@ -25,33 +25,33 @@ async function getBrowser() {
 }
 
 export async function runAxeCore({ html, url, tags = ['wcag2a', 'wcag2aa'] }: AxeRunnerOptions): Promise<AxeResult> {
-  const browser = await getBrowser();
-  const page = await browser.newPage();
+  const activeBrowser = await getBrowser();
+  const page = await activeBrowser.newPage();
 
   try {
     await page.setContent(html);
     await injectAxe(page);
 
-    const results = await getAxeResults(page, null, {
+    const results = await getAxeResults(page, undefined, {
       runOnly: { type: 'tag', values: tags },
     });
 
     return {
-      violations: results.violations.map(v => ({
-        id: v.id,
-        impact: v.impact || 'moderate',
-        nodes: v.nodes.map(n => ({
-          target: n.target,
-          html: n.html,
-          failureSummary: n.failureSummary || '',
+      violations: results.violations.map(violation => ({
+        id: violation.id,
+        impact: violation.impact || 'moderate',
+        nodes: violation.nodes.map(node => ({
+          target: node.target.map(selector => typeof selector === 'string' ? selector : JSON.stringify(selector)),
+          html: node.html,
+          failureSummary: node.failureSummary || '',
         })),
-        description: v.description,
-        help: v.help,
-        helpUrl: v.helpUrl,
+        description: violation.description,
+        help: violation.help,
+        helpUrl: violation.helpUrl,
       })),
-      passes: results.passes?.map(p => ({ id: p.id })) || [],
-      incomplete: results.incomplete?.map(i => ({ id: i.id })) || [],
-      inapplicable: results.inapplicable?.map(i => ({ id: i.id })) || [],
+      passes: results.passes?.map(pass => ({ id: pass.id })) || [],
+      incomplete: results.incomplete?.map(incompleteResult => ({ id: incompleteResult.id })) || [],
+      inapplicable: results.inapplicable?.map(inapplicableResult => ({ id: inapplicableResult.id })) || [],
       timestamp: new Date().toISOString(),
       url,
       toolOptions: { tags },
@@ -89,7 +89,7 @@ async function main() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('/axe-runner.ts') === true) {
   main().catch((err) => {
     console.error(err);
     process.exit(1);

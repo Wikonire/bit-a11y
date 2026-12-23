@@ -49,12 +49,12 @@ export async function generateExplanations(input: ExplainInput): Promise<Explana
   const filteredAssertions = filterAssertions(allAssertions, validatedInput.scope);
 
   // Separate by outcome
-  const failed = filteredAssertions.filter(a => a.result.outcome === 'failed');
-  const passed = filteredAssertions.filter(a => a.result.outcome === 'passed');
-  const cantTell = filteredAssertions.filter(a => a.result.outcome === 'cantTell');
-  const inapplicable = filteredAssertions.filter(a => a.result.outcome === 'inapplicable');
-  const suppressed = filteredAssertions.filter(a =>
-    a.result.outcome === 'cantTell' && a.result.description?.includes('[SUPPRESSED]')
+  const failed = filteredAssertions.filter(assertion => assertion.result.outcome === 'failed');
+  const passed = filteredAssertions.filter(assertion => assertion.result.outcome === 'passed');
+  const cantTell = filteredAssertions.filter(assertion => assertion.result.outcome === 'cantTell');
+  const inapplicable = filteredAssertions.filter(assertion => assertion.result.outcome === 'inapplicable');
+  const suppressed = filteredAssertions.filter(assertion =>
+    assertion.result.outcome === 'cantTell' && assertion.result.description?.includes('[SUPPRESSED]')
   );
 
   // Generate explanations
@@ -62,20 +62,20 @@ export async function generateExplanations(input: ExplainInput): Promise<Explana
 
   // Violations (failed)
   for (const assertion of failed) {
-    explanations.push(await createViolationExplanation(assertion, validatedInput));
+    explanations.push(createViolationExplanation(assertion, validatedInput));
   }
 
   // Passes (if requested)
   if (validatedInput.includePasses) {
     for (const assertion of passed) {
-      explanations.push(await createPassExplanation(assertion, validatedInput));
+      explanations.push(createPassExplanation(assertion, validatedInput));
     }
   }
 
   // Suppressions
   if (validatedInput.includeSuppressed) {
     for (const assertion of suppressed) {
-      explanations.push(await createSuppressionExplanation(assertion, validatedInput));
+      explanations.push(createSuppressionExplanation(assertion, validatedInput));
     }
   }
 
@@ -108,14 +108,14 @@ export async function generateExplanations(input: ExplainInput): Promise<Explana
 function filterAssertions(assertions: EARLAssertion[], scope?: ExplainInput['scope']): EARLAssertion[] {
   if (!scope) return assertions;
 
-  return assertions.filter(a => {
-    if (scope.criteria?.length && a.test.wcagCriterion && !scope.criteria.includes(a.test.wcagCriterion)) {
+  return assertions.filter(assertion => {
+    if (scope.criteria?.length && assertion.test.wcagCriterion && !scope.criteria.includes(assertion.test.wcagCriterion)) {
       return false;
     }
-    if (scope.modes?.length && !scope.modes.includes(a.mode)) {
+    if (scope.modes?.length && !scope.modes.includes(assertion.mode)) {
       return false;
     }
-    if (scope.outcomes?.length && !scope.outcomes.includes(a.result.outcome)) {
+    if (scope.outcomes?.length && !scope.outcomes.includes(assertion.result.outcome)) {
       return false;
     }
     return true;
@@ -125,7 +125,7 @@ function filterAssertions(assertions: EARLAssertion[], scope?: ExplainInput['sco
 /**
  * Create violation explanation
  */
-async function createViolationExplanation(assertion: EARLAssertion, input: ExplainInput): Promise<ExplanationEntry> {
+function createViolationExplanation(assertion: EARLAssertion, input: ExplainInput): ExplanationEntry {
   const template = findTemplate('violation', input.audience, input.language);
   const criterion = assertion.test.wcagCriterion ?? 'unknown';
   const rule = assertion.test.actRule ?? assertion.test.title;
@@ -172,7 +172,7 @@ async function createViolationExplanation(assertion: EARLAssertion, input: Expla
 /**
  * Create pass explanation
  */
-async function createPassExplanation(assertion: EARLAssertion, input: ExplainInput): Promise<ExplanationEntry> {
+function createPassExplanation(assertion: EARLAssertion, input: ExplainInput): ExplanationEntry {
   const criterion = assertion.test.wcagCriterion ?? 'unknown';
   const rule = assertion.test.actRule ?? assertion.test.title;
   const selector = assertion.result.pointer ?? 'document';
@@ -198,7 +198,7 @@ async function createPassExplanation(assertion: EARLAssertion, input: ExplainInp
 /**
  * Create suppression explanation
  */
-async function createSuppressionExplanation(assertion: EARLAssertion, input: ExplainInput): Promise<ExplanationEntry> {
+function createSuppressionExplanation(assertion: EARLAssertion, input: ExplainInput): ExplanationEntry {
   const criterion = assertion.test.wcagCriterion ?? 'unknown';
   const rule = assertion.test.actRule ?? assertion.test.title;
   const selector = assertion.result.pointer ?? 'document';
@@ -231,19 +231,19 @@ async function createSuppressionExplanation(assertion: EARLAssertion, input: Exp
  */
 function findTemplate(type: ExplanationType, audience: Audience, language: Language): Template {
   // Try exact match
-  let template = DEFAULT_TEMPLATES.find(t => t.type === type && t.audience === audience && t.language === language);
+  let template = DEFAULT_TEMPLATES.find(candidate => candidate.type === type && candidate.audience === audience && candidate.language === language);
   if (template) return template;
 
   // Fallback: same type, same language, any audience
-  template = DEFAULT_TEMPLATES.find(t => t.type === type && t.language === language);
+  template = DEFAULT_TEMPLATES.find(candidate => candidate.type === type && candidate.language === language);
   if (template) return template;
 
   // Fallback: any template of this type in English
-  template = DEFAULT_TEMPLATES.find(t => t.type === type && t.language === 'en');
+  template = DEFAULT_TEMPLATES.find(candidate => candidate.type === type && candidate.language === 'en');
   if (template) return template;
 
   // Last resort: first template of this type
-  template = DEFAULT_TEMPLATES.find(t => t.type === type);
+  template = DEFAULT_TEMPLATES.find(candidate => candidate.type === type);
   if (template) return template;
 
   // Ultimate fallback - DEFAULT_TEMPLATES is guaranteed non-empty
@@ -265,7 +265,7 @@ function renderTemplate(template: string, variables: Record<string, string>): st
  * Fact-check explanations against EARL assertions
  */
 export function factCheckExplanations(explanations: ExplanationEntry[], allAssertions: EARLAssertion[]): FactCheckResult {
-  const assertionMap = new Map(allAssertions.map(a => [a.assertionId, a]));
+  const assertionMap = new Map(allAssertions.map(assertion => [assertion.assertionId, assertion]));
   let checked = 0;
   let verified = 0;
   const hallucinated: string[] = [];
@@ -411,7 +411,7 @@ export async function explainAssertion(
   language: Language
 ): Promise<ExplanationEntry | null> {
   const report = await loadEARLReport(earlReportPath);
-  const assertion = report.assertions.find(a => a.assertionId === assertionId);
+  const assertion = report.assertions.find(assertionItem => assertionItem.assertionId === assertionId);
 
   if (!assertion) return null;
 
@@ -432,7 +432,7 @@ export async function explainAssertion(
   }
 }
 
-async function createCantTellExplanation(assertion: EARLAssertion, input: ExplainInput): Promise<ExplanationEntry> {
+function createCantTellExplanation(assertion: EARLAssertion, input: ExplainInput): ExplanationEntry {
   const criterion = assertion.test.wcagCriterion ?? 'unknown';
   const rule = assertion.test.actRule ?? assertion.test.title;
   const selector = assertion.result.pointer ?? 'document';
@@ -454,7 +454,7 @@ async function createCantTellExplanation(assertion: EARLAssertion, input: Explai
   };
 }
 
-async function createInapplicableExplanation(assertion: EARLAssertion, input: ExplainInput): Promise<ExplanationEntry> {
+function createInapplicableExplanation(assertion: EARLAssertion, input: ExplainInput): ExplanationEntry {
   const criterion = assertion.test.wcagCriterion ?? 'unknown';
   const rule = assertion.test.actRule ?? assertion.test.title;
   const selector = assertion.result.pointer ?? 'document';

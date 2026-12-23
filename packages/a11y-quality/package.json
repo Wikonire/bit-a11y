@@ -1,7 +1,7 @@
 {
   "name": "@bit-a11y/a11y-quality",
   "version": "0.1.0",
-  "description": "Accessibility Quality Assurance Toolkit – WCAG 2.2 AA compliance testing, auditing, and reporting for BIT/FOITT projects",
+  "description": "Accessibility Quality Assurance Toolkit \u2013 WCAG 2.2 AA compliance testing, auditing, and reporting for BIT/FOITT projects",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint src scripts --ext .ts",
-    "lint:skills": "for d in skills/*/; do if [ -f \"$d/package.json\" ]; then (cd \"$d\" && npm run lint 2>&1 | head -30) || true; fi; done",
+    "lint:skills": "for d in skills/*/; do if [ -f \"$d/package.json\" ]; then (cd \"$d\" && npm run lint) || exit 1; fi; done",
+    "typecheck": "ROOT_TSC=\"$PWD/node_modules/.bin/tsc\"; \"$ROOT_TSC\" -p tsconfig.json --noEmit && \"$ROOT_TSC\" -p tsconfig.scripts.json --noEmit && for d in skills/*/; do if [ -f \"$d/tsconfig.json\" ]; then (cd \"$d\" && \"$ROOT_TSC\" -p tsconfig.json --noEmit) || exit 1; fi; if [ -f \"$d/tsconfig.spec.json\" ]; then (cd \"$d\" && \"$ROOT_TSC\" -p tsconfig.spec.json --noEmit) || exit 1; fi; done",
     "prepublishOnly": "npm run build",
     "postinstall": "tsx scripts/ci/cleanup-reports.ts",
     "eval:act": "tsx scripts/eval/eval-act.ts",
@@ -55,13 +56,18 @@
     "axe-playwright": "^2.2.2",
     "jsdom": "^31.0.1",
     "playwright": "^1.40.0",
-    "zod": "^3.22.4"
+    "zod": "^3.22.4",
+    "franc-min": "^6.2.0",
+    "iso-639-3": "^3.0.1",
+    "glob": "^15.0.9",
+    "undici": "^8.14.1"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
     "eslint": "^8.57.0",
+    "fast-check": "^4.11.1",
     "pdfjs-dist": "^6.5.438",
     "tsx": "^4.7.0",
     "typescript": "^5.3.0",

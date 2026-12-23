@@ -6,11 +6,10 @@
  */
 
 import { readFileSync, unlinkSync, statSync, existsSync } from 'fs';
-import { join, dirname, basename } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, basename, resolve } from 'path';
 import { sync as globSync } from 'glob';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PACKAGE_ROOT = join(__dirname, '..', '..');
 const REPORTS_DIR = join(PACKAGE_ROOT, 'reports');
 const CONFIG_PATH = join(PACKAGE_ROOT, 'reports-config.json');
@@ -48,7 +47,7 @@ function loadConfig(): ReportsConfig {
 }
 
 function shouldSkip(): boolean {
-  return process.env.A11Y_SKIP_CLEANUP === '1' || process.env.A11Y_SKIP_CLEANUP === 'true';
+  return process.env['A11Y_SKIP_CLEANUP'] === '1' || process.env['A11Y_SKIP_CLEANUP'] === 'true';
 }
 
 function getFilesByPattern(pattern: string, baseDir: string): string[] {
@@ -75,15 +74,15 @@ function pruneFiles(
   if (maxKeep <= 0) return 0;
 
   const withMtime = files
-    .map(f => {
+    .map(file => {
       try {
-        return { path: f, mtime: statSync(f).mtimeMs };
+        return { path: file, mtime: statSync(file).mtimeMs };
       } catch {
-        return { path: f, mtime: 0 };
+        return { path: file, mtime: 0 };
       }
     })
-    .filter(f => f.mtime > 0)
-    .sort((a, b) => b.mtime - a.mtime);
+    .filter(file => file.mtime > 0)
+    .sort((first, second) => second.mtime - first.mtime);
 
   const toDelete = withMtime.slice(maxKeep);
   let deleted = 0;
@@ -101,8 +100,8 @@ function pruneFiles(
         unlinkSync(file.path);
         console.log(`[cleanup-reports] Deleted ${label}: ${name}`);
         deleted++;
-      } catch (e) {
-        console.error(`[cleanup-reports] Failed to delete ${label} ${name}:`, e);
+      } catch (error) {
+        console.error(`[cleanup-reports] Failed to delete ${label} ${name}:`, error);
       }
     }
   }

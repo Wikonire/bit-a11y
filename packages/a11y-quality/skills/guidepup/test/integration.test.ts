@@ -1,10 +1,17 @@
+import { existsSync } from 'fs';
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { spawn, type ChildProcess } from 'child_process';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { join, resolve } from 'path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = join(__filename, '..', '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'test')) ? __cwd : join(__packageRoot, 'skills', 'guidepup');
 
 interface MCPRequest {
 	jsonrpc: '2.0';
@@ -77,14 +84,14 @@ describe('Guidepup Skill Integration Tests (MCP Protocol)', () => {
 			stdio: ['pipe', 'pipe', 'pipe'],
 		});
 
-		serverProcess.stdout?.on('data', (data) => {
-			messageBuffer += data.toString();
+		serverProcess.stdout?.on('data', (chunk: Buffer) => {
+			messageBuffer += chunk.toString();
 			const lines = messageBuffer.split('\n');
 			messageBuffer = lines.pop() || '';
 			for (const line of lines) {
 				if (line.trim()) {
 					try {
-						const response: MCPResponse = JSON.parse(line);
+						const response = JSON.parse(line) as MCPResponse;
 						const id = response.id;
 						if (id !== undefined && typeof id === 'number' && responses.has(id)) {
 							responses.set(id, response);

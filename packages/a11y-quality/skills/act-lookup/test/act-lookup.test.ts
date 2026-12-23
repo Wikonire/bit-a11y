@@ -3,12 +3,23 @@
  * Unit tests for ACT lookup skill
  */
 
+import { existsSync } from 'fs';
+import { join, resolve } from 'path';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { ACTLookupSkill } from '../src/index.js';
 import * as path from 'path';
-import { fileURLToPath } from 'url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'test'))
+  ? join(__cwd, 'test')
+  : join(__packageRoot, 'skills', 'act-lookup', 'test');
 const FIXTURES_PATH = path.join(__dirname, 'fixtures');
 
 describe('ACTLookupSkill', () => {
@@ -52,7 +63,7 @@ describe('ACTLookupSkill', () => {
   it('should get considerations by clause', async () => {
     const considerations = await skill.getByClause('4.2.7');
     expect(considerations.length).toBeGreaterThanOrEqual(2); // keyboard-interaction and voice-control
-    const aliases = considerations.map(c => c.alias);
+    const aliases = considerations.map(consideration => consideration.alias);
     expect(aliases).toContain('keyboard-interaction');
     expect(aliases).toContain('voice-control');
   });
@@ -60,7 +71,7 @@ describe('ACTLookupSkill', () => {
   it('should get strategies for a consideration', async () => {
     const strategies = await skill.getStrategies('nonvisual-access');
     expect(strategies.length).toBeGreaterThan(0);
-    const strategyIds = strategies.map(s => s.id);
+    const strategyIds = strategies.map(strategy => strategy.id);
     expect(strategyIds).toContain('heading-navigation');
     expect(strategyIds).toContain('landmark-navigation');
   });
@@ -68,7 +79,7 @@ describe('ACTLookupSkill', () => {
   it('should get interaction contexts for a consideration', async () => {
     const contexts = await skill.getInteractionContexts('nonvisual-access');
     expect(contexts.length).toBeGreaterThan(0);
-    const contextIds = contexts.map(c => c.id);
+    const contextIds = contexts.map(context => context.id);
     expect(contextIds).toContain('desktop-screen-reader-user');
     expect(contextIds).toContain('mobile-screen-reader-user');
   });
@@ -76,7 +87,7 @@ describe('ACTLookupSkill', () => {
   it('should get assistive technologies for a consideration', async () => {
     const at = await skill.getAssistiveTech('nonvisual-access');
     expect(at.length).toBeGreaterThan(0);
-    const atIds = at.map(a => a.id);
+    const atIds = at.map(assistiveTech => assistiveTech.id);
     expect(atIds).toContain('nvda');
     expect(atIds).toContain('jaws');
     expect(atIds).toContain('voiceover-macos');
@@ -93,7 +104,7 @@ describe('ACTLookupSkill', () => {
   it('should get all heuristics', async () => {
     const heuristics = await skill.getAllHeuristics();
     expect(heuristics.length).toBe(10);
-    expect(heuristics.map(h => h.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(heuristics.map(heuristic => heuristic.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
   it('should get heuristic override for a consideration', async () => {
@@ -105,20 +116,20 @@ describe('ACTLookupSkill', () => {
   it('should get checklist for a consideration', async () => {
     const checklist = await skill.getChecklist('nonvisual-access');
     expect(checklist.length).toBeGreaterThan(0);
-    expect(checklist.some(c => c.includes('heading'))).toBe(true);
+    expect(checklist.some(checklistItem => checklistItem.includes('heading'))).toBe(true);
   });
 
   it('should search by strategy', async () => {
     const result = await skill.search({ strategy_id: 'heading-navigation' });
     expect(result.considerations.length).toBeGreaterThan(0);
-    expect(result.considerations.some(c => c.alias === 'nonvisual-access')).toBe(true);
+    expect(result.considerations.some(consideration => consideration.alias === 'nonvisual-access')).toBe(true);
     // keyboard-interaction doesn't have heading-navigation in fixtures
   });
 
   it('should search by interaction context', async () => {
     const result = await skill.search({ interaction_context_id: 'desktop-screen-reader-user' });
     expect(result.considerations.length).toBeGreaterThan(0);
-    expect(result.considerations.some(c => c.alias === 'nonvisual-access')).toBe(true);
+    expect(result.considerations.some(consideration => consideration.alias === 'nonvisual-access')).toBe(true);
   });
 
   it('should search by heuristic number', async () => {

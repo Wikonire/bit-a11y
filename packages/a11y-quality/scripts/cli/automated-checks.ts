@@ -1,3 +1,4 @@
+import { resolve } from 'path';
 /**
  * @bit-a11y/a11y-quality – automated-checks.ts
  * Core library for automated accessibility checks
@@ -6,7 +7,8 @@
 
 import { execSync } from 'child_process';
 import { randomUUID } from 'crypto';
-import type { TestRun, ToolResult, TestMode } from '../../src/types.js';
+import type { TestRun, TestMode } from '../../src/types.js';
+import type { ToolResult } from './record-earl.js';
 import { recordEARLReport, createAssertionsFromToolResults } from './record-earl.js';
 import { printOkay, printError } from './accessible-output.js';
 
@@ -41,23 +43,26 @@ export interface AxeResult {
   toolOptions: object;
 }
 
-export async function getGitInfo(): Promise<{ commit: string; branch: string }> {
+export function getGitInfo(): Promise<{ commit: string; branch: string }> {
   try {
     const commit = execSync('git rev-parse HEAD', { encoding: 'utf-8' }).trim();
     const branch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf-8' }).trim();
-    return { commit, branch };
+    return Promise.resolve({ commit, branch });
   } catch {
-    return { commit: 'unknown', branch: 'unknown' };
+    return Promise.resolve({ commit: 'unknown', branch: 'unknown' });
   }
 }
 
 export async function getToolVersions(): Promise<Record<string, string>> {
   const versions: Record<string, string> = {};
   try {
-    const pkg = JSON.parse(await import('fs/promises').then(fs => fs.readFile(new URL('../../package.json', import.meta.url), 'utf-8')));
+    const pkg = JSON.parse(await import('fs/promises').then(fs => fs.readFile(resolve(process.cwd(), 'package.json'), 'utf-8'))) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
     for (const [name, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {
       if (['axe-core', 'playwright', '@guidepup/playwright', '@guidepup/virtual-screen-reader', 'earl.js'].includes(name)) {
-        versions[name] = version as string;
+        versions[name] = version;
       }
     }
   } catch {
@@ -69,10 +74,10 @@ export async function getToolVersions(): Promise<Record<string, string>> {
 /**
  * Core function to run axe checks - can be overridden for testing
  */
-export async function runAxeChecks(url: string, tags: string[] = ['wcag2aa']): Promise<AxeResult> {
+export function runAxeChecks(url: string, tags: string[] = ['wcag2aa']): Promise<AxeResult> {
   // This would be implemented with Playwright + axe-core
   // For now, return mock structure
-  return {
+  return Promise.resolve({
     violations: [],
     passes: [],
     incomplete: [],
@@ -80,7 +85,7 @@ export async function runAxeChecks(url: string, tags: string[] = ['wcag2aa']): P
     timestamp: new Date().toISOString(),
     url,
     toolOptions: { tags }
-  };
+  });
 }
 
 export function mapAxeRuleToWCAG(axeRuleId: string): string {
@@ -188,12 +193,12 @@ export function axeResultToToolResults(axeResult: AxeResult, toolVersion: string
   return results;
 }
 
-export async function runGuidepupVSR(_url: string): Promise<ToolResult[]> {
-  return [];
+export function runGuidepupVSR(_url: string): Promise<ToolResult[]> {
+  return Promise.resolve([]);
 }
 
-export async function runGuidepupRealSR(_url: string, _sr: 'nvda' | 'voiceover'): Promise<ToolResult[]> {
-  return [];
+export function runGuidepupRealSR(_url: string, _sr: 'nvda' | 'voiceover'): Promise<ToolResult[]> {
+  return Promise.resolve([]);
 }
 
 export interface AutomatedChecksCore {
@@ -264,7 +269,7 @@ export async function runChecksCore(
     commit,
     branch,
     toolVersions,
-    browser: process.env.PLAYWRIGHT_BROWSER || 'chromium',
+    browser: process.env['PLAYWRIGHT_BROWSER'] || 'chromium',
     os: process.platform,
     url,
     viewport,
@@ -273,7 +278,7 @@ export async function runChecksCore(
       name: screenreader,
       version: 'latest',
       os: process.platform,
-      browser: process.env.PLAYWRIGHT_BROWSER || 'chromium'
+      browser: process.env['PLAYWRIGHT_BROWSER'] || 'chromium'
     } : undefined,
     assertions: createAssertionsFromToolResults(allToolResults, {
       id: runId,
@@ -281,7 +286,7 @@ export async function runChecksCore(
       commit,
       branch,
       toolVersions,
-      browser: process.env.PLAYWRIGHT_BROWSER || 'chromium',
+      browser: process.env['PLAYWRIGHT_BROWSER'] || 'chromium',
       os: process.platform,
       url,
       viewport,
@@ -290,7 +295,7 @@ export async function runChecksCore(
         name: screenreader,
         version: 'latest',
         os: process.platform,
-        browser: process.env.PLAYWRIGHT_BROWSER || 'chromium'
+        browser: process.env['PLAYWRIGHT_BROWSER'] || 'chromium'
       } : undefined,
       assertions: []
     })
@@ -299,9 +304,9 @@ export async function runChecksCore(
   const filepath = await recordEARLReport({ run, outputDir });
   printOkay(`EARL report written: ${filepath}`);
 
-  const violations = allToolResults.filter(r => r.outcome === 'failed').length;
-  const passed = allToolResults.filter(r => r.outcome === 'passed').length;
-  const cantTell = allToolResults.filter(r => r.outcome === 'cantTell').length;
+  const violations = allToolResults.filter(toolResult => toolResult.outcome === 'failed').length;
+  const passed = allToolResults.filter(toolResult => toolResult.outcome === 'passed').length;
+  const cantTell = allToolResults.filter(toolResult => toolResult.outcome === 'cantTell').length;
 
   console.log('');
   console.log(`Result: ${violations} violations, ${passed} passed, ${cantTell} unclear`);

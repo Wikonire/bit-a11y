@@ -5,6 +5,7 @@
 
 import { z } from 'zod';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { SuppressionEntrySchema } from '@bit-a11y/recording-a11y-results';
 
 import { AuditOrchestrator } from './core/audit-orchestrator.js';
 import type {
@@ -119,17 +120,7 @@ const RunAuditInputSchema = z.object({
   config: AuditConfigSchema,
   allowedOrigins: z.array(z.string().url()).optional(),
   existingEarlReports: z.array(z.string()).optional(),
-  suppressions: z.array(z.object({
-    id: z.string(),
-    ruleId: z.string(),
-    tool: z.string(),
-    selector: z.string(),
-    justification: z.string(),
-    responsible: z.string(),
-    createdAt: z.string(),
-    expiresAt: z.string().optional(),
-    status: z.enum(['active', 'expired', 'revoked']),
-  })).optional(),
+  suppressions: z.array(SuppressionEntrySchema).optional(),
   execute: z.boolean().optional(),
   executionOptions: z.object({
     timeout: z.number().optional(),
@@ -353,8 +344,8 @@ export class AuditingAccessibilitySkill {
   // ============================================
 
   private createSummary(results: AuditOutput): object {
-    const criticalGaps = results.gaps.filter(g => g.severity === 'critical').length;
-    const highGaps = results.gaps.filter(g => g.severity === 'high').length;
+    const criticalGaps = results.gaps.filter(gap => gap.severity === 'critical').length;
+    const highGaps = results.gaps.filter(gap => gap.severity === 'high').length;
 
     return {
       auditId: results.auditId,
@@ -375,14 +366,14 @@ export class AuditingAccessibilitySkill {
       gaps: {
         critical: criticalGaps,
         high: highGaps,
-        medium: results.gaps.filter(g => g.severity === 'medium').length,
-        low: results.gaps.filter(g => g.severity === 'low').length,
+        medium: results.gaps.filter(gap => gap.severity === 'medium').length,
+        low: results.gaps.filter(gap => gap.severity === 'low').length,
         total: results.gaps.length,
       },
-      phases: results.phases.map(p => ({
-        phase: p.phase,
-        status: p.status,
-        duration: p.completedAt ? new Date(p.completedAt).getTime() - new Date(p.startedAt).getTime() : null,
+      phases: results.phases.map(phaseResult => ({
+        phase: phaseResult.phase,
+        status: phaseResult.status,
+        duration: phaseResult.completedAt ? new Date(phaseResult.completedAt).getTime() - new Date(phaseResult.startedAt).getTime() : null,
       })),
       reports: {
         executiveSummary: !!results.reports.executiveSummary,
@@ -439,8 +430,8 @@ export class AuditingAccessibilitySkill {
     }
 
     if (run.gaps && run.gaps.length > 0) {
-      const critical = run.gaps.filter(g => g.severity === 'critical').length;
-      const high = run.gaps.filter(g => g.severity === 'high').length;
+      const critical = run.gaps.filter(gap => gap.severity === 'critical').length;
+      const high = run.gaps.filter(gap => gap.severity === 'high').length;
       lines.push(`Gaps: ${run.gaps.length} total (Critical: ${critical}, High: ${high})`);
     }
 

@@ -8,9 +8,8 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { writeFileSync, unlinkSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { writeFileSync, unlinkSync, existsSync } from 'fs';
+import { join, resolve } from 'path';
 
 const ACT_COMMIT_SHA = '1255390731136befaf5935642af5e53d778739df';
 const ACT_REPO = 'w3c/act-rules';
@@ -18,8 +17,17 @@ const ACT_REPO = 'w3c/act-rules';
 import { runAxeOnFixture, closeBrowser } from '../../../scripts/cli/axe-runner.js';
 import { mapAxeRuleToWCAG, type AxeResult } from '../../../scripts/cli/automated-checks.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = join(__filename, '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'test'))
+  ? join(__cwd, 'test')
+  : join(__packageRoot, 'skills', 'auditing-accessibility', 'test');
 const FIXTURES_DIR = join(__dirname, 'fixtures', 'seeded-pages');
 
 interface AxeViolation {
@@ -68,7 +76,7 @@ const EXPECTED_FINDINGS: Record<string, ExpectedFinding[]> = {
 };
 
 function findViolationsForCriterion(violations: AxeViolation[], criterion: string): number {
-  return violations.filter(v => mapAxeRuleToWCAG(v.id) === criterion).reduce((sum, v) => sum + v.nodes.length, 0);
+  return violations.filter(violation => mapAxeRuleToWCAG(violation.id) === criterion).reduce((sum, violation) => sum + violation.nodes.length, 0);
 }
 
 describe(`Automated testing — Seeded Pages with ACT rule reference (Commit ${ACT_COMMIT_SHA} from ${ACT_REPO})`, () => {
@@ -126,7 +134,7 @@ describe(`Automated testing — Seeded Pages with ACT rule reference (Commit ${A
 
   it('test-needs.json focuses check on button selector (via axe rule select-name)', () => {
     const result = pageResults['page-5-forms-landmarks.html'];
-    const selectViolations = result.violations.filter(v => v.id === 'select-name');
+    const selectViolations = result.violations.filter(violation => violation.id === 'select-name');
     expect(selectViolations.length).toBeGreaterThan(0);
   });
 
@@ -150,7 +158,7 @@ describe(`Automated testing — Seeded Pages with ACT rule reference (Commit ${A
       const url = `file://${testFile}`;
       const result = await runAxeOnFixture(testFile, url, ['wcag2a', 'wcag2aa']);
 
-      const imgAltViolations = result.violations.filter(v => mapAxeRuleToWCAG(v.id) === '1.1.1');
+      const imgAltViolations = result.violations.filter(violation => mapAxeRuleToWCAG(violation.id) === '1.1.1');
       expect(imgAltViolations.length).toBe(0);
     } finally {
       unlinkSync(testFile);

@@ -5,11 +5,12 @@
 
 import { randomUUID } from 'crypto';
 import { mkdir, readFile, writeFile, readdir } from 'fs/promises';
-import { join } from 'path';
+import { dirname, join } from 'path';
 import { escapeHtml } from '@bit-a11y/a11y-quality-shared';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import type {
+  ObligationResult,
   AuditOutput,
   AuditStatus,
   PhaseStatus,
@@ -80,7 +81,7 @@ async function listAuditRuns(storageDir: string): Promise<AuditRun[]> {
       }
     }
     // Sort by startedAt descending (newest first)
-    runs.sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
+    runs.sort((first, second) => new Date(second.startedAt).getTime() - new Date(first.startedAt).getTime());
     return runs;
   } catch {
     return [];
@@ -218,7 +219,7 @@ export class AuditOrchestrator {
 
     // Determine which phases to run
     const phasesToRun = getPhasesForTiers(mergedConfig.tiers);
-    const allPhases: AuditPhase[] = ['scope', ...phasesToRun.map(p => p as AuditPhase), 'analysis', 'explanation', 'validation', 'reporting'];
+    const allPhases: AuditPhase[] = ['scope', ...phasesToRun.map(phase => phase as AuditPhase), 'analysis', 'explanation', 'validation', 'reporting'];
 
     // Create audit run
     const run: AuditRun = {
@@ -228,7 +229,7 @@ export class AuditOrchestrator {
       startedAt: new Date().toISOString(),
       phases: allPhases.map(phase => ({
         phase,
-        status: 'pending' as PhaseStatus,
+        status: 'pending',
         startedAt: '',
       })),
       currentPhase: 'scope',
@@ -247,13 +248,13 @@ export class AuditOrchestrator {
     await this.setRun(run);
 
     // Start async execution
-    this.executeAudit(auditId).catch(async err => {
-      const r = this.runs.get(auditId);
-      if (r) {
-        r.status = 'failed';
-        r.error = err.message;
-        r.completedAt = new Date().toISOString();
-        await this.setRun(r);
+    this.executeAudit(auditId).catch(async (err: unknown) => {
+      const failedRun = this.runs.get(auditId);
+      if (failedRun) {
+        failedRun.status = 'failed';
+        failedRun.error = err instanceof Error ? err.message : String(err);
+        failedRun.completedAt = new Date().toISOString();
+        await this.setRun(failedRun);
       }
     });
 
@@ -277,7 +278,7 @@ export class AuditOrchestrator {
 
     let gaps = run.gaps;
     if (input.severity && input.severity.length > 0) {
-      gaps = gaps.filter(g => input.severity!.includes(g.severity));
+      gaps = gaps.filter(gap => input.severity!.includes(gap.severity));
     }
     return gaps;
   }
@@ -304,31 +305,31 @@ export class AuditOrchestrator {
     }
   }
 
-  async listAudits(input: ListAuditsInput): Promise<AuditRun[]> {
+  listAudits(input: ListAuditsInput): Promise<AuditRun[]> {
     let audits = Array.from(this.runs.values());
 
     if (input.status) {
-      audits = audits.filter(a => a.status === input.status);
+      audits = audits.filter(audit => audit.status === input.status);
     }
     if (input.organization) {
-      audits = audits.filter(a => a.config.organization.name.includes(input.organization!));
+      audits = audits.filter(audit => audit.config.organization.name.includes(input.organization!));
     }
 
-    audits.sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
+    audits.sort((first, second) => new Date(second.startedAt).getTime() - new Date(first.startedAt).getTime());
 
     const offset = input.offset || 0;
     const limit = input.limit || 50;
-    return audits.slice(offset, offset + limit);
+    return Promise.resolve(audits.slice(offset, offset + limit));
   }
 
-  async cancelAudit(input: CancelAuditInput): Promise<boolean> {
+  cancelAudit(input: CancelAuditInput): Promise<boolean> {
     const run = this.runs.get(input.auditId);
     if (!run || run.status === 'completed' || run.status === 'failed') {
-      return false;
+      return Promise.resolve(false);
     }
     run.status = 'cancelled';
     run.completedAt = new Date().toISOString();
-    return true;
+    return Promise.resolve(true);
   }
 
   // ============================================
@@ -347,7 +348,7 @@ export class AuditOrchestrator {
           project: run.config.project,
         });
         // Store obligations for later phases
-        run.obligations = JSON.parse(extractText(obligations));
+        run.obligations = JSON.parse(extractText(obligations)) as ObligationResult;
       });
 
       // Phase 2: Automated Testing
@@ -375,22 +376,23 @@ export class AuditOrchestrator {
           }
 
           run.metadata = run.metadata || {};
-          run.metadata.automatedTestsGenerated = true;
-          run.metadata.testFiles = run.generatedTestFiles || [];
+          run.metadata['automatedTestsGenerated'] = true;
+          run.metadata['testFiles'] = run.generatedTestFiles || [];
           
           // If execute=true, actually run the tests inline with Playwright + axe-core
           const executeInline = run.input?.execute === true;
           if (executeInline && run.earlReports.length === 0) {
             await this.executeAutomatedTests(run);
           } else if (run.earlReports.length === 0) {
-            run.metadata.automatedExecutionPending = true;
+            run.metadata['automatedExecutionPending'] = true;
           }
 
           const automatedMetadata = run.metadata || {};
-          if (automatedMetadata.automatedExecutionError || (Array.isArray(automatedMetadata.errors) && automatedMetadata.errors.length > 0)) {
+          const automatedErrors = automatedMetadata['errors'];
+          if (automatedMetadata['automatedExecutionError'] || (Array.isArray(automatedErrors) && automatedErrors.length > 0)) {
             return { status: 'failed' as PhaseStatus, state: 'failed' as CheckState, reason: 'Automated tests failed' };
           }
-          if (!automatedMetadata.automatedExecutionCompleted && run.earlReports.length === 0) {
+          if (!automatedMetadata['automatedExecutionCompleted'] && run.earlReports.length === 0) {
             return { status: 'not_run' as PhaseStatus, state: 'not_run' as CheckState, reason: 'Automated tests not executed' };
           }
         });
@@ -418,12 +420,12 @@ export class AuditOrchestrator {
           
           // Store SR check config for CI pipeline
           run.metadata = run.metadata || {};
-          run.metadata.srCheckConfig = srCheckConfig;
-          run.metadata.srMatrixCombinations = checkingSRSkill.getMatrixCombinations();
+          run.metadata['srCheckConfig'] = srCheckConfig;
+          run.metadata['srMatrixCombinations'] = checkingSRSkill.getMatrixCombinations();
           
           // Note: Actual SR execution requires Playwright test context with Guidepup fixtures
           // This runs in CI nightly via: npx tsx scripts/cli/run-checks.ts --screenreader nvda|voiceover
-          run.metadata.srExecutionPending = true;
+          run.metadata['srExecutionPending'] = true;
           return {
             status: 'not_run' as PhaseStatus,
             state: 'not_run' as CheckState,
@@ -459,16 +461,16 @@ export class AuditOrchestrator {
               },
             });
             
-            const script = JSON.parse(extractText(result));
-            scripts.push(script);
+            const script: unknown = JSON.parse(extractText(result));
+            scripts.push(script as string);
           }
           
           run.metadata = run.metadata || {};
-          run.metadata.manualScripts = scripts;
+          run.metadata['manualScripts'] = scripts;
           
           // Note: Manual execution requires paid disabled experts with own devices
           // Scripts are saved to manual-sr-scripts/ for expert testers
-          run.metadata.manualExecutionPending = true;
+          run.metadata['manualExecutionPending'] = true;
           return {
             status: 'needs_human_review' as PhaseStatus,
             state: 'needs_human_review' as CheckState,
@@ -510,7 +512,7 @@ export class AuditOrchestrator {
           organization: run.config.organization,
           project: run.config.project,
         });
-        run.gaps = JSON.parse(extractText(gapResult)).gaps;
+        run.gaps = (JSON.parse(extractText(gapResult)) as { gaps: Gap[] }).gaps;
       });
 
       // Phase 6: Explanation
@@ -562,7 +564,7 @@ export class AuditOrchestrator {
     phase: AuditPhase,
     executor: () => Promise<{ status?: PhaseStatus; state?: CheckState; reason?: string } | void>
   ): Promise<void> {
-    const phaseResult = run.phases.find(p => p.phase === phase);
+    const phaseResult = run.phases.find(item => item.phase === phase);
     if (!phaseResult) return;
 
     phaseResult.status = 'running';
@@ -585,7 +587,7 @@ export class AuditOrchestrator {
   }
 
   private skipPhase(run: AuditRun, phase: string): void {
-    const phaseResult = run.phases.find(p => p.phase === phase);
+    const phaseResult = run.phases.find(item => item.phase === phase);
     if (phaseResult) {
       phaseResult.status = 'skipped';
       phaseResult.state = 'not_run';
@@ -599,7 +601,7 @@ export class AuditOrchestrator {
   // Private: Report Generation
   // ============================================
 
-  private async buildAuditOutput(run: AuditRun): Promise<AuditOutput> {
+  private buildAuditOutput(run: AuditRun): Promise<AuditOutput> {
     const coverageMatrix = run.coverageMatrix || this.createEmptyCoverageMatrix();
     const metadata = run.metadata || {};
     const testedCriteria = new Set<string>();
@@ -607,19 +609,20 @@ export class AuditOrchestrator {
       if (category.category === 'untested' || category.tested === 0) continue;
       for (const criterion of category.criteria) testedCriteria.add(criterion);
     }
-    const automatedFailed = Boolean(metadata.automatedExecutionError) ||
-      (Array.isArray(metadata.errors) && metadata.errors.length > 0);
+    const automatedErrors = metadata['errors'];
+    const automatedFailed = Boolean(metadata['automatedExecutionError']) ||
+      (Array.isArray(automatedErrors) && automatedErrors.length > 0);
     const verdict = buildAuditVerdict({
       tiers: run.config.tiers,
-      automatedExecuted: metadata.automatedExecutionCompleted === true || run.earlReports.length > 0,
+      automatedExecuted: metadata['automatedExecutionCompleted'] === true || run.earlReports.length > 0,
       automatedFailed,
-      screenReaderExecuted: metadata.srExecutionCompleted === true,
-      manualExpertEvidence: metadata.manualExpertEvidence === true || metadata.manualExecutionCompleted === true,
+      screenReaderExecuted: metadata['srExecutionCompleted'] === true,
+      manualExpertEvidence: metadata['manualExpertEvidence'] === true || metadata['manualExecutionCompleted'] === true,
       testedCriteria: Array.from(testedCriteria),
       wcagTarget: run.config.project.wcagTarget,
     });
 
-    return {
+    return Promise.resolve({
       auditId: run.id,
       startedAt: run.startedAt,
       completedAt: run.completedAt,
@@ -645,7 +648,7 @@ export class AuditOrchestrator {
       overallState: verdict.overallState,
       missingMandatoryChecks: verdict.missingMandatoryChecks,
       incompleteChecks: verdict.incompleteChecks,
-    };
+    });
   }
 
   private describeIncompleteCheck(check: CheckResult): string {
@@ -717,8 +720,8 @@ export class AuditOrchestrator {
 
   private async generateExecutiveSummary(output: AuditOutput, format: string): Promise<string> {
     const { config, coverageMatrix, gaps, startedAt, completedAt } = output;
-    const criticalGaps = gaps.filter(g => g.severity === 'critical').length;
-    const highGaps = gaps.filter(g => g.severity === 'high').length;
+    const criticalGaps = gaps.filter(gap => gap.severity === 'critical').length;
+    const highGaps = gaps.filter(gap => gap.severity === 'high').length;
 
     if (format === 'html') {
       const roadmap = JSON.parse(await this.generateRemediationRoadmap(output, 'json')) as RemediationRoadmap;
@@ -763,14 +766,14 @@ ${this.renderStateBlockHtml(output)}
   <h2>Coverage Overview</h2>
   <table>
     <tr><th>Category</th><th>Criteria</th><th>Tested</th><th>Passed</th><th>Failed</th><th>Gaps</th></tr>
-    ${coverageMatrix.categories.map(c => `
+    ${coverageMatrix.categories.map(category => `
     <tr>
-      <td>${escapeHtml(c.category)}</td>
-      <td>${escapeHtml(c.criteriaCount)}</td>
-      <td>${escapeHtml(c.tested)}</td>
-      <td>${escapeHtml(c.passed)}</td>
-      <td>${escapeHtml(c.failed)}</td>
-      <td>${escapeHtml(c.gaps)}</td>
+      <td>${escapeHtml(category.category)}</td>
+      <td>${escapeHtml(category.criteriaCount)}</td>
+      <td>${escapeHtml(category.tested)}</td>
+      <td>${escapeHtml(category.passed)}</td>
+      <td>${escapeHtml(category.failed)}</td>
+      <td>${escapeHtml(category.gaps)}</td>
     </tr>`).join('')}
     <tr style="font-weight: bold;">
       <td>TOTAL</td>
@@ -785,11 +788,11 @@ ${this.renderStateBlockHtml(output)}
 
   <h2>Critical Findings</h2>
   <p><span class="gap-critical">Critical: ${escapeHtml(criticalGaps)}</span> | <span class="gap-high">High: ${escapeHtml(highGaps)}</span></p>
-  ${gaps.filter(g => g.severity === 'critical' || g.severity === 'high').slice(0, 5).map(g => `
-  <h3>${escapeHtml(g.severity.toUpperCase())}: WCAG ${escapeHtml(g.criterion)} - ${escapeHtml(g.title)}</h3>
-  <p>${escapeHtml(g.description)}</p>
-  <p><strong>Legal Basis:</strong> ${escapeHtml(g.legalBasis)}</p>
-  <p><strong>Recommendation:</strong> ${escapeHtml(g.recommendation)} (Effort: ${escapeHtml(g.effort)})</p>
+  ${gaps.filter(gap => gap.severity === 'critical' || gap.severity === 'high').slice(0, 5).map(gap => `
+  <h3>${escapeHtml(gap.severity.toUpperCase())}: WCAG ${escapeHtml(gap.criterion)} - ${escapeHtml(gap.title)}</h3>
+  <p>${escapeHtml(gap.description)}</p>
+  <p><strong>Legal Basis:</strong> ${escapeHtml(gap.legalBasis)}</p>
+  <p><strong>Recommendation:</strong> ${escapeHtml(gap.recommendation)} (Effort: ${escapeHtml(gap.effort)})</p>
   `).join('') || '<p>No critical or high severity gaps found.</p>'}
 
   <h2>Remediation Priorities</h2>
@@ -812,21 +815,21 @@ ${this.renderStateBlockHtml(output)}
     return JSON.stringify({ executiveSummary: true }, null, 2);
   }
 
-  private async generateTechnicalReport(output: AuditOutput, _format: string): Promise<string> {
+  private generateTechnicalReport(output: AuditOutput, _format: string): Promise<string> {
     // Simplified - would generate detailed technical report
     const header = this.renderStateBlockText(output);
-    return `${header}\n\n${JSON.stringify({ technicalReport: true, details: 'Full technical report would be here' }, null, 2)}`;
+    return Promise.resolve(`${header}\n\n${JSON.stringify({ technicalReport: true, details: 'Full technical report would be here' }, null, 2)}`);
   }
 
-  private async generateAccessibilityStatement(output: AuditOutput, _format: string): Promise<string> {
+  private generateAccessibilityStatement(output: AuditOutput, _format: string): Promise<string> {
     const { config, gaps } = output;
-    const nonAccessible = gaps.filter(g => g.severity === 'critical' || g.severity === 'high').length;
+    const nonAccessible = gaps.filter(gap => gap.severity === 'critical' || gap.severity === 'high').length;
     const passed = output.overallState === 'passed';
     const compliance = passed
       ? (nonAccessible === 0 ? 'vollständig konform' : 'teilweise konform')
       : 'nicht abschliessend geprüft';
 
-    return `<!DOCTYPE html>
+    return Promise.resolve(`<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -846,8 +849,8 @@ ${this.renderStateBlockHtml(output)}
   ${nonAccessible > 0 ? `
   <p>Folgende Inhalte sind nicht vollständig barrierefrei:</p>
   <ul>
-    ${gaps.filter(g => g.severity === 'critical' || g.severity === 'high').map(g => `
-    <li>WCAG ${escapeHtml(g.criterion)}: ${escapeHtml(g.title)} - ${escapeHtml(g.description)}</li>
+    ${gaps.filter(gap => gap.severity === 'critical' || gap.severity === 'high').map(gap => `
+    <li>WCAG ${escapeHtml(gap.criterion)}: ${escapeHtml(gap.title)} - ${escapeHtml(gap.description)}</li>
     `).join('')}
   </ul>
   ` : passed
@@ -863,15 +866,15 @@ ${this.renderStateBlockHtml(output)}
   <h2>Überprüfung</h2>
   <p>Nächste planmässige Überprüfung: ${escapeHtml(new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toLocaleDateString('de-DE'))}</p>
 </body>
-</html>`;
+</html>`);
   }
 
-  private async generateRemediationRoadmap(output: AuditOutput, _format: string): Promise<string> {
+  private generateRemediationRoadmap(output: AuditOutput, _format: string): Promise<string> {
     const { gaps } = output;
 
     const roadmap: RemediationRoadmap = {
       items: gaps.map(gap => {
-        const priority: Priority = gap.severity as Priority;
+        const priority: Priority = gap.severity;
         let effort: Effort = 'medium';
 
         // Adjust effort based on criterion
@@ -888,30 +891,30 @@ ${this.renderStateBlockHtml(output)}
         };
       }),
       summary: {
-        critical: gaps.filter(g => g.severity === 'critical').length,
-        high: gaps.filter(g => g.severity === 'high').length,
-        medium: gaps.filter(g => g.severity === 'medium').length,
-        low: gaps.filter(g => g.severity === 'low').length,
+        critical: gaps.filter(gap => gap.severity === 'critical').length,
+        high: gaps.filter(gap => gap.severity === 'high').length,
+        medium: gaps.filter(gap => gap.severity === 'medium').length,
+        low: gaps.filter(gap => gap.severity === 'low').length,
       },
     };
 
     if (_format === 'json') {
-      return JSON.stringify(roadmap, null, 2);
+      return Promise.resolve(JSON.stringify(roadmap, null, 2));
     }
 
-    return roadmap.items.map((item: RemediationItem) => `
+    return Promise.resolve(roadmap.items.map((item: RemediationItem) => `
 ## ${item.priority.toUpperCase()}: ${item.criteria.join(', ')}
 - **Legal Basis**: ${item.legalBasis.join(', ')}
 - **Effort**: ${item.effort}
 - **Description**: ${item.description}
 - **Target**: ${item.targetDate}
-`).join('\n');
+`).join('\n'));
   }
 
   private calculateTargetDate(priority: Priority): string {
     const now = new Date();
     const days = priority === 'critical' ? 14 : priority === 'high' ? 30 : priority === 'medium' ? 90 : 180;
-    return new Date(now.getTime() + days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+    return new Date(now.getTime() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   }
 
   private async saveReports(_run: AuditRun): Promise<void> {
@@ -923,8 +926,8 @@ ${this.renderStateBlockHtml(output)}
     // Parse EARL path from tool result
     try {
       const text = extractText(result);
-      const data = JSON.parse(text);
-      return data.mergedReportPath || null;
+      const data = JSON.parse(text) as { mergedReportPath?: string };
+      return data.mergedReportPath ?? null;
     } catch {
       return null;
     }
@@ -933,25 +936,29 @@ ${this.renderStateBlockHtml(output)}
   private parseCoverageMatrix(result: CallToolResult, wcagCriteria: string[]): CoverageMatrix {
     try {
       const text = extractText(result);
-      const data = JSON.parse(text);
+      const data = JSON.parse(text) as {
+        summary?: {
+          byCriterion?: Record<string, { automatic?: number; manual?: number; screenreader?: number }>;
+        };
+      };
       
       // Transform the recording skill's output to CoverageMatrix format
-      const byCriterion = data.summary?.byCriterion || {};
+      const byCriterion = data.summary?.byCriterion ?? {};
       const criteria = Object.keys(byCriterion);
       
       // Build categories from the byCriterion data
-      const automaticCriteria = criteria.filter(c => (byCriterion[c]?.automatic || 0) > 0);
-      const manualCriteria = criteria.filter(c => (byCriterion[c]?.manual || 0) > 0);
-      const screenReaderCriteria = criteria.filter(c => (byCriterion[c]?.screenreader || 0) > 0);
+      const automaticCriteria = criteria.filter(criterion => (byCriterion[criterion]?.automatic || 0) > 0);
+      const manualCriteria = criteria.filter(criterion => (byCriterion[criterion]?.manual || 0) > 0);
+      const screenReaderCriteria = criteria.filter(criterion => (byCriterion[criterion]?.screenreader || 0) > 0);
       const testedCriteria = [...new Set([...automaticCriteria, ...manualCriteria, ...screenReaderCriteria])];
-      const untestedCriteria = wcagCriteria.filter(c => !testedCriteria.includes(c));
+      const untestedCriteria = wcagCriteria.filter(criterion => !testedCriteria.includes(criterion));
       
       const categories = [
         {
           category: 'automatic' as const,
           criteriaCount: automaticCriteria.length,
           tested: automaticCriteria.length,
-          passed: automaticCriteria.filter(c => byCriterion[c]?.automatic > 0).length,
+          passed: automaticCriteria.filter(criterion => (byCriterion[criterion]?.automatic ?? 0) > 0).length,
           failed: 0, // Would need more detailed data
           gaps: 0,
           criteria: automaticCriteria,
@@ -1091,10 +1098,6 @@ ${this.renderStateBlockHtml(output)}
           const earlReport = await this.convertAxeToEarl(results, url);
           const reportPath = await resolveSafePath(`./reports/earl-${run.id}-${url.replace(/[^a-zA-Z0-9]/g, '-')}.json`, { mustExist: false });
           
-          const { writeFile } = await import('fs/promises');
-          const { mkdir } = await import('fs/promises');
-          const { dirname } = await import('path');
-          
           await mkdir(dirname(reportPath), { recursive: true });
           await writeFile(reportPath, JSON.stringify(earlReport, null, 2));
           logWriteAccess('auditing-accessibility:automated-tests', reportPath);
@@ -1107,7 +1110,10 @@ ${this.renderStateBlockHtml(output)}
         } catch (err) {
           console.error(`Failed to audit ${url}:`, err);
           const metadata = run.metadata ?? {};
-          const errors = Array.isArray(metadata.errors) ? metadata.errors : [];
+          const storedErrors = metadata['errors'];
+          const errors: Array<{ url: string; error: string }> = Array.isArray(storedErrors)
+            ? storedErrors as Array<{ url: string; error: string }>
+            : [];
           errors.push({ url, error: err instanceof Error ? err.message : String(err) });
           run.metadata = { ...metadata, errors };
           throw err; // Re-throw to fail the automated phase
@@ -1125,7 +1131,7 @@ ${this.renderStateBlockHtml(output)}
     } catch (err) {
       // Playwright or axe-core not available
       run.metadata = run.metadata || {};
-      run.metadata.automatedExecutionError = err instanceof Error ? err.message : String(err);
+      run.metadata['automatedExecutionError'] = err instanceof Error ? err.message : String(err);
       console.warn('Inline automated execution failed:', err);
     }
   }
@@ -1133,8 +1139,7 @@ ${this.renderStateBlockHtml(output)}
   /**
    * Convert axe-core results to EARL 1.0 JSON-LD format
    */
-  private async convertAxeToEarl(axeResults: AxeResultsLike, url: string): Promise<Record<string, unknown>> {
-    const { randomUUID } = await import('crypto');
+  private convertAxeToEarl(axeResults: AxeResultsLike, url: string): Promise<Record<string, unknown>> {
     const reportId = randomUUID();
     const subjectId = randomUUID();
     
@@ -1207,7 +1212,7 @@ ${this.renderStateBlockHtml(output)}
       });
     }
     
-    return {
+    return Promise.resolve({
       '@context': 'http://www.w3.org/ns/earl#',
       '@type': 'earl:Report',
       '@id': `urn:uuid:${reportId}`,
@@ -1227,6 +1232,6 @@ ${this.renderStateBlockHtml(output)}
       'earl:assertions': assertions,
       'dc:date': new Date().toISOString(),
       'dc:title': `Accessibility Audit: ${url}`,
-    };
+    });
   }
 }

@@ -4,18 +4,17 @@
  * Thin CLI wrapper around the diff logic in the recording-a11y-results skill.
  */
 
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { join, resolve, dirname } from 'path';
 import {
   loadReport,
   diffReports,
   writeDiffOutput,
 } from '../../skills/recording-a11y-results/src/core/diff.js';
-import { printOkay, printWarning } from './accessible-output.js';
+import { printOkay, printWarning, printError } from './accessible-output.js';
 
-const __dirname = fileURLToPath(new URL('.', import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 
-async function main() {
+function main() {
   const args = process.argv.slice(2);
 
   if (args.includes('--help') || args.includes('-h') || args.length < 2) {
@@ -34,12 +33,17 @@ Options:
     return;
   }
 
-  const [file1, file2] = args.filter(a => !a.startsWith('--'));
+  const [file1, file2] = args.filter(arg => !arg.startsWith('--'));
   let outputDir = join(__dirname, '..', '..', '..', 'diff-reports');
 
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--output') {
-      outputDir = args[++i];
+  for (let argIndex = 0; argIndex < args.length; argIndex++) {
+    if (args[argIndex] === '--output') {
+      const value = args[++argIndex];
+      if (!value || value.startsWith('--')) {
+        printError('--output requires a value');
+        process.exit(1);
+      }
+      outputDir = value;
     }
   }
 
@@ -73,9 +77,9 @@ Options:
 
   if (diff.regressions.length > 0) {
     printWarning('Regressions detected:');
-    for (const r of diff.regressions.slice(0, 5)) {
-      const criterion = r.test.wcagCriterion || r.test.actRule;
-      const selector = r.result.pointer || 'document';
+    for (const assertion of diff.regressions.slice(0, 5)) {
+      const criterion = assertion.test.wcagCriterion || assertion.test.actRule;
+      const selector = assertion.result.pointer || 'document';
       console.log(`   - ${criterion} @ ${selector}: passed to failed`);
     }
     if (diff.regressions.length > 5) console.log(`   ... and ${diff.regressions.length - 5} more`);
@@ -83,6 +87,10 @@ Options:
 }
 
 // Only run main when executed directly (not imported)
-if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(console.error);
+if (process.argv[1]?.endsWith('/diff-runs.ts') === true) {
+  try {
+    main();
+  } catch (error) {
+    console.error(error);
+  }
 }

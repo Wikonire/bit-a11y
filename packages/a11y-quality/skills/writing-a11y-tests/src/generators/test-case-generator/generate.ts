@@ -72,8 +72,7 @@ import type {
   ContextRule,
   ESLintRuleMapping,
   LintFramework,
-  ESLintRulesData,
-  ESLintRuleConfig
+  ESLintRulesData
 } from './types.js';
 import { DEFAULT_OPTIONS } from './types.js';
 
@@ -272,12 +271,12 @@ export function generateTestCases(
   
   // 7. Filter by tier (internal)
   if (extOptions.tiers) {
-    filteredTests.filter(tc => tc._internal && extOptions.tiers!.includes(tc._internal.tier));
+    filteredTests.filter(tc => tc._internal && extOptions.tiers.includes(tc._internal.tier));
   }
   
   // 8. Filter by component types
   if (extOptions.componentTypes) {
-    filteredTests.filter(tc => extOptions.componentTypes!.includes(tc.componentType));
+    filteredTests.filter(tc => extOptions.componentTypes.includes(tc.componentType));
   }
   
   // 9. Limit total tests
@@ -358,7 +357,7 @@ function generateBaselineTests(
             type: 'wcag' as const,
             name: `WCAG ${wcagCriterion.version} ${criterion}: ${wcagCriterion.title}`,
             url: `https://www.w3.org/WAI/WCAG22/Understanding/${criterion.toLowerCase().replace('.', '-')}.html`,
-            wcagLevel: wcagCriterion.level as 'A' | 'AA' | 'AAA'
+            wcagLevel: wcagCriterion.level
           });
         }
         
@@ -511,7 +510,7 @@ function generateAPGTests(
             type: 'wcag' as const,
             name: `WCAG ${wcagCriterion.version} ${wcagCrit}: ${wcagCriterion.title}`,
             url: `https://www.w3.org/WAI/WCAG22/Understanding/${wcagCrit.toLowerCase().replace('.', '-')}.html`,
-            wcagLevel: wcagCriterion.level as 'A' | 'AA' | 'AAA'
+            wcagLevel: wcagCriterion.level
           });
         }
       }
@@ -657,7 +656,7 @@ function generateContextRuleTests(
               type: 'wcag',
               name: `WCAG ${wcagCriterion.version} ${criterion}: ${wcagCriterion.title}`,
               url: `https://www.w3.org/WAI/WCAG22/Understanding/${criterion.toLowerCase().replace('.', '-')}.html`,
-              wcagLevel: wcagCriterion.level as 'A' | 'AA' | 'AAA'
+              wcagLevel: wcagCriterion.level
             });
           }
           
@@ -774,7 +773,7 @@ function generateProseTests(
                 type: 'wcag' as const,
                 name: `WCAG ${wcagCriterion.version} ${criterion}: ${wcagCriterion.title}`,
                 url: `https://www.w3.org/WAI/WCAG22/Understanding/${criterion.toLowerCase().replace('.', '-')}.html`,
-                wcagLevel: wcagCriterion.level as 'A' | 'AA' | 'AAA'
+                wcagLevel: wcagCriterion.level
               });
             }
             
@@ -931,7 +930,7 @@ function exportToAccessibleCLI(result: TestGenerationResult): string {
   const severityCounts = { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
   for (const test of atManualTests) {
     const sev = test.severity === 'recommendation' ? 'info' : test.severity;
-    severityCounts[sev as keyof typeof severityCounts]++;
+    severityCounts[sev]++;
   }
   
   const summary = formatSummary({
@@ -1017,7 +1016,7 @@ function exportToATManualMarkdown(result: TestGenerationResult): string {
   const severityCounts = { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
   for (const test of atManualTests) {
     const sev = test.severity === 'recommendation' ? 'info' : test.severity;
-    severityCounts[sev as keyof typeof severityCounts]++;
+    severityCounts[sev]++;
   }
   
   lines.push(`## Summary`);
@@ -1126,7 +1125,7 @@ function generateESLintRules(
     if (!profileCriteria.includes(criterion)) continue;
     
     for (const [ruleName, ruleConfig] of Object.entries(allRules)) {
-      const config = ruleConfig as ESLintRuleConfig;
+      const config = ruleConfig;
       if (config.wcagCriteria.includes(criterion)) {
         const plugin = framework === 'angular' 
           ? '@angular-eslint/eslint-plugin-template'

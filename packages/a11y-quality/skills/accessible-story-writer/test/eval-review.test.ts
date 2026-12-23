@@ -6,14 +6,22 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync, existsSync } from 'fs';
+import { join, resolve } from 'path';
 import { reviewStory, validateStory } from '../src/index.js';
 import type { StoryInput, ReviewResult, ValidationResult, TierGap } from '../src/types.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = join(__filename, '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'test'))
+  ? join(__cwd, 'test')
+  : join(__packageRoot, 'skills', 'accessible-story-writer', 'test');
 
 describe('analyzing-story — review mode', () => {
   // Fixture: Story with generic ACs WITHOUT WCAG criteria
@@ -41,15 +49,15 @@ describe('analyzing-story — review mode', () => {
     expect(result.missing.length).toBeGreaterThan(0);
     
     // threeTierGap is TierGap[] — find entries for automatedTestGeneration and manualATTests
-    const automatedTestGenerationGap = result.threeTierGap.find((g: TierGap) => g.tier === 'automatedTestGeneration');
-    const manualATTestsGap = result.threeTierGap.find((g: TierGap) => g.tier === 'manualATTests');
+    const automatedTestGenerationGap = result.threeTierGap.find((gap: TierGap) => gap.tier === 'automatedTestGeneration');
+    const manualATTestsGap = result.threeTierGap.find((gap: TierGap) => gap.tier === 'manualATTests');
     expect(automatedTestGenerationGap).toBeDefined();
     expect(manualATTestsGap).toBeDefined();
     expect((automatedTestGenerationGap as TierGap).gapACs.length).toBeGreaterThan(0);
     expect((manualATTestsGap as TierGap).gapACs.length).toBeGreaterThan(0);
 
     // Current missing criteria (based on AC_DEFINITIONS + personas)
-    const missingCriteria = result.missing.flatMap(m => m.wcagCriteria);
+    const missingCriteria = result.missing.flatMap(missingAC => missingAC.wcagCriteria);
     expect(missingCriteria).toContain('1.3.1');   // Info and Relationships
     expect(missingCriteria).toContain('3.3.2');   // Labels or Instructions
     expect(missingCriteria).toContain('4.1.2');   // Name, Role, Value

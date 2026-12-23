@@ -139,13 +139,29 @@ export function validateURL(input: string): string {
   }
 }
 
+function stringifyForEscaping(input: unknown): string {
+  if (input === null || input === undefined) {
+    return '';
+  }
+  if (typeof input === 'string') {
+    return input;
+  }
+  if (typeof input === 'number' || typeof input === 'boolean' || typeof input === 'bigint') {
+    return String(input);
+  }
+  if (typeof input === 'symbol' || typeof input === 'function') {
+    return input.toString();
+  }
+  return JSON.stringify(input) ?? '';
+}
+
 /**
  * Escapes a value for safe use in HTML text and attribute contexts
  * @param input - Value to escape (non-strings are stringified)
  * @returns Escaped HTML string
  */
 export function escapeHtml(input: unknown): string {
-  return String(input ?? '')
+  return stringifyForEscaping(input)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -162,7 +178,7 @@ export function escapeHtml(input: unknown): string {
  */
 export function escapeXml(input: unknown): string {
   let sanitized = '';
-  for (const char of String(input ?? '')) {
+  for (const char of stringifyForEscaping(input)) {
     const code = char.codePointAt(0) ?? 0;
     const validXmlChar =
       code === 0x9 ||

@@ -36,11 +36,11 @@ describe('MCP Server', () => {
 	beforeEach(async () => {
 		vi.clearAllMocks();
 
-		mockSetRequestHandler.mockImplementation((schema, handler) => {
+		mockSetRequestHandler.mockImplementation((schema: unknown, handler: unknown) => {
 			if (schema === ListToolsRequestSchema) {
-				listToolsHandler = handler;
+				listToolsHandler = handler as typeof listToolsHandler;
 			} else if (schema === CallToolRequestSchema) {
-				callToolHandler = handler;
+				callToolHandler = handler as typeof callToolHandler;
 			}
 		});
 

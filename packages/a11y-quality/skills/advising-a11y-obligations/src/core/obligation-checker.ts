@@ -51,6 +51,21 @@ import { DEADLINE_MAPPINGS, LAW_ARTICLE_MAPPINGS } from '../config.js';
 
 import { parseISO, differenceInDays, isPast } from 'date-fns';
 
+const SHARED_CRITERIA_BLOCK_1 = [
+            '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
+            '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5', '1.3.6',
+            '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
+            '2.1.1', '2.1.2', '2.1.4',
+            '2.2.1', '2.2.2',
+            '2.3.1', '2.3.2', '2.3.3',
+            '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
+            '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
+            '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
+            '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
+            '4.1.1', '4.1.2', '4.1.3'
+          ];
+
+
 // ============================================
 // Obligation Checker Class
 // ============================================
@@ -84,7 +99,7 @@ export class ObligationChecker {
 
     // 2. Get applicable cantonal laws (if applicable)
     const cantonalLaws = this.config.includeCantonalLaws
-      ? await this.getApplicableCantonalLaws(organization, project, language)
+      ? this.getApplicableCantonalLaws(organization, project, language)
       : [];
 
     // 3. Combine all applicable laws
@@ -169,7 +184,7 @@ export class ObligationChecker {
     }
 
     const deadlineMappings = laws
-      ? DEADLINE_MAPPINGS.filter(m => laws.includes(m.srNumber))
+      ? DEADLINE_MAPPINGS.filter(deadlineMapping => laws.includes(deadlineMapping.srNumber))
       : getDeadlinesForOrg(orgType, this.config.includeUpcomingDeadlines);
 
     const deadlines: Deadline[] = [];
@@ -208,13 +223,13 @@ export class ObligationChecker {
     }
 
     // Sort: upcoming first (soonest), then ongoing, then passed
-    deadlines.sort((a, b) => {
-      if (a.status === 'upcoming' && b.status !== 'upcoming') return -1;
-      if (b.status === 'upcoming' && a.status !== 'upcoming') return 1;
-      if (a.status === 'ongoing' && b.status === 'passed') return -1;
-      if (b.status === 'ongoing' && a.status === 'passed') return 1;
-      if (a.status === 'upcoming' && b.status === 'upcoming') {
-        return (a.daysRemaining || 0) - (b.daysRemaining || 0);
+    deadlines.sort((first, second) => {
+      if (first.status === 'upcoming' && second.status !== 'upcoming') return -1;
+      if (second.status === 'upcoming' && first.status !== 'upcoming') return 1;
+      if (first.status === 'ongoing' && second.status === 'passed') return -1;
+      if (second.status === 'ongoing' && first.status === 'passed') return 1;
+      if (first.status === 'upcoming' && second.status === 'upcoming') {
+        return (first.daysRemaining || 0) - (second.daysRemaining || 0);
       }
       return 0;
     });
@@ -223,9 +238,9 @@ export class ObligationChecker {
       deadlines,
       summary: {
         total: deadlines.length,
-        passed: deadlines.filter(d => d.status === 'passed').length,
-        upcoming: deadlines.filter(d => d.status === 'upcoming').length,
-        ongoing: deadlines.filter(d => d.status === 'ongoing').length,
+        passed: deadlines.filter(deadline => deadline.status === 'passed').length,
+        upcoming: deadlines.filter(deadline => deadline.status === 'upcoming').length,
+        ongoing: deadlines.filter(deadline => deadline.status === 'ongoing').length,
       },
     };
   }
@@ -276,8 +291,8 @@ export class ObligationChecker {
       }
     }
 
-    const criticalGaps = gaps.filter(g => g.severity === 'critical').length;
-    const highGaps = gaps.filter(g => g.severity === 'high').length;
+    const criticalGaps = gaps.filter(gap => gap.severity === 'critical').length;
+    const highGaps = gaps.filter(gap => gap.severity === 'high').length;
 
     const recommendations = this.generateRecommendationsFromGaps(gaps, obligations.applicableLaws);
 
@@ -292,7 +307,7 @@ export class ObligationChecker {
       summary: {
         totalRequired: obligations.requiredCriteria.length,
         passed: passedCriteria.length,
-        failed: gaps.filter(g => g.severity === 'critical' || g.severity === 'high').length,
+        failed: gaps.filter(gap => gap.severity === 'critical' || gap.severity === 'high').length,
         notTested: missingCriteria.length,
         criticalGaps,
         highGaps,
@@ -341,12 +356,12 @@ export class ObligationChecker {
       eliId: lawMeta.eliId,
       title: lawMeta.title,
       abbreviation: lawMeta.abbreviation || { de: '', fr: '', it: '' },
-      articles: lawMeta.articles.map(a => ({
-        number: a.number,
-        title: a.title,
+      articles: lawMeta.articles.map(articleRef => ({
+        number: articleRef.number,
+        title: articleRef.title,
         text: { de: '', fr: '', it: '' },
         requirement: 'mandatory',
-        eliId: a.eliId,
+        eliId: articleRef.eliId,
       })),
       status: lawMeta.status === 'not_yet_in_force' ? 'upcoming' : lawMeta.status,
       category: getLawCategory(srNumber),
@@ -359,7 +374,7 @@ export class ObligationChecker {
     };
   }
 
-  async listRegisteredLaws(input: ListLawsInput): Promise<ListLawsResult> {
+  listRegisteredLaws(input: ListLawsInput): Promise<ListLawsResult> {
     const { category } = input;
 
     // Use the FedlexClient to get registered laws
@@ -369,7 +384,7 @@ export class ObligationChecker {
       ? srNumbers.filter(sr => getLawCategory(sr) === category)
       : srNumbers;
 
-    return {
+    return Promise.resolve({
       laws: filtered.map(srNumber => ({
         srNumber,
         title: {
@@ -385,7 +400,7 @@ export class ObligationChecker {
         category: getLawCategory(srNumber),
         status: 'in_force',
       })),
-    };
+    });
   }
 
   /**
@@ -407,19 +422,7 @@ export class ObligationChecker {
           title: { de: 'Websites und mobile Anwendungen', fr: 'Sites web et applications mobiles', it: 'Siti web e applicazioni mobili' },
           text: { de: 'MÜSSEN die Kriterien auf Konformitätsstufe AA der WCAG 2.1 erfüllen', fr: '', it: '' },
           requirement: 'mandatory',
-          wcagMapping: [
-            '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
-            '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5', '1.3.6',
-            '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
-            '2.1.1', '2.1.2', '2.1.4',
-            '2.2.1', '2.2.2',
-            '2.3.1', '2.3.2', '2.3.3',
-            '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
-            '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
-            '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
-            '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
-            '4.1.1', '4.1.2', '4.1.3'
-          ],
+          wcagMapping: SHARED_CRITERIA_BLOCK_1,
           eliId: '',
         },
         {
@@ -427,19 +430,7 @@ export class ObligationChecker {
           title: { de: 'Öffentlich zugängliche Dokumente', fr: 'Documents accessibles au public', it: 'Documenti accessibili al pubblico' },
           text: { de: 'MÜSSEN gemäss WCAG 2.1 barrierefrei sein. Für PDF-Dokumente SOLL die ISO Norm PDF/UA (ISO 14289-1) angewendet werden.', fr: '', it: '' },
           requirement: 'mandatory',
-          wcagMapping: [
-            '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
-            '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5', '1.3.6',
-            '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
-            '2.1.1', '2.1.2', '2.1.4',
-            '2.2.1', '2.2.2',
-            '2.3.1', '2.3.2', '2.3.3',
-            '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
-            '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
-            '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
-            '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
-            '4.1.1', '4.1.2', '4.1.3'
-          ],
+          wcagMapping: SHARED_CRITERIA_BLOCK_1,
           eliId: '',
         },
         {
@@ -455,19 +446,7 @@ export class ObligationChecker {
           title: { de: 'Native APPs', fr: 'Applications natives', it: 'App native' },
           text: { de: 'MÜSSEN die Kriterien auf Konformitätssstufe AA der WCAG 2.1 erfüllen.', fr: '', it: '' },
           requirement: 'mandatory',
-          wcagMapping: [
-            '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
-            '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5', '1.3.6',
-            '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
-            '2.1.1', '2.1.2', '2.1.4',
-            '2.2.1', '2.2.2',
-            '2.3.1', '2.3.2', '2.3.3',
-            '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
-            '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
-            '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
-            '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
-            '4.1.1', '4.1.2', '4.1.3'
-          ],
+          wcagMapping: SHARED_CRITERIA_BLOCK_1,
           eliId: '',
         },
         {
@@ -493,7 +472,7 @@ export class ObligationChecker {
 
     let articleData: ApplicableArticle | undefined;
     if (article) {
-      const articleMeta = law.articles.find(a => a.number === article);
+      const articleMeta = law.articles.find(applicableArticle => applicableArticle.number === article);
       if (articleMeta) {
         articleData = {
           number: articleMeta.number,
@@ -523,7 +502,7 @@ export class ObligationChecker {
     language: Language
   ): Promise<ApplicableLaw[]> {
     const mappings = getApplicableMappings(organization.type, project?.type, project?.scope);
-    const uniqueSrNumbers = [...new Set(mappings.map(m => m.srNumber))];
+    const uniqueSrNumbers = [...new Set(mappings.map(mapping => mapping.srNumber))];
 
     const laws: ApplicableLaw[] = [];
 
@@ -531,7 +510,7 @@ export class ObligationChecker {
       const lawMeta = await this.getLawMetadata(srNumber);
       if (!lawMeta) continue;
 
-      const lawMappings = mappings.filter(m => m.srNumber === srNumber);
+      const lawMappings = mappings.filter(mapping => mapping.srNumber === srNumber);
       const articles: ApplicableArticle[] = [];
 
       for (const mapping of lawMappings) {
@@ -568,11 +547,11 @@ export class ObligationChecker {
     return laws;
   }
 
-  private async getApplicableCantonalLaws(
+  private getApplicableCantonalLaws(
     organization: OrganizationInfo,
     project: ProjectInfo | undefined,
     language: Language
-  ): Promise<ApplicableLaw[]> {
+  ): ApplicableLaw[] {
     if (!organization.canton || (organization.type !== 'kanton' && organization.type !== 'gemeinde')) {
       return [];
     }
@@ -600,7 +579,7 @@ export class ObligationChecker {
         requirement: 'mandatory' as const,
       }));
       // Set title in correct language
-      articles.forEach((a, i) => { a.title[language] = `Art. ${cantonalLaw.keyArticles[i]}`; });
+      articles.forEach((article, index) => { article.title[language] = `Art. ${cantonalLaw.keyArticles[index]}`; });
 
       laws.push({
         srNumber: cantonalLaw.srNumber,
@@ -657,7 +636,7 @@ export class ObligationChecker {
 
     // Fill in abbreviations
     for (const deadline of deadlines) {
-      const mapping = LAW_ARTICLE_MAPPINGS.find(m => m.srNumber === deadline.law);
+      const mapping = LAW_ARTICLE_MAPPINGS.find(entry => entry.srNumber === deadline.law);
       if (mapping) {
         // We'll fill this properly when we have law metadata
       }
@@ -700,10 +679,10 @@ export class ObligationChecker {
       }
     }
 
-    return Array.from(criteriaMap.values()).sort((a, b) => {
+    return Array.from(criteriaMap.values()).sort((first, second) => {
       // Sort by level (A first), then by criterion number
-      if (a.level !== b.level) return a.level === 'A' ? -1 : 1;
-      return a.criterion.localeCompare(b.criterion, undefined, { numeric: true });
+      if (first.level !== second.level) return first.level === 'A' ? -1 : 1;
+      return first.criterion.localeCompare(second.criterion, undefined, { numeric: true });
     });
   }
 
@@ -717,7 +696,7 @@ export class ObligationChecker {
     const recommendations: Recommendation[] = [];
 
     // Immediate: Upcoming deadlines
-    const upcomingDeadlines = deadlines.filter(d => d.status === 'upcoming');
+    const upcomingDeadlines = deadlines.filter(deadline => deadline.status === 'upcoming');
     for (const deadline of upcomingDeadlines) {
       const days = deadline.daysRemaining || 0;
       recommendations.push({
@@ -730,14 +709,14 @@ export class ObligationChecker {
     }
 
     // Short-term: Mandatory criteria not yet implemented
-    const mandatoryCriteria = criteria.filter(c => c.mandatory);
+    const mandatoryCriteria = criteria.filter(criterion => criterion.mandatory);
     if (mandatoryCriteria.length > 0) {
       recommendations.push({
         priority: 'short-term',
         action: `Implement ${mandatoryCriteria.length} mandatory WCAG criteria`,
-        legalBasis: mandatoryCriteria.flatMap(c => c.legalBasis).join(', '),
+        legalBasis: mandatoryCriteria.flatMap(criterion => criterion.legalBasis).join(', '),
         effort: 'high',
-        wcagCriteria: mandatoryCriteria.map(c => c.criterion),
+        wcagCriteria: mandatoryCriteria.map(criterion => criterion.criterion),
       });
     }
 
@@ -768,16 +747,16 @@ export class ObligationChecker {
   ): Recommendation[] {
     const recommendations: Recommendation[] = [];
 
-    const criticalGaps = gaps.filter(g => g.severity === 'critical');
-    const highGaps = gaps.filter(g => g.severity === 'high');
+    const criticalGaps = gaps.filter(gap => gap.severity === 'critical');
+    const highGaps = gaps.filter(gap => gap.severity === 'high');
 
     if (criticalGaps.length > 0) {
       recommendations.push({
         priority: 'immediate',
         action: `Fix ${criticalGaps.length} critical accessibility gaps`,
-        legalBasis: criticalGaps.map(g => g.legalBasis).join(', '),
+        legalBasis: criticalGaps.map(gap => gap.legalBasis).join(', '),
         effort: 'high',
-        wcagCriteria: criticalGaps.map(g => g.criterion),
+        wcagCriteria: criticalGaps.map(gap => gap.criterion),
       });
     }
 
@@ -785,9 +764,9 @@ export class ObligationChecker {
       recommendations.push({
         priority: 'short-term',
         action: `Fix ${highGaps.length} high-severity accessibility gaps`,
-        legalBasis: highGaps.map(g => g.legalBasis).join(', '),
+        legalBasis: highGaps.map(gap => gap.legalBasis).join(', '),
         effort: 'high',
-        wcagCriteria: highGaps.map(g => g.criterion),
+        wcagCriteria: highGaps.map(gap => gap.criterion),
       });
     }
 
@@ -849,7 +828,7 @@ export class ObligationChecker {
 
   private getWCAGForLawArticle(srNumber: string, articleNumber: string): string[] {
     const mapping = LAW_ARTICLE_MAPPINGS.find(
-      m => m.srNumber === srNumber && m.articleNumber === articleNumber
+      entry => entry.srNumber === srNumber && entry.articleNumber === articleNumber
     );
     return mapping?.wcagCriteria || [];
   }

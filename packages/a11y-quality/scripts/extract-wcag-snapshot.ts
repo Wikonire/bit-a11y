@@ -8,24 +8,17 @@
  */
 
 import { readFile, writeFile, readdir } from 'fs/promises';
-import { join } from 'path';
-import * as cheerio from 'cheerio';
+import { join, dirname, resolve } from 'path';
+import { JSDOM } from 'jsdom';
+import { handleToCriterionNumber, type WCAGSnapshotCriterion } from '../skills/fetching-wcag-source/src/types.js';
 
-const LOCAL_WCAG_PATH = '/home/nicolewidmer/IdeaProjects/wcag';
-const OUTPUT_PATH = '/home/nicolewidmer/IdeaProjects/bit-a11y/packages/a11y-quality/references/wcag-snapshot-2026-12-11.json';
+const __filename = resolve(process.argv[1] ?? process.cwd());
+const __dirname = dirname(__filename);
+// Configurable via env vars (required)
+const LOCAL_WCAG_PATH = process.env['WCAG_REPO_PATH'] || (() => { throw new Error('Set WCAG_REPO_PATH env var to local w3c/wcag repo path'); })();
+const OUTPUT_PATH = process.env['WCAG_SNAPSHOT_OUTPUT'] || join(__dirname, '..', 'references', 'wcag-snapshot-2026-12-11.json');
 const TODAY = '2026-12-11';
 
-interface WCAGSnapshotCriterion {
-  number: string;
-  handle: string;
-  title: string;
-  level: 'A' | 'AA' | 'AAA';
-  text: string;
-  subPoints: Array<{ handle: string; text: string }>;
-  notes: string[];
-  sourceFile: string;
-  sourceVersion: '20' | '21' | '22';
-}
 
 interface WCAGSnapshot {
   metadata: {
@@ -44,7 +37,7 @@ const CRITERION_LEVEL: Record<string, 'A' | 'AA' | 'AAA'> = {
   '2.1.1': 'A', '2.1.2': 'A', '2.2.1': 'A', '2.2.2': 'A', '2.3.1': 'A', '2.4.1': 'A', '2.4.2': 'A', '2.4.3': 'A', '2.4.4': 'A', '2.5.1': 'A', '2.5.2': 'A', '2.5.3': 'A', '2.5.4': 'A',
   '3.1.1': 'A', '3.2.1': 'A', '3.2.2': 'A', '3.3.1': 'A', '3.3.2': 'A', '4.1.2': 'A', '4.1.3': 'A',
   '1.2.4': 'AA', '1.2.5': 'AA', '1.3.4': 'AA', '1.3.5': 'AA', '1.4.3': 'AA', '1.4.4': 'AA', '1.4.5': 'AA', '1.4.10': 'AA', '1.4.11': 'AA', '1.4.12': 'AA', '1.4.13': 'AA',
-  '2.4.5': 'AA', '2.4.6': 'AA', '2.4.7': 'AA', '2.4.11': 'AA', '2.5.5': 'AA', '2.5.6': 'AA', '2.5.7': 'AA', '2.5.8': 'AA',
+  '2.4.5': 'AA', '2.4.6': 'AA', '2.4.7': 'AA', '2.4.11': 'AA', '2.5.7': 'AA', '2.5.8': 'AA',
   '3.1.2': 'AA', '3.2.3': 'AA', '3.2.4': 'AA', '3.3.3': 'AA', '3.3.4': 'AA',
   '1.2.6': 'AAA', '1.2.7': 'AAA', '1.2.8': 'AAA', '1.2.9': 'AAA',
   '1.3.6': 'AAA', '1.4.6': 'AAA', '1.4.7': 'AAA', '1.4.8': 'AAA', '1.4.9': 'AAA',
@@ -56,13 +49,14 @@ const CRITERION_LEVEL: Record<string, 'A' | 'AA' | 'AAA'> = {
 };
 
 function parseUnderstandingDoc(html: string, handle: string, number: string): WCAGSnapshotCriterion | null {
-  const $doc = cheerio.load(html);
+  const dom = new JSDOM(html);
+  const document = dom.window.document;
 
-  const titleElement = $doc('h1').first();
-  if (!titleElement.length) {
+  const titleElement = document.querySelector('h1');
+  if (!titleElement) {
     return null;
   }
-  let titleText = titleElement.text().trim();
+  let titleText = (titleElement.textContent ?? '').trim();
   
   // Remove "Understanding " prefix
   titleText = titleText.replace(/^Understanding\s+/i, '');
@@ -75,42 +69,42 @@ function parseUnderstandingDoc(html: string, handle: string, number: string): WC
   // Clean up whitespace/newlines
   const title = titleText.replace(/\s+/g, ' ').trim();
 
-  const level = (CRITERION_LEVEL[number] || 'A') as 'A' | 'AA' | 'AAA';
+  const level = CRITERION_LEVEL[number] || 'A';
 
   let mainText = '';
-  const intentSection = $doc('#intent').first();
-  if (intentSection.length) {
-    intentSection.find('p').each((_, el) => {
-      const $el = $doc(el);
-      if (!$el.hasClass('note') && !mainText) {
-        mainText = $el.text().trim();
+  const intentSection = document.querySelector('#intent');
+  if (intentSection) {
+    for (const paragraph of Array.from(intentSection.querySelectorAll('p'))) {
+      if (!paragraph.classList.contains('note')) {
+        mainText = (paragraph.textContent ?? '').trim();
+        break;
       }
-    });
+    }
   }
 
   // Clean up mainText whitespace
   mainText = mainText.replace(/\s+/g, ' ').trim();
 
   const subPoints: Array<{ handle: string; text: string }> = [];
-  const briefSection = $doc('#brief').first();
-  if (briefSection.length) {
-    briefSection.find('dl > dt').each((_idx, dt) => {
-      const $dt = $doc(dt);
-      const $dd = $dt.next('dd');
-      const handleText = $dt.text().trim().replace(/\s+/g, ' ');
-      const textText = $dd.text().trim().replace(/\s+/g, ' ');
+  const briefSection = document.querySelector('#brief');
+  if (briefSection) {
+    for (const term of Array.from(briefSection.querySelectorAll('dl > dt'))) {
+      const definition = term.nextElementSibling;
+      if (!definition || definition.tagName !== 'DD') continue;
+      const handleText = (term.textContent ?? '').trim().replace(/\s+/g, ' ');
+      const textText = (definition.textContent ?? '').trim().replace(/\s+/g, ' ');
       subPoints.push({
         handle: handleText,
         text: textText,
       });
-    });
+    }
   }
 
   const notes: string[] = [];
-  if (intentSection.length) {
-    intentSection.find('p.note').each((_, el) => {
-      notes.push($doc(el).text().trim().replace(/\s+/g, ' '));
-    });
+  if (intentSection) {
+    for (const paragraph of Array.from(intentSection.querySelectorAll('p.note'))) {
+      notes.push((paragraph.textContent ?? '').trim().replace(/\s+/g, ' '));
+    }
   }
 
   return {
@@ -131,7 +125,7 @@ async function extractFromFolder(folderPath: string, version: '20' | '21' | '22'
   
   try {
     const files = await readdir(folderPath);
-    const htmlFiles = files.filter(f => f.endsWith('.html'));
+    const htmlFiles = files.filter(file => file.endsWith('.html'));
     
     for (const file of htmlFiles) {
       const handle = file.replace('.html', '');
@@ -139,113 +133,27 @@ async function extractFromFolder(folderPath: string, version: '20' | '21' | '22'
       
       try {
         const html = await readFile(filePath, 'utf-8');
-        // Use reverse map from handle to number
-        const reverseMap: Record<string, string> = {};
-        for (const [num, hdl] of Object.entries({
-          '1.1.1': 'non-text-content',
-          '1.2.1': 'audio-only-and-video-only-prerecorded',
-          '1.2.2': 'captions-prerecorded',
-          '1.2.3': 'audio-description-or-media-alternative-prerecorded',
-          '1.2.4': 'captions-live',
-          '1.2.5': 'audio-description-prerecorded',
-          '1.2.6': 'sign-language-prerecorded',
-          '1.2.7': 'extended-audio-description-prerecorded',
-          '1.2.8': 'media-alternative-prerecorded',
-          '1.3.1': 'info-and-relationships',
-          '1.3.2': 'meaningful-sequence',
-          '1.3.3': 'sensory-characteristics',
-          '1.3.4': 'orientation',
-          '1.3.5': 'identify-input-purpose',
-          '1.3.6': 'identify-purpose',
-          '1.4.1': 'use-of-color',
-          '1.4.2': 'audio-control',
-          '1.4.3': 'contrast-minimum',
-          '1.4.4': 'resize-text',
-          '1.4.5': 'images-of-text',
-          '1.4.10': 'reflow',
-          '1.4.11': 'non-text-contrast',
-          '1.4.12': 'text-spacing',
-          '1.4.13': 'content-on-hover-or-focus',
-          '2.1.1': 'keyboard',
-          '2.1.2': 'no-keyboard-trap',
-          '2.1.4': 'character-key-shortcuts',
-          '2.2.1': 'timing-adjustable',
-          '2.2.2': 'pause-stop-hide',
-          '2.2.3': 'no-timing',
-          '2.2.4': 'interruptions',
-          '2.2.5': 're-authenticating',
-          '2.2.6': 'timeouts',
-          '2.3.1': 'three-flashes-or-below-threshold',
-          '2.3.2': 'three-flashes',
-          '2.3.3': 'animation-from-interactions',
-          '2.4.1': 'bypass-blocks',
-          '2.4.2': 'page-titled',
-          '2.4.3': 'focus-order',
-          '2.4.4': 'link-purpose-in-context',
-          '2.4.5': 'multiple-ways',
-          '2.4.6': 'headings-and-labels',
-          '2.4.7': 'focus-visible',
-          '2.4.11': 'focus-not-obscured-minimum',
-          '2.4.12': 'focus-not-obscured-enhanced',
-          '2.4.13': 'focus-appearance',
-          '2.5.1': 'pointer-gestures',
-          '2.5.2': 'pointer-cancellation',
-          '2.5.3': 'label-in-name',
-          '2.5.4': 'motion-actuation',
-          '2.5.5': 'target-size',
-          '2.5.6': 'concurrent-input-mechanisms',
-          '2.5.7': 'dragging-movements',
-          '2.5.8': 'target-size-minimum',
-          '3.1.1': 'language-of-page',
-          '3.1.2': 'language-of-parts',
-          '3.1.3': 'unusual-words',
-          '3.1.4': 'abbreviations',
-          '3.1.5': 'reading-level',
-          '3.1.6': 'pronunciation',
-          '3.2.1': 'on-focus',
-          '3.2.2': 'on-input',
-          '3.2.3': 'consistent-navigation',
-          '3.2.4': 'consistent-identification',
-          '3.2.5': 'change-on-request',
-          '3.2.6': 'consistent-help',
-          '3.3.1': 'error-identification',
-          '3.3.2': 'labels-or-instructions',
-          '3.3.3': 'error-suggestion',
-          '3.3.4': 'error-prevention-legal-financial-data',
-          '3.3.5': 'help',
-          '3.3.6': 'error-prevention-all',
-          '3.3.7': 'accessible-authentication-minimum',
-          '3.3.8': 'accessible-authentication-enhanced',
-          '4.1.1': 'parsing',
-          '4.1.2': 'name-role-value',
-          '4.1.3': 'status-messages',
-        })) {
-          reverseMap[hdl] = num;
-        }
-        
-        number = reverseMap[handle] || '';
-        
-        if (!number) {
+        const criterionNumber = handleToCriterionNumber(handle) ?? '';
+        if (!criterionNumber) {
           console.log(`  Skipping unknown handle: ${handle}`);
           continue;
-        }
-        
-        const parsed = parseUnderstandingDoc(html, handle, number);
+        }        
+        const parsed = parseUnderstandingDoc(html, handle, criterionNumber);
         if (parsed) {
           // Use repo-relative path (not absolute local path)
           parsed.sourceFile = `understanding/${version}/${file}`;
           parsed.sourceVersion = version;
           results.push(parsed);
-          console.log(`  ✓ ${number} ${parsed.title} [${parsed.level}]`);
+          console.log(`  ✓ ${criterionNumber} ${parsed.title} [${parsed.level}]`);
         } else {
           console.log(`  ✗ Failed to parse: ${handle}`);
         }
       } catch (err) {
-        console.log(`  ✗ Error reading ${file}: ${err}`);
+        console.log(`  ✗ Error reading ${file}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
   } catch (err) {
-    console.log(`Error reading folder ${folderPath}: ${err}`);
+    console.log(`Error reading folder ${folderPath}: ${err instanceof Error ? err.message : String(err)}`);
   }
   
   return results;
@@ -280,21 +188,21 @@ async function main() {
 
   // Deduplicate by criterion number (prefer 22 > 21 > 20)
   const uniqueCriteria = new Map<string, WCAGSnapshotCriterion>();
-  for (const c of allCriteria) {
-    const existing = uniqueCriteria.get(c.number);
+  for (const criterion of allCriteria) {
+    const existing = uniqueCriteria.get(criterion.number);
     if (!existing || 
-        (c.sourceVersion === '22' && existing.sourceVersion !== '22') ||
-        (c.sourceVersion === '21' && existing.sourceVersion === '20')) {
-      uniqueCriteria.set(c.number, c);
+        (criterion.sourceVersion === '22' && existing.sourceVersion !== '22') ||
+        (criterion.sourceVersion === '21' && existing.sourceVersion === '20')) {
+      uniqueCriteria.set(criterion.number, criterion);
     }
   }
 
-  const finalCriteria = Array.from(uniqueCriteria.values()).sort((a, b) => {
-    const aNum = a.number.split('.').map(Number);
-    const bNum = b.number.split('.').map(Number);
-    for (let i = 0; i < Math.max(aNum.length, bNum.length); i++) {
-      const av = aNum[i] || 0;
-      const bv = bNum[i] || 0;
+  const finalCriteria = Array.from(uniqueCriteria.values()).sort((first, second) => {
+    const aNum = first.number.split('.').map(Number);
+    const bNum = second.number.split('.').map(Number);
+    for (let numIndex = 0; numIndex < Math.max(aNum.length, bNum.length); numIndex++) {
+      const av = aNum[numIndex] || 0;
+      const bv = bNum[numIndex] || 0;
       if (av !== bv) return av - bv;
     }
     return 0;
@@ -320,10 +228,10 @@ async function main() {
   console.log(`Saved to: ${OUTPUT_PATH}`);
   
   // Count by level
-  // eslint-disable-next-line id-length
-  const levels = { A: 0, AA: 0, AAA: 0 };
-  for (const c of finalCriteria) levels[c.level]++;
-  console.log(`Level A: ${levels.A}, AA: ${levels.AA}, AAA: ${levels.AAA}`);
+  const levelCountsA = finalCriteria.filter(criterion => criterion.level === 'A').length;
+  const levelCountsAA = finalCriteria.filter(criterion => criterion.level === 'AA').length;
+  const levelCountsAAA = finalCriteria.filter(criterion => criterion.level === 'AAA').length;
+  console.log(`Level A: ${levelCountsA}, AA: ${levelCountsAA}, AAA: ${levelCountsAAA}`);
 }
 
 main().catch(console.error);

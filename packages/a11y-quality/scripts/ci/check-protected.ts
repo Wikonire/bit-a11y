@@ -9,9 +9,8 @@
 import { execSync } from 'child_process';
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname, resolve } from 'path';
-import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
+const __filename = resolve(process.argv[1] ?? process.cwd());
 const __dirname = dirname(__filename);
 
 // Find repo root by looking for protected-paths.txt or .git
@@ -38,7 +37,7 @@ function getValidSignedApprovalTags(): string[] {
 
     if (!tagsOutput) return [];
 
-    const tags = tagsOutput.split('\n').filter(t => t.length > 0);
+    const tags = tagsOutput.split('\n').filter(line => line.length > 0);
     const validTags: string[] = [];
 
     for (const tag of tags) {
@@ -66,7 +65,7 @@ function getChangedFiles(sinceTag: string): string[] {
   const cmd = `git diff --name-only ${sinceTag}...HEAD`;
   try {
     const output = execSync(cmd, { cwd: REPO_ROOT, encoding: 'utf-8' }).trim();
-    return output ? output.split('\n').filter(f => f.length > 0) : [];
+    return output ? output.split('\n').filter(line => line.length > 0) : [];
   } catch {
     return [];
   }
@@ -102,15 +101,15 @@ function main() {
   console.log('Protected Paths Check\n');
 
   const validTags = getValidSignedApprovalTags();
+  const [lastTag] = validTags;
 
-  if (validTags.length === 0) {
+  if (lastTag === undefined) {
     console.log('ERROR: No validly signed approval-* tag found (git tag -v).');
     console.log('       Create a signed tag: git tag -s approval-<name> -m "Message"');
     process.exitCode = 1;
     return;
   }
 
-  const lastTag = validTags[0];
   console.log(`Last validly signed approval-* tag: ${lastTag}`);
 
   const changedFiles = getChangedFiles(lastTag);

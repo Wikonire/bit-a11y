@@ -73,7 +73,7 @@ export async function generateGuidepupTestsTool(
  * MCP Tool: generate_test_cases
  * Generates deterministic test case definitions from prose requirements + code artifacts
  */
-export async function generateTestCasesTool(
+export function generateTestCasesTool(
   this: WritingA11yTestsSkill,
   args: unknown
 ): Promise<CallToolResult> {
@@ -82,5 +82,5 @@ export async function generateTestCasesTool(
   const mergedOptions = { ...DEFAULT_OPTIONS, ...options };
   const result = generateTestCases(input, mergedOptions);
 
-  return formatJsonOutput(result);
+  return Promise.resolve(formatJsonOutput(result));
 }

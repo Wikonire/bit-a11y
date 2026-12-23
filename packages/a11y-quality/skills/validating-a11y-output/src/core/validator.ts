@@ -42,21 +42,21 @@ export async function validateOutput(input: ValidateInput): Promise<ValidateOutp
     // 1. Run shared rules via shared engine
     const sharedResult = await sharedEngine.validate({
       content,
-      rules: rules.filter(r => sharedRuleIds.includes(r.id)),
+      rules: rules.filter(ruleConfig => sharedRuleIds.includes(ruleConfig.id)),
     });
     
     // Convert shared violations to local format (filter out 'off' severity)
-    for (const v of sharedResult.violations) {
-      if (sharedRuleIds.includes(v.ruleId) && v.severity !== 'off') {
+    for (const violation of sharedResult.violations) {
+      if (sharedRuleIds.includes(violation.ruleId) && violation.severity !== 'off') {
         allViolations.push({
-          ruleId: v.ruleId,
-          severity: v.severity as 'error' | 'warning' | 'info',
+          ruleId: violation.ruleId,
+          severity: violation.severity,
           file,
-          line: v.line ?? 1,
-          column: v.column ?? 1,
-          message: v.message,
-          suggestion: v.fixable ? v.replacement : undefined,
-          context: v.snippet ?? '',
+          line: violation.line ?? 1,
+          column: violation.column ?? 1,
+          message: violation.message,
+          suggestion: violation.fixable ? violation.replacement : undefined,
+          context: violation.snippet ?? '',
         });
       }
     }
@@ -78,7 +78,7 @@ export async function validateOutput(input: ValidateInput): Promise<ValidateOutp
       const violations = rule.check(context);
 
       // Filter by severity
-      const filtered = violations.filter(v => v.severity === severity);
+      const filtered = violations.filter(violation => violation.severity === severity);
       allViolations.push(...filtered);
 
       // Auto-fix if enabled and rule has fix
@@ -98,8 +98,8 @@ export async function validateOutput(input: ValidateInput): Promise<ValidateOutp
     }
   }
 
-  const errors = allViolations.filter(v => v.severity === 'error').length;
-  const warnings = allViolations.filter(v => v.severity === 'warning').length;
+  const errors = allViolations.filter(violation => violation.severity === 'error').length;
+  const warnings = allViolations.filter(violation => violation.severity === 'warning').length;
 
   return {
     summary: {
@@ -186,24 +186,24 @@ export function formatConsoleOutput(output: ValidateOutput): string {
 
   // Group by file
   const byFile = new Map<string, Violation[]>();
-  for (const v of violations) {
-    const arr = byFile.get(v.file) ?? [];
-    arr.push(v);
-    byFile.set(v.file, arr);
+  for (const violation of violations) {
+    const arr = byFile.get(violation.file) ?? [];
+    arr.push(violation);
+    byFile.set(violation.file, arr);
   }
 
   for (const [file, fileViolations] of byFile) {
     result += `\n${file}\n`;
     result += `${'─'.repeat(file.length)}\n`;
 
-    for (const v of fileViolations) {
-      const prefix = v.severity === 'error' ? 'ERROR  ' : 'WARN   ';
-      result += `  ${prefix} Line ${v.line}, Col ${v.column}: ${v.message}\n`;
-      if (v.suggestion) {
-        result += `         Suggestion: ${v.suggestion}\n`;
+    for (const violation of fileViolations) {
+      const prefix = violation.severity === 'error' ? 'ERROR  ' : 'WARN   ';
+      result += `  ${prefix} Line ${violation.line}, Col ${violation.column}: ${violation.message}\n`;
+      if (violation.suggestion) {
+        result += `         Suggestion: ${violation.suggestion}\n`;
       }
-      if (v.context) {
-        result += `         Context: ${v.context}\n`;
+      if (violation.context) {
+        result += `         Context: ${violation.context}\n`;
       }
     }
   }
@@ -231,24 +231,24 @@ export function formatSarifOutput(output: ValidateOutput): string {
           name: 'validating-a11y-output',
           version: '0.1.0',
           informationUri: 'https://github.com/bit-a11y/a11y-quality',
-          rules: ALL_RULES.map(r => ({
-            id: r.id,
-            name: r.name,
-            shortDescription: { text: r.description },
-            defaultConfiguration: { level: r.defaultSeverity === 'error' ? 'error' : 'warning' },
+          rules: ALL_RULES.map(rule => ({
+            id: rule.id,
+            name: rule.name,
+            shortDescription: { text: rule.description },
+            defaultConfiguration: { level: rule.defaultSeverity === 'error' ? 'error' : 'warning' },
           })),
         },
       },
-      results: output.violations.map(v => ({
-        ruleId: v.ruleId,
-        level: v.severity,
-        message: { text: v.message },
+      results: output.violations.map(violation => ({
+        ruleId: violation.ruleId,
+        level: violation.severity,
+        message: { text: violation.message },
         locations: [{
           physicalLocation: {
-            artifactLocation: { uri: v.file },
+            artifactLocation: { uri: violation.file },
             region: {
-              startLine: v.line,
-              startColumn: v.column,
+              startLine: violation.line,
+              startColumn: violation.column,
             },
           },
         }],
@@ -262,18 +262,18 @@ export function formatSarifOutput(output: ValidateOutput): string {
 /**
  * Validate CLI help text
  */
-export async function validateCliHelp(command: string, _args: string[] = []): Promise<{
+export function validateCliHelp(command: string, _args: string[] = []): Promise<{
   command: string;
   state: 'not_run';
   implemented: false;
   reason: string;
 }> {
-  return {
+  return Promise.resolve({
     command,
     state: 'not_run',
     implemented: false,
     reason: 'CLI help validation is not implemented',
-  };
+  });
 }
 
 /**

@@ -3,13 +3,22 @@
  * Serves fixture HTML files instead of making network requests
  */
 
-import { readFileSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync, existsSync } from 'fs';
+import { join, resolve } from 'path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = join(__filename, '..');
-const FIXTURE_DIR = join(__dirname, 'fixtures/html');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'test'))
+  ? join(__cwd, 'test')
+  : join(__packageRoot, 'skills', 'fetching-wcag-source', 'test');
+const __dirnameFixtures = join(__dirname, 'fixtures');
+const FIXTURE_DIR = join(__dirnameFixtures, 'html');
 
 function resolveFixture(url: string): string | null {
   // Match SC files: guidelines/sc/{20|21|22}/{handle}.html

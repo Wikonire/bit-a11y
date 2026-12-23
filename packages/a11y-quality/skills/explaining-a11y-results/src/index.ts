@@ -63,13 +63,13 @@ export class ExplainingA11yResultsSkill {
     let templates = DEFAULT_TEMPLATES;
 
     if (filters?.audience) {
-      templates = templates.filter(t => t.audience === filters.audience);
+      templates = templates.filter(template => template.audience === filters.audience);
     }
     if (filters?.language) {
-      templates = templates.filter(t => t.language === filters.language);
+      templates = templates.filter(template => template.language === filters.language);
     }
     if (filters?.type) {
-      templates = templates.filter(t => t.type === filters.type);
+      templates = templates.filter(template => template.type === filters.type);
     }
 
     return templates;
@@ -94,7 +94,7 @@ export class ExplainingA11yResultsSkill {
     }
 
     // Simple fact-check: verify assertion IDs mentioned in explanation exist
-    const assertionIds = new Set(allAssertions.map(a => a.assertionId));
+    const assertionIds = new Set(allAssertions.map(assertion => assertion.assertionId));
     // Match full UUID format: urn:uuid:xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
     const mentionedIds = explanation.match(/urn:uuid:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/g) ?? [];
 
@@ -158,7 +158,7 @@ export class ExplainingA11yResultsSkill {
   /**
    * MCP Tool: get_templates
    */
-  async getTemplatesTool(args: unknown): Promise<CallToolResult> {
+  getTemplatesTool(args: unknown): Promise<CallToolResult> {
     const filters = z.object({
       audience: z.enum(['developer', 'product-owner', 'executive', 'screenreader-user']).optional(),
       language: z.enum(['de', 'fr', 'it', 'en']).optional(),
@@ -166,19 +166,19 @@ export class ExplainingA11yResultsSkill {
     }).optional().parse(args);
     const templates = this.getTemplates(filters);
 
-    return {
+    return Promise.resolve({
       content: [{
         type: 'text',
-        text: JSON.stringify(templates.map(t => ({
-          id: t.id,
-          name: t.name,
-          audience: t.audience,
-          language: t.language,
-          type: t.type,
-          variables: t.variables,
+        text: JSON.stringify(templates.map(template => ({
+          id: template.id,
+          name: template.name,
+          audience: template.audience,
+          language: template.language,
+          type: template.type,
+          variables: template.variables,
         })), null, 2),
       }],
-    };
+    });
   }
 
   /**
@@ -227,8 +227,8 @@ export class ExplainingA11yResultsSkill {
     result += `- Flagged: ${factCheck.flagged}\n`;
     if (factCheck.hallucinated.length > 0) {
       result += `- Hallucinated: ${factCheck.hallucinated.length}\n`;
-      for (const h of factCheck.hallucinated) {
-        result += `  - ${h}\n`;
+      for (const hallucinatedEntry of factCheck.hallucinated) {
+        result += `  - ${hallucinatedEntry}\n`;
       }
     }
     result += `\n`;

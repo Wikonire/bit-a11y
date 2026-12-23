@@ -2,7 +2,10 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     // Used by ESLint parser; nothing is emitted
-    "noEmit": true
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "rootDir": "."
   },
   "include": ["src", "skills", "scripts", "**/*.test.ts"],
   "exclude": ["node_modules", "dist", "**/dist/**"]

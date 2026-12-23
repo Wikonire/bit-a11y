@@ -40,9 +40,9 @@ function suppression(overrides: Partial<SuppressionEntry> = {}): SuppressionEntr
   };
 }
 
-function parseText(result: { content: Array<{ type: string; text?: string }> }): Record<string, unknown> {
+function parseText(result: { content: Array<{ type: string; text?: string }> }): { state?: unknown } {
   const content = result.content.find(entry => entry.type === 'text');
-  return JSON.parse(content?.text ?? '{}');
+  return JSON.parse(content?.text ?? '{}') as { state?: unknown };
 }
 
 describe('suppression states', () => {
@@ -64,7 +64,7 @@ describe('suppression states', () => {
     }));
 
     expect(report.assertions[0]!.result.outcome).toBe('failed');
-    const entry = report.suppressionReport?.find(e => e.id === 'sup-1');
+    const entry = report.suppressionReport?.find(candidateEntry => candidateEntry.id === 'sup-1');
     expect(entry?.state).toBe('expired');
   });
 
@@ -73,7 +73,7 @@ describe('suppression states', () => {
 
     expect(report.assertions[0]!.result.outcome).toBe('cantTell');
     expect(report.assertions[0]!.result.suppression?.originalOutcome).toBe('failed');
-    const entry = report.suppressionReport?.find(e => e.id === 'sup-1');
+    const entry = report.suppressionReport?.find(candidateEntry => candidateEntry.id === 'sup-1');
     expect(entry?.state).toBe('applied');
   });
 
@@ -81,7 +81,7 @@ describe('suppression states', () => {
     const { report } = await createReporting(skill, workDir, suppression({ expiresAt: undefined }));
 
     expect(report.assertions[0]!.result.outcome).toBe('failed');
-    const entry = report.suppressionReport?.find(e => e.id === 'sup-1');
+    const entry = report.suppressionReport?.find(candidateEntry => candidateEntry.id === 'sup-1');
     expect(entry?.state).toBe('invalid');
   });
 
@@ -99,7 +99,7 @@ describe('suppression states', () => {
     const updated = JSON.parse(readFileSync(filepath, 'utf-8')) as EARLReport;
     expect(updated.assertions[0]!.result.outcome).toBe('failed');
     expect(parseText(result).state).toBe('expired');
-    const entry = updated.suppressionReport?.find(e => e.id === 'sup-1');
+    const entry = updated.suppressionReport?.find(candidateEntry => candidateEntry.id === 'sup-1');
     expect(entry?.state).toBe('expired');
     expect(entry?.restoredOutcome).toBe('failed');
   });
@@ -143,7 +143,7 @@ describe('suppression states', () => {
     });
 
     expect(report.assertions[0]!.result.outcome).toBe('cantTell');
-    const entry = report.suppressionReport?.find(e => e.originalOutcomeUnknown === true);
+    const entry = report.suppressionReport?.find(candidateEntry => candidateEntry.originalOutcomeUnknown === true);
     expect(entry).toBeDefined();
     expect(entry?.state).toBe('invalid');
     expect(entry?.assertionIds).toContain('legacy-1');

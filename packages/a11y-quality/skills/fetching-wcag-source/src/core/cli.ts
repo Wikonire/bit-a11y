@@ -4,8 +4,75 @@
  */
 
 import { Command } from 'commander';
-import { createFetchingWCAGSourceSkill } from '../index.js';
-import type { WCAGVersion, ConformanceLevel } from '../types.js';
+import { createFetchingWCAGSourceSkill, type FetchingWCAGSourceSkill } from '../index.js';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import type {
+  WCAGVersion,
+  ConformanceLevel,
+  FetchResult,
+  VerifyToolkitResult,
+  CheckUpdatesResult,
+  CacheStatus,
+} from '../types.js';
+
+function parseJson<T>(text: string): T {
+  return JSON.parse(text) as T;
+}
+
+interface FetchOptions {
+  criterion: string;
+  version: string;
+  understanding: boolean;
+  force: boolean;
+  screenReader: boolean;
+  color: boolean;
+}
+
+interface FetchAllOptions {
+  version: string;
+  level: string;
+  force: boolean;
+  screenReader: boolean;
+  color: boolean;
+}
+
+interface UnderstandingOptions {
+  criterion: string;
+  version: string;
+  screenReader: boolean;
+  color: boolean;
+}
+
+interface VerifyOptions {
+  version: string;
+  level: string;
+  screenReader: boolean;
+  color: boolean;
+}
+
+interface CheckUpdatesOptions {
+  version: string;
+  screenReader: boolean;
+  color: boolean;
+}
+
+interface CacheStatusOptions {
+  version: string;
+  screenReader: boolean;
+  color: boolean;
+}
+
+
+async function createInitializedSkill(): Promise<FetchingWCAGSourceSkill> {
+  const skill = createFetchingWCAGSourceSkill();
+  await skill.initialize();
+  return skill;
+}
+
+function firstTextContent(result: CallToolResult): string | null {
+  const content = result.content[0];
+  return content && 'text' in content ? content.text : null;
+}
 
 const program = new Command();
 
@@ -23,9 +90,8 @@ program
   .option('--force', 'Force refresh cache')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
-    const skill = createFetchingWCAGSourceSkill();
-    await skill.initialize();
+  .action(async (options: FetchOptions) => {
+    const skill = await createInitializedSkill();
 
     const result = await skill.fetchCriterionTool({
       criterion: options.criterion,
@@ -33,10 +99,9 @@ program
       includeUnderstanding: options.understanding,
     });
 
-    const content = result.content[0];
-    if (content && 'text' in content) {
-      const data = JSON.parse(content.text);
-      console.log(skill.formatFetchResult(data));
+    const text = firstTextContent(result);
+    if (text) {
+      console.log(skill.formatFetchResult(parseJson<FetchResult>(text)));
     }
   });
 
@@ -48,9 +113,8 @@ program
   .option('--force', 'Force refresh cache')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
-    const skill = createFetchingWCAGSourceSkill();
-    await skill.initialize();
+  .action(async (options: FetchAllOptions) => {
+    const skill = await createInitializedSkill();
 
     const result = await skill.fetchAllCriteriaTool({
       version: options.version as WCAGVersion,
@@ -58,10 +122,9 @@ program
       forceRefresh: options.force,
     });
 
-    const content = result.content[0];
-    if (content && 'text' in content) {
-      const data = JSON.parse(content.text);
-      console.log(skill.formatFetchResult(data));
+    const text = firstTextContent(result);
+    if (text) {
+      console.log(skill.formatFetchResult(parseJson<FetchResult>(text)));
     }
   });
 
@@ -72,18 +135,17 @@ program
   .option('--version <version>', 'WCAG version', '2.2')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
-    const skill = createFetchingWCAGSourceSkill();
-    await skill.initialize();
+  .action(async (options: UnderstandingOptions) => {
+    const skill = await createInitializedSkill();
 
     const result = await skill.fetchUnderstandingTool({
       criterion: options.criterion,
       version: options.version as WCAGVersion,
     });
 
-    const content = result.content[0];
-    if (content && 'text' in content) {
-      console.log(content.text);
+    const text = firstTextContent(result);
+    if (text) {
+      console.log(text);
     }
   });
 
@@ -94,19 +156,17 @@ program
   .option('--level <level>', 'Conformance level', 'AA')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
-    const skill = createFetchingWCAGSourceSkill();
-    await skill.initialize();
+  .action(async (options: VerifyOptions) => {
+    const skill = await createInitializedSkill();
 
     const result = await skill.verifyToolkitCriteriaTool({
       version: options.version as WCAGVersion,
       level: options.level as ConformanceLevel,
     });
 
-    const content = result.content[0];
-    if (content && 'text' in content) {
-      const data = JSON.parse(content.text);
-      console.log(skill.formatVerifyResult(data));
+    const text = firstTextContent(result);
+    if (text) {
+      console.log(skill.formatVerifyResult(parseJson<VerifyToolkitResult>(text)));
     }
   });
 
@@ -116,17 +176,16 @@ program
   .option('--version <version>', 'WCAG version', '2.2')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
-    const skill = createFetchingWCAGSourceSkill();
-    await skill.initialize();
+  .action(async (options: CheckUpdatesOptions) => {
+    const skill = await createInitializedSkill();
 
     const result = await skill.checkUpdatesTool({
       version: options.version as WCAGVersion,
     });
 
-    const content = result.content[0];
-    if (content && 'text' in content) {
-      const data = JSON.parse(content.text);
+    const text = firstTextContent(result);
+    if (text) {
+      const data = parseJson<CheckUpdatesResult>(text);
       console.log('Update Check Result');
       console.log(`State: ${data.state}`);
       console.log(`Implemented: ${data.implemented}`);
@@ -141,18 +200,16 @@ program
   .option('--version <version>', 'WCAG version', '2.2')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
-    const skill = createFetchingWCAGSourceSkill();
-    await skill.initialize();
+  .action(async (options: CacheStatusOptions) => {
+    const skill = await createInitializedSkill();
 
     const result = await skill.getCacheStatusTool({
       version: options.version as WCAGVersion,
     });
 
-    const content = result.content[0];
-    if (content && 'text' in content) {
-      const data = JSON.parse(content.text);
-      console.log(skill.formatCacheStatus(data));
+    const text = firstTextContent(result);
+    if (text) {
+      console.log(skill.formatCacheStatus(parseJson<CacheStatus>(text)));
     }
   });
 

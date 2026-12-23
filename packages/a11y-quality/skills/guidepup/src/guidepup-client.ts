@@ -5,9 +5,8 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { GuidepupConfig } from './types.js';
 import { GuidepupConfigSchema } from './types.js';
 import { resolve } from 'path';
-import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
+const __filename = resolve(process.argv[1] ?? process.cwd());
 const __dirname = resolve(__filename, '..');
 const SKILL_ROOT = resolve(__dirname, '..');
 const SERVER_ARGS = [resolve(SKILL_ROOT, 'dist/guidepup-mcp/index.js')];

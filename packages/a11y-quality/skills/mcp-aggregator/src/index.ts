@@ -64,7 +64,7 @@ export {
 
 // Skill factory imports
 import { createAccessibleCLIOutputSkill } from '@bit-a11y/accessible-cli-output';
-import { createAccessibleStoryWriterSkill, type StoryInput, type ValidationEvidence } from '@bit-a11y/accessible-story-writer';
+import { createAccessibleStoryWriterSkill, type StoryInput } from '@bit-a11y/accessible-story-writer';
 import { createAdvisingA11yObligationsSkill } from '@bit-a11y/advising-a11y-obligations';
 import { createAuditingAccessibilitySkill } from '@bit-a11y/auditing-accessibility';
 import { createCheckingScreenReaderSupportSkill } from '@bit-a11y/checking-screen-reader-support';
@@ -518,7 +518,7 @@ function createStoryTools(): ToolDef[] {
           dod: z.object({ automatedTestGeneration: z.boolean(), regressionATTests: z.boolean(), manualDevTests: z.boolean(), manualATTests: z.boolean() }),
         }).parse(args);
         const storyInput = { story: input.story, demandCoverage: input.demandCoverage, wcagLevel: input.wcagLevel, projectContext: input.projectContext, existingACs: input.existingACs };
-        return skill.validate(storyInput as StoryInput, input.evidence as ValidationEvidence[], input.dod);
+        return skill.validate(storyInput as StoryInput, input.evidence, input.dod);
       }),
     },
   ];
@@ -1109,7 +1109,7 @@ const promptFactories: Array<{
 
 // Flatten all prompts with namespaced names
 const allPrompts = promptFactories.flatMap(({ namespace, prompts }) =>
-  prompts().map(p => ({ ...p, name: `a11y:${namespace}:${p.name}` }))
+  prompts().map(prompt => ({ ...prompt, name: `a11y:${namespace}:${prompt.name}` }))
 );
 
 // ============================================
@@ -1139,7 +1139,7 @@ const resourceFactories: Array<{
         mimeType: 'application/json',
         loader: async () => {
           const { WCAG_CRITERIA } = await import('@bit-a11y/a11y-quality-shared');
-          return WCAG_CRITERIA.filter((c) => c.level === 'AA' && !c.removedIn);
+          return WCAG_CRITERIA.filter((criterion) => criterion.level === 'AA' && !criterion.removedIn);
         },
       },
       {
@@ -1172,9 +1172,9 @@ const resourceFactories: Array<{
         name: 'Swiss Federal Law – Accessibility',
         description: 'BehiG, W013, eCH-0059, DigiV, EMBAG, EN 301 549 with articles & citations',
         mimeType: 'application/json',
-        loader: async () => {
+        loader: () => {
           // From references/legal-ch-bund.md or shared config
-          return {
+          return Promise.resolve({
             behig: { sr: '151.3', articles: [8, 9, 10], title: 'Disability Equality Act (BehiG)' },
             w013: { version: '1.0', date: '2026-01-01', title: 'W013 – Accessible Websites' },
             ech0059: { version: '3.0', title: 'eCH-0059 V3 – Accessibility of Web Offerings' },
@@ -1189,7 +1189,7 @@ const resourceFactories: Array<{
               wcagReference: 'WCAG 2.1 Level AA (normative)',
               legalStatus: 'Harmonized standard under EU Web Accessibility Directive (2016/2102) and European Accessibility Act (2019/882)'
             },
-          };
+          });
         },
       },
       {
@@ -1197,8 +1197,8 @@ const resourceFactories: Array<{
         name: 'EU Accessibility Standards & Directives',
         description: 'EN 301 549, Web Accessibility Directive, European Accessibility Act',
         mimeType: 'application/json',
-        loader: async () => {
-          return {
+        loader: () => {
+          return Promise.resolve({
             en301549: { 
               version: '3.2.1', 
               date: '2021', 
@@ -1222,7 +1222,7 @@ const resourceFactories: Array<{
               complianceStandard: 'EN 301 549',
               deadline: '2025-06-28'
             },
-          };
+          });
         },
       },
     ],
@@ -1289,7 +1289,7 @@ const resourceFactories: Array<{
           try {
             const path = await resolveSafePath(`./reports/${reportId}.earl.json`);
             const content = await fs.readFile(path, 'utf-8');
-            return JSON.parse(content);
+            return JSON.parse(content) as object;
           } catch {
             return { error: `Report not found: ${reportId}` };
           }
@@ -1301,7 +1301,7 @@ const resourceFactories: Array<{
 
 // Flatten all resources with namespaced URIs
 const allResources = resourceFactories.flatMap(({ resources }) =>
-  resources().map(r => ({ ...r, uri: r.uri }))
+  resources().map(resource => ({ ...resource, uri: resource.uri }))
 );
 
 // Build tool list with namespaced names
@@ -1330,7 +1330,7 @@ const server = new Server(
 );
 
 // List tools handler
-server.setRequestHandler(ListToolsRequestSchema, async () => {
+server.setRequestHandler(ListToolsRequestSchema, () => {
   return { tools: allTools };
 });
 
@@ -1374,16 +1374,16 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 // Prompt Handlers
 // ============================================
 
-server.setRequestHandler(ListPromptsRequestSchema, async () => {
-  return { prompts: allPrompts.map(p => ({
-    name: p.name,
-    description: p.description,
-    arguments: p.arguments,
-    annotations: p.annotations,
+server.setRequestHandler(ListPromptsRequestSchema, () => {
+  return { prompts: allPrompts.map(prompt => ({
+    name: prompt.name,
+    description: prompt.description,
+    arguments: prompt.arguments,
+    annotations: prompt.annotations,
   })) };
 });
 
-server.setRequestHandler(GetPromptRequestSchema, async (request) => {
+server.setRequestHandler(GetPromptRequestSchema, (request) => {
   const { name, arguments: args } = request.params;
 
   // Parse namespaced prompt name: a11y:<skill>:<prompt>
@@ -1394,12 +1394,12 @@ server.setRequestHandler(GetPromptRequestSchema, async (request) => {
 
   const [, skillNamespace, promptName] = parts;
 
-  const factory = promptFactories.find(f => f.namespace === skillNamespace);
+  const factory = promptFactories.find(factoryItem => factoryItem.namespace === skillNamespace);
   if (!factory) {
     throw new Error(`Unknown skill for prompt: ${skillNamespace}`);
   }
 
-  const prompt = factory.prompts().find(p => p.name === promptName);
+  const prompt = factory.prompts().find(promptEntry => promptEntry.name === promptName);
   if (!prompt) {
     throw new Error(`Unknown prompt: ${promptName} in skill: ${skillNamespace}`);
   }
@@ -1418,13 +1418,13 @@ server.setRequestHandler(GetPromptRequestSchema, async (request) => {
 // Resource Handlers
 // ============================================
 
-server.setRequestHandler(ListResourcesRequestSchema, async () => {
+server.setRequestHandler(ListResourcesRequestSchema, () => {
   return {
-    resources: allResources.map(r => ({
-      uri: r.uri,
-      name: r.name,
-      description: r.description,
-      mimeType: r.mimeType,
+    resources: allResources.map(resource => ({
+      uri: resource.uri,
+      name: resource.name,
+      description: resource.description,
+      mimeType: resource.mimeType,
     })),
   };
 });
@@ -1432,7 +1432,7 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => {
 server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
   const { uri } = request.params;
 
-  const resource = allResources.find(r => r.uri === uri);
+  const resource = allResources.find(resourceEntry => resourceEntry.uri === uri);
   if (!resource) {
     throw new Error(`Resource not found: ${uri}`);
   }
@@ -1468,7 +1468,7 @@ function notifyResourceUpdated(uri: string): void {
     try {
       // Broadcast notification to all connected clients
       // The MCP SDK handles session routing internally
-      server.notification({
+      void server.notification({
         method: 'notifications/resources/updated',
         params: { uri },
       });
@@ -1479,11 +1479,11 @@ function notifyResourceUpdated(uri: string): void {
   }
 }
 
-server.setRequestHandler(SubscribeRequestSchema, async (request) => {
+server.setRequestHandler(SubscribeRequestSchema, (request) => {
   const { uri } = request.params;
   
   // Verify resource exists (support template URIs like a11y:earl://report/{reportId})
-  const resource = allResources.find(r => r.uri === uri);
+  const resource = allResources.find(resourceEntry => resourceEntry.uri === uri);
   if (!resource) {
     throw new Error(`Resource not found: ${uri}`);
   }
@@ -1501,7 +1501,7 @@ server.setRequestHandler(SubscribeRequestSchema, async (request) => {
   return { subscribed: true };
 });
 
-server.setRequestHandler(UnsubscribeRequestSchema, async (request) => {
+server.setRequestHandler(UnsubscribeRequestSchema, (request) => {
   const { uri } = request.params;
   const sessionId = (request as { sessionId?: string }).sessionId || 'default';
   

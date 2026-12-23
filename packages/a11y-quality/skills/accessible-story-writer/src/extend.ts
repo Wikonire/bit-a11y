@@ -3,6 +3,7 @@
  * Adds accessibility ACs, WCAG mapping, Three-Tier plan to existing story
  */
 
+import { computeTierCoverageForCriteria as computeTierCoverage } from './tier-coverage-utils.js';
 import type {
   StoryInput,
   ExtendedStory,
@@ -10,11 +11,10 @@ import type {
   WCAGMapping,
   ThreeTierPlan,
   DoDChecklist,
-  TierCoverage,
   DemandCoverage,
   ACTConsiderationRef,
 } from './types.js';
-import { getTierCoverage, getCriterion } from '@bit-a11y/a11y-quality-shared';
+import { getCriterion } from '@bit-a11y/a11y-quality-shared';
 import { getDemandCoverageCriteria, ALL_DEMAND_COVERAGE, DEFAULT_WCAG_LEVEL } from './types.js';
 import { createACTLookupSkill } from '@bit-a11y/act-lookup';
 
@@ -290,10 +290,10 @@ async function fetchACTConsiderations(demandCoverage: DemandCoverage[]): Promise
         clause: consideration.clause,
         alias: consideration.alias,
         title: consideration.title,
-        strategies: consideration.strategies.map(s => ({
-          id: s.id,
-          mechanisms: s.mechanisms,
-          reqs: s.reqs
+        strategies: consideration.strategies.map(strategy => ({
+          id: strategy.id,
+          mechanisms: strategy.mechanisms,
+          reqs: strategy.reqs
         })),
         interactionContexts: consideration.interaction_contexts.map(ic => ({
           id: ic.id,
@@ -316,20 +316,11 @@ function selectACs(demandCoverage: DemandCoverage[], wcagLevel: string): ACDefin
       // All current ACs are valid for eCH-0059 V3 (WCAG 2.1 AA)
     }
     // Match demand coverage needs (all areas mandatory, so this is always true when coverage is provided)
-    return def.wcagCriteria.some(c => coverageCriteria.includes(c)) || demandCoverage.length === 0;
+    return def.wcagCriteria.some(criterion => coverageCriteria.includes(criterion)) || demandCoverage.length === 0;
   });
 }
 
 
-function computeTierCoverage(criteria: string[]): TierCoverage {
-  const coverage = criteria.map(getTierCoverage);
-  return {
-    automatedTestGeneration: coverage.some(c => c.automatedTestGeneration),
-    regressionATTests: coverage.some(c => c.regressionATTests),
-    manualDevTests: coverage.some(c => c.manualDevTests),
-    manualATTests: coverage.some(c => c.manualATTests)
-  };
-}
 
 function buildThreeTierPlan(acs: AccessibilityAC[]): ThreeTierPlan {
   const automatedTestGenerationAcs = acs.filter(ac => ac.tierCoverage.automatedTestGeneration).map(ac => ac.id);

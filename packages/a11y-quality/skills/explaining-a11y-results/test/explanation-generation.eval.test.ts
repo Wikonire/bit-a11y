@@ -12,9 +12,9 @@
  * FR/IT texts: marked as unchecked
  */
 
+import { existsSync } from 'fs';
 import { describe, it, expect, beforeAll } from 'vitest';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { join, resolve } from 'path';
 import {
   generateExplanations,
   explainAssertion,
@@ -29,8 +29,17 @@ import {
 } from '../src/types.js';
 import type { ExplainInput, ExplanationEntry } from '../src/types.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = join(__filename, '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'test'))
+  ? join(__cwd, 'test')
+  : join(__packageRoot, 'skills', 'explaining-a11y-results', 'test');
 const FIXTURES_DIR = join(__dirname, 'fixtures', 'earl-reports');
 const CURRENT_REPORT = join(FIXTURES_DIR, 'sample-report.json');
 

@@ -50,7 +50,7 @@ describe('K-08: default profile wcag22-aa and 10 demand groups', () => {
   });
 
   it('skill definition exposes the 10 groups and wcag22-aa default', () => {
-    const extendTool = skillDefinition.tools.find((t) => t.name === 'extend_story');
+    const extendTool = skillDefinition.tools.find((tool) => tool.name === 'extend_story');
     const schema = extendTool?.inputSchema as { properties: Record<string, { items?: { enum: string[] }; enum?: string[]; default?: string }> };
     const demandCoverageSchema = schema.properties['demandCoverage'];
     const wcagLevelSchema = schema.properties['wcagLevel'];
@@ -61,7 +61,7 @@ describe('K-08: default profile wcag22-aa and 10 demand groups', () => {
   });
 
   it('legacy disability personas are not exposed anymore', () => {
-    const extendTool = skillDefinition.tools.find((t) => t.name === 'extend_story');
+    const extendTool = skillDefinition.tools.find((tool) => tool.name === 'extend_story');
     const schema = extendTool?.inputSchema as { properties: Record<string, { items?: { enum: string[] } }> };
     const demandCoverageSchema = schema.properties['demandCoverage'];
     for (const legacy of ['screen_reader_user', 'keyboard_only_user', 'low_vision_user', 'cognitive_disability_user', 'motor_impairment_user', 'deaf_hoh_user']) {

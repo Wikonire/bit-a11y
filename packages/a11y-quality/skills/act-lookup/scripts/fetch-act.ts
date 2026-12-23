@@ -1,3 +1,4 @@
+import { resolve, dirname } from 'path';
 /**
  * @bit-a11y/act-lookup — Fetch ACT Data
  * Downloads ACT considerations from GitHub for local development
@@ -5,9 +6,8 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { fileURLToPath } from 'url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = path.dirname(resolve(process.argv[1] ?? process.cwd()));
 
 const ACT_GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/microsoft/Microsoft-Accessibility/main/Accessibility-Considerations-Toolkit';
 const ACT_GITHUB_API_BASE = 'https://api.github.com/repos/microsoft/Microsoft-Accessibility/contents/Accessibility-Considerations-Toolkit';
@@ -66,7 +66,7 @@ async function downloadConsiderations(): Promise<void> {
   fs.writeFileSync(path.join(heuristicsDir, 'index.md'), indexContent);
   console.log('✅ heuristics/index.md');
 
-  for (let i = 1; i <= 10; i++) {
+  for (let index = 1; index <= 10; index++) {
     const names: Record<number, string> = {
       1: 'visibility',
       2: 'match',
@@ -79,14 +79,14 @@ async function downloadConsiderations(): Promise<void> {
       9: 'errors',
       10: 'help'
     };
-    const name = names[i];
-    const url = `${ACT_GITHUB_RAW_BASE}/heuristics/h${i}-${name}.md`;
+    const name = names[index];
+    const url = `${ACT_GITHUB_RAW_BASE}/heuristics/h${index}-${name}.md`;
     try {
       const content = await fetchWithCache(url);
-      fs.writeFileSync(path.join(heuristicsDir, `h${i}-${name}.md`), content);
-      console.log(`✅ heuristics/h${i}-${name}.md`);
+      fs.writeFileSync(path.join(heuristicsDir, `h${index}-${name}.md`), content);
+      console.log(`✅ heuristics/h${index}-${name}.md`);
     } catch {
-      console.log(`⚠️  heuristics/h${i}-${name}.md not found`);
+      console.log(`⚠️  heuristics/h${index}-${name}.md not found`);
     }
   }
 
@@ -157,6 +157,6 @@ async function downloadConsiderations(): Promise<void> {
 }
 
 // Run if executed directly
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('/fetch-act.ts') === true) {
   downloadConsiderations().catch(console.error);
 }

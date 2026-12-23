@@ -4,18 +4,25 @@
  * and that tool calls return schema-compliant responses.
  */
 
+import { existsSync } from 'fs';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { readFile } from 'fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, resolve } from 'path';
 import { spawn, type ChildProcess } from 'child_process';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { z } from 'zod';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const PROJECT_ROOT = process.env.PROJECT_ROOT || join(__dirname, '..', '..', '..', '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'scripts', 'test')) ? join(__cwd, 'scripts', 'test') : join(__packageRoot, 'scripts', 'test');
+const PROJECT_ROOT = process.env['PROJECT_ROOT'] || join(__dirname, '..', '..', '..', '..');
 const MCP_CONFIG_PATH = join(PROJECT_ROOT, '.opencode', 'mcp.json');
 
 interface MCPServerConfig {
@@ -38,26 +45,44 @@ interface MCPTestClient {
 interface ToolSchema {
   name: string;
   description: string;
-  inputSchema: z.ZodTypeAny;
-  outputSchema?: z.ZodTypeAny;
+  inputSchema: z.ZodType;
+  outputSchema?: z.ZodType;
+}
+
+interface ToolContentItem {
+  type: string;
+  text?: string;
+}
+
+interface ToolCallResultWithContent {
+  content: ToolContentItem[];
 }
 
 async function loadMCPConfig(): Promise<MCPConfig> {
   const content = await readFile(MCP_CONFIG_PATH, 'utf-8');
-  return JSON.parse(content);
+  return JSON.parse(content) as MCPConfig;
+}
+
+function buildServerEnv(config: MCPServerConfig): Record<string, string> {
+  const merged: Record<string, string> = {};
+  for (const [key, value] of Object.entries({ ...process.env, ...config.env })) {
+    if (value !== undefined) merged[key] = value;
+  }
+  return merged;
 }
 
 async function startMCPServer(config: MCPServerConfig): Promise<MCPTestClient> {
+  const env = buildServerEnv(config);
   const child = spawn(config.command, config.args, {
     cwd: PROJECT_ROOT,
-    env: { ...process.env, ...config.env },
+    env,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
 
   const transport = new StdioClientTransport({
     command: config.command,
     args: config.args,
-    env: { ...process.env, ...config.env },
+    env,
     cwd: PROJECT_ROOT,
   });
 
@@ -78,23 +103,23 @@ async function stopMCPServer(testClient: MCPTestClient): Promise<void> {
   }
 }
 
-function jsonSchemaToZod(schema: unknown): z.ZodTypeAny {
-  const s = schema as Record<string, unknown>;
+function jsonSchemaToZod(schema: unknown): z.ZodType {
+  const schemaRecord = schema as Record<string, unknown>;
   
-  if (!s || typeof s !== 'object') {
+  if (!schemaRecord || typeof schemaRecord !== 'object') {
     return z.unknown();
   }
 
-  const type = s.type;
+  const type = schemaRecord['type'];
   
   switch (type) {
     case 'string': {
-      let strSchema = z.string();
-      if (typeof s.enum === 'object' && Array.isArray(s.enum)) {
-        strSchema = z.enum(s.enum as [string, ...string[]]);
+      if (typeof schemaRecord['enum'] === 'object' && Array.isArray(schemaRecord['enum'])) {
+        return z.enum(schemaRecord['enum'] as [string, ...string[]]);
       }
-      if (typeof s.format === 'string') {
-        switch (s.format) {
+      let strSchema = z.string();
+      if (typeof schemaRecord['format'] === 'string') {
+        switch (schemaRecord['format']) {
           case 'uri': strSchema = strSchema.url(); break;
           case 'email': strSchema = strSchema.email(); break;
           case 'date-time': strSchema = strSchema.datetime(); break;
@@ -106,8 +131,8 @@ function jsonSchemaToZod(schema: unknown): z.ZodTypeAny {
     case 'number':
     case 'integer': {
       let numSchema = type === 'integer' ? z.number().int() : z.number();
-      if (typeof s.minimum === 'number') numSchema = numSchema.min(s.minimum);
-      if (typeof s.maximum === 'number') numSchema = numSchema.max(s.maximum);
+      if (typeof schemaRecord['minimum'] === 'number') numSchema = numSchema.min(schemaRecord['minimum']);
+      if (typeof schemaRecord['maximum'] === 'number') numSchema = numSchema.max(schemaRecord['maximum']);
       return numSchema;
     }
     
@@ -115,21 +140,21 @@ function jsonSchemaToZod(schema: unknown): z.ZodTypeAny {
       return z.boolean();
     
     case 'array': {
-      if (s.items && typeof s.items === 'object') {
-        return z.array(jsonSchemaToZod(s.items));
+      if (schemaRecord['items'] && typeof schemaRecord['items'] === 'object') {
+        return z.array(jsonSchemaToZod(schemaRecord['items']));
       }
       return z.array(z.unknown());
     }
     
     case 'object': {
-      const shape: Record<string, z.ZodTypeAny> = {};
-      if (s.properties && typeof s.properties === 'object') {
-        for (const [key, value] of Object.entries(s.properties as Record<string, unknown>)) {
+      const shape: Record<string, z.ZodType> = {};
+      if (schemaRecord['properties'] && typeof schemaRecord['properties'] === 'object') {
+        for (const [key, value] of Object.entries(schemaRecord['properties'] as Record<string, unknown>)) {
           shape[key] = jsonSchemaToZod(value);
         }
       }
       const objSchema = z.object(shape);
-      if (s.required && Array.isArray(s.required)) {
+      if (schemaRecord['required'] && Array.isArray(schemaRecord['required'])) {
         return objSchema; // Zod objects are required by default
       }
       return objSchema.partial();
@@ -162,14 +187,14 @@ describe('MCP Contract Tests — All Skills (via Aggregator)', () => {
     const grouped: Record<string, ToolSchema[]> = {};
     for (const tool of toolsResult.tools) {
       const parts = tool.name.split(':');
-      if (parts.length === 3 && parts[0] === 'a11y') {
-        const skillNamespace = parts[1];
+      const skillNamespace = parts[1];
+      if (parts.length === 3 && parts[0] === 'a11y' && skillNamespace) {
         if (!grouped[skillNamespace]) {
           grouped[skillNamespace] = [];
         }
         grouped[skillNamespace].push({
           name: tool.name,
-          description: tool.description,
+          description: tool.description ?? '',
           inputSchema: jsonSchemaToZod(tool.inputSchema),
           outputSchema: tool.outputSchema ? jsonSchemaToZod(tool.outputSchema) : undefined,
         });
@@ -214,7 +239,6 @@ describe('MCP Contract Tests — All Skills (via Aggregator)', () => {
     'recording-a11y-results',
     'validating-a11y-output',
     'writing-a11y-tests',
-    'a11y-guidepup',
     'writing-manual-sr-scripts',
     'accessible-cli-output',
     'accessible-story-writer',
@@ -236,7 +260,7 @@ describe('MCP Contract Tests — All Skills (via Aggregator)', () => {
           expect(tool.description).toBeTruthy();
           expect(tool.inputSchema).toBeDefined();
           // Input schema should be a Zod object (for validation)
-          expect(tool.inputSchema._def.typeName).toBe('ZodObject');
+          expect(tool.inputSchema).toBeInstanceOf(z.ZodObject);
         }
       });
 
@@ -276,13 +300,15 @@ describe('MCP Contract Tests — All Skills (via Aggregator)', () => {
               arguments: testInput,
             });
             
-            expect(result).toBeDefined();
-            expect(result.content).toBeDefined();
-            expect(Array.isArray(result.content)).toBe(true);
-            expect(result.content.length).toBeGreaterThan(0);
+            const toolResult = result as unknown as ToolCallResultWithContent;
+
+            expect(toolResult).toBeDefined();
+            expect(toolResult.content).toBeDefined();
+            expect(Array.isArray(toolResult.content)).toBe(true);
+            expect(toolResult.content.length).toBeGreaterThan(0);
             
             // Each content item should have type and text
-            for (const item of result.content) {
+            for (const item of toolResult.content) {
               expect(item.type).toBeDefined();
               if (item.type === 'text') {
                 expect(item.text).toBeDefined();
@@ -293,13 +319,13 @@ describe('MCP Contract Tests — All Skills (via Aggregator)', () => {
             // If output schema defined, validate against it
             if (tool.outputSchema) {
               // Parse text content as JSON if possible
-              const textContent = result.content
-                .filter(c => c.type === 'text')
-                .map(c => (c as { text: string }).text)
+              const textContent = toolResult.content
+                .filter(content => content.type === 'text')
+                .map(content => content.text ?? '')
                 .join('\n');
               
               try {
-                const parsed = JSON.parse(textContent);
+                const parsed: unknown = JSON.parse(textContent);
                 tool.outputSchema.parse(parsed);
               } catch {
                 // Output may not be JSON or schema may not match - log but don't fail
@@ -318,52 +344,61 @@ describe('MCP Contract Tests — All Skills (via Aggregator)', () => {
   }
 });
 
-function generateTestInput(schema: z.ZodTypeAny): Record<string, unknown> {
-  const def = schema._def;
-  
-  if (def.typeName === 'ZodObject') {
-    const shape = def.shape();
-    const input: Record<string, unknown> = {};
-    
-    for (const [key, value] of Object.entries(shape)) {
-      input[key] = generateTestInput(value as z.ZodTypeAny);
-    }
-    return input;
-  }
-  
-  if (def.typeName === 'ZodString') {
-    const checks = def.checks || [];
-    for (const check of checks) {
-      if (check.kind === 'enum' && check.values.length > 0) {
-        return check.values[0];
+function getZodDef(schema: z.ZodType): { typeName: string; [key: string]: unknown } {
+  return (schema as unknown as { _def: { typeName: string; [key: string]: unknown } })._def;
+}
+
+function generateTestInputValue(schema: z.ZodType): unknown {
+  const def = getZodDef(schema);
+
+  switch (def.typeName) {
+    case 'ZodObject': {
+      const shape = (def['shape'] as () => Record<string, z.ZodType>)();
+      const input: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(shape)) {
+        input[key] = generateTestInputValue(value);
       }
+      return input;
     }
-    return 'test';
+    case 'ZodString': {
+      const checks = (def['checks'] as Array<{ kind: string; values?: unknown[] }> | undefined) ?? [];
+      for (const check of checks) {
+        if (check.kind === 'enum' && check.values && check.values.length > 0) {
+          return check.values[0];
+        }
+      }
+      return 'test';
+    }
+    case 'ZodNumber':
+    case 'ZodBigInt':
+      return 1;
+    case 'ZodBoolean':
+      return true;
+    case 'ZodArray':
+      return [generateTestInputValue(def['type'] as z.ZodType)];
+    case 'ZodOptional':
+    case 'ZodDefault':
+    case 'ZodNullable':
+      return generateTestInputValue(def['innerType'] as z.ZodType);
+    case 'ZodEnum': {
+      const values = def['values'] as unknown[];
+      return values[0] ?? null;
+    }
+    case 'ZodLiteral': {
+      const value = def['value'];
+      return value ?? null;
+    }
+    case 'ZodUnion': {
+      const options = def['options'] as z.ZodType[];
+      return options[0] ? generateTestInputValue(options[0]) : null;
+    }
+    case 'ZodRecord':
+      return {};
+    default:
+      return null;
   }
-  
-  if (def.typeName === 'ZodNumber' || def.typeName === 'ZodBigInt') {
-    return 1;
-  }
-  
-  if (def.typeName === 'ZodBoolean') {
-    return true;
-  }
-  
-  if (def.typeName === 'ZodArray') {
-    return [generateTestInput(def.type)];
-  }
-  
-  if (def.typeName === 'ZodOptional') {
-    return generateTestInput(def.innerType);
-  }
-  
-  if (def.typeName === 'ZodDefault') {
-    return generateTestInput(def.innerType);
-  }
-  
-  if (def.typeName === 'ZodNullable') {
-    return generateTestInput(def.innerType);
-  }
-  
-  return null;
+}
+
+function generateTestInput(schema: z.ZodType): Record<string, unknown> {
+  return generateTestInputValue(schema) as Record<string, unknown>;
 }

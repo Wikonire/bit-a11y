@@ -4,6 +4,8 @@
  * Copy output into context-rules.ts before ACCESSIBILITY FEATURE PATTERNS
  */
 
+import { generateRuleBlock } from './generate-rule-utils.js';
+
 const ARIA_COMPOSITE_RULES = [
   {
     id: 'listbox-complete',
@@ -234,33 +236,11 @@ const ARIA_COMPOSITE_RULES = [
   }
 ];
 
-function generateRule(rule: typeof ARIA_COMPOSITE_RULES[0]): string {
-  const prosePatterns = rule.prosePatterns.map(p => `      '${p.replace(/'/g, "\\'")}'`).join(',\n');
-  const codePatterns = rule.codePatterns.map(cp => 
-    `      { type: '${cp.type}', pattern: '${cp.pattern.replace(/'/g, "\\'")}', description: '${cp.description}' }`
-  ).join(',\n');
-  const impliedComponentTypes = rule.impliedComponentTypes.map(t => `'${t}'`).join(', ');
-  const impliedCriteria = rule.impliedCriteria.map(c => `'${c}'`).join(', ');
-
-  return `  {
-    id: '${rule.id}',
-    description: '${rule.description}',
-    prosePatterns: [
-${prosePatterns}
-    ],
-    codePatterns: [
-${codePatterns}
-    ],
-    impliedComponentTypes: [${impliedComponentTypes}],
-    impliedCriteria: [${impliedCriteria}],
-    confidence: '${rule.confidence}'
-  }`;
-}
 
 console.log('// ============================================================');
 console.log('// ARIA COMPOSITE PATTERNS (complete patterns with full ARIA)');
 console.log('// ============================================================\n');
 
 for (const rule of ARIA_COMPOSITE_RULES) {
-  console.log(generateRule(rule) + ',');
+  console.log(generateRuleBlock(rule) + ',');
 }

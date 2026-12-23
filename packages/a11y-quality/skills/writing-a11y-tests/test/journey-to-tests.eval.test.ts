@@ -6,8 +6,7 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { chromium, type Browser, type Page } from 'playwright';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { join, resolve } from 'path';
 import { mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'fs';
 import { createJourneyFileToTestsGenerator } from '../src/generators/journey-file-to-tests.js';
 import type { WritingTestsSkillConfig, JourneyFileInput, GeneratedTestFile, GuidepupTestFile } from '../src/types.js';
@@ -15,8 +14,17 @@ import type { WritingTestsSkillConfig, JourneyFileInput, GeneratedTestFile, Guid
 type TestFile = GeneratedTestFile | GuidepupTestFile;
 import { mergeWritingTestsConfig, DEFAULT_WRITING_TESTS_CONFIG } from '../src/config.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = join(__filename, '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'test'))
+  ? join(__cwd, 'test')
+  : join(__packageRoot, 'skills', 'writing-a11y-tests', 'test');
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const TEST_APP_URL = 'http://localhost:4200/a11y-test';
 const OUTPUT_DIR = join(__dirname, 'test-output-b6');
@@ -74,14 +82,14 @@ const expectedDetections: readonly ExpectedDetection[] = [
   { id: 'link-name', criterion: '2.4.4', description: 'Ambiguous link text' },
 ] as const;
 
-async function generateAndVerifyJourney(journeyFile: string): Promise<{
+async function generateAndVerifyJourney(journeyFile: string, currentPage: Page): Promise<{
   playwright: GeneratedTestFile[];
   guidepup: GuidepupTestFile[];
   warnings: string[];
 }> {
   const journeyPath = join(JOURNEYS_DIR, journeyFile);
   const input: JourneyFileInput = { type: 'journey-file', filePath: journeyPath };
-  return generator.generate(input, page);
+  return generator.generate(input, currentPage);
 }
 
 function writeTestFiles(files: TestFile[], baseDir: string, subDir?: string): void {
@@ -110,7 +118,7 @@ describe('journey.json → Playwright + Guidepup tests', () => {
   // Generates syntactically valid Playwright tests
   it('generates syntactically valid Playwright tests for all 3 journeys', async () => {
     for (const journeyFile of journeyFiles) {
-      const result = await generateAndVerifyJourney(journeyFile);
+      const result = await generateAndVerifyJourney(journeyFile, page);
 
       expect(result.playwright.length).toBeGreaterThan(0);
       expect(Array.isArray(result.warnings)).toBe(true);
@@ -133,7 +141,7 @@ describe('journey.json → Playwright + Guidepup tests', () => {
   // Generates syntactically valid Guidepup tests
   it('generates syntactically valid Guidepup tests for NVDA and VoiceOver', async () => {
     for (const journeyFile of journeyFiles) {
-      const result = await generateAndVerifyJourney(journeyFile);
+      const result = await generateAndVerifyJourney(journeyFile, page);
 
       expect(result.guidepup.length).toBeGreaterThan(0);
 
@@ -172,9 +180,14 @@ describe('journey.json → Playwright + Guidepup tests', () => {
     await page.addScriptTag({ content: readFileSync(axeCorePath, 'utf-8') });
 
     const axeResults = await page.evaluate(() => {
-      // @ts-expect-error - axe is injected via script tag
-      return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2aa', 'wcag21aa'] } });
-    }) as AxeResults;
+      const runtime = globalThis as unknown as {
+        document: unknown;
+        axe: {
+          run: (context: unknown, options: { runOnly: { type: string; values: string[] } }) => AxeResults;
+        };
+      };
+      return runtime.axe.run(runtime.document, { runOnly: { type: 'tag', values: ['wcag2aa', 'wcag21aa'] } });
+    });
 
     const violationsById = new Map<string, AxeViolation>(
       axeResults.violations.map((violation) => [violation.id, violation])
@@ -195,7 +208,7 @@ describe('journey.json → Playwright + Guidepup tests', () => {
 
   // Generated Guidepup tests have correct structure for SR regression
   it('generated Guidepup tests contain SR-specific assertions', async () => {
-    const result = await generateAndVerifyJourney('form-journey.json');
+    const result = await generateAndVerifyJourney('form-journey.json', page);
 
     const nvdaTests = result.guidepup.filter((testFile) => testFile.screenreader === 'nvda');
     const voTests = result.guidepup.filter((testFile) => testFile.screenreader === 'voiceover');
@@ -228,7 +241,7 @@ describe('journey.json → Playwright + Guidepup tests', () => {
   // B6-06: Manual test metadata preserved in generated tests
   it('B6-06: manualDevTests/manualATTests metadata preserved in generated test structure', async () => {
     for (const journeyFile of journeyFiles) {
-      const result = await generateAndVerifyJourney(journeyFile);
+      const result = await generateAndVerifyJourney(journeyFile, page);
 
       for (const file of [...result.playwright, ...result.guidepup]) {
         expect(file.content).toContain("test.describe('");
@@ -247,8 +260,8 @@ export interface GeneratedTestRunResult {
   violations: readonly unknown[];
 }
 
-export async function runGeneratedTests(_browser: Browser, _testDir: string): Promise<GeneratedTestRunResult> {
+export function runGeneratedTests(_browser: Browser, _testDir: string): Promise<GeneratedTestRunResult> {
   // This would use Playwright's test runner programmatically
   // For now, return placeholder - full integration in CI
-  return { passed: 0, failed: 0, violations: [] };
+  return Promise.resolve({ passed: 0, failed: 0, violations: [] });
 }

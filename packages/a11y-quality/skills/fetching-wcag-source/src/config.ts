@@ -107,7 +107,7 @@ export function isCriterionRemovedInVersion(criterion: string, version: WCAGVers
 export const CACHE_CONFIG = {
   // Base cache directory
   baseDir: (() => {
-    const home = process.env.HOME || process.env.USERPROFILE || '.';
+    const home = process.env['HOME'] || process.env['USERPROFILE'] || '.';
     return `${home}/.cache/bit-a11y/wcag-source`;
   })(),
 
@@ -186,11 +186,11 @@ import {
 } from '@bit-a11y/a11y-quality-shared';
 
 // WCAG 2.2 AA baseline: 55 criteria (31 A, 24 AA, 0 AAA)
-export const WCAG_22_AA_CRITERIA = WCAG_22_AA_BASELINE.map(c => c.id);
+export const WCAG_22_AA_CRITERIA = WCAG_22_AA_BASELINE.map(criterion => criterion.id);
 export const WCAG_22_AA_COUNT = WCAG_22_AA_CRITERIA.length;
 
 // eCH-0059 V3 baseline: 50 criteria (includes 4.1.1)
-export const ECH0059_V3_CRITERIA = ECH0059_V3_BASELINE.map(c => c.id);
+export const ECH0059_V3_CRITERIA = ECH0059_V3_BASELINE.map(criterion => criterion.id);
 export const ECH0059_V3_COUNT = ECH0059_V3_CRITERIA.length;
 
 // All WCAG 2.2 criteria (A, AA, AAA) - for fetch validation before network call
