@@ -109,10 +109,10 @@ async function runSkillEvaluation(): Promise<EvalResult[]> {
       details
     });
 
-    console.log(`  Passed: ${passed}/${skillFixtures.length}`);
-    console.log(`  Precision: ${(precision * 100).toFixed(1)}%`);
-    console.log(`  Recall:    ${(recall * 100).toFixed(1)}%`);
-    console.log(`  F1:        ${(f1 * 100).toFixed(1)}%`);
+    console.log(`\tPassed:\t\t${passed}/${skillFixtures.length}`);
+    console.log(`\tPrecision:\t${(precision * 100).toFixed(1)}%`);
+    console.log(`\tRecall:\t\t${(recall * 100).toFixed(1)}%`);
+    console.log(`\tF1:\t\t${(f1 * 100).toFixed(1)}%`);
   }
 
   return results;
@@ -158,11 +158,11 @@ Options:
   const avgF1 = results.reduce((sum, r) => sum + r.metrics.f1, 0) / (results.length || 1);
 
   console.log(`\nSkills Evaluation Summary:`);
-  console.log(`   Skills evaluated: ${totalSkills}`);
-  console.log(`   Perfect skills: ${passedSkills}/${totalSkills}`);
-  console.log(`   Avg Precision: ${(avgPrecision * 100).toFixed(1)}%`);
-  console.log(`   Avg Recall:    ${(avgRecall * 100).toFixed(1)}%`);
-  console.log(`   Avg F1:        ${(avgF1 * 100).toFixed(1)}%`);
+  console.log(`\tSkills evaluated: ${totalSkills}`);
+  console.log(`\tPerfect skills: ${passedSkills}/${totalSkills}`);
+  console.log(`\tAvg Precision: ${(avgPrecision * 100).toFixed(1)}%`);
+  console.log(`\tAvg Recall:    ${(avgRecall * 100).toFixed(1)}%`);
+  console.log(`\t\tAvg F1:\t\t${(avgF1 * 100).toFixed(1)}%`);
   console.log(`\nOkay: Results written to: ${filepath}`);
 }
 

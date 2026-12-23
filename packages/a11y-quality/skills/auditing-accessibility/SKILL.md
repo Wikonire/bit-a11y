@@ -1,3 +1,7 @@
+---
+name: auditing-accessibility
+description: Orchestrates accessibility audit phases and reports missing screen reader and manual AT checks without claiming conformance unless all mandatory tiers and WCAG criteria have results.
+---
 # Skill: auditing-accessibility
 
 **Version:** 0.1.0

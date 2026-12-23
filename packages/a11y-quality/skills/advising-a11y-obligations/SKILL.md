@@ -1,3 +1,7 @@
+---
+name: advising-a11y-obligations
+description: Looks up Swiss accessibility legal obligations and deadlines for federal, cantonal, municipal, public enterprise, and private organizations via Fedlex, including gap analysis.
+---
 # Skill: advising-a11y-obligations
 
 **Version:** 0.1.0

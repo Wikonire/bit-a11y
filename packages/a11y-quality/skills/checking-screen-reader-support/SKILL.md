@@ -1,3 +1,7 @@
+---
+name: checking-screen-reader-support
+description: Designed for screen reader regression tests with Guidepup fixtures. Current implementation reports not_run for SR execution and requires PR review approval for baselines.
+---
 # Skill: checking-screen-reader-support
 
 **Version:** 0.1.0

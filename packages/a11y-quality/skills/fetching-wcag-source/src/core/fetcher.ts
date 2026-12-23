@@ -30,11 +30,9 @@ import {
   FETCH_DEFAULTS,
   WCAG_22_AA_CRITERIA,
   WCAG_22_ALL_CRITERIA,
-  ERROR_MESSAGES,
   criterionNumberToHandle,
   isCriterionRemovedInVersion,
   criterionExistsInVersion,
-  CRITERION_LEVEL,
 } from '../config.js';
 
 // ============================================
@@ -462,125 +460,4 @@ export class WCAGSourceFetcher {
       techniques: [],
     };
   }
-
-  const change = 'Unchanged' as const;
-
-  return {
-    number,
-    handle,
-    title,
-    level,
-    change,
-    text: mainText,
-    subPoints,
-    notes,
-    understandingUrl: `https://github.com/w3c/wcag/blob/main/understanding/20/${handle}.html`,
-    techniques: [],
-  };
-}
-
-function parseUnderstandingDoc(html: string): WCAGUnderstandingDoc['sections'] {
-  const $doc = cheerio.load(html);
-  const sections: WCAGUnderstandingDoc['sections'] = [];
-
-  $doc('section[id]').each((_idx, el) => {
-    const $el = $doc(el);
-    const id = $el.attr('id') || '';
-    const title = $el.find('h1, h2, h3').first().text().trim();
-    const $clone = $el.clone();
-    $clone.find('.instructions, .note').remove();
-    const content = $clone.html()?.trim() || '';
-    if (title || content) {
-      sections.push({ id, title, content });
-    }
-  });
-
-  return sections;
-}
-
-// ============================================
-// Helper Functions
-// ============================================
-
-function handleToCriterionNumber(handle: string): string | null {
-  const map: Record<string, string> = {
-    'non-text-content': '1.1.1',
-    'audio-only-and-video-only-prerecorded': '1.2.1',
-    'captions-prerecorded': '1.2.2',
-    'audio-description-or-media-alternative-prerecorded': '1.2.3',
-    'captions-live': '1.2.4',
-    'audio-description-prerecorded': '1.2.5',
-    'sign-language-prerecorded': '1.2.6',
-    'extended-audio-description-prerecorded': '1.2.7',
-    'media-alternative-prerecorded': '1.2.8',
-    'info-and-relationships': '1.3.1',
-    'meaningful-sequence': '1.3.2',
-    'sensory-characteristics': '1.3.3',
-    'orientation': '1.3.4',
-    'identify-input-purpose': '1.3.5',
-    'identify-purpose': '1.3.6',
-    'use-of-color': '1.4.1',
-    'audio-control': '1.4.2',
-    'contrast-minimum': '1.4.3',
-    'resize-text': '1.4.4',
-    'images-of-text': '1.4.5',
-    'reflow': '1.4.10',
-    'non-text-contrast': '1.4.11',
-    'text-spacing': '1.4.12',
-    'content-on-hover-or-focus': '1.4.13',
-    'keyboard': '2.1.1',
-    'no-keyboard-trap': '2.1.2',
-    'character-key-shortcuts': '2.1.4',
-    'timing-adjustable': '2.2.1',
-    'pause-stop-hide': '2.2.2',
-    'no-timing': '2.2.3',
-    'interruptions': '2.2.4',
-    're-authenticating': '2.2.5',
-    'timeouts': '2.2.6',
-    'three-flashes-or-below-threshold': '2.3.1',
-    'three-flashes': '2.3.2',
-    'animation-from-interactions': '2.3.3',
-    'bypass-blocks': '2.4.1',
-    'page-titled': '2.4.2',
-    'focus-order': '2.4.3',
-    'link-purpose-in-context': '2.4.4',
-    'multiple-ways': '2.4.5',
-    'headings-and-labels': '2.4.6',
-    'focus-visible': '2.4.7',
-    'focus-not-obscured-minimum': '2.4.11',
-    'focus-not-obscured-enhanced': '2.4.12',
-    'focus-appearance': '2.4.13',
-    'pointer-gestures': '2.5.1',
-    'pointer-cancellation': '2.5.2',
-    'label-in-name': '2.5.3',
-    'motion-actuation': '2.5.4',
-    'target-size': '2.5.5',
-    'concurrent-input-mechanisms': '2.5.6',
-    'dragging-movements': '2.5.7',
-    'target-size-minimum': '2.5.8',
-    'language-of-page': '3.1.1',
-    'language-of-parts': '3.1.2',
-    'unusual-words': '3.1.3',
-    'abbreviations': '3.1.4',
-    'reading-level': '3.1.5',
-    'pronunciation': '3.1.6',
-    'on-focus': '3.2.1',
-    'on-input': '3.2.2',
-    'consistent-navigation': '3.2.3',
-    'consistent-identification': '3.2.4',
-    'change-on-request': '3.2.5',
-    'consistent-help': '3.2.6',
-    'error-identification': '3.3.1',
-    'labels-or-instructions': '3.3.2',
-    'error-suggestion': '3.3.3',
-    'error-prevention-legal-financial-data': '3.3.4',
-    'help': '3.3.5',
-    'error-prevention-all': '3.3.6',
-    'accessible-authentication-minimum': '3.3.7',
-    'accessible-authentication-enhanced': '3.3.8',
-    'parsing': '4.1.1',
-    'name-role-value': '4.1.2',
-    'status-messages': '4.1.3',
-  };
-  return map[handle] || null;
 }

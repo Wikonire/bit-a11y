@@ -1,3 +1,7 @@
+---
+name: recording-a11y-results
+description: Records, merges, and diffs accessibility results as EARL 1.0 JSON-LD, builds WCAG coverage matrices, and evaluates suppression expiry with restored outcomes.
+---
 # Skill: recording-a11y-results
 
 **Version:** 0.1.0

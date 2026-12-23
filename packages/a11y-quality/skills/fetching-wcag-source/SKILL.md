@@ -1,3 +1,7 @@
+---
+name: fetching-wcag-source
+description: Reads and verifies official WCAG criteria and understanding documents from the local w3c/wcag snapshot for deterministic fact-checking.
+---
 # Skill: fetching-wcag-source
 
 **Version:** 0.1.0
