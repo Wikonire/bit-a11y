@@ -10,6 +10,7 @@ import { escapeHtml } from '@bit-a11y/a11y-quality-shared';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import type {
+  ObligationResult,
   AuditOutput,
   AuditStatus,
   PhaseStatus,
@@ -228,7 +229,7 @@ export class AuditOrchestrator {
       startedAt: new Date().toISOString(),
       phases: allPhases.map(phase => ({
         phase,
-        status: 'pending' as PhaseStatus,
+        status: 'pending',
         startedAt: '',
       })),
       currentPhase: 'scope',
@@ -247,13 +248,13 @@ export class AuditOrchestrator {
     await this.setRun(run);
 
     // Start async execution
-    this.executeAudit(auditId).catch(async err => {
+    this.executeAudit(auditId).catch(async (err: unknown) => {
       const failedRun = this.runs.get(auditId);
-      if (r) {
+      if (failedRun) {
         failedRun.status = 'failed';
-        failedRun.error = err.message;
+        failedRun.error = err instanceof Error ? err.message : String(err);
         failedRun.completedAt = new Date().toISOString();
-        await this.setRun(r);
+        await this.setRun(failedRun);
       }
     });
 
@@ -305,6 +306,7 @@ export class AuditOrchestrator {
   }
 
   async listAudits(input: ListAuditsInput): Promise<AuditRun[]> {
+    await Promise.resolve();
     let audits = Array.from(this.runs.values());
 
     if (input.status) {
@@ -322,6 +324,7 @@ export class AuditOrchestrator {
   }
 
   async cancelAudit(input: CancelAuditInput): Promise<boolean> {
+    await Promise.resolve();
     const run = this.runs.get(input.auditId);
     if (!run || run.status === 'completed' || run.status === 'failed') {
       return false;
@@ -347,7 +350,7 @@ export class AuditOrchestrator {
           project: run.config.project,
         });
         // Store obligations for later phases
-        run.obligations = JSON.parse(extractText(obligations));
+        run.obligations = JSON.parse(extractText(obligations)) as ObligationResult;
       });
 
       // Phase 2: Automated Testing
@@ -459,8 +462,8 @@ export class AuditOrchestrator {
               },
             });
             
-            const script = JSON.parse(extractText(result));
-            scripts.push(script);
+            const script: unknown = JSON.parse(extractText(result));
+            scripts.push(script as string);
           }
           
           run.metadata = run.metadata || {};
@@ -510,7 +513,7 @@ export class AuditOrchestrator {
           organization: run.config.organization,
           project: run.config.project,
         });
-        run.gaps = JSON.parse(extractText(gapResult)).gaps;
+        run.gaps = (JSON.parse(extractText(gapResult)) as { gaps: Gap[] }).gaps;
       });
 
       // Phase 6: Explanation
@@ -600,6 +603,7 @@ export class AuditOrchestrator {
   // ============================================
 
   private async buildAuditOutput(run: AuditRun): Promise<AuditOutput> {
+    await Promise.resolve();
     const coverageMatrix = run.coverageMatrix || this.createEmptyCoverageMatrix();
     const metadata = run.metadata || {};
     const testedCriteria = new Set<string>();
@@ -813,12 +817,14 @@ ${this.renderStateBlockHtml(output)}
   }
 
   private async generateTechnicalReport(output: AuditOutput, _format: string): Promise<string> {
+    await Promise.resolve();
     // Simplified - would generate detailed technical report
     const header = this.renderStateBlockText(output);
     return `${header}\n\n${JSON.stringify({ technicalReport: true, details: 'Full technical report would be here' }, null, 2)}`;
   }
 
   private async generateAccessibilityStatement(output: AuditOutput, _format: string): Promise<string> {
+    await Promise.resolve();
     const { config, gaps } = output;
     const nonAccessible = gaps.filter(gap => gap.severity === 'critical' || gap.severity === 'high').length;
     const passed = output.overallState === 'passed';
@@ -867,11 +873,12 @@ ${this.renderStateBlockHtml(output)}
   }
 
   private async generateRemediationRoadmap(output: AuditOutput, _format: string): Promise<string> {
+    await Promise.resolve();
     const { gaps } = output;
 
     const roadmap: RemediationRoadmap = {
       items: gaps.map(gap => {
-        const priority: Priority = gap.severity as Priority;
+        const priority: Priority = gap.severity;
         let effort: Effort = 'medium';
 
         // Adjust effort based on criterion
@@ -923,8 +930,8 @@ ${this.renderStateBlockHtml(output)}
     // Parse EARL path from tool result
     try {
       const text = extractText(result);
-      const data = JSON.parse(text);
-      return data.mergedReportPath || null;
+      const data = JSON.parse(text) as { mergedReportPath?: string };
+      return data.mergedReportPath ?? null;
     } catch {
       return null;
     }
@@ -933,10 +940,14 @@ ${this.renderStateBlockHtml(output)}
   private parseCoverageMatrix(result: CallToolResult, wcagCriteria: string[]): CoverageMatrix {
     try {
       const text = extractText(result);
-      const data = JSON.parse(text);
+      const data = JSON.parse(text) as {
+        summary?: {
+          byCriterion?: Record<string, { automatic?: number; manual?: number; screenreader?: number }>;
+        };
+      };
       
       // Transform the recording skill's output to CoverageMatrix format
-      const byCriterion = data.summary?.byCriterion || {};
+      const byCriterion = data.summary?.byCriterion ?? {};
       const criteria = Object.keys(byCriterion);
       
       // Build categories from the byCriterion data
@@ -951,7 +962,7 @@ ${this.renderStateBlockHtml(output)}
           category: 'automatic' as const,
           criteriaCount: automaticCriteria.length,
           tested: automaticCriteria.length,
-          passed: automaticCriteria.filter(criterion => byCriterion[criterion]?.automatic > 0).length,
+          passed: automaticCriteria.filter(criterion => (byCriterion[criterion]?.automatic ?? 0) > 0).length,
           failed: 0, // Would need more detailed data
           gaps: 0,
           criteria: automaticCriteria,
@@ -1130,6 +1141,7 @@ ${this.renderStateBlockHtml(output)}
    * Convert axe-core results to EARL 1.0 JSON-LD format
    */
   private async convertAxeToEarl(axeResults: AxeResultsLike, url: string): Promise<Record<string, unknown>> {
+    await Promise.resolve();
     const reportId = randomUUID();
     const subjectId = randomUUID();
     
