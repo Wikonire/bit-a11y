@@ -3,6 +3,8 @@
  * Used by both VSR templates and Guidepup test generation
  */
 
+import { escapeForJSString, escapeForTestName } from './xss-protection.js';
+
 interface JourneyStep {
   step: string;
   action?: string;
@@ -75,10 +77,10 @@ export function generateStepAction(
   }
 
   if (!selector) {
-    return `${indent}// No selector provided for step: ${step.step}`;
+    return `${indent}// No selector provided for step: ${escapeForTestName(step.step)}`;
   }
 
-  const escaped = selector.replace(/"/g, '\\"');
+  const escaped = escapeForJSString(selector);
   const stepLower = step.step.toLowerCase();
   const actionType = getActionType(stepLower);
   const methodFn = PLAYWRIGHT_METHODS[actionType] ?? PLAYWRIGHT_METHODS['click'];

@@ -4,6 +4,7 @@
  */
 
 import type { SelectorHeuristic } from '../config/schema.js';
+import { escapeForJSString } from './xss-protection.js';
 
 /**
  * Default selector heuristics (priority order, lower = better)
@@ -81,7 +82,7 @@ export function generateSelectorValidationCode(selectors: string[]): string {
 
   const checks = selectors
     .map((sel) => {
-      const escaped = sel.replace(/"/g, '\\"');
+      const escaped = escapeForJSString(sel);
       return `    const count_${escaped.replace(/[^a-zA-Z0-9_]/g, '_')} = await page.locator("${escaped}").count();
     if (count_${escaped.replace(/[^a-zA-Z0-9_]/g, '_')} === 0) {
       throw new Error(\`Selector "${escaped}" not found on page\`);

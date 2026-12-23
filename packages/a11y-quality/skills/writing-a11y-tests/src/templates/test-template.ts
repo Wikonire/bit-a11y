@@ -91,7 +91,8 @@ export function createAxeTest(
   description: string = 'axe WCAG 2.2 AA'
 ): string {
   const tagsStr = JSON.stringify(tags);
-  return "  test('" + description + "', async ({ page }) => {\n    await page.goto(url);\n    const results = await new AxeBuilder({ page })\n      .withTags(" + tagsStr + ")\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
+  const safeDescription = escapeForJSString(description);
+  return "  test('" + safeDescription + "', async ({ page }) => {\n    await page.goto(url);\n    const results = await new AxeBuilder({ page })\n      .withTags(" + tagsStr + ")\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
 }
 
 /**
@@ -104,8 +105,9 @@ export function createAriaSnapshotTest(
   const approvalComment = requireApproval
     ? '    // NOTE: Snapshot only saved after manual approval (requireApproval: true)'
     : '';
+  const safeSnapshotName = escapeForJSString(snapshotName);
 
-  return "  test('ARIA snapshot matches baseline', async ({ page }) => {\n    await page.goto(url);\n    const snapshot = await page.accessibility.snapshot();\n    expect(snapshot).toMatchAriaSnapshot('" + snapshotName + "');\n" + approvalComment + "\n  });";
+  return "  test('ARIA snapshot matches baseline', async ({ page }) => {\n    await page.goto(url);\n    const snapshot = await page.accessibility.snapshot();\n    expect(snapshot).toMatchAriaSnapshot('" + safeSnapshotName + "');\n" + approvalComment + "\n  });";
 }
 
 /**
@@ -151,9 +153,9 @@ function formatTestName(baseName: string, index: number, config: WritingTestsSki
   const format = naming.format || '{prefix} {number}: {name}';
   
   return format
-    .replace('{prefix}', naming.prefix)
-    .replace('{number}', number.toString())
-    .replace('{name}', baseName);
+    .replace('{prefix}', () => escapeForJSString(naming.prefix ?? ''))
+    .replace('{number}', () => number.toString())
+    .replace('{name}', () => baseName);
 }
 
 /**
@@ -248,7 +250,7 @@ export function generateJourneyTestFile(
   const describeStart = "test.describe('" + safeName + " Journey', () => {\n";
   const urlLine = "  const url = '" + safeUrl + "';\n\n";
   const axeTest = createAxeTest(tags) + '\n\n';
-  const formattedTestName = formatTestName(name + ' journey', 0, config);
+  const formattedTestName = formatTestName(safeName + ' journey', 0, config);
   const testStart = "  test('" + formattedTestName + "', async ({ page }) => {\n";
   const boilerplate = vsrBoilerplate + '\n\n';
   const stepsContent = vsrSteps + '\n';
