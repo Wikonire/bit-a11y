@@ -10,6 +10,6 @@
   "requirement": "mandatory",
   "source": "eCH",
   "retrievedAt": "2025-06-15",
-  "verified": true,
+  "verified": false,
   "note": "eCH-0059 V3 ist auf eCH.ch publiziert, nicht auf Fedlex. Profil ech0059-v3 = 50 Kriterien (inkl. 4.1.1)."
 }

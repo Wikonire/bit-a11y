@@ -217,4 +217,40 @@ describe('verify-legal negative tests', () => {
     expect(result.stdout).toContain('TEXT MISMATCHES');
     expect(result.stdout).toContain('151.3 Art. 6');
   });
+
+  it('fails when a fixture is verified but the register has no local PDF', async () => {
+    const fakeDir = join(FIXTURES_DIR, 'fake-no-pdf');
+    mkdirSync(fakeDir, { recursive: true });
+    writeFileSync(join(fakeDir, 'ech0059_verified.json'), JSON.stringify({
+      srNumber: 'eCH-0059',
+      articleNumber: 'V3',
+      title: 'eCH-0059 V3 Barrierefreie Webangebote',
+      eliId: 'https://www.ech.ch/vechweb/page?p=ech-0059-v3',
+      text: 'Text ohne lokales PDF',
+      retrievedAt: '2025-12-06',
+      verified: true
+    }, null, 2));
+
+    const result = await runVerifyLegal();
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toContain('VERIFICATION ERRORS');
+    expect(result.stdout).toContain('verified true but no local PDF');
+  });
+
+  it('fails when the PDF hash in the register does not match', async () => {
+    const testRegister = originalRegister.map(entry => {
+      if (entry.srNumber === '151.3' && entry.articleNumber === '6') {
+        return { ...entry, localPdfSha256: 'deadbeef' };
+      }
+      return entry;
+    });
+    saveRegister(testRegister);
+
+    const result = await runVerifyLegal();
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toContain('VERIFICATION ERRORS');
+    expect(result.stdout).toContain('SHA256 mismatch');
+  });
 });

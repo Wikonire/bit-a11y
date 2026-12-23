@@ -94,12 +94,17 @@ function loadLegalRegister(): LegalRegisterEntry[] {
   return JSON.parse(readFileSync(LEGAL_REGISTER_FILE, 'utf-8')) as LegalRegisterEntry[];
 }
 
-function loadLocalPdfFixture(entry: LegalRegisterEntry): string | null {
-  if (!entry.localPdfPath) return null;
+interface LocalPdfFixtureResult {
+  path: string | null;
+  error?: string;
+}
+
+function loadLocalPdfFixture(entry: LegalRegisterEntry): LocalPdfFixtureResult {
+  if (!entry.localPdfPath) return { path: null, error: 'No localPdfPath in register' };
   const fixturePath = join(PDF_FIXTURES_DIR, entry.localPdfPath);
   if (!existsSync(fixturePath)) {
     console.warn(`WARN: Local PDF fixture not found: ${fixturePath}`);
-    return null;
+    return { path: null, error: `Local PDF fixture not found: ${entry.localPdfPath}` };
   }
   // Verify sha256 if provided
   if (entry.localPdfSha256) {
@@ -107,10 +112,10 @@ function loadLocalPdfFixture(entry: LegalRegisterEntry): string | null {
     const hash = createHash('sha256').update(buffer).digest('hex');
     if (hash !== entry.localPdfSha256) {
       console.warn(`WARN: SHA256 mismatch for ${entry.localPdfPath}: expected ${entry.localPdfSha256}, got ${hash}`);
-      return null;
+      return { path: null, error: `SHA256 mismatch for ${entry.localPdfPath}: expected ${entry.localPdfSha256}, got ${hash}` };
     }
   }
-  return fixturePath;
+  return { path: fixturePath };
 }
 
 async function fetchUrlContent(url: string): Promise<string> {
@@ -211,7 +216,7 @@ async function verifyEntry(entry: LegalRegisterEntry): Promise<VerificationResul
   let content: string | null = null;
   let usedLocalFixture = false;
   if (isPdf && entry.localPdfPath) {
-    const fixturePath = loadLocalPdfFixture(entry);
+    const fixturePath = loadLocalPdfFixture(entry).path;
     if (fixturePath) {
       const buffer = readFileSync(fixturePath);
       content = await extractPdfText(buffer);
@@ -397,7 +402,7 @@ function checkCantonalLaws(register: LegalRegisterEntry[]): { missing: string[];
   return { missing, unverified };
 }
 
-async function checkFixtures(register: LegalRegisterEntry[]): Promise<{ missing: string[]; unverified: string[]; textMismatches: string[] }> {
+async function checkFixtures(register: LegalRegisterEntry[]): Promise<{ missing: string[]; unverified: string[]; textMismatches: string[]; verificationErrors: string[] }> {
   const fixtureDirs = [
     join(PACKAGE_ROOT, 'skills/advising-a11y-obligations/test/fixtures/fedlex'),
   ];
@@ -405,6 +410,7 @@ async function checkFixtures(register: LegalRegisterEntry[]): Promise<{ missing:
   const missing: string[] = [];
   const unverified: string[] = [];
   const textMismatches: string[] = [];
+  const verificationErrors: string[] = [];
   const pdfTextCache = new Map<string, string>();
 
   for (const dir of fixtureDirs) {
@@ -444,26 +450,33 @@ async function checkFixtures(register: LegalRegisterEntry[]): Promise<{ missing:
         console.warn(`WARN: ${key} (${file}): eliId (${content.eliId}) weicht von Register-URL (${registerEntry.url}) ab`);
       }
 
-      if (content.verified === true && hasLocalPdf) {
-        const fixturePath = loadLocalPdfFixture(registerEntry);
-        if (fixturePath) {
-          let pdfText = pdfTextCache.get(fixturePath);
-          if (pdfText === undefined) {
-            pdfText = await extractPdfText(readFileSync(fixturePath));
-            pdfTextCache.set(fixturePath, pdfText);
-          }
-          if (pdfText.startsWith('[PDF extraction failed')) {
-            textMismatches.push(`${key} (${file}): PDF text extraction failed`);
+      if (content.verified === true) {
+        if (!hasLocalPdf) {
+          verificationErrors.push(`${key} (${file}): verified true but no local PDF in register`);
+        } else {
+          const localPdf = loadLocalPdfFixture(registerEntry);
+          if (!localPdf.path) {
+            verificationErrors.push(`${key} (${file}): ${localPdf.error ?? 'Local PDF fixture unavailable'}`);
           } else {
-            const normalizedPdfText = normalizeForTextComparison(pdfText);
-            const fields = [
-              { label: 'Text', value: content.text },
-              { label: 'Titel', value: content.title },
-            ];
-            for (const field of fields) {
-              if (typeof field.value !== 'string' || field.value.trim() === '') continue;
-              if (!normalizedPdfText.includes(normalizeForTextComparison(field.value))) {
-                textMismatches.push(`${key} (${file}): ${field.label} nicht im PDF ${registerEntry.localPdfPath} gefunden`);
+            const fixturePath = localPdf.path;
+            let pdfText = pdfTextCache.get(fixturePath);
+            if (pdfText === undefined) {
+              pdfText = await extractPdfText(readFileSync(fixturePath));
+              pdfTextCache.set(fixturePath, pdfText);
+            }
+            if (pdfText.startsWith('[PDF extraction failed')) {
+              textMismatches.push(`${key} (${file}): PDF text extraction failed`);
+            } else {
+              const normalizedPdfText = normalizeForTextComparison(pdfText);
+              const fields = [
+                { label: 'Text', value: content.text },
+                { label: 'Titel', value: content.title },
+              ];
+              for (const field of fields) {
+                if (typeof field.value !== 'string' || field.value.trim() === '') continue;
+                if (!normalizedPdfText.includes(normalizeForTextComparison(field.value))) {
+                  textMismatches.push(`${key} (${file}): ${field.label} nicht im PDF ${registerEntry.localPdfPath} gefunden`);
+                }
               }
             }
           }
@@ -472,7 +485,7 @@ async function checkFixtures(register: LegalRegisterEntry[]): Promise<{ missing:
     }
   }
 
-  return { missing, unverified, textMismatches };
+  return { missing, unverified, textMismatches, verificationErrors };
 }
 
 function collectMatches(text: string, pattern: RegExp): string[] {
@@ -576,7 +589,12 @@ async function main() {
     for (const mismatch of fixtures.textMismatches) console.log(`  - ${mismatch}`);
     hasError = true;
   }
-  if (fixtures.missing.length === 0 && fixtures.unverified.length === 0 && fixtures.textMismatches.length === 0) {
+  if (fixtures.verificationErrors.length > 0) {
+    console.log('VERIFICATION ERRORS (verified fixture without checkable local PDF):');
+    for (const error of fixtures.verificationErrors) console.log(`  - ${error}`);
+    hasError = true;
+  }
+  if (fixtures.missing.length === 0 && fixtures.unverified.length === 0 && fixtures.textMismatches.length === 0 && fixtures.verificationErrors.length === 0) {
     console.log('OK: All fixtures have register entries with URL and verbatim text in local PDF.');
   }
   console.log('');
