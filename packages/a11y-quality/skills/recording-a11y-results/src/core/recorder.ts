@@ -18,6 +18,8 @@ import type {
   TestMode,
   AgentType,
   SuppressionEntry,
+  SuppressionReportEntry,
+  SuppressionEvaluationState,
   CoverageMatrix,
 } from '../types.js';
 import {
@@ -44,10 +46,8 @@ export async function createEARLReport(options: {
   const assertions = convertToEARLAssertions(rawResults, source, context);
   const report = buildEARLReport(assertions, context);
 
-  // Apply suppressions
-  if (input.suppressions?.length) {
-    applySuppressions(report, input.suppressions);
-  }
+  // Apply suppressions and restore expired ones
+  processSuppressions(report, input.suppressions ?? []);
 
   // Generate output path
   const filepath = outputPath ?? generateEARLPath(projectRoot);
@@ -398,26 +398,127 @@ function computeCoverageSummary(
 }
 
 /**
- * Apply suppressions to EARL report
+ * Evaluate suppression entries and apply/restore them on an EARL report.
+ * States are applied, expired, or invalid (never CheckState).
  */
-function applySuppressions(report: EARLReport, suppressions: SuppressionEntry[]): void {
-  const activeSuppressions = suppressions.filter(s => s.status === 'active');
+export function processSuppressions(report: EARLReport, suppressions: SuppressionEntry[]): void {
+  const now = Date.now();
+  const entries = new Map<string, SuppressionReportEntry>();
+  const evaluations = new Map<string, { state: SuppressionEvaluationState; reason?: string }>();
 
-  for (const assertion of report.assertions) {
-    for (const suppression of activeSuppressions) {
-      const matches = (
-        (assertion.test.actRule === suppression.ruleId || assertion.test.wcagCriterion === suppression.ruleId) &&
-        assertion.result.pointer?.includes(suppression.selector)
-      );
+  function entryFor(id: string): SuppressionReportEntry {
+    let entry = entries.get(id);
+    if (!entry) {
+      entry = { id, state: 'invalid', assertionIds: [] };
+      entries.set(id, entry);
+    }
+    return entry;
+  }
 
-      if (matches) {
-        // Mark as suppressed by changing outcome to 'cantTell' with description
-        assertion.result.outcome = 'cantTell';
-        assertion.result.description = `[SUPPRESSED] ${suppression.justification} (${suppression.id})`;
-        break;
-      }
+  function addAssertionId(entry: SuppressionReportEntry, assertionId: string): void {
+    if (!entry.assertionIds.includes(assertionId)) {
+      entry.assertionIds.push(assertionId);
     }
   }
+
+  for (const suppression of suppressions) {
+    let state: SuppressionEvaluationState;
+    let reason: string | undefined;
+    if (!suppression.expiresAt) {
+      state = 'invalid';
+      reason = 'Missing expiresAt';
+    } else {
+      const expiresAt = Date.parse(suppression.expiresAt);
+      if (!Number.isFinite(expiresAt)) {
+        state = 'invalid';
+        reason = 'Invalid expiresAt';
+      } else if (suppression.status === 'revoked') {
+        state = 'invalid';
+        reason = 'Suppression is revoked';
+      } else if (suppression.status === 'expired' || expiresAt <= now) {
+        state = 'expired';
+        reason = `Suppression expired at ${suppression.expiresAt}`;
+      } else {
+        state = 'applied';
+      }
+    }
+    evaluations.set(suppression.id, { state, reason });
+    const entry = entryFor(suppression.id);
+    entry.state = state;
+    entry.reason = reason;
+  }
+
+  // Report existing suppressed assertions whose original outcome is unknown.
+  for (const assertion of report.assertions) {
+    const result = assertion.result;
+    const markedSuppressed = result.description?.startsWith('[SUPPRESSED]') === true;
+    if (markedSuppressed && !result.suppression) {
+      const unknownId = `unknown:${assertion.assertionId}`;
+      const entry = entryFor(unknownId);
+      entry.state = 'invalid';
+      entry.reason = 'Original outcome unknown; cannot restore';
+      entry.originalOutcomeUnknown = true;
+      addAssertionId(entry, assertion.assertionId);
+    }
+  }
+
+  // Restore expired/invalid suppressions that stored an original outcome.
+  for (const assertion of report.assertions) {
+    const result = assertion.result;
+    const meta = result.suppression;
+    if (!meta) continue;
+    const expiry = Date.parse(meta.expiresAt);
+    const evaluation = evaluations.get(meta.id);
+    const expiredByDate = !Number.isFinite(expiry) || expiry <= now;
+    const invalidOrExpired = evaluation ? evaluation.state !== 'applied' : expiredByDate;
+    if (invalidOrExpired) {
+      result.outcome = meta.originalOutcome;
+      if (meta.originalDescription !== undefined) {
+        result.description = meta.originalDescription;
+      } else {
+        delete result.description;
+      }
+      delete result.suppression;
+      const entry = entryFor(meta.id);
+      entry.state = evaluation?.state ?? 'expired';
+      entry.reason = evaluation?.reason ?? `Suppression expired at ${meta.expiresAt}`;
+      entry.restoredOutcome = meta.originalOutcome;
+      addAssertionId(entry, assertion.assertionId);
+    } else {
+      const entry = entryFor(meta.id);
+      entry.state = 'applied';
+      addAssertionId(entry, assertion.assertionId);
+    }
+  }
+
+  // Apply valid suppressions to matching assertions.
+  for (const assertion of report.assertions) {
+    const result = assertion.result;
+    if (result.suppression || result.description?.startsWith('[SUPPRESSED]')) continue;
+    for (const suppression of suppressions) {
+      const evaluation = evaluations.get(suppression.id);
+      if (!evaluation || evaluation.state !== 'applied') continue;
+      const matches = (
+        (assertion.test.actRule === suppression.ruleId || assertion.test.wcagCriterion === suppression.ruleId) &&
+        result.pointer?.includes(suppression.selector)
+      );
+      if (!matches) continue;
+      result.suppression = {
+        id: suppression.id,
+        originalOutcome: result.outcome,
+        originalDescription: result.description,
+        expiresAt: suppression.expiresAt as string,
+      };
+      result.outcome = 'cantTell';
+      result.description = `[SUPPRESSED] ${suppression.justification} (${suppression.id})`;
+      const entry = entryFor(suppression.id);
+      entry.state = 'applied';
+      addAssertionId(entry, assertion.assertionId);
+      break;
+    }
+  }
+
+  report.suppressionReport = Array.from(entries.values());
 }
 
 /**
