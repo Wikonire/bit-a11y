@@ -100,6 +100,7 @@ describe('validating-a11y-output rules', () => {
 
     it('flags ASCII tables and box drawing', () => {
       expect(checkRule('no-tables-ascii', '│ A │ B │')).toHaveLength(1);
+      expect(checkRule('no-tables-ascii', '| A | B |')).toHaveLength(1);
       expect(checkRule('no-tables-ascii', 'Label: value')).toHaveLength(0);
     });
 
