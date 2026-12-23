@@ -20,9 +20,17 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: packages/a11y-quality/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
       - name: Install dependencies
-        run: npm ci
+        working-directory: .
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install tsx packages/a11y-quality/scripts/ci/install-all.ts
+      - name: Build all packages
+        run: npx --no-install tsx scripts/ci/build-all.ts
       - name: Lint root package
         run: npm run lint
       - name: Lint all skills
@@ -45,19 +53,17 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: packages/a11y-quality/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
       - name: Install dependencies
-        run: npm ci
-      - name: Build root package
-        run: npm run build
-      - name: Build all skills
+        working-directory: .
         run: |
-          for skill in skills/*/; do
-            if [ -f "$skill/package.json" ]; then
-              echo "Building $skill"
-              (cd "$skill" && npm run build) || exit 1
-            fi
-          done
+          npm ci --no-audit --no-fund
+          npx --no-install tsx packages/a11y-quality/scripts/ci/install-all.ts
+      - name: Build all packages
+        run: npx --no-install tsx scripts/ci/build-all.ts
 
   test:
     name: Run tests
@@ -68,18 +74,17 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: packages/a11y-quality/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
       - name: Install dependencies
-        run: npm ci
-      - name: Build all packages
+        working-directory: .
         run: |
-          npm run build
-          for skill in skills/*/; do
-            if [ -f "$skill/package.json" ]; then
-              echo "Building $skill"
-              (cd "$skill" && npm run build) || exit 1
-            fi
-          done
+          npm ci --no-audit --no-fund
+          npx --no-install tsx packages/a11y-quality/scripts/ci/install-all.ts
+      - name: Build all packages
+        run: npx --no-install tsx scripts/ci/build-all.ts
       - name: Install Playwright Chromium
         run: npx playwright install chromium
       - name: Run tests (scripts and skills)
