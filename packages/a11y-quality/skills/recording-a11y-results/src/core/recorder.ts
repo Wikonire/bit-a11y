@@ -589,7 +589,7 @@ export async function mergeEARLReports(
 
   // Determine output path
   const projectRoot = process.cwd();
-  const filepath = outputPath ?? generateEARLPath(projectRoot);
+  const filepath = await resolveSafePath(outputPath ?? generateEARLPath(projectRoot), { mustExist: false });
 
   // Ensure directory exists
   await ensureDir(path.dirname(filepath));
@@ -775,7 +775,7 @@ export async function generateCoverageMatrix(options: {
     matrix,
   };
 
-  const filepath = outputPath ?? path.join(projectRoot, 'coverage-reports', `coverage-matrix-${Date.now()}.json`);
+  const filepath = await resolveSafePath(outputPath ?? path.join(projectRoot, 'coverage-reports', `coverage-matrix-${Date.now()}.json`), { root: projectRoot, mustExist: false });
   await ensureDir(path.dirname(filepath));
   await writeFile(filepath, JSON.stringify(result, null, 2));
 

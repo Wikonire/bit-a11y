@@ -31,6 +31,7 @@ import type {
   CheckState,
 } from '../types.js';
 import { buildAuditVerdict } from './audit-verdict.js';
+import { resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 
 import {
   mergeAuditConfig,
@@ -54,7 +55,8 @@ async function saveAuditRun(run: AuditRun, storageDir: string): Promise<void> {
 }
 
 async function loadAuditRun(auditId: string, storageDir: string): Promise<AuditRun | null> {
-  const filePath = join(storageDir, `${auditId}.json`);
+  if (!/^[a-zA-Z0-9_-]+$/.test(auditId)) return null;
+  const filePath = await resolveSafePath(join(storageDir, `${auditId}.json`), { mustExist: false });
   try {
     const content = await readFile(filePath, 'utf-8');
     return JSON.parse(content) as AuditRun;
@@ -207,6 +209,7 @@ export class AuditOrchestrator {
     }
 
     const mergedConfig = mergeAuditConfig(input.config);
+    const safeExistingReports = await Promise.all((input.existingEarlReports || []).map(pathValue => resolveSafePath(pathValue)));
     const auditId = `audit-${Date.now()}-${randomUUID().slice(0, 8)}`;
 
     // Determine which phases to run
@@ -225,7 +228,7 @@ export class AuditOrchestrator {
         startedAt: '',
       })),
       currentPhase: 'scope',
-      earlReports: [...(input.existingEarlReports || [])],
+      earlReports: safeExistingReports,
       suppressions: input.suppressions || [],
     };
     
@@ -1074,7 +1077,7 @@ ${this.renderStateBlockHtml(output)}
           
           // Convert to EARL format
           const earlReport = await this.convertAxeToEarl(results, url);
-          const reportPath = `./reports/earl-${run.id}-${url.replace(/[^a-zA-Z0-9]/g, '-')}.json`;
+          const reportPath = await resolveSafePath(`./reports/earl-${run.id}-${url.replace(/[^a-zA-Z0-9]/g, '-')}.json`, { mustExist: false });
           
           const { writeFile } = await import('fs/promises');
           const { mkdir } = await import('fs/promises');

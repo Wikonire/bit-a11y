@@ -8,7 +8,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { WritingA11yTestsSkill } from '../index.js';
 import { formatJsonOutput, formatTextOutput } from './types.js';
 import { getMessage } from '@bit-a11y/a11y-quality-shared';
-import { writeFileAsync } from '@bit-a11y/a11y-quality-shared';
+import { writeFileAsync, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 
 // Zod schemas
 const SkillsConfigSchema = z.object({
@@ -37,7 +37,7 @@ export async function generateSkillsConfigTool(
 
   // Generate config with options
   const config = this.generateExampleConfig();
-  const configPath = `${projectRoot}/.a11yrc.json`;
+  const configPath = await resolveSafePath(`${projectRoot}/.a11yrc.json`, { root: projectRoot, mustExist: false });
   await writeFileAsync(configPath, config);
 
   return formatTextOutput(getMessage('testsGenerated', 'en', { path: configPath }));

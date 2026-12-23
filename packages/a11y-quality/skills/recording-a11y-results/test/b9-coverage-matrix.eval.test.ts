@@ -11,7 +11,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { mkdtempSync, readFileSync } from 'fs';
+import { mkdtempSync, readFileSync, rmSync } from 'fs';
 import path from 'path';
 import os from 'os';
 
@@ -23,22 +23,27 @@ const baseline = ['1.3.1', '1.4.3', '2.1.1'];
 
 describe('K-06: coverage matrix without ranking', () => {
   it('recorder: union of testTypes, no mixed rollup', async () => {
-    const outputPath = path.join(mkdtempSync(path.join(os.tmpdir(), 'coverage-')), 'matrix.json');
-    const result = await generateCoverageMatrix({
-      earlReports: [fixturePath],
-      wcagBaseline: baseline,
-      outputPath,
-    });
+    const projectRoot = mkdtempSync(path.join(os.tmpdir(), 'coverage-'));
+    try {
+      const result = await generateCoverageMatrix({
+        earlReports: [fixturePath],
+        wcagBaseline: baseline,
+        outputPath: 'matrix.json',
+        projectRoot,
+      });
 
-    const byCriterion = Object.fromEntries(
-      result.matrix.matrix.map((entry: { criterion: string; testTypes: string[] }) => [entry.criterion, entry])
-    );
+      const byCriterion = Object.fromEntries(
+        result.matrix.matrix.map((entry: { criterion: string; testTypes: string[] }) => [entry.criterion, entry])
+      );
 
-    expect(byCriterion['1.3.1']?.testTypes).toEqual(['automatic', 'manual', 'screenreader']);
-    expect(byCriterion['1.4.3']?.testTypes).toEqual(['automatic']);
-    expect(byCriterion['2.1.1']?.testTypes).toEqual(['untested']);
-    expect(JSON.stringify(byCriterion)).not.toContain('mixed');
-    expect(JSON.stringify(byCriterion)).not.toContain('"coverage"');
+      expect(byCriterion['1.3.1']?.testTypes).toEqual(['automatic', 'manual', 'screenreader']);
+      expect(byCriterion['1.4.3']?.testTypes).toEqual(['automatic']);
+      expect(byCriterion['2.1.1']?.testTypes).toEqual(['untested']);
+      expect(JSON.stringify(byCriterion)).not.toContain('mixed');
+      expect(JSON.stringify(byCriterion)).not.toContain('"coverage"');
+    } finally {
+      rmSync(projectRoot, { recursive: true, force: true });
+    }
   });
 
   it('shared builders: byCoverage counts inclusion', () => {

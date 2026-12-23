@@ -10,7 +10,7 @@ import {
 } from './types.js';
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'fs';
 import { resolveSafePath } from '@bit-a11y/a11y-quality-shared';
-import { join, resolve } from 'path';
+import { join } from 'path';
 
 interface StepResult {
     step: string;
@@ -279,7 +279,7 @@ export class GuidepupSkill {
         });
         const input = schema.parse(args);
 
-        const resultsPath = resolve(input.resultsDir);
+        const resultsPath = await resolveSafePath(input.resultsDir);
 
         if (!existsSync(resultsPath)) {
             return {
@@ -310,8 +310,8 @@ export class GuidepupSkill {
 
         // Compare with baseline
         let baselineComparison = null;
-        if (input.baselineDir && existsSync(input.baselineDir)) {
-            baselineComparison = this.compareWithBaseline(earlReport, input.baselineDir);
+        if (input.baselineDir && existsSync(await resolveSafePath(input.baselineDir))) {
+            baselineComparison = this.compareWithBaseline(earlReport, await resolveSafePath(input.baselineDir));
         }
 
         // Output
@@ -332,7 +332,7 @@ export class GuidepupSkill {
         }
 
         if (input.outputFile) {
-            writeFileSync(resolve(input.outputFile), outputContent);
+            writeFileSync(await resolveSafePath(input.outputFile, { mustExist: false }), outputContent);
         }
 
         const violationCount = earlReport.assertions?.filter(a => !a.object?.value).length || 0;

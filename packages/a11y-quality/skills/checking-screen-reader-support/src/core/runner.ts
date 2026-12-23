@@ -21,7 +21,7 @@ import {
   getOSDisplayName,
   getBrowserDisplayName,
 } from '../config.js';
-import { writeFile, ensureDir } from '@bit-a11y/a11y-quality-shared';
+import { writeFile, ensureDir, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import { randomUUID } from 'crypto';
 import path from 'path';
 
@@ -233,7 +233,7 @@ export async function loadBaseline(
   const fs = await import('fs/promises');
 
   const fileName = `${baselineName(result.selector)}-${result.screenreader}-${result.version}.sr-protokoll.json`;
-  const filePath = path.join(projectRoot, config.baselineDir, fileName);
+  const filePath = await resolveSafePath(path.join(projectRoot, config.baselineDir, fileName), { root: projectRoot });
 
   try {
     const content = await fs.readFile(filePath, 'utf-8');
@@ -253,7 +253,7 @@ export async function saveBaseline(
 ): Promise<void> {
   const fs = await import('fs/promises');
 
-  await ensureDir(path.join(projectRoot, config.baselineDir));
+  await ensureDir(await resolveSafePath(path.join(projectRoot, config.baselineDir), { root: projectRoot, mustExist: false }));
 
   const snapshot: SRSnapshot = {
     screenreader: result.screenreader,
@@ -271,7 +271,7 @@ export async function saveBaseline(
   };
 
   const fileName = `${baselineName(result.selector)}-${result.screenreader}-${result.version}.sr-protokoll.json`;
-  const filePath = path.join(projectRoot, config.baselineDir, fileName);
+  const filePath = await resolveSafePath(path.join(projectRoot, config.baselineDir, fileName), { root: projectRoot, mustExist: false });
 
   await fs.writeFile(filePath, JSON.stringify(snapshot, null, 2), 'utf-8');
 }

@@ -5,6 +5,7 @@
 
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { EARLAssertion } from '@bit-a11y/recording-a11y-results';
+import { resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 
 import type {
   ExplainInput,
@@ -42,14 +43,16 @@ export class ExplainingA11yResultsSkill {
    * Generate explanations from EARL reports
    */
   async explainReport(input: ExplainInput): Promise<ExplanationOutput> {
-    return generateExplanations(input);
+    const safePaths = await Promise.all(input.earlReportPaths.map(path => resolveSafePath(path)));
+    return generateExplanations({ ...input, earlReportPaths: safePaths });
   }
 
   /**
    * Explain a single assertion
    */
   async explainAssertion(input: ExplainAssertionInput): Promise<ExplanationEntry | null> {
-    return explainAssertion(input.assertionId, input.earlReportPath, input.audience, input.language);
+    const safePath = await resolveSafePath(input.earlReportPath);
+    return explainAssertion(input.assertionId, safePath, input.audience, input.language);
   }
 
   /**
@@ -85,7 +88,7 @@ export class ExplainingA11yResultsSkill {
     const allAssertions: EARLAssertion[] = [];
 
     for (const path of earlReportPaths) {
-      const report = await loadEARLReport(path);
+      const report = await loadEARLReport(await resolveSafePath(path));
       allAssertions.push(...report.assertions);
     }
 
