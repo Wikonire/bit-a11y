@@ -191,7 +191,7 @@ program
     if (content && 'text' in content) {
       const json = content.text;
       if (options.output) {
-        await writeFileAsync(options.output, json);
+        await writeFileAsync(await resolveSafePath(options.output, { mustExist: false }), json);
         console.log(`JSON report written to ${options.output}`);
       } else {
         console.log(json);
@@ -231,7 +231,7 @@ program
     if (content && 'text' in content) {
       const html = content.text;
       if (options.output) {
-        await writeFileAsync(options.output, html);
+        await writeFileAsync(await resolveSafePath(options.output, { mustExist: false }), html);
         console.log(`HTML report written to ${options.output}`);
       } else {
         console.log(html);

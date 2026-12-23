@@ -358,30 +358,33 @@ export async function writeOutputs(
   config: SRCheckConfig,
   projectRoot: string
 ): Promise<void> {
+  const baselineDir = await resolveSafePath(path.join(projectRoot, config.baselineDir), { root: projectRoot, mustExist: false });
+  const resultsDir = await resolveSafePath(path.join(projectRoot, config.resultsDir), { root: projectRoot, mustExist: false });
+  const earlDir = await resolveSafePath(path.join(projectRoot, config.earlDir), { root: projectRoot, mustExist: false });
   // Ensure directories exist
   await Promise.all([
-    ensureDir(path.join(projectRoot, config.baselineDir)),
-    ensureDir(path.join(projectRoot, config.resultsDir)),
-    ensureDir(path.join(projectRoot, config.earlDir)),
+    ensureDir(baselineDir),
+    ensureDir(resultsDir),
+    ensureDir(earlDir),
   ]);
 
   // Write raw results
   for (const result of results) {
     const fileName = `sr-${result.screenreader}-${result.os}-${result.browser}-${result.timestamp.replace(/[:.]/g, '-')}.json`;
-    const filePath = path.join(projectRoot, config.resultsDir, fileName);
+    const filePath = await resolveSafePath(path.join(resultsDir, fileName), { root: projectRoot, mustExist: false });
     await writeFile(filePath, JSON.stringify(result, null, 2));
   }
 
   // Write diff report
-  const diffPath = path.join(projectRoot, config.resultsDir, `sr-diff-${diffReport.generatedAt.replace(/[:.]/g, '-')}.md`);
+  const diffPath = await resolveSafePath(path.join(resultsDir, `sr-diff-${diffReport.generatedAt.replace(/[:.]/g, '-')}.md`), { root: projectRoot, mustExist: false });
   await writeFile(diffPath, formatDiffReport(diffReport));
 
   // Write EARL report
-  const earlPath = path.join(projectRoot, config.earlDir, `earl-sr-${randomUUID()}.json`);
+  const earlPath = await resolveSafePath(path.join(earlDir, `earl-sr-${randomUUID()}.json`), { root: projectRoot, mustExist: false });
   await writeFile(earlPath, JSON.stringify(earlReport, null, 2));
 
   // Write APG report
-  const apgPath = path.join(config.resultsDir, `apg-support-check-${Date.now()}.json`);
+  const apgPath = await resolveSafePath(path.join(resultsDir, `apg-support-check-${Date.now()}.json`), { root: projectRoot, mustExist: false });
   await writeFile(apgPath, JSON.stringify(apgReport, null, 2));
 }
 

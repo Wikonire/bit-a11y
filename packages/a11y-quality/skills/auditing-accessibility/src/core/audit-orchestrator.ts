@@ -46,11 +46,12 @@ import {
 const DEFAULT_STORAGE_DIR = join(process.cwd(), '.a11y-audits');
 
 async function ensureStorageDir(storageDir: string): Promise<void> {
-  await mkdir(storageDir, { recursive: true });
+  await mkdir(await resolveSafePath(storageDir, { mustExist: false }), { recursive: true });
 }
 
 async function saveAuditRun(run: AuditRun, storageDir: string): Promise<void> {
-  const filePath = join(storageDir, `${run.id}.json`);
+  if (!/^[a-zA-Z0-9_-]+$/.test(run.id)) throw new Error('Invalid audit ID');
+  const filePath = await resolveSafePath(join(storageDir, `${run.id}.json`), { mustExist: false });
   await writeFile(filePath, JSON.stringify(run, null, 2));
 }
 
@@ -67,7 +68,7 @@ async function loadAuditRun(auditId: string, storageDir: string): Promise<AuditR
 
 async function listAuditRuns(storageDir: string): Promise<AuditRun[]> {
   try {
-    const files = await readdir(storageDir);
+    const files = await readdir(await resolveSafePath(storageDir, { mustExist: false }));
     const runs: AuditRun[] = [];
     for (const file of files) {
       if (file.endsWith('.json')) {
@@ -906,7 +907,7 @@ ${this.renderStateBlockHtml(output)}
   }
 
   private async saveReports(_run: AuditRun): Promise<void> {
-    await mkdir(this.reportsDir, { recursive: true });
+    await mkdir(await resolveSafePath(this.reportsDir, { mustExist: false }), { recursive: true });
     // Reports are stored in memory; could write to disk here
   }
 
