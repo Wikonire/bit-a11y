@@ -196,6 +196,7 @@ export interface RemediationRoadmap {
 
 export interface RunAuditInput {
   config: AuditConfig;
+  allowedOrigins?: string[];
   existingEarlReports?: string[];
   suppressions?: SuppressionEntry[];
   execute?: boolean;  // If true, actually run Playwright/axe-core/Guidepup tests inline
@@ -262,10 +263,7 @@ export interface AuditRun {
   // Extended properties for audit orchestration
   obligations?: ObligationResult;
   generatedTestFiles?: string[];
-  input?: {
-    execute?: boolean;
-    executionOptions?: RunAuditInput['executionOptions'];
-  };
+  input?: Pick<RunAuditInput, 'execute' | 'executionOptions' | 'allowedOrigins'>;
 }
 
 // ============================================

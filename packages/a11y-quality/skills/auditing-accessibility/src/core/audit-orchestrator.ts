@@ -38,6 +38,8 @@ import {
   mergeAuditConfig,
   getPhasesForTiers,
   validateAuditConfig,
+  resolveAllowedOrigins,
+  validateAuditUrl,
 } from '../config.js';
 
 // ============================================
@@ -205,7 +207,7 @@ export class AuditOrchestrator {
 
   async runAudit(input: RunAuditInput): Promise<{ auditId: string; status: AuditStatus }> {
     // Validate config
-    const configErrors = validateAuditConfig(input.config);
+    const configErrors = validateAuditConfig(input.config, input.allowedOrigins);
     if (configErrors.length > 0) {
       throw new Error(`Invalid audit config: ${configErrors.join(', ')}`);
     }
@@ -238,6 +240,7 @@ export class AuditOrchestrator {
     run.input = {
       execute: input.execute,
       executionOptions: input.executionOptions,
+      allowedOrigins: input.allowedOrigins,
     };
 
     this.runs.set(auditId, run);
@@ -1029,7 +1032,10 @@ ${this.renderStateBlockHtml(output)}
       
       const earlReports: string[] = [];
       
+      const allowedOrigins = resolveAllowedOrigins(run.input?.allowedOrigins);
       for (const url of urls) {
+        const urlError = validateAuditUrl(url, allowedOrigins);
+        if (urlError) throw new Error(urlError);
         const browser = await chromium.launch({ headless });
         const context = await browser.newContext();
         const page = await context.newPage();

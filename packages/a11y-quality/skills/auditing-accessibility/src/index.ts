@@ -117,6 +117,7 @@ const AuditConfigSchema = z.object({
 
 const RunAuditInputSchema = z.object({
   config: AuditConfigSchema,
+  allowedOrigins: z.array(z.string().url()).optional(),
   existingEarlReports: z.array(z.string()).optional(),
   suppressions: z.array(z.object({
     id: z.string(),
