@@ -71,7 +71,7 @@ const EXPECTED_FINDINGS: Record<string, ExpectedFinding[]> = {
   'page-6-language-title.html': [
     { wcagCriterion: '3.1.1', actRule: 'ACT-R15', minCount: 1, description: 'html ohne lang-Attribut' },
     { wcagCriterion: '2.4.2', actRule: 'ACT-R17', minCount: 1, description: 'Leerer Seitentitel' },
-    { wcagCriterion: '1.4.10', actRule: 'ACT-R18', minCount: 1, description: 'user-scalable=no in viewport' },
+    { wcagCriterion: '1.4.4', actRule: 'ACT-R18', minCount: 1, description: 'user-scalable=no in viewport' },
   ],
 };
 
@@ -113,19 +113,18 @@ describe(`Automated testing — Seeded Pages with ACT rule reference (Commit ${A
     const mappingTests = [
       { axeRule: 'image-alt', expectedWCAG: '1.1.1', actRule: 'ACT-R1' },
       { axeRule: 'color-contrast', expectedWCAG: '1.4.3', actRule: 'ACT-R4' },
-      { axeRule: 'focus-visible', expectedWCAG: '2.4.7', actRule: 'ACT-R7' },
-      { axeRule: 'keyboard', expectedWCAG: '2.1.1', actRule: 'ACT-R6' },
       { axeRule: 'bypass', expectedWCAG: '2.4.1', actRule: 'ACT-R8' },
-      { axeRule: 'heading-order', expectedWCAG: '1.3.1', actRule: 'ACT-R9' },
-      { axeRule: 'heading-role', expectedWCAG: '1.3.1', actRule: 'ACT-R10' },
-      { axeRule: 'region', expectedWCAG: '1.3.1', actRule: 'ACT-R12' },
-      { axeRule: 'label', expectedWCAG: '3.3.2', actRule: 'ACT-R13' },
+      { axeRule: 'heading-order', expectedWCAG: 'unknown', actRule: 'best-practice' },
+      { axeRule: 'region', expectedWCAG: 'unknown', actRule: 'best-practice' },
+      { axeRule: 'label', expectedWCAG: '4.1.2', actRule: 'ACT-R13' },
       { axeRule: 'button-name', expectedWCAG: '4.1.2', actRule: 'ACT-R14' },
       { axeRule: 'html-has-lang', expectedWCAG: '3.1.1', actRule: 'ACT-R15' },
       { axeRule: 'document-title', expectedWCAG: '2.4.2', actRule: 'ACT-R17' },
-      { axeRule: 'meta-viewport', expectedWCAG: '1.4.10', actRule: 'ACT-R18' },
+      { axeRule: 'meta-viewport', expectedWCAG: '1.4.4', actRule: 'ACT-R18' },
       { axeRule: 'select-name', expectedWCAG: '4.1.2', actRule: 'ACT-R14' },
-      { axeRule: 'section-heading', expectedWCAG: '1.3.1', actRule: 'ACT-R11' },
+      { axeRule: 'link-in-text-block', expectedWCAG: '1.4.1' },
+      { axeRule: 'frame-title', expectedWCAG: '4.1.2' },
+      { axeRule: 'meta-refresh', expectedWCAG: '2.2.1' },
     ];
 
     for (const test of mappingTests) {
