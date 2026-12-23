@@ -5,6 +5,22 @@
 
 import { Command } from 'commander';
 import { mergeSRCheckConfig, generateMatrixCombinations } from '../config.js';
+import type { SRMatrixConfig } from '../types.js';
+
+interface CliOptions {
+  urls: string[];
+  selectors: string[];
+  matrix: string;
+  baselineDir: string;
+  resultsDir: string;
+  earlDir: string;
+  projectRoot: string;
+  tccCheck: boolean;
+  approval: boolean;
+  dryRun: boolean;
+  screenReader: boolean;
+  color: boolean;
+}
 
 const program = new Command();
 
@@ -27,19 +43,19 @@ program
 
 program.parse();
 
-const options = program.opts();
+const options = program.opts<CliOptions>();
 
-async function main() {
+function main() {
   const config = mergeSRCheckConfig({
-    baselineDir: options['baselineDir'],
-    resultsDir: options['resultsDir'],
-    earlDir: options['earlDir'],
-    matrix: options['matrix'] ? JSON.parse(options['matrix']) : undefined,
-    tccCheckEnabled: options['tccCheck'],
-    approvalRequired: options['approval'],
+    baselineDir: options.baselineDir,
+    resultsDir: options.resultsDir,
+    earlDir: options.earlDir,
+    matrix: options.matrix ? JSON.parse(options.matrix) as SRMatrixConfig : undefined,
+    tccCheckEnabled: options.tccCheck,
+    approvalRequired: options.approval,
   });
 
-  if (options['dryRun']) {
+  if (options.dryRun) {
     console.log('Configuration:');
     console.log(JSON.stringify(config, null, 2));
     console.log('\nMatrix combinations:');
@@ -49,8 +65,8 @@ async function main() {
 
   console.log('State: not_run');
   console.log('Reason: Screenreader checks require a Playwright test context with Guidepup fixtures');
-  console.log(`URLs: ${options['urls'].join(', ')}`);
-  console.log(`Selectors: ${options['selectors'].join(', ')}`);
+  console.log(`URLs: ${options.urls.join(', ')}`);
+  console.log(`Selectors: ${options.selectors.join(', ')}`);
   process.exitCode = 1;
 }
 

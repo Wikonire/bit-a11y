@@ -6,10 +6,91 @@
 import { Command } from 'commander';
 import { createAccessibleCLIOutputSkill } from '../index.js';
 import { isTTY } from '../types.js';
-import type { Finding, ProgressInfo, SummaryInfo } from '../types.js';
+import type {
+  Finding,
+  FormattedOutput,
+  ProgressInfo,
+  SummaryInfo,
+  ValidationResult,
+} from '../types.js';
+
+interface CliOutputOptions {
+  iconFriendly?: boolean;
+  screenReader?: boolean;
+  srMode?: boolean;
+  noColor?: boolean;
+}
+
+interface ValidateCommandOptions {
+  file?: string;
+  srMode?: boolean;
+  screenReader?: boolean;
+  noColor?: boolean;
+}
+
+interface FormatFindingCommandOptions {
+  rule: string;
+  wcag: string;
+  level: string;
+  element: string;
+  url: string;
+  severity: string;
+  message?: string;
+  nextStep?: string;
+  iconFriendly?: boolean;
+  screenReader?: boolean;
+  noColor?: boolean;
+}
+
+interface FormatProgressCommandOptions {
+  current: string;
+  total: string;
+  url: string;
+  label?: string;
+  iconFriendly?: boolean;
+  screenReader?: boolean;
+  noColor?: boolean;
+}
+
+interface FormatSummaryCommandOptions {
+  total: string;
+  critical: string;
+  high: string;
+  medium: string;
+  low: string;
+  info: string;
+  report?: string;
+  iconFriendly?: boolean;
+  screenReader?: boolean;
+  noColor?: boolean;
+}
+
+interface ReportCommandOptions {
+  input: string;
+  output?: string;
+  screenReader?: boolean;
+  noColor?: boolean;
+}
+
+interface JsonCommandOptions extends ReportCommandOptions {
+  tool: string;
+  version: string;
+}
+
+interface HtmlCommandOptions extends ReportCommandOptions {
+  title: string;
+  lang: string;
+}
+
+interface OutputSchemaCommandOptions {
+  schema?: string;
+  list?: boolean;
+  screenReader?: boolean;
+  noColor?: boolean;
+}
 import { readFileAsync, writeFileAsync, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 
-function buildConfig(options: { iconFriendly?: boolean; screenReader?: boolean; srMode?: boolean; noColor?: boolean }) {
+function buildConfig(options: CliOutputOptions) {
   const config: { iconMode?: 'text'; screenReaderMode?: boolean; useColor?: boolean } = {};
   if (options.iconFriendly) {
     if (!isTTY()) {
@@ -36,7 +117,7 @@ program
   .option('--sr-mode', 'Alias for --screen-reader', false)
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: ValidateCommandOptions) => {
     const skill = createAccessibleCLIOutputSkill();
 
     let text = '';
@@ -45,7 +126,7 @@ program
     } else {
       // Read from stdin
       const chunks: Buffer[] = [];
-      for await (const chunk of process.stdin) {
+      for await (const chunk of process.stdin as AsyncIterable<Buffer>) {
         chunks.push(chunk);
       }
       text = Buffer.concat(chunks).toString('utf-8');
@@ -54,7 +135,7 @@ program
     const result = await skill.validateCliOutputTool({ text, config: buildConfig(options) });
     const content = result.content[0];
     if (content && 'text' in content) {
-      const data = JSON.parse(content.text);
+      const data = JSON.parse(content.text) as ValidationResult;
       console.log(skill.formatValidationResult(data));
     }
   });
@@ -73,7 +154,7 @@ program
   .option('--icon-friendly', 'Enable icon-friendly output (text icons like [Pass], [Fail])', false)
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: FormatFindingCommandOptions) => {
     const skill = createAccessibleCLIOutputSkill();
 
     const finding: Finding = {
@@ -90,7 +171,7 @@ program
     const result = await skill.formatFindingTool({ finding, config: buildConfig(options) });
     const content = result.content[0];
     if (content && 'text' in content) {
-      const data = JSON.parse(content.text);
+      const data = JSON.parse(content.text) as FormattedOutput;
       for (const line of data.lines) {
         console.log(line);
       }
@@ -107,7 +188,7 @@ program
   .option('--icon-friendly', 'Enable icon-friendly output (text icons like [Pass], [Fail])', false)
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: FormatProgressCommandOptions) => {
     const skill = createAccessibleCLIOutputSkill();
 
     const progress: ProgressInfo = {
@@ -120,7 +201,7 @@ program
     const result = await skill.formatProgressTool({ progress, config: buildConfig(options) });
     const content = result.content[0];
     if (content && 'text' in content) {
-      const data = JSON.parse(content.text);
+      const data = JSON.parse(content.text) as FormattedOutput;
       for (const line of data.lines) {
         console.log(line);
       }
@@ -140,7 +221,7 @@ program
   .option('--icon-friendly', 'Enable icon-friendly output (text icons like [Pass], [Fail])', false)
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: FormatSummaryCommandOptions) => {
     const skill = createAccessibleCLIOutputSkill();
 
     const summary: SummaryInfo = {
@@ -156,7 +237,7 @@ program
     const result = await skill.formatSummaryTool({ summary, config: buildConfig(options) });
     const content = result.content[0];
     if (content && 'text' in content) {
-      const data = JSON.parse(content.text);
+      const data = JSON.parse(content.text) as FormattedOutput;
       for (const line of data.lines) {
         console.log(line);
       }
@@ -172,12 +253,15 @@ program
   .option('--version <ver>', 'Tool version', '0.1.0')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: JsonCommandOptions) => {
     const skill = createAccessibleCLIOutputSkill();
 
-    const input = JSON.parse(await readFileAsync(await resolveSafePath(options.input), 'utf-8'));
-    const findings = input.findings || input;
-    const summary = input.summary || {
+    const input = JSON.parse(await readFileAsync(await resolveSafePath(options.input), 'utf-8')) as Finding[] & {
+      findings?: Finding[];
+      summary?: SummaryInfo;
+    };
+    const findings: Finding[] = input.findings || input;
+    const summary: SummaryInfo = input.summary || {
       total: findings.length,
       critical: findings.filter((finding: Finding) => finding.severity === 'critical').length,
       high: findings.filter((finding: Finding) => finding.severity === 'high').length,
@@ -208,12 +292,15 @@ program
   .option('--lang <code>', 'Language code', 'de')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: HtmlCommandOptions) => {
     const skill = createAccessibleCLIOutputSkill();
 
-    const input = JSON.parse(await readFileAsync(await resolveSafePath(options.input), 'utf-8'));
-    const findings = input.findings || input;
-    const summary = input.summary || {
+    const input = JSON.parse(await readFileAsync(await resolveSafePath(options.input), 'utf-8')) as Finding[] & {
+      findings?: Finding[];
+      summary?: SummaryInfo;
+    };
+    const findings: Finding[] = input.findings || input;
+    const summary: SummaryInfo = input.summary || {
       total: findings.length,
       critical: findings.filter((finding: Finding) => finding.severity === 'critical').length,
       high: findings.filter((finding: Finding) => finding.severity === 'high').length,
@@ -276,14 +363,14 @@ program
   .option('--list', 'List available schemas')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: OutputSchemaCommandOptions) => {
     const skill = createAccessibleCLIOutputSkill();
 
     if (options.list) {
       const result = await skill.getOutputSchemaTool({});
       const content = result.content[0];
       if (content && 'text' in content) {
-        const schemas = JSON.parse(content.text);
+        const schemas = JSON.parse(content.text) as Record<string, unknown>;
         console.log('Available output schemas:');
         for (const name of Object.keys(schemas)) {
           console.log(`  ${name}`);
