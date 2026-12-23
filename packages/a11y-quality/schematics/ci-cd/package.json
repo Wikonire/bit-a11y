@@ -14,9 +14,9 @@
   "author": "bit-a11y Team",
   "license": "MIT",
   "dependencies": {
-    "@angular-devkit/core": "^17.0.0",
-    "@angular-devkit/schematics": "^17.0.0",
-    "@schematics/angular": "^17.0.0",
+    "@angular-devkit/core": "^22.3.2",
+    "@angular-devkit/schematics": "^22.3.2",
+    "@schematics/angular": "^22.3.2",
     "typescript": "^5.3.0"
   },
   "devDependencies": {
