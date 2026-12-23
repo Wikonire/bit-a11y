@@ -3,7 +3,7 @@
     "a11y-quality": {
       "command": "node",
       "args": ["packages/a11y-quality/skills/mcp-aggregator/dist/index.js"],
-      "description": "Single MCP server aggregating all 13 a11y-quality skills (31 tools) — namespaced as a11y:<skill>:<tool>"
+      "description": "Single MCP server aggregating all a11y-quality skills (30 tools) — namespaced as a11y:<skill>:<tool>"
     }
   }
 }

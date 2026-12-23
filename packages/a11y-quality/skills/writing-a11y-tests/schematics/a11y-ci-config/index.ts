@@ -99,7 +99,7 @@ function generateJenkinsfile(options: Required<A11yCiConfigSchematicOptions>): s
   lines.push('    agent none');
   lines.push('    ');
   lines.push('    environment {');
-  lines.push("        NODE_VERSION = '20'");
+  lines.push("        NODE_VERSION = '22'");
   lines.push("        CI = 'true'");
   lines.push("        A11Y_TEST_URL = credentials('a11y-test-url') ?: 'http://localhost:3000'");
   lines.push(`        ARTIFACTS_RETENTION_DAYS = ${artifacts.retentionDays}`);

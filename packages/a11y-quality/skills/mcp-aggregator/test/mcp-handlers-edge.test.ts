@@ -13,28 +13,28 @@ import fc from 'fast-check';
 
 const templates = {
   'validate:check_component': (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Analyze the component at \`${args.componentPath}\` for accessibility per ${args.profile || 'wcag22-aa'}. Use tool \`a11y:testgen:analyze_component\` and generate test cases with \`a11y:testgen:generate_test_cases\`.` },
+    { role: 'user' as const, content: `Analyze the component at \`${args['componentPath']}\` for accessibility per ${args['profile'] || 'wcag22-aa'}. Use tool \`a11y:testgen:analyze_component\` and generate test cases with \`a11y:testgen:generate_test_cases\`.` },
   ],
   'validate:validate_cli_output': (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Run command \`${args.command}\` with args ${args.args || '[]'} and check output for screen reader accessibility (linear text, no spinners/tables/emoji, Title-Case labels). Use tool \`a11y:cli:validate_cli_output\`.` },
+    { role: 'user' as const, content: `Run command \`${args['command']}\` with args ${args['args'] || '[]'} and check output for screen reader accessibility (linear text, no spinners/tables/emoji, Title-Case labels). Use tool \`a11y:cli:validate_cli_output\`.` },
   ],
   'story:extend_with_a11y': (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Extend this user story with accessibility acceptance criteria, WCAG ${args.wcagLevel || 'wcag22-aa'} mapping, and Three-Tier DoD:\n\n${args.story}\n\nProject: ${args.projectContext || 'BIT/FOITT'}\n\nUse tool \`a11y:story:extend_story\`.` },
+    { role: 'user' as const, content: `Extend this user story with accessibility acceptance criteria, WCAG ${args['wcagLevel'] || 'wcag22-aa'} mapping, and Three-Tier DoD:\n\n${args['story']}\n\nProject: ${args['projectContext'] || 'BIT/FOITT'}\n\nUse tool \`a11y:story:extend_story\`.` },
   ],
   'story:review_story': (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Check this user story for gaps in accessibility ACs, WCAG 2.2 AA coverage, and testability:\n\n${args.story}\n\nProject: ${args.projectContext || 'BIT/FOITT'}\n\nUse tool \`a11y:story:review_story\`.` },
+    { role: 'user' as const, content: `Check this user story for gaps in accessibility ACs, WCAG 2.2 AA coverage, and testability:\n\n${args['story']}\n\nProject: ${args['projectContext'] || 'BIT/FOITT'}\n\nUse tool \`a11y:story:review_story\`.` },
   ],
   'audit:run_full': (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Run a full accessibility audit (8 phases) for these URLs:\n${args.urls}\n\nWCAG Level: ${args.wcagLevel || 'wcag22-aa'}\nManual tests: ${args.includeManual || 'false'}\n\nUse tool \`a11y:audit:run_audit\`.` },
+    { role: 'user' as const, content: `Run a full accessibility audit (8 phases) for these URLs:\n${args['urls']}\n\nWCAG Level: ${args['wcagLevel'] || 'wcag22-aa'}\nManual tests: ${args['includeManual'] || 'false'}\n\nUse tool \`a11y:audit:run_audit\`.` },
   ],
   'obligations:check_project': (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Check legal accessibility obligations for:\n- Organization: ${args.orgName} (${args.orgType}${args.canton ? `, Canton: ${args.canton}` : ''})\n- Project: ${args.projectType}, Scope: ${args.scope}\n\nUse tool \`a11y:obligations:check_obligations\`.` },
+    { role: 'user' as const, content: `Check legal accessibility obligations for:\n- Organization: ${args['orgName']} (${args['orgType']}${args['canton'] ? `, Canton: ${args['canton']}` : ''})\n- Project: ${args['projectType']}, Scope: ${args['scope']}\n\nUse tool \`a11y:obligations:check_obligations\`.` },
   ],
   'sr-scripts:generate_for_journey': (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Generate a manual screen reader test script for journey \`${args.journeyRef}\`.\nCombinations: ${args.combinations || '[]'}\n\nUse tool \`a11y:sr-scripts:generate_script\` with source="journey".` },
+    { role: 'user' as const, content: `Generate a manual screen reader test script for journey \`${args['journeyRef']}\`.\nCombinations: ${args['combinations'] || '[]'}\n\nUse tool \`a11y:sr-scripts:generate_script\` with source="journey".` },
   ],
   'explain:assertion_for_dev': (args: Record<string, string>) => [
-    { role: 'user' as const, content: `Explain assertion \`${args.assertionId}\` from EARL report \`${args.earlReportPath}\` for developers - fact-checked, with code example and fix hint.\n\nUse tool \`a11y:explain:explain_assertion\` with audience="developer".` },
+    { role: 'user' as const, content: `Explain assertion \`${args['assertionId']}\` from EARL report \`${args['earlReportPath']}\` for developers - fact-checked, with code example and fix hint.\n\nUse tool \`a11y:explain:explain_assertion\` with audience="developer".` },
   ],
 };
 
@@ -140,10 +140,10 @@ describe('MCP Aggregator - Parametrized Prompt Tests', () => {
       const result = template(args);
       
       expect(result).toHaveLength(1);
-      expect(result[0].role).toBe('user');
+      expect(result[0]!.role).toBe('user');
       
       expectedSubstrings.forEach(substr => {
-        expect(result[0].content).toContain(substr);
+        expect(result[0]!.content).toContain(substr);
       });
     }
   );
@@ -225,142 +225,142 @@ describe('MCP Aggregator - Missing Required Arguments', () => {
   describe('validate:check_component', () => {
     it('should show "undefined" when componentPath is missing', () => {
       const result = templates['validate:check_component']({});
-      expect(result[0].content).toContain('`undefined`');
+      expect(result[0]!.content).toContain('`undefined`');
     });
 
     it('should show empty backticks when componentPath is empty string', () => {
       const result = templates['validate:check_component']({ componentPath: '' });
-      expect(result[0].content).toContain('``');
+      expect(result[0]!.content).toContain('``');
     });
 
     it('should still include tool names even with missing componentPath', () => {
       const result = templates['validate:check_component']({});
-      expect(result[0].content).toContain('analyze_component');
-      expect(result[0].content).toContain('generate_test_cases');
+      expect(result[0]!.content).toContain('analyze_component');
+      expect(result[0]!.content).toContain('generate_test_cases');
     });
   });
 
   describe('validate:validate_cli_output', () => {
     it('should show "undefined" when command is missing', () => {
       const result = templates['validate:validate_cli_output']({});
-      expect(result[0].content).toContain('`undefined`');
+      expect(result[0]!.content).toContain('`undefined`');
     });
 
     it('should show empty backticks when command is empty string', () => {
       const result = templates['validate:validate_cli_output']({ command: '' });
-      expect(result[0].content).toContain('``');
+      expect(result[0]!.content).toContain('``');
     });
 
     it('should default args to [] when missing', () => {
       const result = templates['validate:validate_cli_output']({ command: 'test' });
-      expect(result[0].content).toContain('[]');
+      expect(result[0]!.content).toContain('[]');
     });
   });
 
   describe('story:extend_with_a11y', () => {
     it('should show "undefined" when story is missing', () => {
       const result = templates['story:extend_with_a11y']({ wcagLevel: 'wcag22-aa' });
-      expect(result[0].content).toContain('\n\nundefined\n\n');
+      expect(result[0]!.content).toContain('\n\nundefined\n\n');
     });
 
     it('should show empty story section when story is empty string', () => {
       const result = templates['story:extend_with_a11y']({ story: '', wcagLevel: 'wcag22-aa' });
-      expect(result[0].content).toContain('\n\n\n\n');
+      expect(result[0]!.content).toContain('\n\n\n\n');
     });
 
     it('should use default projectContext when missing', () => {
       const result = templates['story:extend_with_a11y']({ story: 'test', wcagLevel: 'wcag22-aa' });
-      expect(result[0].content).toContain('Project: BIT/FOITT');
+      expect(result[0]!.content).toContain('Project: BIT/FOITT');
     });
 
     it('should use default wcagLevel when missing', () => {
       const result = templates['story:extend_with_a11y']({ story: 'test' });
-      expect(result[0].content).toContain('WCAG wcag22-aa mapping');
+      expect(result[0]!.content).toContain('WCAG wcag22-aa mapping');
     });
   });
 
   describe('story:review_story', () => {
     it('should show "undefined" when story is missing', () => {
       const result = templates['story:review_story']({});
-      expect(result[0].content).toContain('\n\nundefined\n\n');
+      expect(result[0]!.content).toContain('\n\nundefined\n\n');
     });
 
     it('should use default projectContext when missing', () => {
       const result = templates['story:review_story']({ story: 'test' });
-      expect(result[0].content).toContain('Project: BIT/FOITT');
+      expect(result[0]!.content).toContain('Project: BIT/FOITT');
     });
   });
 
   describe('audit:run_full', () => {
     it('should show "undefined" when urls is missing', () => {
       const result = templates['audit:run_full']({});
-      expect(result[0].content).toContain('URLs:\nundefined');
+      expect(result[0]!.content).toContain('URLs:\nundefined');
     });
 
     it('should use default wcagLevel when missing', () => {
       const result = templates['audit:run_full']({ urls: 'https://test.ch' });
-      expect(result[0].content).toContain('WCAG Level: wcag22-aa');
+      expect(result[0]!.content).toContain('WCAG Level: wcag22-aa');
     });
 
     it('should use default includeManual when missing', () => {
       const result = templates['audit:run_full']({ urls: 'https://test.ch' });
-      expect(result[0].content).toContain('Manual tests: false');
+      expect(result[0]!.content).toContain('Manual tests: false');
     });
   });
 
   describe('obligations:check_project', () => {
     it('should show "undefined" for missing orgName', () => {
       const result = templates['obligations:check_project']({ orgType: 'bund', projectType: 'new', scope: 'website' });
-      expect(result[0].content).toContain('Organization: undefined (bund)');
+      expect(result[0]!.content).toContain('Organization: undefined (bund)');
     });
 
     it('should show "undefined" for missing orgType', () => {
       const result = templates['obligations:check_project']({ orgName: 'TEST', projectType: 'new', scope: 'website' });
-      expect(result[0].content).toContain('Organization: TEST (undefined)');
+      expect(result[0]!.content).toContain('Organization: TEST (undefined)');
     });
 
     it('should show "undefined" for missing projectType', () => {
       const result = templates['obligations:check_project']({ orgType: 'bund', orgName: 'TEST', scope: 'website' });
-      expect(result[0].content).toContain('Project: undefined, Scope: website');
+      expect(result[0]!.content).toContain('Project: undefined, Scope: website');
     });
 
     it('should show "undefined" for missing scope', () => {
       const result = templates['obligations:check_project']({ orgType: 'bund', orgName: 'TEST', projectType: 'new' });
-      expect(result[0].content).toContain('Project: new, Scope: undefined');
+      expect(result[0]!.content).toContain('Project: new, Scope: undefined');
     });
 
     it('should not include "Canton: " when canton is empty string', () => {
       const result = templates['obligations:check_project']({ orgType: 'bund', orgName: 'TEST', projectType: 'new', scope: 'website', canton: '' });
-      expect(result[0].content).not.toContain('Canton: ');
+      expect(result[0]!.content).not.toContain('Canton: ');
     });
 
     it('should not include "Canton: " when canton is missing', () => {
       const result = templates['obligations:check_project']({ orgType: 'bund', orgName: 'TEST', projectType: 'new', scope: 'website' });
-      expect(result[0].content).not.toContain('Canton: ');
+      expect(result[0]!.content).not.toContain('Canton: ');
     });
   });
 
   describe('sr-scripts:generate_for_journey', () => {
     it('should show "undefined" when journeyRef is missing', () => {
       const result = templates['sr-scripts:generate_for_journey']({});
-      expect(result[0].content).toContain('journey `undefined`');
+      expect(result[0]!.content).toContain('journey `undefined`');
     });
 
     it('should default combinations to [] when missing', () => {
       const result = templates['sr-scripts:generate_for_journey']({ journeyRef: 'test.json' });
-      expect(result[0].content).toContain('Combinations: []');
+      expect(result[0]!.content).toContain('Combinations: []');
     });
   });
 
   describe('explain:assertion_for_dev', () => {
     it('should show "undefined" when assertionId is missing', () => {
       const result = templates['explain:assertion_for_dev']({ earlReportPath: 'test.json' });
-      expect(result[0].content).toContain('assertion `undefined`');
+      expect(result[0]!.content).toContain('assertion `undefined`');
     });
 
     it('should show "undefined" when earlReportPath is missing', () => {
       const result = templates['explain:assertion_for_dev']({ assertionId: 'test' });
-      expect(result[0].content).toContain('EARL report `undefined`');
+      expect(result[0]!.content).toContain('EARL report `undefined`');
     });
   });
 });
@@ -377,8 +377,8 @@ describe('MCP Aggregator - Custom and Invalid Values', () => {
         projectContext: 'Custom Project',
         wcagLevel: 'wcag22-aa'
       });
-      expect(result[0].content).toContain('Project: Custom Project');
-      expect(result[0].content).not.toContain('BIT/FOITT');
+      expect(result[0]!.content).toContain('Project: Custom Project');
+      expect(result[0]!.content).not.toContain('BIT/FOITT');
     });
 
     it('should use custom projectContext when provided for story:review_story', () => {
@@ -386,8 +386,8 @@ describe('MCP Aggregator - Custom and Invalid Values', () => {
         story: 'Test story', 
         projectContext: 'Another Project'
       });
-      expect(result[0].content).toContain('Project: Another Project');
-      expect(result[0].content).not.toContain('BIT/FOITT');
+      expect(result[0]!.content).toContain('Project: Another Project');
+      expect(result[0]!.content).not.toContain('BIT/FOITT');
     });
 
     it('should handle projectContext with special characters', () => {
@@ -396,7 +396,7 @@ describe('MCP Aggregator - Custom and Invalid Values', () => {
         projectContext: 'Project "Quotes" & <Tags>',
         wcagLevel: 'wcag22-aa'
       });
-      expect(result[0].content).toContain('Project "Quotes" & <Tags>');
+      expect(result[0]!.content).toContain('Project "Quotes" & <Tags>');
     });
 
     it('should handle empty string projectContext (uses default)', () => {
@@ -406,7 +406,7 @@ describe('MCP Aggregator - Custom and Invalid Values', () => {
         wcagLevel: 'wcag22-aa'
       });
       // Empty string is falsy, so default is used
-      expect(result[0].content).toContain('Project: BIT/FOITT');
+      expect(result[0]!.content).toContain('Project: BIT/FOITT');
     });
   });
 
@@ -416,8 +416,8 @@ describe('MCP Aggregator - Custom and Invalid Values', () => {
         story: 'Test story', 
         wcagLevel: 'ech0059-v3'
       });
-      expect(result[0].content).toContain('WCAG ech0059-v3 mapping');
-      expect(result[0].content).not.toContain('wcag22-aa');
+      expect(result[0]!.content).toContain('WCAG ech0059-v3 mapping');
+      expect(result[0]!.content).not.toContain('wcag22-aa');
     });
 
     it('should use custom wcagLevel when provided for audit:run_full', () => {
@@ -425,7 +425,7 @@ describe('MCP Aggregator - Custom and Invalid Values', () => {
         urls: 'https://test.ch',
         wcagLevel: 'ech0059-v3'
       });
-      expect(result[0].content).toContain('WCAG Level: ech0059-v3');
+      expect(result[0]!.content).toContain('WCAG Level: ech0059-v3');
     });
 
     it('should accept ANY string as wcagLevel (no validation)', () => {
@@ -446,10 +446,10 @@ describe('MCP Aggregator - Custom and Invalid Values', () => {
           wcagLevel: level
         });
         if (level) {
-          expect(result[0].content).toContain(`WCAG ${level} mapping`);
+          expect(result[0]!.content).toContain(`WCAG ${level} mapping`);
         } else {
           // Empty string is falsy, uses default
-          expect(result[0].content).toContain('WCAG wcag22-aa mapping');
+          expect(result[0]!.content).toContain('WCAG wcag22-aa mapping');
         }
       });
     });
@@ -459,7 +459,7 @@ describe('MCP Aggregator - Custom and Invalid Values', () => {
         story: 'Test', 
         wcagLevel: ''
       });
-      expect(result[0].content).toContain('WCAG wcag22-aa mapping');
+      expect(result[0]!.content).toContain('WCAG wcag22-aa mapping');
     });
   });
 
@@ -469,7 +469,7 @@ describe('MCP Aggregator - Custom and Invalid Values', () => {
         componentPath: 'test.ts', 
         profile: 'ech0059-v3'
       });
-      expect(result[0].content).toContain('per ech0059-v3');
+      expect(result[0]!.content).toContain('per ech0059-v3');
     });
 
     it('should accept ANY string as profile (no validation)', () => {
@@ -481,9 +481,9 @@ describe('MCP Aggregator - Custom and Invalid Values', () => {
           profile
         });
         if (profile) {
-          expect(result[0].content).toContain(`per ${profile}`);
+          expect(result[0]!.content).toContain(`per ${profile}`);
         } else {
-          expect(result[0].content).toContain('per wcag22-aa');
+          expect(result[0]!.content).toContain('per wcag22-aa');
         }
       });
     });
@@ -495,7 +495,7 @@ describe('MCP Aggregator - Custom and Invalid Values', () => {
         urls: 'https://test.ch',
         includeManual: 'true'
       });
-      expect(result[0].content).toContain('Manual tests: true');
+      expect(result[0]!.content).toContain('Manual tests: true');
     });
 
     it('should accept ANY string for includeManual (no boolean validation)', () => {
@@ -507,9 +507,9 @@ describe('MCP Aggregator - Custom and Invalid Values', () => {
           includeManual: val
         });
         if (val) {
-          expect(result[0].content).toContain(`Manual tests: ${val}`);
+          expect(result[0]!.content).toContain(`Manual tests: ${val}`);
         } else {
-          expect(result[0].content).toContain('Manual tests: false');
+          expect(result[0]!.content).toContain('Manual tests: false');
         }
       });
     });
@@ -571,10 +571,10 @@ describe('MCP Aggregator - Security Tests', () => {
         const result = template(args);
         
         // Result should be string, not executed code
-        expect(typeof result[0].content).toBe('string');
+        expect(typeof result[0]!.content).toBe('string');
         // Payload should appear as literal text (not executed)
         // The template just interpolates the string, so payload appears verbatim
-        expect(result[0].content).toContain(payload.replace(/`/g, ''));
+        expect(result[0]!.content).toContain(payload.replace(/`/g, ''));
       });
     });
   });
@@ -587,7 +587,7 @@ describe('MCP Aggregator - Security Tests', () => {
     } as any;
 
     const result = templates['validate:check_component'](maliciousArgs);
-    expect(result[0].content).toContain('safe.ts');
+    expect(result[0]!.content).toContain('safe.ts');
     expect((Object.prototype as any).polluted).toBeUndefined();
   });
 
@@ -595,8 +595,8 @@ describe('MCP Aggregator - Security Tests', () => {
     const longString = 'x'.repeat(100000);
     
     const result = templates['story:extend_with_a11y']({ story: longString });
-    expect(result[0].content.length).toBeGreaterThan(100000);
-    expect(result[0].content).toContain(longString.substring(0, 100));
+    expect(result[0]!.content.length).toBeGreaterThan(100000);
+    expect(result[0]!.content).toContain(longString.substring(0, 100));
   });
 });
 
@@ -613,15 +613,15 @@ describe('MCP Aggregator - Property-Based Tests', () => {
         fc.option(fc.string({ minLength: 1, maxLength: 20 }), { nil: undefined }),
         (componentPath, profile) => {
           const args: Record<string, string> = { componentPath };
-          if (profile) args.profile = profile;
+          if (profile) args['profile'] = profile;
           
           const result = templates['validate:check_component'](args);
           
           expect(Array.isArray(result)).toBe(true);
           expect(result.length).toBe(1);
-          expect(result[0]).toHaveProperty('role', 'user');
-          expect(typeof result[0].content).toBe('string');
-          expect(result[0].content.length).toBeGreaterThan(0);
+          expect(result[0]!).toHaveProperty('role', 'user');
+          expect(typeof result[0]!.content).toBe('string');
+          expect(result[0]!.content.length).toBeGreaterThan(0);
         }
       ),
       { numRuns: 100 }
@@ -637,12 +637,12 @@ describe('MCP Aggregator - Property-Based Tests', () => {
         fc.option(fc.string({ minLength: 1, maxLength: 50 }), { nil: undefined }),
         (story, projectContext, wcagLevel) => {
           const args: Record<string, string> = { story };
-          if (projectContext) args.projectContext = projectContext;
-          if (wcagLevel) args.wcagLevel = wcagLevel;
+          if (projectContext) args['projectContext'] = projectContext;
+          if (wcagLevel) args['wcagLevel'] = wcagLevel;
           
           const result = templates['story:extend_with_a11y'](args);
           
-          expect(result[0].content).toContain(story);
+          expect(result[0]!.content).toContain(story);
         }
       ),
       { numRuns: 100 }
@@ -658,13 +658,13 @@ describe('MCP Aggregator - Property-Based Tests', () => {
         fc.option(fc.boolean(), { nil: undefined }),
         (urls, wcagLevel, includeManual) => {
           const args: Record<string, string> = { urls };
-          if (wcagLevel) args.wcagLevel = wcagLevel;
-          if (includeManual !== undefined) args.includeManual = String(includeManual);
+          if (wcagLevel) args['wcagLevel'] = wcagLevel;
+          if (includeManual !== undefined) args['includeManual'] = String(includeManual);
           
           const result = templates['audit:run_full'](args);
           
           urls.split(',').forEach(url => {
-            expect(result[0].content).toContain(url.trim());
+            expect(result[0]!.content).toContain(url.trim());
           });
         }
       ),
@@ -683,19 +683,19 @@ describe('MCP Aggregator - Property-Based Tests', () => {
         fc.option(fc.string({ minLength: 1, maxLength: 50 }), { nil: undefined }),
         (orgName, orgType, projectType, scope, canton) => {
           const args: Record<string, string> = { orgName, orgType, projectType, scope };
-          if (canton) args.canton = canton;
+          if (canton) args['canton'] = canton;
           
           const result = templates['obligations:check_project'](args);
           
-          expect(result[0].content).toContain(orgName);
-          expect(result[0].content).toContain(orgType);
-          expect(result[0].content).toContain(projectType);
-          expect(result[0].content).toContain(scope);
+          expect(result[0]!.content).toContain(orgName);
+          expect(result[0]!.content).toContain(orgType);
+          expect(result[0]!.content).toContain(projectType);
+          expect(result[0]!.content).toContain(scope);
           
           if (canton) {
-            expect(result[0].content).toContain(`Canton: ${canton}`);
+            expect(result[0]!.content).toContain(`Canton: ${canton}`);
           } else {
-            expect(result[0].content).not.toContain('Canton: ');
+            expect(result[0]!.content).not.toContain('Canton: ');
           }
         }
       ),
@@ -710,7 +710,7 @@ describe('MCP Aggregator - Property-Based Tests', () => {
         fc.string({ minLength: 1, maxLength: 200 }),
         (input) => {
           const result = templates['validate:check_component']({ componentPath: input });
-          const content = result[0].content;
+          const content = result[0]!.content;
           
           expect(() => {
             new TextEncoder().encode(content);
@@ -730,7 +730,7 @@ describe('MCP Aggregator - Property-Based Tests', () => {
     Object.entries(templates).forEach(([name, template]) => {
       const args = getRequiredArgs(name);
       const result = template(args);
-      expect(result[0].role).toBe('user');
+      expect(result[0]!.role).toBe('user');
     });
   });
 });
@@ -768,7 +768,7 @@ describe('MCP Aggregator - Resource Loader Properties', () => {
     });
   });
 
-  it('Legal resource has all required Swiss laws', async () => {
+  it('Legal resource has all required Swiss laws', () => {
     const legal = {
       behig: { sr: '151.3', articles: [8, 9, 10], title: 'Behindertengleichstellungsgesetz' },
       w013: { version: '1.0', date: '2026-01-01', title: 'W013 – Barrierefreie Websites' },
@@ -796,19 +796,7 @@ describe('MCP Aggregator - Resource Loader Properties', () => {
 
 describe('MCP Aggregator - Validation Functions', () => {
   // Import validation functions from the validation module
-  let validationModule: {
-    validateWcagLevel: (value: string, defaultValue?: string) => string;
-    validateProfile: (value: string, defaultValue?: string) => string;
-    validateOrgType: (value: string) => string;
-    validateProjectType: (value: string) => string;
-    validateScope: (value: string) => string;
-    validateBooleanString: (value: string, defaultValue?: string) => string;
-    VALID_WCAG_LEVELS: readonly string[];
-    VALID_PROFILES: readonly string[];
-    VALID_ORG_TYPES: readonly string[];
-    VALID_PROJECT_TYPES: readonly string[];
-    VALID_SCOPES: readonly string[];
-  };
+  let validationModule: typeof import('../src/validation.js');
 
   beforeAll(async () => {
     validationModule = await import('../src/validation.js');
@@ -820,7 +808,6 @@ describe('MCP Aggregator - Validation Functions', () => {
     });
 
     it('should return default for undefined', () => {
-      // @ts-expect-error - testing undefined handling
       expect(validationModule.validateWcagLevel(undefined)).toBe('wcag22-aa');
     });
 

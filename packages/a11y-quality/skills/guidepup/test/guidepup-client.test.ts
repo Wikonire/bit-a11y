@@ -8,15 +8,19 @@ const mockConnect = vi.fn();
 const mockClose = vi.fn();
 
 vi.mock('@modelcontextprotocol/sdk/client/index.js', () => ({
-	Client: vi.fn().mockImplementation(() => ({
-		connect: mockConnect,
-		close: mockClose,
-		callTool: mockCallTool,
-	})),
+	Client: vi.fn(function () {
+		return {
+			connect: mockConnect,
+			close: mockClose,
+			callTool: mockCallTool,
+		};
+	}),
 }));
 
 vi.mock('@modelcontextprotocol/sdk/client/stdio.js', () => ({
-	StdioClientTransport: vi.fn(),
+	StdioClientTransport: vi.fn(function () {
+		return {};
+	}),
 }));
 
 describe('GuidepupMCPClient', () => {

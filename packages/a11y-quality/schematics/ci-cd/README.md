@@ -45,7 +45,7 @@ The schematic asks for:
 | Project Name | (from package.json) | Used in workflow names |
 | Repository URL | (from git remote) | For transparency register |
 | Branch Strategy | `main-pr` | main-only, main-pr, gitflow, trunk |
-| Node Version | `20` | Node.js version |
+| Node Version | `22` | Node.js version |
 | Test URL | `http://localhost:4200/a11y-test` | Your test app URL |
 | Playwright Browsers | `chromium,firefox,webkit` | Automated Test Generation browsers |
 | Automated Test Generation Fail On | `critical,high` | Violation severities |

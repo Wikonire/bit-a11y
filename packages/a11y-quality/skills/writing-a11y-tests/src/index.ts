@@ -953,7 +953,7 @@ ${environmentsMd}
           proseRequirements: z.string().min(1),
           codeArtifacts: z.array(z.object({
             tagName: z.string().min(1),
-            attributes: z.record(z.string()).optional(),
+            attributes: z.record(z.string(), z.string()).optional(),
             className: z.string().optional(),
             cssSelectors: z.array(z.string()).optional(),
             imports: z.array(z.string()).optional(),

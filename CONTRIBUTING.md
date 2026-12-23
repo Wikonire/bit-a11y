@@ -34,7 +34,7 @@ This project adheres to the **Contributor Covenant 3.0** with the **Mozilla Enfo
 
 ### Prerequisites
 
-- Node.js >= 20 (version specified in `.nvmrc` or `package.json`)
+- Node.js >= 22 (version specified in `package.json`)
 - npm (not pnpm — this repo uses npm workspaces)
 - Git
 

@@ -18,8 +18,8 @@ describe('unimplemented check_updates', () => {
 
     expect(result.isError).toBe(true);
     const data = parseText(result);
-    expect(data.state).toBe('not_run');
-    expect(data.implemented).toBe(false);
+    expect(data['state']).toBe('not_run');
+    expect(data['implemented']).toBe(false);
   });
 
   it('CLI check-updates exits non-zero and reports not_run', () => {

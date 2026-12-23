@@ -42,30 +42,30 @@ function resolveFixture(url: string): string | null {
 }
 
 export function createMockFetch(): typeof fetch {
-  return async function mockFetch(url: string | URL | Request, _options?: RequestInit): Promise<Response> {
-    const urlStr = url.toString();
+  return function mockFetch(url: string | URL | Request, _options?: RequestInit): Promise<Response> {
+    const urlStr = typeof url === 'string' ? url : url instanceof URL ? url.toString() : url.url;
     const fixtureName = resolveFixture(urlStr);
 
     if (fixtureName) {
       const fixturePath = join(FIXTURE_DIR, fixtureName);
       try {
         const content = readFileSync(fixturePath, 'utf-8');
-        return new Response(content, {
+        return Promise.resolve(new Response(content, {
           status: 200,
           headers: { 'Content-Type': 'text/html' },
-        });
+        }));
       } catch {
-        return new Response('Fixture not found', { status: 404 });
+        return Promise.resolve(new Response('Fixture not found', { status: 404 }));
       }
     }
 
     // GitHub API calls - return empty array or error
     if (urlStr.includes('api.github.com')) {
-      return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } });
+      return Promise.resolve(new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } }));
     }
 
     // Not found
-    return new Response('Not Found', { status: 404 });
+    return Promise.resolve(new Response('Not Found', { status: 404 }));
   };
 }
 
