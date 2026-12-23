@@ -44,7 +44,8 @@ export type {
   JourneyInput,
   GenerationInput,
   WritingTestsSkillConfig,
-  ParsedJourney,
+  JourneyDefinition,
+  JourneyFile,
   JourneyStep,
   GeneratedTestFile,
   SelectorValidationResult

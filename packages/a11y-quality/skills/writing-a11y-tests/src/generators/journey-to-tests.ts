@@ -4,7 +4,7 @@
  */
 
 import type {
-  GenerationInput, JourneyInput, ParsedJourney, JourneyStep, GeneratedTestFile, WritingTestsSkillConfig,
+  GenerationInput, JourneyInput, JourneyDefinition, JourneyStep, GeneratedTestFile, WritingTestsSkillConfig,
 } from '../types.js';
 import type { Page } from '@playwright/test';
 import { generateJourneyTestFile, generateVSRTestFile } from '../templates/test-template.js';
@@ -19,18 +19,18 @@ export class JourneyParser {
    * Parses a journey description into structured steps
    * This is a simple heuristic-based parser - can be extended with NLP
    */
-  parse(input: JourneyInput): ParsedJourney {
-    const { name, description, wcagCriteria, screenreader = 'vsr', url = '/' } = input;
+  parse(input: JourneyInput): JourneyDefinition {
+    const { name, description, wcagCriteria, url = '/' } = input;
 
     // Simple parsing: split by sentences and common patterns
     const steps = this.parseDescription(description);
 
     return {
       name,
-      description,
       steps,
+      manualDevTests: true,
+      manualATTests: true,
       wcagCriteria: wcagCriteria || [],
-      screenreader,
       url,
     };
   }
@@ -222,10 +222,11 @@ export class JourneyToTestsGenerator {
     const enhancedSteps = parsedJourney.steps.map(step => createJourneyStep(step));
 
     // Create enhanced journey
-    const enhancedJourney: ParsedJourney = {
+    const enhancedJourney: JourneyDefinition = {
       ...parsedJourney,
       steps: enhancedSteps,
     };
+    const screenreader = journeyInput.screenreader ?? this.config.vsr.screenreader;
 
     // Validate selectors if page provided
     if (page && this.config.selectorValidation.enabled) {
@@ -241,7 +242,7 @@ export class JourneyToTestsGenerator {
     }
 
     // Generate main journey test file
-    const journeyContent = generateJourneyTestFile(enhancedJourney, this.config);
+    const journeyContent = generateJourneyTestFile(enhancedJourney, this.config, screenreader);
     const journeyFileName = `${journeyInput.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}.journey.spec.ts`;
 
     files.push({
@@ -252,7 +253,7 @@ export class JourneyToTestsGenerator {
 
     // Generate separate VSR file if configured
     if (this.config.vsr.enabled && this.config.vsr.separateFile && this.config.vsr.generateSeparateVSRFile) {
-      const vsrContent = generateVSRTestFile(enhancedJourney, this.config);
+      const vsrContent = generateVSRTestFile(enhancedJourney, this.config, screenreader);
       const vsrFileName = `${journeyInput.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}.vsr.spec.ts`;
 
       files.push({

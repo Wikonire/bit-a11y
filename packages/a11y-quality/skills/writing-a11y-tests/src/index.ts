@@ -72,7 +72,7 @@ import type {
   JourneyFileInput,
   WritingTestsSkillConfig,
   GeneratedTestFile,
-  ParsedJourney,
+  JourneyDefinition,
   JourneyStep,
   GuidepupTestFile,
 } from './types.js';
@@ -251,7 +251,7 @@ export class WritingA11yTestsSkill {
   /**
    * Parse natural language journey into structured steps
    */
-  parseJourney(input: JourneyInput): ParsedJourney {
+  parseJourney(input: JourneyInput): JourneyDefinition {
     const parser = new JourneyParser();
     return parser.parse(input);
   }

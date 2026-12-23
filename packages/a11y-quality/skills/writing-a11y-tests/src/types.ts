@@ -114,19 +114,6 @@ export interface WritingTestsSkillConfig extends SkillConfig {
 }
 
 /**
- * Parsed journey with structured steps (legacy - used by natural language parser)
- * @deprecated Use JourneyFile + JourneyDefinition instead
- */
-export interface ParsedJourney {
-  name: string;
-  description: string;
-  steps: JourneyStep[];
-  wcagCriteria: string[];
-  screenreader: 'vsr' | 'nvda' | 'voiceover' | 'orca';
-  url: string;
-}
-
-/**
  * Journey step for test generation (legacy - used by natural language parser)
  * @deprecated Use JourneyStep instead
  */

@@ -76,18 +76,16 @@ export function generatePlaywrightTestsFromJourney(
   const files: GeneratedTestFile[] = [];
   const { name, steps, wcagCriteria, url = '/' } = journey;
 
-  // Convert to ParsedJourney format for existing template
-  const parsedJourney = {
-    name,
-    description: steps.map(step => step.step).join('. '),
+  // Normalize steps for the templates
+  const normalizedJourney: JourneyDefinition = {
+    ...journey,
     steps: steps.map(step => createJourneyStep(step)),
     wcagCriteria: wcagCriteria || [],
-    screenreader: 'vsr' as const,
     url,
   };
 
   // Main journey test file
-  const journeyContent = generateJourneyTestFile(parsedJourney, config);
+  const journeyContent = generateJourneyTestFile(normalizedJourney, config, 'vsr');
   const journeyFileName = `${name.toLowerCase().replace(/[^a-z0-9]/g, '-')}.journey.spec.ts`;
 
   files.push({
@@ -98,7 +96,7 @@ export function generatePlaywrightTestsFromJourney(
 
   // Separate VSR file if configured
   if (config.vsr.enabled && config.vsr.separateFile && config.vsr.generateSeparateVSRFile) {
-    const vsrContent = generateVSRTestFile(parsedJourney, config);
+    const vsrContent = generateVSRTestFile(normalizedJourney, config, 'vsr');
     const vsrFileName = `${name.toLowerCase().replace(/[^a-z0-9]/g, '-')}.vsr.spec.ts`;
 
     files.push({

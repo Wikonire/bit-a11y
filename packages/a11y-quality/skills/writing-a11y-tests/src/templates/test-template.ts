@@ -4,7 +4,7 @@
  */
 
 import type { GenerationInput } from '@bit-a11y/a11y-quality-shared';
-import type { ParsedJourney } from '../types.js';
+import type { JourneyDefinition } from '../types.js';
 import { DEFAULT_WCAG22_AA_TAGS, ENABLED_AXE_RULES, getAxeTagsForCriteria } from '@bit-a11y/a11y-quality-shared';
 import {
   escapeForJSString,
@@ -219,13 +219,14 @@ export function generateComponentTestFile(input: GenerationInput, config: Writin
 }
 
 /**
- * Generates journey test file from ParsedJourney
+ * Generates journey test file from JourneyDefinition
  */
 export function generateJourneyTestFile(
-  journey: ParsedJourney,
-  config: WritingTestsSkillConfig
+  journey: JourneyDefinition,
+  config: WritingTestsSkillConfig,
+  screenreader: 'vsr' | 'nvda' | 'voiceover' | 'orca' = 'vsr'
 ): string {
-  const { name, wcagCriteria, screenreader, url = '/', steps } = journey;
+  const { name, wcagCriteria, url = '/', steps } = journey;
   const tags = wcagCriteria && wcagCriteria.length > 0
     ? getAxeTagsForCriteria(wcagCriteria)
     : config.axe.tags;
@@ -266,10 +267,11 @@ export function generateJourneyTestFile(
  * Generates separate VSR regression test file
  */
 export function generateVSRTestFile(
-  journey: ParsedJourney,
-  _config: WritingTestsSkillConfig
+  journey: JourneyDefinition,
+  _config: WritingTestsSkillConfig,
+  screenreader: 'vsr' | 'nvda' | 'voiceover' | 'orca' = 'vsr'
 ): string {
-  const { name, screenreader, url = '/', steps } = journey;
+  const { name, url = '/', steps } = journey;
   const safeName = escapeForTestName(name);
   const safeUrl = escapeForURL(url);
   const vsrSetup = getVSRSetup(screenreader);
