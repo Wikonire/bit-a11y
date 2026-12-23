@@ -35,7 +35,6 @@
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "angular-oauth2-oidc": "^22.0.0",
-    "guidepup-mcp": "github:cshnimble/guidepup-mcp",
     "js-cookie": "^3.0.8",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
