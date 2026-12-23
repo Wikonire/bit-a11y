@@ -32,7 +32,7 @@ import type {
   CheckState,
 } from '../types.js';
 import { buildAuditVerdict } from './audit-verdict.js';
-import { resolveSafePath } from '@bit-a11y/a11y-quality-shared';
+import { resolveSafePath, logWriteAccess } from '@bit-a11y/a11y-quality-shared';
 
 import {
   mergeAuditConfig,
@@ -1097,6 +1097,7 @@ ${this.renderStateBlockHtml(output)}
           
           await mkdir(dirname(reportPath), { recursive: true });
           await writeFile(reportPath, JSON.stringify(earlReport, null, 2));
+          logWriteAccess('auditing-accessibility:automated-tests', reportPath);
           
           earlReports.push(reportPath);
           run.earlReports = earlReports;

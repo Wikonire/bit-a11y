@@ -3,7 +3,7 @@
  */
 
 import { randomUUID } from 'crypto';
-import { writeFile, ensureDir, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
+import { writeFile, ensureDir, resolveSafePath, logWriteAccess } from '@bit-a11y/a11y-quality-shared';
 import path from 'path';
 
 import type {
@@ -58,6 +58,7 @@ export async function createEARLReport(options: {
 
   // Write report
   await writeFile(filepath, JSON.stringify(report, null, 2));
+  logWriteAccess('recording-a11y-results:create_earl_report', filepath);
 
   return { report, filepath };
 }
@@ -596,6 +597,7 @@ export async function mergeEARLReports(
 
   // Write merged report
   await writeFile(filepath, JSON.stringify(mergedReport, null, 2));
+  logWriteAccess('recording-a11y-results:merge_earl_reports', filepath);
 
   return { report: mergedReport, filepath };
 }
@@ -778,6 +780,7 @@ export async function generateCoverageMatrix(options: {
   const filepath = await resolveSafePath(outputPath ?? path.join(projectRoot, 'coverage-reports', `coverage-matrix-${Date.now()}.json`), { root: projectRoot, mustExist: false });
   await ensureDir(path.dirname(filepath));
   await writeFile(filepath, JSON.stringify(result, null, 2));
+  logWriteAccess('recording-a11y-results:generate_coverage_matrix', filepath);
 
   return { matrix: result, filepath };
 }

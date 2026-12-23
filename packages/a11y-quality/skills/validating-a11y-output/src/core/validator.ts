@@ -3,7 +3,7 @@
  */
 
 import { glob } from 'glob';
-import { assertSafeGlobPattern, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
+import { assertSafeGlobPattern, resolveSafePath, logWriteAccess } from '@bit-a11y/a11y-quality-shared';
 import { readFile, writeFile } from 'fs/promises';
 import type {
   ValidateInput,
@@ -91,6 +91,7 @@ export async function validateOutput(input: ValidateInput): Promise<ValidateOutp
         }
         if (newContent !== content) {
           await writeFile(file, newContent, 'utf-8');
+          logWriteAccess('validating-a11y-output:fix_violations', file);
           fixedCount++;
         }
       }
