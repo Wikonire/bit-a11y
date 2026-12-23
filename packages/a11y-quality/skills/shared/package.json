@@ -12,7 +12,8 @@
     "./config": "./dist/config/index.js",
     "./i18n": "./dist/i18n/index.js",
     "./utils": "./dist/utils/index.js",
-    "./validation": "./dist/validation/index.js"
+    "./validation": "./dist/validation/index.js",
+    "./approval": "./dist/approval/index.js"
   },
   "scripts": {
     "build": "tsc",
