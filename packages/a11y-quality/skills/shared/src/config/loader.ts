@@ -12,6 +12,7 @@ import { join, resolve, dirname } from 'path';
 import { DEFAULT_SKILL_CONFIG } from './schema.js';
 import type { SkillConfig, CodeInput, JourneyInput, GenerationInput } from './schema.js';
 import { deepMerge } from '../utils/objects.js';
+import { resolveSafePath } from '../utils/paths.js';
 
 /**
  * Finds project root by looking for package.json
@@ -30,8 +31,8 @@ export function findProjectRoot(startDir: string = process.cwd()): string {
 /**
  * Loads .a11yrc.json config file
  */
-function loadDotA11yrc(projectRoot: string): Partial<SkillConfig> | null {
-  const configPath = join(projectRoot, '.a11yrc.json');
+async function loadDotA11yrc(projectRoot: string): Promise<Partial<SkillConfig> | null> {
+  const configPath = await resolveSafePath(join(projectRoot, '.a11yrc.json'), { mustExist: false });
   if (!existsSync(configPath)) return null;
 
   try {
@@ -45,8 +46,8 @@ function loadDotA11yrc(projectRoot: string): Partial<SkillConfig> | null {
 /**
  * Loads package.json a11yQuality config
  */
-function loadPackageJsonConfig(projectRoot: string): Partial<SkillConfig> | null {
-  const pkgPath = join(projectRoot, 'package.json');
+async function loadPackageJsonConfig(projectRoot: string): Promise<Partial<SkillConfig> | null> {
+  const pkgPath = await resolveSafePath(join(projectRoot, 'package.json'), { mustExist: false });
   if (!existsSync(pkgPath)) return null;
 
   try {
@@ -61,12 +62,12 @@ function loadPackageJsonConfig(projectRoot: string): Partial<SkillConfig> | null
 /**
  * Loads configuration with full precedence chain
  */
-export function loadConfig(
+export async function loadConfig(
   overrides: Partial<SkillConfig> = {},
   projectRoot: string = findProjectRoot()
-): SkillConfig {
-  const dotA11yrc = loadDotA11yrc(projectRoot);
-  const packageJson = loadPackageJsonConfig(projectRoot);
+): Promise<SkillConfig> {
+  const dotA11yrc = await loadDotA11yrc(projectRoot);
+  const packageJson = await loadPackageJsonConfig(projectRoot);
 
   // Merge in precedence order: defaults < package.json < .a11yrc.json < overrides
   let config = DEFAULT_SKILL_CONFIG;

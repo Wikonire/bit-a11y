@@ -272,7 +272,7 @@ export class WritingA11yTestsSkill {
    * Multi-phase generation (discover → plan → write)
    */
   async discover(projectRoot: string = process.cwd()): Promise<CallToolResult> {
-    const skillConfig = loadConfig({}, projectRoot);
+    const skillConfig = await loadConfig({}, projectRoot);
     const paths = resolveOutputPaths(skillConfig, projectRoot);
 
     return {
@@ -307,7 +307,7 @@ export class WritingA11yTestsSkill {
     },
     projectRoot: string = process.cwd()
   ): Promise<CallToolResult> {
-    const skillConfig = loadConfig({}, projectRoot);
+    const skillConfig = await loadConfig({}, projectRoot);
     const paths = resolveOutputPaths(skillConfig, projectRoot);
 
     const plan = {
@@ -347,7 +347,7 @@ export class WritingA11yTestsSkill {
     force: boolean = false
   ): Promise<CallToolResult> {
     let result: { files: GeneratedTestFile[]; guidepup?: GuidepupTestFile[]; warnings: string[] };
-    const outputDir = options.outputDir || resolveOutputPaths(loadConfig({}, projectRoot), projectRoot).tests;
+    const outputDir = options.outputDir || resolveOutputPaths(await loadConfig({}, projectRoot), projectRoot).tests;
 
     if (options.source === 'component') {
       result = await this.generateTests({
