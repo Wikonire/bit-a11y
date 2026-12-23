@@ -341,7 +341,7 @@ output:
 - Guidepup fixtures available in CI (macOS/Windows runners)
 - Fedlex API accessible (for legal obligations)
 - Playwright browsers installed
-- Node.js >= 20
+- Node.js >= 22
 
 ---
 

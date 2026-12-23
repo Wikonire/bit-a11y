@@ -32,7 +32,7 @@
     "nodeVersion": {
       "type": "string",
       "description": "Node.js version",
-      "default": "20",
+      "default": "22",
       "x-prompt": "Node.js version"
     },
     "testUrl": {

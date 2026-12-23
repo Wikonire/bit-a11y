@@ -210,7 +210,7 @@ npx accessible-cli-output env-color-prefs
 ## 8. Environment & Build
 
 ```bash
-# Node >= 20
+# Node >= 22
 # npm ci installs exactly from package-lock.json
 # Note: this repo has no post-checkout hook; run npm ci manually
 # after clone/branch switch.

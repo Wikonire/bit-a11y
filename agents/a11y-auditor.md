@@ -379,7 +379,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
       - run: npm ci
       - name: Run Automated Tests (Automated Test Generation)
@@ -509,4 +509,4 @@ output:
 - Guidepup fixtures available in CI (macOS/Windows runners)
 - Fedlex API accessible (for legal obligations)
 - Playwright browsers installed
-- Node.js >= 20
+- Node.js >= 22
