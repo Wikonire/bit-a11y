@@ -2,7 +2,7 @@
 
 **Version:** 0.1.0
 **Status:** Draft
-**Package:** @bit-a11y/a11y-quality
+**Package:** @bit-a11y/recording-a11y-results
 
 ---
 
@@ -41,16 +41,15 @@ Collects from:
 - Deduplicates assertions by criterion + selector + tool
 - Computes coverage matrix (automatic | manual | screenreader | untested)
 
-### 3. Baseline Management
-- Stores baseline EARL reports for diff comparison
-- Supports ratchet mode (only new violations block CI)
+### 3. Baseline Management (not implemented as skill tools)
+- Diff helpers exist for comparing EARL reports
+- Ratchet mode and baseline storage as skill features are not implemented
 
 ### 4. Output Formats
 | Format | Purpose |
 |--------|---------|
 | `earl-reports/earl-<uuid>.json` | Machine-readable EARL 1.0 |
-| `earl-reports/earl-<timestamp>.jsonld` | Linked Data format |
-| `earl-reports/summary-<timestamp>.md` | Human-readable summary |
+| `earl-reports/earl-<timestamp>-<uuid>.json` | EARL JSON report |
 
 ---
 
@@ -187,8 +186,7 @@ interface SuppressionEntry {
 | `merge_earl_reports` | Merges multiple EARL reports into one |
 | `load_earl_report` | Loads and validates an EARL report |
 | `list_earl_reports` | Lists available EARL reports |
-| `add_suppression` | Adds entry to suppression register |
-| `list_suppressions` | Lists suppression entries |
+| `add_suppression` | Applies suppression to matching assertions (no separate register) |
 | `generate_coverage_matrix` | Creates coverage matrix from EARL |
 
 ---
@@ -206,13 +204,13 @@ interface SuppressionEntry {
 
 - [W3C EARL 1.0 Schema](https://www.w3.org/ns/earl)
 - [ACT Rules Format](https://www.w3.org/TR/act-rules-format/)
-- [Methodology](../references/methodology.md) – Three-tier model, EARL as single source of truth
-- [Limits](../references/limits.md) – Tool limitations, statistical limits
+- [Methodology](../../references/methodology.md) – Three-tier model, EARL as single source of truth
+- [Limits](../../references/limits.md) – Tool limitations, statistical limits
 
 ---
 
 ## Ethical Notes
 
 > **Manual results from paid experts** are recorded with full attribution (name, type: Person). No anonymous "manual" entries.
-> **Suppression register** is auditable – every entry has responsible person, justification, expiry.
+> Suppression state is stored on matching assertion results and evaluated as `applied`, `expired`, or `invalid`. A separate auditable register is not implemented. Suppressions without `expiresAt` are invalid; expiry restores the stored original outcome.
 > **Data ownership** – Expert testers own their results; toolkit only aggregates with consent.

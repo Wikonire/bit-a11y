@@ -8,7 +8,7 @@
 
 ## Purpose
 
-Fetches and caches **official WCAG source documents** from the W3C GitHub repository (https://github.com/w3c/wcag) to enable deterministic fact-checking of WCAG references in this toolkit.
+Reads a bundled local WCAG snapshot to enable deterministic fact-checking of WCAG references. Network fetching, cache refresh, ETag checks and update checks are not implemented; `check_updates` is unregistered and direct calls report `not_run`.
 
 This skill ensures that all WCAG criteria numbers, text, conformance levels, and mappings in the toolkit are verified against the authoritative source — not hallucinated or outdated.
 
@@ -64,11 +64,11 @@ interface TechniqueRef {
 | Function | Purpose |
 |----------|---------|
 | `verifyCriterion(number)` | Returns authoritative SC data for a criterion number |
-| `verifyAllCriteria(version)` | Fetches complete AA baseline (58 criteria for 2.2) |
+| `verifyAllCriteria(version)` | Verifies the AA baseline from the local snapshot (55 criteria for 2.2) |
 | `verifyMapping(criterion, technique)` | Checks if technique is listed for criterion |
 | `getCriterionText(number)` | Returns exact normative text |
 | `getConformanceLevel(number)` | Returns A/AA/AAA |
-| `checkForUpdates()` | Compares cached data with upstream (ETag/Last-Modified) |
+| `checkForUpdates()` | Not implemented; snapshot is static |
 
 ### 4. Caching Strategy
 
@@ -135,12 +135,12 @@ interface Mismatch {
 
 | Tool | Description |
 |------|-------------|
-| `fetch_criterion` | Fetch single criterion by number (e.g., "1.1.1") |
-| `fetch_all_criteria` | Fetch all criteria for a version (default 2.2) |
-| `fetch_understanding` | Fetch understanding doc for a criterion |
-| `fetch_techniques` | Fetch techniques for a criterion/technology |
+| `fetch_criterion` | Read single criterion from local snapshot (e.g., "1.1.1") |
+| `fetch_all_criteria` | Read all criteria for a version from local snapshot (default 2.2) |
+| `fetch_understanding` | Read understanding doc from local snapshot |
+| `fetch_techniques` | Read techniques from local snapshot |
 | `verify_toolkit_criteria` | Compare toolkit's wcag-criteria.ts against source |
-| `check_updates` | Check for upstream changes (ETag comparison) |
+| `check_updates` | Not implemented and unregistered |
 | `get_cache_status` | Show cache metadata (age, size, last verification) |
 
 ---
@@ -183,10 +183,10 @@ await mcpTools.verify_toolkit_criteria({
 | Consumer | Use Case |
 |----------|----------|
 | `fact-check.ts` script | Validates all WCAG references in explanations |
-| `wcag-criteria.ts` | Source of truth for criterion registry (58 AA criteria) |
+| `wcag-criteria.ts` | Shared WCAG registry source (55 active WCAG 2.2 AA criteria) |
 | `advising-a11y-obligations` | Legal mappings reference authoritative SC text |
 | `explaining-a11y-results` | Explanations cite exact normative text |
-| CI/CD pipeline | Nightly `check_updates` to detect WCAG errata |
+| CI/CD pipeline | No nightly update check (not implemented) |
 
 ---
 
@@ -194,7 +194,6 @@ await mcpTools.verify_toolkit_criteria({
 
 | Package | Purpose |
 |---------|---------|
-| `@octokit/rest` | GitHub API (repo metadata, file listing) |
 | `cheerio` | HTML parsing of SC/Understanding/Technique files |
 | `zod` | Input validation |
 | `commander` | CLI |
@@ -216,19 +215,19 @@ await mcpTools.verify_toolkit_criteria({
 
 ### GitHub Access Strategy
 
-**Option A: Raw GitHub URLs (No Auth, Rate Limited)**
+**Legacy design note (not implemented): Raw GitHub URLs**
 ```
 https://raw.githubusercontent.com/w3c/wcag/main/guidelines/sc/22/{handle}.html
 ```
-- 60 req/hour unauthenticated, 5000 req/hour with token
+- Not used: no GitHub network access in current implementation
 - Simple, no API dependency
 
-**Option B: GitHub REST API (With Token)**
+**Legacy design note (not implemented): GitHub REST API**
 ```
 GET /repos/w3c/wcag/contents/guidelines/sc/22
 ```
 - Lists all files, gets metadata (ETag, size)
-- Requires `GITHUB_TOKEN` for higher limits
+- `GITHUB_TOKEN` is not read by the current code
 
 **Recommended**: Hybrid — use raw URLs for fetching, API for listing/checking updates.
 
@@ -249,7 +248,7 @@ SC HTML structure (from repository documentation):
 </section>
 ```
 
-Parse with Cheerio:
+Legacy design note (not active; the current implementation reads pre-extracted JSON):
 - `h4` → title/handle
 - `.conformance-level` → A/AA/AAA
 - `.change` → Unchanged/Changed/New
@@ -266,19 +265,13 @@ Parse with Cheerio:
 | 2.2 | `guidelines/sc/22/` | Current (Recommendation) |
 | 3.0 | `guidelines/sc/30/` | Draft (future) |
 
-Toolkit targets **WCAG 2.2 AA** (58 criteria = 50 from 2.1 + 8 new in 2.2).
+Toolkit targets **WCAG 2.2 AA** (55 active criteria in the shared registry).
 
 ---
 
 ## Error Handling
 
-| Error | Handling |
-|-------|----------|
-| Network timeout | Return cached data + warning |
-| 404 (criterion not found) | Return error with list of valid criteria |
-| Parse failure | Log raw HTML, return error |
-| Rate limited | Exponential backoff, use cache |
-| GitHub unavailable | Full offline mode with cached data |
+No network path is implemented; the skill reads a local snapshot. Missing criteria return a `WcagSourceError`. Legacy network error designs (timeout, rate limit, GitHub outage) are not implemented.
 
 ---
 
@@ -287,7 +280,7 @@ Toolkit targets **WCAG 2.2 AA** (58 criteria = 50 from 2.1 + 8 new in 2.2).
 | Test | Description |
 |------|-------------|
 | Unit: parseSC() | Parse sample SC HTML → WCAGSuccessCriterion |
-| Unit: fetchAll() | Fetch all 2.2 AA criteria → 58 items |
+| Unit: fetchAll() | Read all 2.2 AA criteria from local snapshot → 55 items |
 | Integration: verifyToolkit() | Compare wcag-criteria.ts against fetched data |
 | E2E: cache behavior | Miss → fetch → cache → hit → force refresh |
 | E2E: update detection | Simulate upstream change → detect → report |

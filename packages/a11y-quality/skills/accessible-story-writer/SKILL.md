@@ -8,10 +8,10 @@
 
 | Mode | Method | Description |
 |------|--------|-------------|
-| **Extend** | `extendStory` | Add accessibility ACs, WCAG mapping, Three-Tier plan to existing story |
-| **Review** | `reviewStory` | Gap analysis: missing ACs, missing WCAG criteria, weak testability |
-| **Fix** | `fixStory` | Correct story + diff + justification per correction (WCAG + Three-Tier) |
-| **Validate** | `validateStory` | Pass/Fail per AC against DoD |
+| **Extend** | `extend` | Add accessibility ACs, WCAG mapping, Three-Tier plan to existing story |
+| **Review** | `review` | Gap analysis: missing ACs, missing WCAG criteria, weak testability |
+| **Fix** | `fix` | Correct story + diff + justification per correction (WCAG + Three-Tier) |
+| **Validate** | `validate` | Pass/Fail per AC against DoD |
 
 ---
 
@@ -20,13 +20,13 @@
 ```typescript
 interface StoryInput {
   story: string;                    // Raw story markdown/text
-  personas?: Persona[];             // Target disability personas
-  wcagLevel?: '2.1 AA' | '2.2 AA'; // Default: '2.2 AA'
+  demandCoverage?: DemandCoverage[]; // Demand coverage areas
+  wcagLevel?: 'ech0059-v3' | 'wcag22-aa'; // Default: 'wcag22-aa'
   projectContext?: string;          // e.g., 'BIT/FOITT, Oblique components'
   existingACs?: AcceptanceCriterion[]; // For review/fix/validate modes
 }
 
-type Persona = 
+type DemandCoverage = 
   | 'screen_reader_navigation'
   | 'keyboard_navigation'
   | 'zoom_reflow'
@@ -247,25 +247,25 @@ import { AccessibleStoryWriter } from '@bit-a11y/accessible-story-writer';
 const writer = new AccessibleStoryWriter();
 
 // Extend
-const extended = await writer.extendStory({
+const extended = await writer.extend({
   story: `As a user I want to submit a form...`,
-  personas: ['screen_reader_navigation', 'keyboard_navigation']
+  demandCoverage: ['screen_reader_navigation', 'keyboard_navigation']
 });
 
 // Review
-const review = await writer.reviewStory({
+const review = await writer.review({
   story: existingStory,
   existingACs: parsedACs
 });
 
 // Fix
-const fix = await writer.fixStory({
+const fix = await writer.fix({
   story: existingStory,
   existingACs: parsedACs
 });
 
 // Validate
-const validation = await writer.validateStory({
+const validation = await writer.validate({
   story: implementedStory,
   existingACs: implementedACs
 });
@@ -279,7 +279,6 @@ Located in `fixtures/`:
 - `story-basic.md` — Minimal story without a11y
 - `story-with-ac.md` — Story with some ACs
 - `story-oblique.md` — Story using Oblique components
-- `expected-extend.md` — Golden file for extend
-- `expected-review.md` — Golden file for review
-- `expected-fix.md` — Golden file for fix
-- `expected-validate.json` — Golden file for validate
+- `fixtures/expected-extend.json` — Golden file for extend
+- `test/fixtures/review-empty-story.expected.json` — Golden file for empty-story review
+- Review, fix, and validate golden files are not present.

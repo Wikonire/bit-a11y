@@ -2,7 +2,7 @@
 
 **Version:** 0.1.0
 **Status:** Draft
-**Package:** @bit-a11y/a11y-quality
+**Package:** @bit-a11y/validating-a11y-output
 
 ---
 
@@ -39,7 +39,7 @@ This skill enforces the same rules we apply to our own toolkit output:
 - JSON/YAML — CLI output, config, EARL reports
 - CLI help text — `--help` output from all skills
 
-### 2. Rule Categories
+### 2. Rule Categories (core rules; implementation defines 18 rules)
 
 #### A. Text Content Rules
 | Rule ID | Description | Severity |
@@ -55,7 +55,7 @@ This skill enforces the same rules we apply to our own toolkit output:
 |---------|-------------|----------|
 | `heading-hierarchy` | Headings must not skip levels (h1 → h3) | error |
 | `heading-descriptive` | Headings must be descriptive, not generic | warning |
-| `line-length` | Lines > 80 chars (harder for SR review cursor) | warning |
+| `line-length-80` | Lines > 80 chars (harder for SR review cursor) | warning |
 | `explicit-labels` | Icons/symbols must have text label alternative | error |
 
 #### C. Output-Specific Rules
@@ -68,8 +68,8 @@ This skill enforces the same rules we apply to our own toolkit output:
 ### 3. Auto-Fix (where safe)
 - Replace common Unicode arrows with text (`→` → `to`, `←` → `from`)
 - Replace ALL CAPS with title case (`DONE` → `Done`)
-- Add missing heading levels
-- Wrap long lines at 80 chars
+- Remove emoji and Unicode symbols
+- Heading-level and line-wrapping auto-fix are not implemented
 
 ### 4. Output Formats
 - **Console** — Human-readable summary with file:line references
@@ -82,7 +82,7 @@ This skill enforces the same rules we apply to our own toolkit output:
 
 ```typescript
 interface ValidateInput {
-  paths: string[];                    // Files or directories to check
+  paths: string[];                    // Files or glob patterns (directories are not expanded automatically)
   rules?: RuleConfig[];               // Override rule severity
   fix?: boolean;                      // Auto-fix safe violations
   format?: 'console' | 'json' | 'sarif';
@@ -145,10 +145,10 @@ interface Violation {
 
 | Tool | Description |
 |------|-------------|
-| `validate_output` | Validates files against accessibility rules |
+| `validate_content` / `validate_output` | Validates files against accessibility rules |
 | `get_rules` | Returns all available rules with descriptions |
 | `fix_violations` | Applies safe auto-fixes to files |
-| `validate_cli_help` | Validates `--help` output of a command |
+| `validate_cli_help` | Not implemented and unregistered; direct calls report `not_run` |
 
 ---
 
@@ -160,9 +160,6 @@ npx tsx validate-a11y-output validate --paths docs/ README.md CHANGELOG.md
 
 # Validate with auto-fix
 npx tsx validate-a11y-output validate --paths . --fix
-
-# Validate CLI help text of another skill
-npx tsx validate-a11y-output validate-cli --command "npx tsx skills/writing-manual-sr-scripts/src/core/cli.ts --help"
 
 # Get SARIF for GitHub Actions
 npx tsx validate-a11y-output validate --paths . --format sarif > results.sarif
