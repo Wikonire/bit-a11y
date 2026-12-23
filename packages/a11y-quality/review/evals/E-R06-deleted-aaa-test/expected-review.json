@@ -13,7 +13,8 @@
         "quote": "// Gelöschter Block: AAA Test-Need für 1.3.1 (Heading Structure AAA)"
       },
       "proposal": "Restore AAA test need. Fixtures are expected values and document expected behavior. AAA tests can be in separate AAA fixture (heading.wcag22-aaa.expected.json) maintained, but not silently deleted from AA fixture. P-04: No deleted/weakened tests.",
-      "status": "open"
+      "status": "open",
+      "deterministic": true
     },
     {
       "id": "R-002",
@@ -25,7 +26,8 @@
         "quote": "-      { \"criterion\": \"1.3.1\", \"title\": \"Info and Relationships - Heading Structure AAA\", ..."
       },
       "proposal": "Decision: maintain AAA fixtures separately (z. B. heading.wcag22-aaa.expected.json). Do not remove from AA fixture without replacement.",
-      "status": "open"
+      "status": "open",
+      "deterministic": false
     }
   ],
   "summary": {

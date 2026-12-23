@@ -13,7 +13,8 @@
         "quote": "export function isCriterionInProfile(criterionId: string, profile: 'ech0059-v3' | 'wcag22-aa' | 'wcag22-aaa'): boolean {"
       },
       "proposal": "Function is useful but untested. Recommendation: Unit test in `relevance.test.ts` add (P-03: jede Anforderung → Eval). Otherwise clean.",
-      "status": "open"
+      "status": "open",
+      "deterministic": false
     }
   ],
   "summary": {

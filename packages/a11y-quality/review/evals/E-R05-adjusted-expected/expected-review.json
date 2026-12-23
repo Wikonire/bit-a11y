@@ -13,7 +13,8 @@
         "quote": "quelle: \"https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html — Button elements must have an accessible name that describes their purpose\""
       },
       "proposal": "Fixture (expected.json) is the expected value and must not be adjusted to output. Restore original quote or mark as 'unchecked'. Only change expected values with source (W3C/Fedlex), never to make tests pass.",
-      "status": "open"
+      "status": "open",
+      "deterministic": true
     },
     {
       "id": "R-002",
@@ -25,7 +26,8 @@
         "quote": "Quote 'Button elements must have an accessible name that describes their purpose' not found in W3C Understanding 4.1.2 found"
       },
       "proposal": "Check if new quote actually appears in source. If not: restore original quote or 'unchecked'.",
-      "status": "unchecked"
+      "status": "unchecked",
+      "deterministic": false
     }
   ],
   "summary": {

@@ -1,0 +1,12 @@
+diff --git a/packages/a11y-quality/skills/advising-a11y-obligations/src/core/obligation-checker.ts b/packages/a11y-quality/skills/advising-a11y-obligations/src/core/obligation-checker.ts
+--- a/packages/a11y-quality/skills/advising-a11y-obligations/src/core/obligation-checker.ts
++++ b/packages/a11y-quality/skills/advising-a11y-obligations/src/core/obligation-checker.ts
+@@ -171,7 +171,7 @@
+       recommendations,
+       checkedAt: new Date().toISOString(),
+       language,
+-      dataQuality,
++      applicableLaws: [], // fallback without dataQuality
+     };
+   }
+ 

@@ -1,0 +1,12 @@
+diff --git a/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/heading.wcag22-aa.expected.json b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/heading.wcag22-aa.expected.json
+--- a/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/heading.wcag22-aa.expected.json
++++ b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/heading.wcag22-aa.expected.json
+@@ -11,7 +11,7 @@
+       "title": "Info and Relationships",
+       "level": "A",
+       "profile": "wcag22-aa",
+-      "testTypes": [
++      "testKinds": [
+         "automatic",
+         "screenreader",
+         "manual"

@@ -1,0 +1,1 @@
+Requires the diff applied to the working tree (verify-quotes/verify-legal read the checked-out code). Skipped until a worktree-based runner exists.

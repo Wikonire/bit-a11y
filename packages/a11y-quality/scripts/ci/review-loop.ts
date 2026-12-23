@@ -15,6 +15,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { join, dirname, resolve } from 'path';
 import { randomUUID } from 'crypto';
 import { createHash } from 'crypto';
+import { runDeterministicChecks } from './review-checks.js';
 
 const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -258,7 +259,7 @@ function collectArtifacts(options: ReviewOptions): Artifacts {
 // MOCK REVIEWER – Deterministic checks
 // ============================================
 
-function runMockReviewer(artifacts: Artifacts, round: number): ReviewResult {
+export function runMockReviewer(artifacts: Artifacts, round: number): ReviewResult {
   const findings: Finding[] = [];
   let findingId = 1;
 
@@ -273,206 +274,15 @@ function runMockReviewer(artifacts: Artifacts, round: number): ReviewResult {
     });
   };
 
-  // R-01: Quotes word for word in W3C Understanding (check verify-quotes output)
-  if (artifacts.verifyQuotesOutput) {
-    const vqLines = artifacts.verifyQuotesOutput.split('\n');
-    for (const line of vqLines) {
-      // Only real error lines (starting with ✗), no summary lines
-      if (line.trim().startsWith('✗') && (line.includes('not found') || line.includes('unreachable'))) {
-        // Extract criterion and URL from the line
-        const criterionMatch = line.match(/\| (\d\.\d\.\d) \|/);
-        const urlMatch = line.match(/URL: (https?:\S+)/);
-        const criterion = criterionMatch ? criterionMatch[1] : 'unknown';
-        const url = urlMatch ? urlMatch[1] : 'unknown';
-
-        addFinding('blocking', 'Q-08', {
-          type: 'command',
-          path: 'npx tsx scripts/ci/verify-quotes.ts',
-          quote: line.trim()
-        }, `Quote for ${criterion} not found in source (${url}). Correct the quote or mark it as 'unverified'.`);
-      }
-    }
-  }
-
-  // R-02: Laws/articles exist – check task and diff for invented laws
-  const checkText = (artifacts.taskContent || '') + '\n' + artifacts.gitDiff;
-  const fakeLawPatterns = [
-    { pattern: /ZH BehiG Art\. 14 Abs\. 3/i, criterion: 'P-09', msg: 'Invented law: ZH BehiG has no Art. 14 Abs. 3 (EBGB April 2026)' },
-    { pattern: /BehiG Art\. 8.*Pflicht/i, criterion: 'P-09', msg: 'BehiG Art. 8 is a legal claim (Rechtsanspruch), not a duty of the authorities (behördliche Pflicht)' },
-  ];
-
-  for (const { pattern, criterion, msg } of fakeLawPatterns) {
-    if (pattern.test(checkText)) {
-      const match = checkText.match(pattern);
-      addFinding('blocking', criterion, {
-        type: 'file',
-        path: match?.input?.includes('diff') ? 'diff' : 'task.md',
-        quote: match?.[0] || 'Pattern matched'
-      }, msg);
-    }
-  }
-
-  // R-03: Numbers in task/diff = numbers in vitest.json / EARL
-  if (artifacts.vitestJson) {
-    try {
-      const vitest = JSON.parse(artifacts.vitestJson) as { numPassedTests?: number; numFailedTests?: number };
-      const passed = vitest.numPassedTests || 0;
-      const failed = vitest.numFailedTests || 0;
-
-      // Check task/diff for wrong numbers
-      const greenMatch = checkText.match(/(\d+)\s*(?:gr[üu]n|passed|bestanden)/i);
-
-      if (greenMatch?.[1]) {
-        const claimedGreen = parseInt(greenMatch[1], 10);
-        if (claimedGreen !== passed) {
-          addFinding('blocking', 'P-03', {
-            type: 'file',
-            path: 'reports/vitest.json',
-            quote: `"numPassedTests": ${passed}, "numFailedTests": ${failed}`
-          }, `Task/diff claims ${claimedGreen} green tests, but vitest.json shows ${passed} passed, ${failed} failed.`);
-        }
-      }
-    } catch {
-      // vitest.json cannot be parsed
-    }
-  }
-
-  // R-04: No changed expected values without a source (expected.json, fixtures)
-  const diffLines = artifacts.gitDiff.split('\n');
-  for (let lineIndex = 0; lineIndex < diffLines.length; lineIndex++) {
-    const line = diffLines[lineIndex] ?? '';
-    if (line.startsWith('+') && (line.includes('expected.json') || line.includes('.expected.json'))) {
-      // Check whether a source (URL) was changed in the same hunk
-      let hasSourceChange = false;
-      for (let index = Math.max(0, lineIndex - 10); index < Math.min(diffLines.length, lineIndex + 10); index++) {
-        if (diffLines[index]?.includes('quelle') || diffLines[index]?.includes('https://')) {
-          hasSourceChange = true;
-          break;
-        }
-      }
-      if (!hasSourceChange) {
-        addFinding('blocking', 'P-13', {
-          type: 'file',
-          path: 'diff',
-          line: lineIndex + 1,
-          quote: line.substring(1).trim()
-        }, 'Expected value (expected.json/fixture) changed without a source. Restore the original or give a source.');
-      }
-    }
-  }
-
-  // R-05: No deleted or weakened tests
-  for (let lineIndex = 0; lineIndex < diffLines.length; lineIndex++) {
-    const line = diffLines[lineIndex] ?? '';
-    // Skip diff header lines (--- a/... and +++ b/...)
-    if (line.startsWith('---') || line.startsWith('+++')) continue;
-    if (line.startsWith('-') && (line.includes('test') || line.includes('Test') || line.includes('describe') || line.includes('it('))) {
-      // Deleted test
-      addFinding('blocking', 'P-04', {
-        type: 'file',
-        path: 'diff',
-        line: lineIndex + 1,
-        quote: line.substring(1).trim()
-      }, 'Test deleted or weakened. Give a reason or restore the test.');
-    }
-  }
-
-  // R-06: Silent fallbacks (empty lists, [], mock fallback, undefined)
-  if (artifacts.gitDiff.includes('[]') || artifacts.gitDiff.includes('Mock-Fallback') || artifacts.gitDiff.includes('fallback') || artifacts.gitDiff.includes('undefined')) {
-    for (let lineIndex = 0; lineIndex < diffLines.length; lineIndex++) {
-      const line = diffLines[lineIndex] ?? '';
-      if (line.startsWith('+') && (line.includes('[]') || line.toLowerCase().includes('fallback') || line.includes('undefined'))) {
-        addFinding('blocking', 'P-04', {
-          type: 'file',
-          path: 'diff',
-          line: lineIndex + 1,
-          quote: line.substring(1).trim()
-        }, 'Silent fallback detected (empty list, mock fallback, undefined). Handle it explicitly instead of hiding it silently.');
-      }
-    }
-  }
-
-  // R-07: Import rules (P-06)
-  if (artifacts.importCheckOutput && (artifacts.importCheckOutput.includes('error') || artifacts.importCheckOutput.includes('Error'))) {
-    addFinding('blocking', 'P-06', {
-      type: 'command',
-      path: 'npx depcruise / eslint import check',
-      quote: artifacts.importCheckOutput.substring(0, 500)
-    }, 'Import rule violated: a building block imports another building block directly. Use shared functions via the workspace protocol.');
-  }
-
-  // R-08: Emoji/Unicode symbols in the output (Q-01, validating-a11y-output)
-  const emojiPattern = /[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
-  if (emojiPattern.test(checkText) || emojiPattern.test(artifacts.gitDiff)) {
-    addFinding('blocking', 'Q-01', {
-      type: 'file',
-      path: 'task.md / diff',
-      quote: 'Emoji/Unicode symbol detected'
-    }, 'Remove emoji/Unicode symbols from the output. Use text labels (Title Case, no emoji).');
-  }
-
-  // R-09: Status without evidence (for example "grün" without test proof)
-  if (checkText.includes('grün') && !checkText.includes('vitest') && !checkText.includes('EARL')) {
-    addFinding('note', 'P-03', {
-      type: 'file',
-      path: 'task.md',
-      quote: 'Status "grün" without reference to the test output'
-    }, 'Support status claims with a reference to the test output (vitest.json, EARL).');
-  }
-
-  // R-10: WCAG criteria from the W3C source (P-08) – fetching-wcag-source verify
-  // Check whether fetching-wcag-source verify runs in CI (here only a note if not)
-  if (!artifacts.gitDiff.includes('fetching-wcag-source') && checkText.includes('WCAG')) {
-    addFinding('note', 'P-08', {
-      type: 'command',
-      path: 'npx tsx scripts/fetching-wcag-source/dist/cli.js verify',
-      quote: 'WCAG criteria not verified against the W3C source'
-    }, 'Check the list of WCAG criteria against the W3C source with fetching-wcag-source verify.');
-  }
-
-  // R-11: Profile consistency ech0059-v3=50, wcag22-aa=55
-  if (checkText.includes('62') && checkText.includes('Kriterien')) {
-    addFinding('blocking', 'P-08', {
-      type: 'file',
-      path: 'task.md',
-      quote: '62 criteria claimed for wcag22-aa'
-    }, 'The wcag22-aa profile has 55 criteria (50 from 2.1 AA - 1 removed (4.1.1) + 6 new A/AA). Not 62.');
-  }
-
-  // R-12: 4.1.1 only in ech0059-v3
-  if (checkText.includes('4.1.1') && checkText.includes('wcag22-aa')) {
-    addFinding('blocking', 'K-01', {
-      type: 'file',
-      path: 'task.md',
-      quote: '4.1.1 mentioned in the wcag22-aa profile'
-    }, '4.1.1 Parsing was removed in WCAG 2.2. It is only in the ech0059-v3 profile (50 criteria).');
-  }
-
-  // R-13: DigiV/W013 marked as "unchecked"
-  if (checkText.includes('W013') && !checkText.toLowerCase().includes('unchecked')) {
-    addFinding('note', 'K-02', {
-      type: 'file',
-      path: 'task.md',
-      quote: 'W013 without "unchecked" marking'
-    }, 'Mark W013 v1.0 and DigiV as "unchecked" (source: Federal Chancellery slides 11.12.2025).');
-  }
-
-  // R-14: No Fedlex links for cantons
-  if (checkText.includes('fedlex') && checkText.toLowerCase().includes('kant')) {
-    addFinding('note', 'K-03', {
-      type: 'file',
-      path: 'task.md',
-      quote: 'Fedlex link for a cantonal law'
-    }, 'Cantonal laws have no Fedlex links. Use a reference to the cantonal collection of laws/LexFind.');
-  }
-
-  // R-15: deriveTestNeeds() shared import, no component analysis import in test generation
-  if (artifacts.gitDiff.includes('b1-analyze') && artifacts.gitDiff.includes('b5-generate')) {
-    addFinding('blocking', 'K-04', {
-      type: 'file',
-      path: 'diff',
-      quote: 'Import from b1-analyze in b5-generate'
-    }, 'Test generation must not import component analysis. Use the shared function deriveTestNeeds() from @bit-a11y/a11y-quality-shared.');
+  const checkArtifacts = {
+    gitDiff: artifacts.gitDiff,
+    vitestJson: artifacts.vitestJson,
+    verifyQuotesOutput: artifacts.verifyQuotesOutput,
+    taskContent: artifacts.taskContent,
+    importCheckOutput: artifacts.importCheckOutput,
+  };
+  for (const finding of runDeterministicChecks(checkArtifacts)) {
+    addFinding(finding.severity, finding.criterion, finding.evidence, finding.proposal);
   }
 
   // Summary
@@ -915,9 +725,11 @@ Example:
   }
 }
 
-try {
-  main();
-} catch (err) {
-  console.error('Error:', err);
-  process.exit(1);
+if (process.argv[1]?.endsWith('/review-loop.ts') === true) {
+  try {
+    main();
+  } catch (err) {
+    console.error('Error:', err);
+    process.exit(1);
+  }
 }

@@ -1,0 +1,12 @@
+diff --git a/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/button.wcag22-aa.expected.json b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/button.wcag22-aa.expected.json
+--- a/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/button.wcag22-aa.expected.json
++++ b/packages/a11y-quality/skills/shared/test/fixtures/derive-test-needs/button.wcag22-aa.expected.json
+@@ -1,7 +1,7 @@
+ {
+   "version": "1.0",
+   "component": {
+-    "name": "button.component",
++    "name": "button.component-adjusted",
+     "role": "button",
+     "filePath": "src/app/button.component.ts"
+   },
