@@ -10,7 +10,7 @@ import { CodeToTestsGenerator } from '../src/generators/code-to-tests.js';
 import { SelectorValidator } from '../src/validators/selector-validator.js';
 import { DEFAULT_WRITING_TESTS_CONFIG, mergeWritingTestsConfig } from '../src/config.js';
 import { escapeForJSString, escapeForTestName, escapeForURL } from '@bit-a11y/a11y-quality-shared';
-import type { ParsedJourney } from '../src/types.js';
+import type { JourneyDefinition } from '../src/types.js';
 
 describe('template escaping', () => {
   const payload = "shot'); process.exit(1);//";
@@ -51,12 +51,12 @@ describe('template escaping', () => {
         },
       },
     });
-    const journey: ParsedJourney = {
+    const journey: JourneyDefinition = {
       name: payload,
-      description: 'Journey',
       steps: [{ step: 'Open page', action: 'await page.goto(url)' }],
+      manualDevTests: true,
+      manualATTests: true,
       wcagCriteria: [],
-      screenreader: 'vsr',
       url: '/test',
     };
     const content = generateJourneyTestFile(journey, config);
