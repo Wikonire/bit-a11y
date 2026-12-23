@@ -4,6 +4,9 @@
  */
 
 import { z } from 'zod';
+import type { CheckResult, CheckState, MandatoryTestTier } from '@bit-a11y/a11y-quality-shared';
+
+export type { CheckResult, CheckState, MandatoryTestTier } from '@bit-a11y/a11y-quality-shared';
 
 // Demand Coverage Areas (need-based, WCAG 2.2 AA mandatory).
 // All 10 areas are mandatory for WCAG 2.2 AA compliance.
@@ -59,8 +62,8 @@ export type WCAGLevel = 'ech0059-v3' | 'wcag22-aa';
 /** Default profile: WCAG 2.2 AA (covers WCAG 2.1 AA + 6 new criteria). */
 export const DEFAULT_WCAG_LEVEL: WCAGLevel = 'wcag22-aa';
 export type Severity = 'critical' | 'high' | 'medium' | 'low';
-export type ValidationStatus = 'pass' | 'fail' | 'partial';
-export type DoDStatus = 'pass' | 'fail' | 'partial';
+export type ValidationStatus = CheckState;
+export type DoDStatus = CheckState;
 export type DiffType = 'added' | 'modified' | 'removed';
 
 export interface TierCoverage {
@@ -209,6 +212,7 @@ export interface ValidationItem {
   acId: string;
   status: ValidationStatus;
   evidence: string;
+  reason?: string;
   tierCoverage: TierCoverage;
 }
 
@@ -222,7 +226,10 @@ export interface DoDVerdict {
 export interface ValidationResult {
   results: ValidationItem[];
   dodVerdict: DoDVerdict;
+  overallState: CheckState;
   overallPass: boolean;
+  disabledTiers: MandatoryTestTier[];
+  incompleteChecks: CheckResult[];
 }
 
 // ============================================

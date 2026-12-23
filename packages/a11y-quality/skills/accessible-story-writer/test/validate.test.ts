@@ -45,36 +45,37 @@ describe('validateStory', () => {
     expect(result.dodVerdict).toBeDefined();
   });
 
-  it('should mark AC as pass when evidence shows passed', async () => {
+  it('should mark AC as passed when evidence shows passed', async () => {
     const result = await validateStory(baseInput, passingEvidence, dod);
     
     const labelResult = result.results.find(r => r.acId === 'AC-A11y-1');
     expect(labelResult).toBeDefined();
-    expect(labelResult!.status).toBe('pass');
+    expect(labelResult!.status).toBe('passed');
   });
 
-  it('should mark AC as partial when evidence exists but failed', async () => {
+  it('should mark AC as failed when evidence exists but failed', async () => {
     const result = await validateStory(baseInput, failingEvidence, dod);
     
     const labelResult = result.results.find(r => r.acId === 'AC-A11y-1');
     expect(labelResult).toBeDefined();
-    expect(labelResult!.status).toBe('partial');
+    expect(labelResult!.status).toBe('failed');
   });
 
-  it('should mark AC as fail when no evidence provided', async () => {
+  it('should mark AC as not_run when no evidence provided', async () => {
     const result = await validateStory(baseInput, [], dod);
     
     const labelResult = result.results.find(r => r.acId === 'AC-A11y-1');
     expect(labelResult).toBeDefined();
-    expect(labelResult!.status).toBe('fail');
+    expect(labelResult!.status).toBe('not_run');
+    expect(labelResult!.evidence).toBe('No evidence provided');
   });
 
-  it('should mark AC as partial when evidence exists but not passed', async () => {
+  it('should mark AC as failed when evidence exists but not passed', async () => {
     const result = await validateStory(baseInput, partialEvidence, dod);
     
     const errorResult = result.results.find(r => r.acId === 'AC-A11y-3');
     expect(errorResult).toBeDefined();
-    expect(errorResult!.status).toBe('partial');
+    expect(errorResult!.status).toBe('failed');
   });
 
   it('should compute tier coverage for each AC', async () => {
@@ -98,7 +99,7 @@ describe('validateStory', () => {
     expect(result.dodVerdict).toHaveProperty('manualATTests');
     
     for (const tier of ['automatedTestGeneration', 'regressionATTests', 'manualDevTests', 'manualATTests'] as const) {
-      expect(['pass', 'fail', 'partial']).toContain(result.dodVerdict[tier]);
+      expect(['passed', 'failed', 'not_run', 'needs_human_review']).toContain(result.dodVerdict[tier]);
     }
   });
 
@@ -114,7 +115,7 @@ describe('validateStory', () => {
     const result = await validateStory(baseInput, failingEvidence, dod);
     
     expect(result.overallPass).toBe(false);
-    expect(result.dodVerdict.automatedTestGeneration).toBe('fail');
+    expect(result.dodVerdict.automatedTestGeneration).toBe('failed');
   });
 
   it('should include evidence details in results', async () => {
@@ -125,12 +126,71 @@ describe('validateStory', () => {
     expect(labelResult!.evidence).toContain('passed');
   });
 
-  it('should handle missing evidence as fail', async () => {
+  it('should handle missing evidence as not_run', async () => {
     const result = await validateStory(baseInput, [], dod);
     
     for (const r of result.results) {
-      expect(r.status).toBe('fail');
+      expect(r.status).toBe('not_run');
       expect(r.evidence).toBe('No evidence provided');
     }
+  });
+
+  it('should never report overallPass true without acceptance criteria', async () => {
+    const result = await validateStory({ story: 'Story without ACs', existingACs: [] }, [], dod);
+
+    expect(result.overallPass).toBe(false);
+    expect(result.overallState).toBe('not_run');
+    expect(result.results).toEqual([]);
+    expect(Object.values(result.dodVerdict)).toEqual([
+      'not_run', 'not_run', 'not_run', 'not_run'
+    ]);
+    expect(result.incompleteChecks.length).toBeGreaterThan(0);
+  });
+
+  it('should list disabled mandatory tiers as not_run and block passed', async () => {
+    const fullEvidence: ValidationEvidence[] = baseInput.existingACs!.map(ac => ({
+      acId: ac.id,
+      source: 'manual-expert',
+      details: 'verified',
+      passed: true
+    }));
+    const disabled = { ...dod, manualATTests: false };
+
+    const result = await validateStory(baseInput, fullEvidence, disabled);
+
+    expect(result.dodVerdict.manualATTests).toBe('not_run');
+    expect(result.dodVerdict.automatedTestGeneration).toBe('passed');
+    expect(result.disabledTiers).toContain('manualATTests');
+    expect(result.overallPass).toBe(false);
+    expect(result.overallState).not.toBe('passed');
+    expect(result.incompleteChecks.some(check => check.id === 'tier:manualATTests')).toBe(true);
+  });
+
+  it('should report not_run for tiers without applicable acceptance criteria', async () => {
+    const result = await validateStory({
+      story: 'Story with AC lacking criteria',
+      existingACs: [{ id: 'AC-1', text: 'Generic AC' }]
+    }, [], dod);
+
+    expect(result.results[0]!.status).toBe('not_run');
+    expect(result.dodVerdict.automatedTestGeneration).toBe('not_run');
+    expect(result.overallPass).toBe(false);
+  });
+
+  it('should report passed only when every mandatory tier and AC passed', async () => {
+    const fullEvidence: ValidationEvidence[] = [
+      ...baseInput.existingACs!.map(ac => ({
+        acId: ac.id,
+        source: 'manual-expert' as const,
+        details: 'verified',
+        passed: true
+      }))
+    ];
+
+    const result = await validateStory(baseInput, fullEvidence, dod);
+
+    expect(result.overallState).toBe('passed');
+    expect(result.overallPass).toBe(true);
+    expect(result.incompleteChecks).toEqual([]);
   });
 });

@@ -56,7 +56,10 @@ export type {
   ValidationResult,
   ValidationItem,
   DoDVerdict,
-  ValidationEvidence
+  ValidationEvidence,
+  CheckState,
+  CheckResult,
+  MandatoryTestTier
 } from './types.js';
 
 // Import Zod schemas (single source of truth)
