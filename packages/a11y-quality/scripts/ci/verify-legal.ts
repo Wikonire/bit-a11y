@@ -437,6 +437,15 @@ function checkFixtures(register: LegalRegisterEntry[]): { missing: string[]; unv
   return { missing, unverified };
 }
 
+function collectMatches(text: string, pattern: RegExp): string[] {
+  const values: string[] = [];
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    if (match[1] !== undefined) values.push(match[1]);
+  }
+  return values;
+}
+
 function checkConfigMappings(register: LegalRegisterEntry[]): { missing: string[]; unverified: string[] } {
   const configPath = join(PACKAGE_ROOT, 'skills/advising-a11y-obligations/src/config.ts');
   const configContent = readFileSync(configPath, 'utf-8');
@@ -447,8 +456,8 @@ function checkConfigMappings(register: LegalRegisterEntry[]): { missing: string[
   const lawMappingMatches = configContent.match(/LAW_ARTICLE_MAPPINGS\s*=\s*\[[\s\S]*?^\]/m);
   if (lawMappingMatches) {
     const mappingText = lawMappingMatches[0];
-    const srNumbers = [...mappingText.matchAll(/srNumber:\s*'([^']+)'/g)].map(match => match[1]);
-    const articleNumbers = [...mappingText.matchAll(/articleNumber:\s*'([^']+)'/g)].map(match => match[1]);
+    const srNumbers = collectMatches(mappingText, /srNumber:\s*'([^']+)'/g);
+    const articleNumbers = collectMatches(mappingText, /articleNumber:\s*'([^']+)'/g);
 
     for (let numberIndex = 0; numberIndex < srNumbers.length; numberIndex++) {
       const srNumber = srNumbers[numberIndex];
@@ -470,10 +479,9 @@ function checkConfigMappings(register: LegalRegisterEntry[]): { missing: string[
 }
 
 async function main() {
-  setupProxy();
-
   const args = process.argv.slice(2);
   const verifyMode = args.includes('--verify');
+  if (verifyMode) setupProxy();
 
   console.log('=== Verify Legal: check legal foundations for URL and number ===\n');
 
