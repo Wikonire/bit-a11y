@@ -8,6 +8,11 @@ export function getLineNumber(content: string, index: number): number {
   return content.slice(0, index).split('\n').length;
 }
 
+export function isInsideCodeBlock(content: string, index: number): boolean {
+  const fencesBefore = content.slice(0, index).match(/```/g) ?? [];
+  return fencesBefore.length % 2 === 1;
+}
+
 export function createViolation(
   context: CheckContext,
   ruleId: string,

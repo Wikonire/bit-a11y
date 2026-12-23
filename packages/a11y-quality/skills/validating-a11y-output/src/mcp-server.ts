@@ -29,7 +29,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         paths: { type: 'array', items: { type: 'string' }, minItems: 1 },
-        rules: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, severity: { type: 'string', enum: ['error', 'warning', 'off'] } } } },
+        rules: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, severity: { type: 'string', enum: ['error', 'warning', 'info', 'off'] } } } },
         fix: { type: 'boolean', default: false },
         format: { type: 'string', enum: ['console', 'json', 'sarif'], default: 'console' },
         ignorePatterns: { type: 'array', items: { type: 'string' } },
@@ -44,7 +44,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         paths: { type: 'array', items: { type: 'string' }, minItems: 1 },
-        rules: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, severity: { type: 'string', enum: ['error', 'warning', 'off'] } } } },
+        rules: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, severity: { type: 'string', enum: ['error', 'warning', 'info', 'off'] } } } },
         fix: { type: 'boolean', default: false },
         format: { type: 'string', enum: ['console', 'json', 'sarif'], default: 'console' },
         ignorePatterns: { type: 'array', items: { type: 'string' } },
@@ -67,7 +67,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         paths: { type: 'array', items: { type: 'string' }, minItems: 1 },
-        rules: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, severity: { type: 'string', enum: ['error', 'warning', 'off'] } } } },
+        rules: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, severity: { type: 'string', enum: ['error', 'warning', 'info', 'off'] } } } },
         format: { type: 'string', enum: ['console', 'json', 'sarif'], default: 'console' },
         ignorePatterns: { type: 'array', items: { type: 'string' } },
       },

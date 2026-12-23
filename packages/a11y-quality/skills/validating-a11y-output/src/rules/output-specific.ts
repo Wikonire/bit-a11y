@@ -6,13 +6,38 @@
 
 import type { Rule, CheckContext, Violation } from '../types.js';
 import { PATTERNS } from '../types.js';
+import { SHARED_RULES } from '@bit-a11y/a11y-quality-shared/validation';
 import { getLineNumber, createViolation } from './utils.js';
 
-function getTrimmedLineAt(content: string, index: number): { lineStart: number; trimmedLine: string } {
-  const lineStart = content.lastIndexOf('\n', index) + 1;
-  const lineEnd = content.indexOf('\n', index);
-  const line = content.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
-  return { lineStart, trimmedLine: line.trim() };
+/**
+ * Adapt a shared validation rule to the local Rule shape
+ */
+function fromSharedRule(id: string, name: string, category: Rule['category']): Rule {
+  const sharedRule = SHARED_RULES.find(candidate => candidate.id === id);
+  if (!sharedRule) throw new Error(`Shared rule not found: ${id}`);
+
+  return {
+    id: sharedRule.id,
+    name,
+    description: sharedRule.description,
+    category,
+    defaultSeverity: sharedRule.defaultSeverity,
+    check: (context: CheckContext): Violation[] =>
+      sharedRule.check(context.content, context.filePath).flatMap((violation) => {
+        if (violation.severity === 'off') return [];
+        const line = violation.line ?? 1;
+        return [{
+          ruleId: violation.ruleId,
+          severity: violation.severity,
+          file: violation.file ?? context.filePath,
+          line,
+          column: violation.column ?? 1,
+          message: violation.message,
+          suggestion: violation.replacement,
+          context: violation.snippet ?? context.lines[line - 1]?.trim() ?? '',
+        }];
+      }),
+  };
 }
 
 
@@ -177,106 +202,15 @@ export const markdownNoHtmlRule: Rule = {
 
 /**
  * Rule: no-tables-ascii
- * Flags terminal tables and ASCII art that screen readers cannot navigate
+ * Definition lives in @bit-a11y/a11y-quality-shared, see validation/rules/shared.ts
  */
-export const noTablesAsciiRule: Rule = {
-  id: 'no-tables-ascii',
-  name: 'No Tables / ASCII Art',
-  description: 'Terminal tables and ASCII art are not recognized by screen readers. Use flat "Label: Wert" lines instead.',
-  category: 'output-specific',
-  defaultSeverity: 'error',
-  check: (context: CheckContext): Violation[] => {
-    const violations: Violation[] = [];
-    const { content, lines, filePath } = context;
-
-    // Check for lines with box drawing characters (flag once per line)
-    const linesWithBoxDrawing = new Set<number>();
-    let match;
-    while ((match = PATTERNS.boxDrawing.exec(content)) !== null) {
-      const lineNum = getLineNumber(content, match.index);
-      linesWithBoxDrawing.add(lineNum);
-    }
-
-    for (const lineNum of linesWithBoxDrawing) {
-      const line = lines[lineNum - 1] ?? '';
-      const trimmed = line.trim();
-      // Skip markdown table separators (|---|---|)
-      if (/^\|[\s\-:]+\|$/.test(trimmed)) continue;
-      // Skip markdown horizontal rules
-      if (/^[\s]*[-*_]{3,}[\s]*$/.test(trimmed)) continue;
-
-      violations.push({
-        ruleId: 'no-tables-ascii',
-        severity: 'error',
-        file: filePath,
-        line: lineNum,
-        column: 1,
-        message: 'Line contains box drawing characters — not recognized by screen readers',
-        suggestion: 'Use flat "Label: Wert" format instead of tables/ASCII art',
-        context: trimmed,
-      });
-    }
-
-    // Check for table patterns (pipe tables, ASCII tables)
-    while ((match = PATTERNS.tableAscii.exec(content)) !== null) {
-      const lineNum = getLineNumber(content, match.index);
-      // Skip if already flagged for box drawing
-      if (linesWithBoxDrawing.has(lineNum)) continue;
-
-      const column = match.index - content.lastIndexOf('\n', match.index);
-
-      violations.push({
-        ruleId: 'no-tables-ascii',
-        severity: 'error',
-        file: filePath,
-        line: lineNum,
-        column,
-        message: 'Table/ASCII art detected — screen readers cannot navigate terminal tables',
-        suggestion: 'Use flat "Label: Wert" format per finding',
-        context: lines[lineNum - 1]?.trim() ?? '',
-      });
-    }
-
-    return violations;
-  },
-};
+export const noTablesAsciiRule: Rule = fromSharedRule('no-tables-ascii', 'No Tables / ASCII Art', 'output-specific');
 
 /**
  * Rule: no-color-only-meaning
- * Flags content that conveys meaning only through color/emoji without text labels
+ * Definition lives in @bit-a11y/a11y-quality-shared, see validation/rules/shared.ts
  */
-export const noColorOnlyMeaningRule: Rule = {
-  id: 'no-color-only-meaning',
-  name: 'No Color-Only Meaning',
-  description: 'Meaning must not be conveyed only through color or emoji. Every line must start with explicit text label.',
-  category: 'output-specific',
-  defaultSeverity: 'error',
-  check: (context: CheckContext): Violation[] => {
-    const violations: Violation[] = [];
-    const { content } = context;
-
-    // Check for ANSI color codes without text label prefix
-    let match;
-    while ((match = PATTERNS.ansiColor.exec(content)) !== null) {
-      const { lineStart, trimmedLine } = getTrimmedLineAt(content, match.index);
-
-      if (trimmedLine && !PATTERNS.textLabel.test(trimmedLine)) {
-        violations.push(createViolation(context, 'no-color-only-meaning', 'error', match.index, 'ANSI color codes found without text label prefix (Error:, Warning:, Okay:)', 'Add explicit text label prefix to every line', match.index - lineStart));
-      }
-    }
-
-    // Check for emoji without text label
-    while ((match = PATTERNS.emoji.exec(content)) !== null) {
-      const { lineStart, trimmedLine } = getTrimmedLineAt(content, match.index);
-
-      if (trimmedLine && !PATTERNS.textLabel.test(trimmedLine)) {
-        violations.push(createViolation(context, 'no-color-only-meaning', 'error', match.index, `Emoji "${match[0]}" without text label — meaning conveyed only via emoji`, 'Prefix line with text label: "Error:", "Warning:", "Okay:"', match.index - lineStart));
-      }
-    }
-
-    return violations;
-  },
-};
+export const noColorOnlyMeaningRule: Rule = fromSharedRule('no-color-only-meaning', 'No Color-Only Meaning', 'output-specific');
 
 /**
  * Rule: progress-reported
@@ -296,7 +230,6 @@ export const progressReportedRule: Rule = {
     if (lines.length <= 10) return violations;
 
     const hasProgress = lines.some(line => PATTERNS.progressPattern.test(line));
-    const hasSummary = lines.some(line => PATTERNS.summaryPattern.test(line));
 
     if (!hasProgress) {
       violations.push({
@@ -311,7 +244,28 @@ export const progressReportedRule: Rule = {
       });
     }
 
-    if (!hasSummary && lines.length > 5) {
+    return violations;
+  },
+};
+
+/**
+ * Rule: important-at-end
+ * Flags output without a summary line at the end
+ */
+export const importantAtEndRule: Rule = {
+  id: 'important-at-end',
+  name: 'Important Info at End',
+  description: 'Most important information (summary) should be at the end where cursor rests, fastest for screen reader access.',
+  category: 'output-specific',
+  defaultSeverity: 'warning',
+  check: (context: CheckContext): Violation[] => {
+    const violations: Violation[] = [];
+    const { lines, filePath } = context;
+
+    if (lines.length <= 5) return violations;
+
+    const hasSummary = lines.some(line => PATTERNS.summaryPattern.test(line));
+    if (!hasSummary) {
       violations.push({
         ruleId: 'important-at-end',
         severity: 'warning',
@@ -330,38 +284,9 @@ export const progressReportedRule: Rule = {
 
 /**
  * Rule: long-output-export
- * Flags long output without export options
+ * Definition lives in @bit-a11y/a11y-quality-shared, see validation/rules/shared.ts
  */
-export const longOutputExportRule: Rule = {
-  id: 'long-output-export',
-  name: 'Long Output Export',
-  description: 'Output >50 lines should offer --json/--html export. Users copy long output to editors for review.',
-  category: 'output-specific',
-  defaultSeverity: 'info',
-  check: (context: CheckContext): Violation[] => {
-    const violations: Violation[] = [];
-    const { content, lines, filePath } = context;
-
-    if (lines.length <= 50) return violations;
-
-    const hasExportMention = /(--json|--html|\.json|\.html)/.test(content);
-
-    if (!hasExportMention) {
-      violations.push({
-        ruleId: 'long-output-export',
-        severity: 'info',
-        file: filePath,
-        line: lines.length,
-        column: 1,
-        message: 'Long output (>50 lines) without export option mention.',
-        suggestion: 'Provide --json and --html flags; mention in help: "Report: report.html"',
-        context: lines[lines.length - 1]?.trim() ?? '',
-      });
-    }
-
-    return violations;
-  },
-};
+export const longOutputExportRule: Rule = fromSharedRule('long-output-export', 'Long Output Export', 'output-specific');
 
 /**
  * Rule: plain-error-messages
