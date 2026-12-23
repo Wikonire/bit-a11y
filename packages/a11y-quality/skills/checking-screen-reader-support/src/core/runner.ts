@@ -21,7 +21,7 @@ import {
   getOSDisplayName,
   getBrowserDisplayName,
 } from '../config.js';
-import { writeFile, ensureDir, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
+import { writeFileAsync, ensureDirAsync, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import { randomUUID } from 'crypto';
 import path from 'path';
 
@@ -253,7 +253,7 @@ export async function saveBaseline(
 ): Promise<void> {
   const fs = await import('fs/promises');
 
-  await ensureDir(await resolveSafePath(path.join(projectRoot, config.baselineDir), { root: projectRoot, mustExist: false }));
+  await ensureDirAsync(await resolveSafePath(path.join(projectRoot, config.baselineDir), { root: projectRoot, mustExist: false }));
 
   const snapshot: SRSnapshot = {
     screenreader: result.screenreader,
@@ -338,7 +338,7 @@ export function generateEARLReport(results: SRTestResult[]): EARLReport {
 /**
  * Generate APG Support Report
  */
-export async function generateAPGSupportReport(): Promise<APGSupportReport> {
+export function generateAPGSupportReport(): APGSupportReport {
   // This would fetch and check against W3C APG Support Tables
   // For now, return a structure
   return {
@@ -363,29 +363,29 @@ export async function writeOutputs(
   const earlDir = await resolveSafePath(path.join(projectRoot, config.earlDir), { root: projectRoot, mustExist: false });
   // Ensure directories exist
   await Promise.all([
-    ensureDir(baselineDir),
-    ensureDir(resultsDir),
-    ensureDir(earlDir),
+    ensureDirAsync(baselineDir),
+    ensureDirAsync(resultsDir),
+    ensureDirAsync(earlDir),
   ]);
 
   // Write raw results
   for (const result of results) {
     const fileName = `sr-${result.screenreader}-${result.os}-${result.browser}-${result.timestamp.replace(/[:.]/g, '-')}.json`;
     const filePath = await resolveSafePath(path.join(resultsDir, fileName), { root: projectRoot, mustExist: false });
-    await writeFile(filePath, JSON.stringify(result, null, 2));
+    await writeFileAsync(filePath, JSON.stringify(result, null, 2));
   }
 
   // Write diff report
   const diffPath = await resolveSafePath(path.join(resultsDir, `sr-diff-${diffReport.generatedAt.replace(/[:.]/g, '-')}.md`), { root: projectRoot, mustExist: false });
-  await writeFile(diffPath, formatDiffReport(diffReport));
+  await writeFileAsync(diffPath, formatDiffReport(diffReport));
 
   // Write EARL report
   const earlPath = await resolveSafePath(path.join(earlDir, `earl-sr-${randomUUID()}.json`), { root: projectRoot, mustExist: false });
-  await writeFile(earlPath, JSON.stringify(earlReport, null, 2));
+  await writeFileAsync(earlPath, JSON.stringify(earlReport, null, 2));
 
   // Write APG report
   const apgPath = await resolveSafePath(path.join(resultsDir, `apg-support-check-${Date.now()}.json`), { root: projectRoot, mustExist: false });
-  await writeFile(apgPath, JSON.stringify(apgReport, null, 2));
+  await writeFileAsync(apgPath, JSON.stringify(apgReport, null, 2));
 }
 
 /**

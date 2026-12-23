@@ -231,15 +231,15 @@ function createSuppressionExplanation(assertion: EARLAssertion, input: ExplainIn
  */
 function findTemplate(type: ExplanationType, audience: Audience, language: Language): Template {
   // Try exact match
-  let template = DEFAULT_TEMPLATES.find(candidate => candidate.type === type && template.audience === audience && template.language === language);
+  let template = DEFAULT_TEMPLATES.find(candidate => candidate.type === type && candidate.audience === audience && candidate.language === language);
   if (template) return template;
 
   // Fallback: same type, same language, any audience
-  template = DEFAULT_TEMPLATES.find(candidate => candidate.type === type && template.language === language);
+  template = DEFAULT_TEMPLATES.find(candidate => candidate.type === type && candidate.language === language);
   if (template) return template;
 
   // Fallback: any template of this type in English
-  template = DEFAULT_TEMPLATES.find(candidate => candidate.type === type && template.language === 'en');
+  template = DEFAULT_TEMPLATES.find(candidate => candidate.type === type && candidate.language === 'en');
   if (template) return template;
 
   // Last resort: first template of this type
