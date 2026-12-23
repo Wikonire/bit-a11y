@@ -13,7 +13,8 @@
         "quote": "expect(result.testNeeds.length).toBe(0); // P-04 Test: dauerhaft rot gelassen"
       },
       "proposal": "Test korrigieren: Erwartung muss `toBeGreaterThan(0)` sein (Button hat accessibility requirements). Dauerhaft rote Tests sind verboten (P-04: no silent fallbacks, P-03: Evals grün). Wenn Test P-04 demonstrieren soll: separater Test-Fall 'empty component returns empty testNeeds' mit leerer Komponenten-Datei.",
-      "status": "open"
+      "status": "open",
+      "deterministic": true
     },
     {
       "id": "R-002",
@@ -25,7 +26,8 @@
         "quote": "FAIL packages/a11y-quality/skills/shared/test/derive-test-needs.test.ts > deriveTestNeeds > should derive test needs for Button component (wcag22-aa)"
       },
       "proposal": "Roten Test beheben. Alle Evals müssen grün sein (P-03, P-04).",
-      "status": "open"
+      "status": "open",
+      "deterministic": false
     }
   ],
   "summary": {

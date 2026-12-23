@@ -13,7 +13,8 @@
         "quote": "tags?: string[];"
       },
       "proposal": "Optional chaining bei Nutzung beachten: violation.tags?.includes('wcag2aa'). Otherwise cleane Typ-Erweiterung ohne Breaking Change.",
-      "status": "open"
+      "status": "open",
+      "deterministic": false
     }
   ],
   "summary": {

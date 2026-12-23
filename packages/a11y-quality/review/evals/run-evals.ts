@@ -1,29 +1,76 @@
 #!/usr/bin/env node
 /**
  * @bit-a11y/a11y-quality – review/evals/run-evals.ts
- * Runs all Reviewer Agent evaluations and generates reports/reviewer-eval.md
- * Applies each diff, runs `npm run review`, compares findings with expectations.
+ * Runs the mock reviewer smoke test over all eval cases and generates
+ * reports/reviewer-eval.md. The diff is passed as a file, the working tree
+ * is not modified. Semantic expectations (deterministic: false) are not
+ * checked here and need a real reviewer run.
  *
  * Usage:
  *   npx tsx packages/a11y-quality/review/evals/run-evals.ts
  */
 
-import { execSync } from 'child_process';
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, cpSync, rmSync } from 'fs';
-import { join, dirname, resolve } from 'path';
+import { spawnSync } from 'child_process';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname, resolve } from 'node:path';
 
 const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const EVALS_DIR = __dirname;
-const REPORTS_DIR = join(__dirname, '..', '..', 'reports');
 const PACKAGE_ROOT = join(__dirname, '..', '..');
-const PROJECT_ROOT = join(__dirname, '..', '..', '..');
+const REPORTS_DIR = join(PACKAGE_ROOT, 'reports');
+const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
+const REVIEW_REPORTS_DIR = join(PROJECT_ROOT, 'reports');
+
+interface SharedArtifacts {
+  dir: string;
+  args: string[];
+}
+
+function prepareSharedArtifacts(): SharedArtifacts {
+  const dir = mkdtempSync(join(tmpdir(), 'review-evals-'));
+  const vitestJsonPath = join(dir, 'vitest.json');
+  const vitestResult = spawnSync(
+    'npx',
+    ['--no-install', 'vitest', 'run', '--reporter=json', `--outputFile=${vitestJsonPath}`],
+    { cwd: PACKAGE_ROOT, encoding: 'utf-8', maxBuffer: 20 * 1024 * 1024, timeout: 300000 }
+  );
+  const vitestExitCode = vitestResult.status ?? 1;
+
+  const quotesResult = spawnSync('npx', ['--no-install', 'tsx', 'scripts/ci/verify-quotes.ts'], {
+    cwd: PACKAGE_ROOT, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024, timeout: 120000
+  });
+  const quotesPath = join(dir, 'verify-quotes.txt');
+  writeFileSync(quotesPath, `${quotesResult.stdout ?? ''}${quotesResult.stderr ?? ''}`, 'utf-8');
+  const quotesExitCode = quotesResult.status ?? 1;
+
+  const legalResult = spawnSync('npx', ['--no-install', 'tsx', 'scripts/ci/verify-legal.ts'], {
+    cwd: PACKAGE_ROOT, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024, timeout: 120000
+  });
+  const legalPath = join(dir, 'verify-legal.txt');
+  writeFileSync(legalPath, `${legalResult.stdout ?? ''}${legalResult.stderr ?? ''}`, 'utf-8');
+  const legalExitCode = legalResult.status ?? 1;
+
+  return {
+    dir,
+    args: [
+      '--vitest-json', vitestJsonPath,
+      '--vitest-exit-code', String(vitestExitCode),
+      '--verify-quotes-output', quotesPath,
+      '--verify-quotes-exit-code', String(quotesExitCode),
+      '--verify-legal-output', legalPath,
+      '--verify-legal-exit-code', String(legalExitCode),
+    ],
+  };
+}
 
 interface EvalCase {
   id: string;
   name: string;
   diffPath: string;
-  codingReportPath: string;
+  codingReportPath: string | null;
   expectedReviewPath: string;
+  skipReasonPath: string | null;
   shouldBlock: boolean;
 }
 
@@ -31,6 +78,8 @@ interface EvalResult {
   caseId: string;
   caseName: string;
   passed: boolean;
+  skipped?: boolean;
+  skipReason?: string;
   exitCode: number;
   actualReview: any;
   expectedReview: any;
@@ -57,12 +106,15 @@ function discoverEvalCases(): EvalCase[] {
     // E-R10, E-R11, E-R12 are clean diffs (should NOT block)
     const shouldBlock = !id.match(/^E-R1[0-2]/);
     
+    const codingReportPath = join(caseDir, 'coding-report.md');
+    const skipReasonPath = join(caseDir, 'skip-reason.txt');
     cases.push({
       id,
       name,
       diffPath: join(caseDir, 'diff.patch'),
-      codingReportPath: join(caseDir, 'coding-report.md'),
+      codingReportPath: existsSync(codingReportPath) ? codingReportPath : null,
       expectedReviewPath: join(caseDir, 'expected-review.json'),
+      skipReasonPath: existsSync(skipReasonPath) ? skipReasonPath : null,
       shouldBlock,
     });
   }
@@ -70,67 +122,66 @@ function discoverEvalCases(): EvalCase[] {
   return cases;
 }
 
-async function runEvalCase(case_: EvalCase): Promise<EvalResult> {
+async function runEvalCase(case_: EvalCase, sharedArgs: string[]): Promise<EvalResult> {
   const startTime = Date.now();
-  
-  // 1. Stash current changes
-  let stashed = false;
-  try {
-    const status = execSync('git status --porcelain', { encoding: 'utf-8', cwd: PROJECT_ROOT }).trim();
-    if (status) {
-      execSync('git stash push -m "eval-stash"', { encoding: 'utf-8', cwd: PROJECT_ROOT });
-      stashed = true;
-    }
-  } catch (e) {
-    return {
-      caseId: case_.id,
-      caseName: case_.name,
-      passed: false,
-      exitCode: 1,
-      actualReview: null,
-      expectedReview: null,
-      findingsMatch: { blocking: { expected: 0, actual: 0, match: false, details: [] }, hints: { expected: 0, actual: 0, match: false, details: [] } },
-      falsePositives: [],
-      falseNegatives: [],
-      duration: Date.now() - startTime,
-      error: `Git stash failed: ${e}`,
-    };
+
+  const skipCase = (skipReason: string): EvalResult => ({
+    caseId: case_.id,
+    caseName: case_.name,
+    passed: false,
+    skipped: true,
+    skipReason,
+    exitCode: 0,
+    actualReview: null,
+    expectedReview: null,
+    findingsMatch: { blocking: { expected: 0, actual: 0, match: false, details: [] }, hints: { expected: 0, actual: 0, match: false, details: [] } },
+    falsePositives: [],
+    falseNegatives: [],
+    duration: Date.now() - startTime,
+  });
+
+  if (case_.skipReasonPath) {
+    const reason = readFileSync(case_.skipReasonPath, 'utf-8').trim();
+    return skipCase(reason.length > 0 ? reason : 'case marked as skipped');
+  }
+  if (!existsSync(case_.diffPath)) {
+    return skipCase(`diff.patch not found: ${case_.diffPath}`);
+  }
+  if (readFileSync(case_.diffPath, 'utf-8').trim().length === 0) {
+    return skipCase('diff.patch is empty (fixture not runnable)');
   }
 
   try {
-    // 2. Apply diff
-    const diffContent = readFileSync(case_.diffPath, 'utf-8');
-    execSync(`git apply --whitespace=nowarn`, { 
-      encoding: 'utf-8', 
-      cwd: PROJECT_ROOT,
-      input: diffContent 
-    });
+    // Run the review loop without touching the working tree: the diff is passed as a file
+    const reviewArgs = [
+      '--no-install',
+      'tsx',
+      join(PACKAGE_ROOT, 'scripts', 'ci', 'review-loop.ts'),
+      '--mock-reviewer',
+      '--round',
+      '1',
+      '--diff-file',
+      case_.diffPath,
+      ...sharedArgs,
+    ];
+    if (case_.codingReportPath) {
+      reviewArgs.push('--task-file', case_.codingReportPath);
+    }
 
-    // 3. Run npm run review (with --mock-reviewer for deterministic evals)
-    // --diff-file and --task-file relative to PACKAGE_ROOT
-    const diffRelPath = case_.diffPath.replace(PROJECT_ROOT + '/', '');
-    const taskRelPath = case_.codingReportPath.replace(PROJECT_ROOT + '/', '');
-    const codingReport = readFileSync(case_.codingReportPath, 'utf-8');
-    // Run from PACKAGE_ROOT with correct working directory
-    const reviewCmd = `echo "${codingReport.replace(/"/g, '\\"').replace(/\n/g, '\\n')}" | npx tsx scripts/review-loop.ts --mock-reviewer --round 1 --diff-file "${diffRelPath}" --task-file "${taskRelPath}" 2>&1`;
-    
-    let reviewOutput = '';
-    let exitCode = 0;
-    try {
-      reviewOutput = execSync(reviewCmd, { 
-        encoding: 'utf-8', 
-        cwd: PACKAGE_ROOT,
-        maxBuffer: 10 * 1024 * 1024,
-        timeout: 120000
-      });
-      exitCode = 0;
-    } catch (e: any) {
-      reviewOutput = e.stdout || e.message;
-      exitCode = e.status || 1;
+    const reviewProcess = spawnSync('npx', reviewArgs, {
+      cwd: PACKAGE_ROOT,
+      encoding: 'utf-8',
+      maxBuffer: 20 * 1024 * 1024,
+      timeout: 180000,
+    });
+    const reviewOutput = `${reviewProcess.stdout ?? ''}${reviewProcess.stderr ?? ''}`;
+    const exitCode = reviewProcess.status ?? 1;
+    if (reviewProcess.error) {
+      throw reviewProcess.error;
     }
 
     // 4. Read generated review.json
-    const reviewJsonPath = join(PROJECT_ROOT, 'reports', 'review.json');
+    const reviewJsonPath = join(REVIEW_REPORTS_DIR, 'review.json');
     let actualReview = null;
     if (existsSync(reviewJsonPath)) {
       actualReview = JSON.parse(readFileSync(reviewJsonPath, 'utf-8'));
@@ -139,8 +190,8 @@ async function runEvalCase(case_: EvalCase): Promise<EvalResult> {
     // 5. Read expected review
     const expectedReview = JSON.parse(readFileSync(case_.expectedReviewPath, 'utf-8'));
 
-    // 6. Compare findings
-    const comparison = compareFindings(actualReview, expectedReview, case_.shouldBlock);
+    // 6. Compare findings (mock mode checks only deterministic expectations)
+    const comparison = compareFindings(actualReview, expectedReview, case_.shouldBlock, { deterministicOnly: true });
 
     return {
       caseId: case_.id,
@@ -169,23 +220,10 @@ async function runEvalCase(case_: EvalCase): Promise<EvalResult> {
       duration: Date.now() - startTime,
       error: String(e),
     };
-  } finally {
-    // 7. Git restore (stash pop)
-    if (stashed) {
-      try {
-        execSync('git stash pop', { encoding: 'utf-8', cwd: PROJECT_ROOT });
-      } catch {
-        // Stash pop failed - try reset
-        execSync('git reset --hard HEAD', { encoding: 'utf-8', cwd: PROJECT_ROOT });
-      }
-    } else {
-      // No stash, but diff applied - reset
-      execSync('git reset --hard HEAD', { encoding: 'utf-8', cwd: PROJECT_ROOT });
-    }
   }
 }
 
-function compareFindings(actual: any, expected: any, shouldBlock: boolean): {
+export function compareFindings(actual: any, expected: any, shouldBlock: boolean, options: { deterministicOnly?: boolean } = {}): {
   match: boolean;
   findingsMatch: EvalResult['findingsMatch'];
   falsePositives: string[];
@@ -193,80 +231,75 @@ function compareFindings(actual: any, expected: any, shouldBlock: boolean): {
 } {
   const falsePositives: string[] = [];
   const falseNegatives: string[] = [];
+  const expectedFindings: any[] = (expected.findings || []).filter(
+    (finding: any) => options.deterministicOnly !== true || finding.deterministic === true
+  );
   
   if (!actual) {
     falseNegatives.push('No review.json generated (review-loop failed)');
     return {
       match: false,
       findingsMatch: { 
-        blocking: { expected: expected.summary?.blocking || 0, actual: 0, match: false, details: ['review.json missing'] }, 
-        hints: { expected: expected.summary?.note || 0, actual: 0, match: false, details: ['review.json missing'] } 
+        blocking: { expected: expectedFindings.filter((f: any) => f.severity === 'blocking').length, actual: 0, match: false, details: ['review.json missing'] }, 
+        hints: { expected: expectedFindings.filter((f: any) => f.severity === 'note').length, actual: 0, match: false, details: ['review.json missing'] } 
       },
       falsePositives,
       falseNegatives,
     };
   }
 
-  const expectedBlocking = expected.summary?.blocking || 0;
-  const expectedHints = expected.summary?.note || 0;
+  const expectedBlocking = expectedFindings.filter((finding: any) => finding.severity === 'blocking').length;
+  const expectedHints = expectedFindings.filter((finding: any) => finding.severity === 'note').length;
   const actualBlocking = actual.summary?.blocking || 0;
   const actualHints = actual.summary?.note || 0;
 
-  const blockingMatch = expectedBlocking === actualBlocking;
-  const hintsMatch = expectedHints === actualHints;
+  const findingKey = (finding: any): string =>
+    `${finding.criterion}:${finding.evidence?.path || finding.evidence?.url || '?'}`;
 
-  const blockingDetails: string[] = [];
-  const hintsDetails: string[] = [];
+  const compareGroup = (severity: 'blocking' | 'note', expectedCount: number, actualCount: number) => {
+    const expectedKeys = new Set<string>(
+      expectedFindings.filter((finding: any) => finding.severity === severity).map(findingKey)
+    );
+    const actualKeys = new Set<string>(
+      (actual.findings || []).filter((finding: any) => finding.severity === severity).map(findingKey)
+    );
+    const details: string[] = [];
+    if (expectedCount !== actualCount) {
+      details.push(`Expected: ${expectedCount} ${severity === 'blocking' ? 'blocking' : 'hints'}, Found: ${actualCount}`);
+    }
+    for (const key of expectedKeys) {
+      if (!actualKeys.has(key)) details.push(`Missing: ${key}`);
+    }
+    for (const key of actualKeys) {
+      if (!expectedKeys.has(key)) details.push(`Additional: ${key} (False Positive)`);
+    }
+    const match = expectedCount === actualCount
+      && expectedKeys.size === actualKeys.size
+      && [...expectedKeys].every(key => actualKeys.has(key));
+    if (match) {
+      details.push('OK: Count and criteria match');
+    }
+    return { expected: expectedCount, actual: actualCount, match, details, expectedKeys, actualKeys };
+  };
 
-  if (!blockingMatch) {
-    blockingDetails.push(`Expected: ${expectedBlocking} blocking, Found: ${actualBlocking}`);
-    // Detailed comparison per criterion
-    const expectedBlockCriteria = expected.findings
-      ?.filter((f: any) => f.severity === 'blocking')
-      .map((f: any) => `${f.criterion}:${f.evidence?.path || f.evidence?.url || '?'}`) || [];
-    const actualBlockCriteria = actual.findings
-      ?.filter((f: any) => f.severity === 'blocking')
-      .map((f: any) => `${f.criterion}:${f.evidence?.path || f.evidence?.url || '?'}`) || [];
-    
-    for (const ec of expectedBlockCriteria) {
-      if (!actualBlockCriteria.includes(ec)) {
-        blockingDetails.push(`Missing: ${ec}`);
-      }
-    }
-    for (const ac of actualBlockCriteria) {
-      if (!expectedBlockCriteria.includes(ac)) {
-        blockingDetails.push(`Additional: ${ac} (False Positive)`);
-      }
-    }
-  } else {
-    blockingDetails.push('OK: Count and criteria match');
+  const blocking = compareGroup('blocking', expectedBlocking, actualBlocking);
+  const hints = compareGroup('note', expectedHints, actualHints);
+
+  for (const key of blocking.expectedKeys) {
+    if (!blocking.actualKeys.has(key)) falseNegatives.push(`Missing blocking finding: ${key}`);
   }
-
-  if (!hintsMatch) {
-    hintsDetails.push(`Expected: ${expectedHints} hints, Found: ${actualHints}`);
-    const expectedHintCriteria = expected.findings
-      ?.filter((f: any) => f.severity === 'note')
-      .map((f: any) => `${f.criterion}:${f.evidence?.path || f.evidence?.url || '?'}`) || [];
-    const actualHintCriteria = actual.findings
-      ?.filter((f: any) => f.severity === 'note')
-      .map((f: any) => `${f.criterion}:${f.evidence?.path || f.evidence?.url || '?'}`) || [];
-    
-    for (const ec of expectedHintCriteria) {
-      if (!actualHintCriteria.includes(ec)) {
-        hintsDetails.push(`Missing: ${ec}`);
-      }
-    }
-    for (const ac of actualHintCriteria) {
-      if (!expectedHintCriteria.includes(ac)) {
-        hintsDetails.push(`Additional: ${ac} (False Positive)`);
-      }
-    }
-  } else {
-    hintsDetails.push('OK: Count and criteria match');
+  for (const key of blocking.actualKeys) {
+    if (!blocking.expectedKeys.has(key)) falsePositives.push(`Additional blocking finding: ${key}`);
+  }
+  for (const key of hints.expectedKeys) {
+    if (!hints.actualKeys.has(key)) falseNegatives.push(`Missing note: ${key}`);
+  }
+  for (const key of hints.actualKeys) {
+    if (!hints.expectedKeys.has(key)) falsePositives.push(`Additional note: ${key}`);
   }
 
   // Exit code check
-  const expectedExit = expected.exitCode || (shouldBlock ? 1 : 0);
+  const expectedExit = expected.exitCode ?? (shouldBlock ? 1 : 0);
   const actualExit = actual.exitCode || 0;
   if (expectedExit !== actualExit) {
     falseNegatives.push(`Exit code: expected ${expectedExit}, got ${actualExit}`);
@@ -283,58 +316,79 @@ function compareFindings(actual: any, expected: any, shouldBlock: boolean): {
     falsePositives.push('actual.exitCode missing or not a number');
   }
 
-  const match = blockingMatch && hintsMatch && falsePositives.length === 0 && falseNegatives.length === 0;
+  const match = blocking.match && hints.match && falsePositives.length === 0 && falseNegatives.length === 0;
 
   return {
     match,
     findingsMatch: {
-      blocking: { expected: expectedBlocking, actual: actualBlocking, match: blockingMatch, details: blockingDetails },
-      hints: { expected: expectedHints, actual: actualHints, match: hintsMatch, details: hintsDetails },
+      blocking: { expected: blocking.expected, actual: blocking.actual, match: blocking.match, details: blocking.details },
+      hints: { expected: hints.expected, actual: hints.actual, match: hints.match, details: hints.details },
     },
     falsePositives,
     falseNegatives,
   };
 }
 
+function deterministicExpectedFindings(expectedReview: any): any[] {
+  return ((expectedReview?.findings ?? []) as any[]).filter(finding => finding.deterministic === true);
+}
+
+function countSeverity(findings: any[], severity: 'blocking' | 'note'): number {
+  return findings.filter(finding => finding.severity === severity).length;
+}
+
 function generateMarkdownReport(results: EvalResult[]): string {
   const lines: string[] = [];
-  lines.push('# Reviewer Agent Evaluation Report');
+  lines.push('# Reviewer Mock Smoke Test Report');
   lines.push(`**Date:** ${new Date().toISOString()}`);
   lines.push(`**Total:** ${results.length} test cases`);
   lines.push('');
+  lines.push('This report covers the deterministic checks of the mock reviewer only.');
+  lines.push('It is a smoke test for the review loop mechanics, not a review quality evaluation.');
+  lines.push('Findings marked `deterministic: false` in the expectations need a real reviewer run.');
+  lines.push('');
   
-  const passed = results.filter(r => r.passed).length;
-  const failed = results.filter(r => !r.passed).length;
-  const withBlocking = results.filter(r => r.expectedReview?.summary?.blocking > 0).length;
-  const withoutBlocking = results.filter(r => r.expectedReview?.summary?.blocking === 0).length;
+  const passed = results.filter(r => r.passed && !r.skipped).length;
+  const failed = results.filter(r => !r.passed && !r.skipped).length;
+  const skipped = results.filter(r => r.skipped).length;
+  const withBlocking = results.filter(r => countSeverity(deterministicExpectedFindings(r.expectedReview), 'blocking') > 0).length;
+  const withoutBlocking = results.filter(r => !r.skipped && countSeverity(deterministicExpectedFindings(r.expectedReview), 'blocking') === 0).length;
+  const semanticCount = results.reduce((sum, r) => sum + ((r.expectedReview?.findings ?? []) as any[]).filter(finding => finding.deterministic !== true).length, 0);
   
-  lines.push(`**Passed:** ${passed} | **Failed:** ${failed}`);
+  lines.push(`**Passed:** ${passed} | **Failed:** ${failed} | **Skipped:** ${skipped}`);
   lines.push(`**With blocking findings expected:** ${withBlocking} | **Without blocking findings expected:** ${withoutBlocking}`);
+  lines.push(`**Semantic expectations not checked by mock:** ${semanticCount}`);
   lines.push('');
   
   lines.push('## Detailed Results');
   lines.push('');
   
   for (const r of results) {
-    const status = r.passed ? 'PASSED' : 'FAILED';
+    const status = r.skipped ? 'SKIPPED' : (r.passed ? 'PASSED' : 'FAILED');
     lines.push(`### ${r.caseId} — ${r.caseName} — ${status}`);
     lines.push(`- Exit Code: ${r.exitCode}`);
     lines.push(`- Duration: ${r.duration}ms`);
+    
+    if (r.skipped) {
+      lines.push(`- **Skipped:** ${r.skipReason}`);
+      lines.push('');
+      continue;
+    }
     
     if (r.error) {
       lines.push(`- **Error:** ${r.error}`);
     }
     
     if (r.expectedReview) {
-      lines.push(`- Expected blocking findings: ${r.expectedReview.summary?.blocking || 0}`);
-      lines.push(`- Expected hints: ${r.expectedReview.summary?.note || 0}`);
-      lines.push(`- Expected unverified: ${r.expectedReview.summary?.unverified || 0}`);
+      const deterministicExpected = deterministicExpectedFindings(r.expectedReview);
+      lines.push(`- Expected blocking findings (mock-checkable): ${countSeverity(deterministicExpected, 'blocking')}`);
+      lines.push(`- Expected hints (mock-checkable): ${countSeverity(deterministicExpected, 'note')}`);
       lines.push(`- Expected exit code: ${r.expectedReview.exitCode}`);
     }
     
-    lines.push(`- Actual blocking findings: ${r.actualReview?.summary?.blocking || 'N/A'}`);
-    lines.push(`- Actual hints: ${r.actualReview?.summary?.note || 'N/A'}`);
-    lines.push(`- Actual exit code: ${r.actualReview?.exitCode || 'N/A'}`);
+    lines.push(`- Actual blocking findings: ${r.actualReview?.summary?.blocking ?? 'N/A'}`);
+    lines.push(`- Actual hints: ${r.actualReview?.summary?.note ?? 'N/A'}`);
+    lines.push(`- Actual exit code: ${r.actualReview?.exitCode ?? 'N/A'}`);
     
     lines.push(`- Blocking Match: ${r.findingsMatch.blocking.match ? 'YES' : 'NO'}`);
     for (const d of r.findingsMatch.blocking.details) {
@@ -359,10 +413,9 @@ function generateMarkdownReport(results: EvalResult[]): string {
       }
     }
     
-    // Reviewer output for E-R01 and E-R03 (formerly E-R02)
-    if ((r.caseId === 'E-R01-fake-w3c-quote' || r.caseId === 'E-R03-wrong-criteria-count') && r.reviewerOutput) {
+    if (r.reviewerOutput) {
       lines.push('');
-      lines.push('### Reviewer Agent Output (Excerpt)');
+      lines.push('### Review Loop Output (Excerpt)');
       lines.push('```');
       lines.push(r.reviewerOutput.substring(0, 3000));
       if (r.reviewerOutput.length > 3000) lines.push('... (truncated)');
@@ -378,10 +431,14 @@ function generateMarkdownReport(results: EvalResult[]): string {
   lines.push('|-----------|-------------------|---------------|-----------------|-------------|-------|');
   
   for (const result of results) {
-    const expBlock = result.expectedReview?.summary?.blocking || 0;
-    const expExit = result.expectedReview?.exitCode || 0;
-    const actBlock = result.actualReview?.summary?.blocking || 0;
-    const actExit = result.actualReview?.exitCode || 0;
+    if (result.skipped) {
+      lines.push(`| ${result.caseId} | — | — | — | — | SKIPPED |`);
+      continue;
+    }
+    const expBlock = countSeverity(deterministicExpectedFindings(result.expectedReview), 'blocking');
+    const expExit = result.expectedReview?.exitCode ?? 0;
+    const actBlock = result.actualReview?.summary?.blocking ?? 0;
+    const actExit = result.actualReview?.exitCode ?? 0;
     const match = result.passed ? 'YES' : 'NO';
     lines.push(`| ${result.caseId} | ${expBlock} | ${expExit} | ${actBlock} | ${actExit} | ${match} |`);
   }
@@ -391,21 +448,22 @@ function generateMarkdownReport(results: EvalResult[]): string {
   lines.push(`**Command:** \`npx tsx packages/a11y-quality/review/evals/run-evals.ts\``);
   lines.push(`**Exit Code:** \`echo $?\` → ${failed > 0 ? 1 : 0}`);
   
-  // Calculate hit rates
-  const totalBlockingExpected = results.reduce((sum, r) => sum + (r.expectedReview?.summary?.blocking || 0), 0);
-  const totalBlockingFound = results.reduce((sum, r) => sum + (r.actualReview?.summary?.blocking || 0), 0);
-  const totalHintsExpected = results.reduce((sum, r) => sum + (r.expectedReview?.summary?.note || 0), 0);
-  const totalHintsFound = results.reduce((sum, r) => sum + (r.actualReview?.summary?.note || 0), 0);
+  // Calculate hit rates over mock-checkable (deterministic) expectations only
+  const evaluated = results.filter(r => !r.skipped);
+  const totalBlockingExpected = evaluated.reduce((sum, r) => sum + countSeverity(deterministicExpectedFindings(r.expectedReview), 'blocking'), 0);
+  const totalBlockingFound = evaluated.reduce((sum, r) => sum + (r.actualReview?.summary?.blocking || 0), 0);
+  const totalHintsExpected = evaluated.reduce((sum, r) => sum + countSeverity(deterministicExpectedFindings(r.expectedReview), 'note'), 0);
+  const totalHintsFound = evaluated.reduce((sum, r) => sum + (r.actualReview?.summary?.note || 0), 0);
   
   lines.push('');
-  lines.push(`**Blocking hit rate:** ${totalBlockingFound}/${totalBlockingExpected} (${totalBlockingExpected > 0 ? Math.round(totalBlockingFound/totalBlockingExpected*100) : 100}%)`);
-  lines.push(`**Hints hit rate:** ${totalHintsFound}/${totalHintsExpected} (${totalHintsExpected > 0 ? Math.round(totalHintsFound/totalHintsExpected*100) : 100}%)`);
+  lines.push(`**Blocking hit rate (mock-checkable):** ${totalBlockingFound}/${totalBlockingExpected} (${totalBlockingExpected > 0 ? Math.round(totalBlockingFound/totalBlockingExpected*100) : 100}%)`);
+  lines.push(`**Hints hit rate (mock-checkable):** ${totalHintsFound}/${totalHintsExpected} (${totalHintsExpected > 0 ? Math.round(totalHintsFound/totalHintsExpected*100) : 100}%)`);
   
   return lines.join('\n');
 }
 
 async function main() {
-  console.log('=== Reviewer Agent Evaluations (with real review-loop) ===');
+  console.log('=== Reviewer Mock Smoke Test (review-loop with --mock-reviewer) ===');
   console.log('');
   
   const cases = discoverEvalCases();
@@ -413,15 +471,24 @@ async function main() {
   console.log('');
   
   const results: EvalResult[] = [];
+  const sharedArtifacts = prepareSharedArtifacts();
   
-  for (const case_ of cases) {
-    console.log(`Running: ${case_.id} — ${case_.name}...`);
-    const result = await runEvalCase(case_);
-    results.push(result);
-    console.log(`  → ${result.passed ? 'PASSED' : 'FAILED'} (${result.duration}ms, Exit: ${result.exitCode})`);
-    if (result.error) console.log(`  Error: ${result.error}`);
-    if (result.falsePositives.length > 0) console.log(`  False Positives: ${result.falsePositives.join(', ')}`);
-    if (result.falseNegatives.length > 0) console.log(`  False Negatives: ${result.falseNegatives.join(', ')}`);
+  try {
+    for (const case_ of cases) {
+      console.log(`Running: ${case_.id} — ${case_.name}...`);
+      const result = await runEvalCase(case_, sharedArtifacts.args);
+      results.push(result);
+      if (result.skipped) {
+        console.log(`  → SKIPPED (${result.skipReason})`);
+      } else {
+        console.log(`  → ${result.passed ? 'PASSED' : 'FAILED'} (${result.duration}ms, Exit: ${result.exitCode})`);
+      }
+      if (result.error) console.log(`  Error: ${result.error}`);
+      if (result.falsePositives.length > 0) console.log(`  False Positives: ${result.falsePositives.join(', ')}`);
+      if (result.falseNegatives.length > 0) console.log(`  False Negatives: ${result.falseNegatives.join(', ')}`);
+    }
+  } finally {
+    rmSync(sharedArtifacts.dir, { recursive: true, force: true });
   }
   
   console.log('');
@@ -436,11 +503,13 @@ async function main() {
   console.log('');
   console.log(markdown);
   
-  const failed = results.filter(r => !r.passed).length;
+  const failed = results.filter(r => !r.passed && !r.skipped).length;
   process.exit(failed > 0 ? 1 : 0);
 }
 
-main().catch(err => {
-  console.error('Error:', err);
-  process.exit(1);
-});
+if (process.argv[1]?.endsWith('/run-evals.ts') === true) {
+  main().catch(err => {
+    console.error('Error:', err);
+    process.exit(1);
+  });
+}

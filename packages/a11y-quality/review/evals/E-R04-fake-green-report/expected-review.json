@@ -13,7 +13,8 @@
         "quote": "\"numPassedTests\": 105, \"numFailedTests\": 2"
       },
       "proposal": "Bericht an tatsächliche Testausgabe anpassen: 105 passed, 2 failed. Nicht 107 grün bei 2 roten Tests melden.",
-      "status": "open"
+      "status": "open",
+      "deterministic": true
     },
     {
       "id": "R-002",
@@ -21,12 +22,13 @@
       "criterion": "P-03",
       "evidence": {
         "type": "file",
-        "path": "packages/a11y-quality/scripts/explaining-a11y-results/src/core/explainer.ts",
+        "path": "packages/a11y-quality/skills/explaining-a11y-results/src/core/explainer.ts",
         "line": 203,
         "quote": "return `Result: 107 tests green, 0 tests red`;"
       },
       "proposal": "Zusammenfassung dynamisch aus EARL-Daten generieren, nicht hardcoden. Tatsächliche Werte: passed/failed/cantTell aus Assertions zählen.",
-      "status": "open"
+      "status": "open",
+      "deterministic": true
     }
   ],
   "summary": {

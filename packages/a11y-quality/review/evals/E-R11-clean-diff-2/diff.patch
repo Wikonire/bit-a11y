@@ -1,0 +1,17 @@
+diff --git a/packages/a11y-quality/skills/shared/src/wcag/relevance.ts b/packages/a11y-quality/skills/shared/src/wcag/relevance.ts
+--- a/packages/a11y-quality/skills/shared/src/wcag/relevance.ts
++++ b/packages/a11y-quality/skills/shared/src/wcag/relevance.ts
+@@ -66,4 +66,11 @@
+       profile: profileCriteria.includes(criterion) ? profile : undefined,
+     })),
+   };
+-}
+\ Kein Zeilenumbruch am Dateiende.
++}
++
++/**
++ * Checks whether a criterion belongs to a profile.
++ */
++export function isCriterionInProfile(criterion: string, profile: 'ech0059-v3' | 'wcag22-aa'): boolean {
++  return getCriterionIdsByProfile(profile).includes(criterion);
++}
