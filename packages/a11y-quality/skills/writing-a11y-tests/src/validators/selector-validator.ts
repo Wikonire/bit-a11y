@@ -5,7 +5,7 @@
 
 import type { SelectorHeuristic, SelectorValidationResult, WritingTestsSkillConfig } from '../types.js';
 import type { Page } from '@playwright/test';
-import { rankSelectors, validateSelectorOnPage, suggestBetterSelectors, getBestSelector, DEFAULT_SELECTOR_HEURISTICS } from '@bit-a11y/a11y-quality-shared';
+import { escapeForJSString, rankSelectors, validateSelectorOnPage, suggestBetterSelectors, getBestSelector, DEFAULT_SELECTOR_HEURISTICS } from '@bit-a11y/a11y-quality-shared';
 
 /**
  * Validates selectors using heuristics and optional runtime check
@@ -121,7 +121,7 @@ export class SelectorValidator {
 
     const checks = selectors
       .map((sel) => {
-        const escaped = sel.replace(/"/g, '\\"');
+        const escaped = escapeForJSString(sel);
         const safeName = escaped.replace(/[^a-zA-Z0-9_]/g, '_');
         return `    const count_${safeName} = await page.locator("${escaped}").count();\n    if (count_${safeName} === 0) {\n      throw new Error(\`Selector "${escaped}" not found on page\`);\n    }\n    if (count_${safeName} > 1) {\n      console.warn(\`Selector "${escaped}" matches \${count_${safeName}} elements\`);\n    }`;
       })

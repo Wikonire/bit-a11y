@@ -6,7 +6,7 @@
 import type { GenerationInput, CodeInput, GeneratedTestFile, WritingTestsSkillConfig, GenerationResult } from '../types.js';
 import type { Page } from '@playwright/test';
 import { generateComponentTestFile } from '../templates/test-template.js';
-import { rankSelectors } from '@bit-a11y/a11y-quality-shared';
+import { escapeForJSString, escapeForTestName, escapeForURL, rankSelectors } from '@bit-a11y/a11y-quality-shared';
 import { SelectorValidator } from '../validators/selector-validator.js';
 
 /**
@@ -82,11 +82,13 @@ export class CodeToTestsGenerator {
    */
   private generateVSRTestFile(input: CodeInput): string {
     const { component, selectors, url = '/' } = input;
+    const safeComponent = escapeForTestName(component);
+    const safeUrl = escapeForURL(url);
 
     // Create basic VSR steps for each selector
     const vsrSteps = selectors
       .map((sel, index) => {
-        const escaped = sel.replace(/"/g, '\\"');
+        const escaped = escapeForJSString(sel);
         return `
   await test.step('Focus element ${index + 1}', async () => {
     await page.locator("${escaped}").focus();
@@ -109,8 +111,8 @@ export class CodeToTestsGenerator {
     return `import { test, expect } from '@playwright/test';
 ${vsrSetup}
 
-test.describe('${component} VSR Regression', () => {
-  const url = '${url}';
+test.describe('${safeComponent} VSR Regression', () => {
+  const url = '${safeUrl}';
 
   test('VSR announces component elements correctly', async ({ page }) => {
 ${vsrBoilerplate}

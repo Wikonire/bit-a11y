@@ -16,7 +16,15 @@ import type {
 import type { Page } from '@playwright/test';
 import { generateJourneyTestFile, generateVSRTestFile } from '../templates/test-template.js';
 import { createJourneyStep } from '../templates/vsr-steps.js';
-import { generateStepAction, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
+import {
+  escapeForJSString,
+  escapeForSelector,
+  escapeForStepName,
+  escapeForTestName,
+  escapeForURL,
+  generateStepAction,
+  resolveSafePath,
+} from '@bit-a11y/a11y-quality-shared';
 import { SelectorValidator } from '../validators/selector-validator.js';
 
 /**
@@ -114,6 +122,8 @@ export function generateGuidepupTestsFromJourney(
   const files: GuidepupTestFile[] = [];
   const { name, steps, url = '/' } = journey;
   const testName = name.replace(/[^a-zA-Z0-9]/g, '');
+  const safeName = escapeForTestName(name);
+  const safeUrl = escapeForURL(url);
 
   for (const sr of screenreaders) {
     const fixtureName = sr === 'voiceover' ? 'voiceOverTest' : sr === 'orca' ? 'orcaTest' : 'nvdaTest';
@@ -121,11 +131,13 @@ export function generateGuidepupTestsFromJourney(
     const os = sr === 'voiceover' ? 'macOS' : sr === 'orca' ? 'Linux' : 'Windows';
 
     const stepsCode = steps.map((step, index) => {
-      const action = step.action || generateGuidepupAction(step, sr);
-      const selector = step.selector ? `, { selector: '${step.selector.replace(/'/g, "\\'")}' }` : '';
-      const expectedPhrase = step.expectedPhrase ? `, expectedPhrase: '${step.expectedPhrase.replace(/'/g, "\\'")}'` : '';
+      // Generate code from structured fields only. Raw action strings from
+      // journey files are never interpolated as executable code.
+      const action = generateGuidepupAction({ ...step, action: undefined }, sr);
+      const selector = step.selector ? `, { selector: '${escapeForSelector(step.selector)}' }` : '';
+      const expectedPhrase = step.expectedPhrase ? `, expectedPhrase: '${escapeForJSString(step.expectedPhrase)}'` : '';
 
-      return `  await test.step('Step ${index + 1}: ${step.step.replace(/'/g, "\\'")}', async ({ ${fixtureName} }) => {
+      return `  await test.step('Step ${index + 1}: ${escapeForStepName(step.step)}', async ({ ${fixtureName} }) => {
     ${action}${selector}${expectedPhrase}
   });`;
     }).join('\n\n');
@@ -134,7 +146,7 @@ export function generateGuidepupTestsFromJourney(
 import { ${fixtureName} } from '@guidepup/playwright';
 
 /**
- * Guidepup test for ${name} journey
+ * Guidepup test for ${safeName} journey
  * Screenreader: ${sr} (${os})
  * Browser: ${browser}
  * Generated from journey.json
@@ -142,10 +154,10 @@ import { ${fixtureName} } from '@guidepup/playwright';
  * Run with: npx playwright test --project=${sr}
  */
 
-test.describe('${name} Journey - ${sr.toUpperCase()}', () => {
-  const url = '${url}';
+test.describe('${safeName} Journey - ${sr.toUpperCase()}', () => {
+  const url = '${safeUrl}';
 
-  test('${name} journey with ${sr}', async ({ ${fixtureName} }) => {
+  test('${safeName} journey with ${sr}', async ({ ${fixtureName} }) => {
     await test.step('Navigate to page', async () => {
       await ${fixtureName}.page.goto(url);
       await ${fixtureName}.start();
@@ -158,7 +170,7 @@ ${stepsCode}
     });
   });
 
-  test('${name} - compare with baseline', async ({ ${fixtureName} }) => {
+  test('${safeName} - compare with baseline', async ({ ${fixtureName} }) => {
     await ${fixtureName}.page.goto(url);
     await ${fixtureName}.start();
 

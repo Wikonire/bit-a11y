@@ -40,29 +40,32 @@ export function escapeForJSString(input: string): string {
 }
 
 /**
- * Escapes a string for safe use as a CSS selector in JavaScript
- * More restrictive - only allows safe selector characters
+ * Escapes a string for use as a CSS selector inside a JavaScript string literal.
+ * Does not validate CSS selector syntax or safety. Use validateSelector() for
+ * pattern checks and escapeForJSString() semantics for escaping. It makes no
+ * promise that the selector matches anything, only that it cannot break out of
+ * the surrounding JavaScript string literal.
  * @param input - Selector string to escape
- * @returns Escaped selector safe for page.locator() context
+ * @returns Escaped selector safe as a JavaScript string literal for page.locator()
  */
 export function escapeForSelector(input: string): string {
   if (typeof input !== 'string') {
     return String(input);
   }
-  // Escape for JS string first, then ensure it's a valid selector context
   return escapeForJSString(input);
 }
 
 /**
- * Escapes a string for safe use as a URL in JavaScript
+ * Escapes a string for use as a URL inside a JavaScript string literal.
+ * Does not validate the URL scheme. Use validateURL() or isSafeHref() for
+ * scheme checks and escapeForJSString() semantics for escaping.
  * @param input - URL string to escape
- * @returns Escaped URL safe for JS string literal
+ * @returns Escaped URL safe as a JavaScript string literal
  */
 export function escapeForURL(input: string): string {
   if (typeof input !== 'string') {
     return String(input);
   }
-  // URLs can contain many special chars, escape for JS string context
   return escapeForJSString(input);
 }
 
@@ -78,10 +81,10 @@ export function escapeForTestName(input: string): string {
   }
   // Remove control characters, keep printable
   let cleaned = '';
-  for (const character of input) {
-    const code = character.codePointAt(0) ?? 0;
+  for (const char of input) {
+    const code = char.codePointAt(0) ?? 0;
     if (code >= 0x20 && code !== 0x7f) {
-      cleaned += character;
+      cleaned += char;
     }
   }
   // Escape for JS string

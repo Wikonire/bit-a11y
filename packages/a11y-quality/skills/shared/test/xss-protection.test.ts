@@ -1,5 +1,41 @@
 import { describe, it, expect } from 'vitest';
-import { escapeHtml, escapeXml, isSafeHref } from '../src/utils/xss-protection.js';
+import {
+  escapeForJSString,
+  escapeForSelector,
+  escapeForURL,
+  escapeHtml,
+  escapeXml,
+  isSafeHref,
+} from '../src/utils/xss-protection.js';
+import { generateSelectorValidationCode } from '../src/utils/selectors.js';
+
+describe('escapeForJSString and selector/URL wrappers', () => {
+  it('escapes quotes, backslashes and template expressions', () => {
+    expect(escapeForJSString("a'b\"c\\d`${e}")).toBe(
+      "a\\'b\\\"c\\\\d\\u0060\\u0024\\u007Be\\u007D"
+    );
+    expect(escapeForJSString('line1\nline2')).toBe('line1\\nline2');
+  });
+
+  it('escapeForSelector escapes JS string context', () => {
+    expect(escapeForSelector("button[name=\"x'`${y}\"]")).toBe(
+      "button[name\\u003D\\\"x\\'\\u0060\\u0024\\u007By\\u007D\\\"]"
+    );
+  });
+
+  it('escapeForURL escapes JS string context', () => {
+    expect(escapeForURL("https://example.ch/?q='`${x}")).toBe(
+      "https://example.ch/?q\\u003D\\'\\u0060\\u0024\\u007Bx\\u007D"
+    );
+  });
+
+  it('selector validation code escapes selectors', () => {
+    const selector = 'button[name="x`${payload}"]';
+    const code = generateSelectorValidationCode([selector]);
+    expect(code).toContain(escapeForJSString(selector));
+    expect(code).not.toContain('`${payload}');
+  });
+});
 
 describe('escapeHtml', () => {
   it('escapes script payloads and attribute quotes', () => {
