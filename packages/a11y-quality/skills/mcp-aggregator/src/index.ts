@@ -21,6 +21,7 @@ import {
   UnsubscribeRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
+import { basename } from 'path';
 
 // Import validation helpers
 import {
@@ -41,6 +42,7 @@ import {
   type ValidProjectType,
   type ValidScope,
 } from './validation.js';
+import { findResource, type ResourceDef } from './resources.js';
 
 // Re-export for testing
 export {
@@ -1116,15 +1118,6 @@ const allPrompts = promptFactories.flatMap(({ namespace, prompts }) =>
 // Resource Registry
 // ============================================
 
-type ResourceDef = {
-  uri: string;
-  name: string;
-  description: string;
-  mimeType: string;
-  loader?: (uri: string) => Promise<string | object>;
-  content?: string | object;
-};
-
 const resourceFactories: Array<{
   namespace: string;
   resources: () => ResourceDef[];
@@ -1304,6 +1297,14 @@ const allResources = resourceFactories.flatMap(({ resources }) =>
   resources().map(resource => ({ ...resource, uri: resource.uri }))
 );
 
+function findResourceDefinitionOrThrow(uri: string): ResourceDef {
+  const resource = findResource(allResources, uri);
+  if (!resource) {
+    throw new Error(`Resource not found: ${uri}`);
+  }
+  return resource;
+}
+
 // Build tool list with namespaced names
 const allTools = skillFactories.flatMap(({ namespace, toolDefinitions }) =>
   toolDefinitions().map(tool => ({
@@ -1324,7 +1325,7 @@ const server = new Server(
     capabilities: {
       tools: {},
       prompts: {},
-      resources: {},
+      resources: { subscribe: true },
     },
   }
 );
@@ -1432,10 +1433,7 @@ server.setRequestHandler(ListResourcesRequestSchema, () => {
 server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
   const { uri } = request.params;
 
-  const resource = allResources.find(resourceEntry => resourceEntry.uri === uri);
-  if (!resource) {
-    throw new Error(`Resource not found: ${uri}`);
-  }
+  const resource = findResourceDefinitionOrThrow(uri);
 
   let content: string | object;
   if (resource.loader) {
@@ -1482,11 +1480,8 @@ function notifyResourceUpdated(uri: string): void {
 server.setRequestHandler(SubscribeRequestSchema, (request) => {
   const { uri } = request.params;
   
-  // Verify resource exists (support template URIs like a11y:earl://report/{reportId})
-  const resource = allResources.find(resourceEntry => resourceEntry.uri === uri);
-  if (!resource) {
-    throw new Error(`Resource not found: ${uri}`);
-  }
+  // Verify resource exists, exact URI or template URI like a11y:earl://report/{reportId}
+  findResourceDefinitionOrThrow(uri);
   
   // Track subscription using session ID from request context
   // Note: In stdio transport, sessionId may not be available, use a fallback
@@ -1498,7 +1493,7 @@ server.setRequestHandler(SubscribeRequestSchema, (request) => {
   resourceSubscriptions.get(uri)!.add(sessionId);
   
   console.error(`Resource subscribed: ${uri} (session: ${sessionId})`);
-  return { subscribed: true };
+  return {};
 });
 
 server.setRequestHandler(UnsubscribeRequestSchema, (request) => {
@@ -1514,11 +1509,11 @@ server.setRequestHandler(UnsubscribeRequestSchema, (request) => {
   }
   
   console.error(`Resource unsubscribed: ${uri} (session: ${sessionId})`);
-  return { subscribed: false };
+  return {};
 });
 
 // Export for testing
-export { notifyResourceUpdated, resourceSubscriptions };
+export { notifyResourceUpdated, resourceSubscriptions, server };
 
 // Start server
 async function main() {
@@ -1533,7 +1528,10 @@ async function main() {
   console.error('Resources:', resourceFactories.map(factory => `${factory.namespace} (${factory.resources().length} resources)`).join(', '));
 }
 
-main().catch((error) => {
-  console.error('Server error:', error);
-  process.exit(1);
-});
+const entrypoint = process.argv[1];
+if (entrypoint !== undefined && (basename(entrypoint) === 'index.js' || basename(entrypoint) === 'index.ts')) {
+  main().catch((error) => {
+    console.error('Server error:', error);
+    process.exit(1);
+  });
+}
