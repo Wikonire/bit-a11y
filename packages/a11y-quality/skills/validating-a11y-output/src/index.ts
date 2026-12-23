@@ -94,16 +94,17 @@ export class ValidatingA11yOutputSkill {
   async validateCliHelpTool(args: unknown): Promise<CallToolResult> {
     const { command } = args as { command: string; args?: string[] };
 
-    // This would need to actually run the command
-    // For now, return placeholder
     return {
       content: [{
         type: 'text',
         text: JSON.stringify({
           command,
-          message: 'CLI help validation not yet implemented - would spawn command and capture --help output',
+          state: 'not_run',
+          implemented: false,
+          reason: 'CLI help validation is not implemented',
         }, null, 2),
       }],
+      isError: true,
     };
   }
 }

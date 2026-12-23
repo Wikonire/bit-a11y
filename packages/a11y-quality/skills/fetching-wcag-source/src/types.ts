@@ -225,10 +225,9 @@ export interface VerificationMismatch {
 export interface CheckUpdatesResult {
   version: string;
   checkedAt: string;
-  hasUpdates: boolean;
-  updatedCriteria: string[];
-  etag?: string;
-  lastModified?: string;
+  state: 'not_run';
+  implemented: false;
+  reason: string;
 }
 
 export interface CacheStatus {

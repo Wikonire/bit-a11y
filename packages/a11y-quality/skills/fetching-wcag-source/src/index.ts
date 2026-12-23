@@ -365,27 +365,18 @@ export class FetchingWCAGSourceSkill {
       throw error;
     }
 
-    try {
-      const result = await this.fetcher.checkUpdates(input.version);
-
-      return {
-        content: [{
-          type: 'text',
-          text: JSON.stringify(this.addSourceMetadata(result), null, 2),
-        }],
-      };
-    } catch (error) {
-      if (isWcagSourceError(error)) {
-        return {
-          content: [{
-            type: 'text',
-            text: JSON.stringify({ error: error.message, code: error.code }, null, 2),
-          }],
-          isError: true,
-        };
-      }
-      throw error;
-    }
+    return {
+      content: [{
+        type: 'text',
+        text: JSON.stringify({
+          state: 'not_run',
+          implemented: false,
+          reason: 'Upstream WCAG update checking is not implemented; the skill uses a local snapshot',
+          version: input.version ?? '2.2',
+        }, null, 2),
+      }],
+      isError: true,
+    };
   }
 
   // ============================================

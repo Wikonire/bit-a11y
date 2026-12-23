@@ -69,7 +69,6 @@ import { createAdvisingA11yObligationsSkill } from '@bit-a11y/advising-a11y-obli
 import { createAuditingAccessibilitySkill } from '@bit-a11y/auditing-accessibility';
 import { createCheckingScreenReaderSupportSkill } from '@bit-a11y/checking-screen-reader-support';
 import { createExplainingA11yResultsSkill } from '@bit-a11y/explaining-a11y-results';
-import { createFetchingWCAGSourceSkill } from '@bit-a11y/fetching-wcag-source';
 import { createRecordingA11yResultsSkill } from '@bit-a11y/recording-a11y-results';
 import { createValidatingA11yOutputSkill } from '@bit-a11y/validating-a11y-output';
 import { createWritingA11yTestsSkill } from '@bit-a11y/writing-a11y-tests';
@@ -168,22 +167,6 @@ function createValidateTools(): ToolDef[] {
           ignorePatterns: z.array(z.string()).optional(),
         }).parse(args);
         return skill.validate({ ...input, fix: true });
-      }),
-    },
-    {
-      name: 'validate_cli_help',
-      description: 'Validate CLI help output for accessibility',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          command: { type: 'string', minLength: 1 },
-          args: { type: 'array', items: { type: 'string' } },
-        },
-        required: ['command'],
-      },
-      handler: makeHandler(async (args) => {
-        const input = z.object({ command: z.string().min(1), args: z.array(z.string()).optional() }).parse(args);
-        return { command: input.command, message: 'CLI help validation not yet implemented' };
       }),
     },
   ];
@@ -665,23 +648,6 @@ function createExplainTools(): ToolDef[] {
   ];
 }
 
-function createWcagTools(): ToolDef[] {
-  const skill = createFetchingWCAGSourceSkill();
-  const makeHandler = (method: (args: unknown) => Promise<unknown>) => async (args: unknown) => wrapResult(await method(args));
-
-  return [
-    {
-      name: 'check_updates',
-      description: 'Check for WCAG source updates from W3C',
-      inputSchema: {
-        type: 'object',
-        properties: { version: { type: 'string', enum: ['2.0', '2.1', '2.2'] } },
-      },
-      handler: makeHandler(skill.checkUpdatesTool.bind(skill)),
-    },
-  ];
-}
-
 function createRecordTools(): ToolDef[] {
   const skill = createRecordingA11yResultsSkill();
   const makeHandler = (method: (args: unknown) => Promise<unknown>) => async (args: unknown) => wrapResult(await method(args));
@@ -879,7 +845,6 @@ const skillFactories: Array<{
   { namespace: 'audit', metadata: { name: 'auditing-accessibility', version: '0.1.0', description: 'Orchestrates full accessibility audits using all a11y skills' }, toolDefinitions: createAuditTools },
   { namespace: 'sr-support', metadata: { name: 'checking-screen-reader-support', version: '0.1.0', description: 'Real screenreader regression testing (NVDA, VoiceOver, Orca)' }, toolDefinitions: createSrSupportTools },
   { namespace: 'explain', metadata: { name: 'explaining-a11y-results', version: '0.1.0', description: 'Generates fact-checked explanations from EARL accessibility test results' }, toolDefinitions: createExplainTools },
-  { namespace: 'wcag', metadata: { name: 'fetching-wcag-source', version: '0.1.0', description: 'Fetches and verifies WCAG source documents from W3C GitHub' }, toolDefinitions: createWcagTools },
   { namespace: 'record', metadata: { name: 'recording-a11y-results', version: '0.1.0', description: 'Records and aggregates accessibility test results into EARL 1.0 JSON-LD' }, toolDefinitions: createRecordTools },
   { namespace: 'testgen', metadata: { name: 'writing-a11y-tests', version: '0.1.0', description: 'Generates accessibility tests from component code, user journeys' }, toolDefinitions: createTestGenTools },
   { namespace: 'sr-scripts', metadata: { name: 'writing-manual-sr-scripts', version: '0.1.0', description: 'Generates human-executable manual screenreader test scripts' }, toolDefinitions: createSrScriptsTools },
