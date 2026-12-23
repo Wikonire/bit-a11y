@@ -64,7 +64,7 @@ export {
 
 // Skill factory imports
 import { createAccessibleCLIOutputSkill } from '@bit-a11y/accessible-cli-output';
-import { createAccessibleStoryWriterSkill, type StoryInput, type ValidationEvidence } from '@bit-a11y/accessible-story-writer';
+import { createAccessibleStoryWriterSkill, type StoryInput } from '@bit-a11y/accessible-story-writer';
 import { createAdvisingA11yObligationsSkill } from '@bit-a11y/advising-a11y-obligations';
 import { createAuditingAccessibilitySkill } from '@bit-a11y/auditing-accessibility';
 import { createCheckingScreenReaderSupportSkill } from '@bit-a11y/checking-screen-reader-support';
@@ -518,7 +518,7 @@ function createStoryTools(): ToolDef[] {
           dod: z.object({ automatedTestGeneration: z.boolean(), regressionATTests: z.boolean(), manualDevTests: z.boolean(), manualATTests: z.boolean() }),
         }).parse(args);
         const storyInput = { story: input.story, demandCoverage: input.demandCoverage, wcagLevel: input.wcagLevel, projectContext: input.projectContext, existingACs: input.existingACs };
-        return skill.validate(storyInput as StoryInput, input.evidence as ValidationEvidence[], input.dod);
+        return skill.validate(storyInput as StoryInput, input.evidence, input.dod);
       }),
     },
   ];
@@ -1173,6 +1173,7 @@ const resourceFactories: Array<{
         description: 'BehiG, W013, eCH-0059, DigiV, EMBAG, EN 301 549 with articles & citations',
         mimeType: 'application/json',
         loader: async () => {
+          await Promise.resolve();
           // From references/legal-ch-bund.md or shared config
           return {
             behig: { sr: '151.3', articles: [8, 9, 10], title: 'Disability Equality Act (BehiG)' },
@@ -1198,6 +1199,7 @@ const resourceFactories: Array<{
         description: 'EN 301 549, Web Accessibility Directive, European Accessibility Act',
         mimeType: 'application/json',
         loader: async () => {
+          await Promise.resolve();
           return {
             en301549: { 
               version: '3.2.1', 
@@ -1289,7 +1291,7 @@ const resourceFactories: Array<{
           try {
             const path = await resolveSafePath(`./reports/${reportId}.earl.json`);
             const content = await fs.readFile(path, 'utf-8');
-            return JSON.parse(content);
+            return JSON.parse(content) as object;
           } catch {
             return { error: `Report not found: ${reportId}` };
           }
@@ -1331,11 +1333,13 @@ const server = new Server(
 
 // List tools handler
 server.setRequestHandler(ListToolsRequestSchema, async () => {
+  await Promise.resolve();
   return { tools: allTools };
 });
 
 // Call tool handler
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  await Promise.resolve();
   const { name, arguments: args } = request.params;
 
   // Parse namespaced tool name: a11y:<skill>:<tool>
@@ -1375,6 +1379,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 // ============================================
 
 server.setRequestHandler(ListPromptsRequestSchema, async () => {
+  await Promise.resolve();
   return { prompts: allPrompts.map(prompt => ({
     name: prompt.name,
     description: prompt.description,
@@ -1384,6 +1389,7 @@ server.setRequestHandler(ListPromptsRequestSchema, async () => {
 });
 
 server.setRequestHandler(GetPromptRequestSchema, async (request) => {
+  await Promise.resolve();
   const { name, arguments: args } = request.params;
 
   // Parse namespaced prompt name: a11y:<skill>:<prompt>
@@ -1419,6 +1425,7 @@ server.setRequestHandler(GetPromptRequestSchema, async (request) => {
 // ============================================
 
 server.setRequestHandler(ListResourcesRequestSchema, async () => {
+  await Promise.resolve();
   return {
     resources: allResources.map(resource => ({
       uri: resource.uri,
@@ -1468,7 +1475,7 @@ function notifyResourceUpdated(uri: string): void {
     try {
       // Broadcast notification to all connected clients
       // The MCP SDK handles session routing internally
-      server.notification({
+      void server.notification({
         method: 'notifications/resources/updated',
         params: { uri },
       });
@@ -1480,6 +1487,7 @@ function notifyResourceUpdated(uri: string): void {
 }
 
 server.setRequestHandler(SubscribeRequestSchema, async (request) => {
+  await Promise.resolve();
   const { uri } = request.params;
   
   // Verify resource exists (support template URIs like a11y:earl://report/{reportId})
@@ -1502,6 +1510,7 @@ server.setRequestHandler(SubscribeRequestSchema, async (request) => {
 });
 
 server.setRequestHandler(UnsubscribeRequestSchema, async (request) => {
+  await Promise.resolve();
   const { uri } = request.params;
   const sessionId = (request as { sessionId?: string }).sessionId || 'default';
   
