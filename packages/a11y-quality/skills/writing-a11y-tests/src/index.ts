@@ -155,12 +155,12 @@ export class WritingA11yTestsSkill {
     warnings: string[];
   }> {
     if (input.type === 'code') {
-      return this.generator.generateFromCode(input as CodeInput);
+      return this.generator.generateFromCode(input);
     }
     if (input.type === 'journey') {
-      return this.generateFromJourney(input as JourneyInput);
+      return this.generateFromJourney(input);
     }
-    throw new Error(`Unknown input type: ${(input as GenerationInput).type}`);
+    throw new Error(`Unknown input type: ${String((input as { type?: string }).type)}`);
   }
 
   /**
@@ -233,7 +233,7 @@ export class WritingA11yTestsSkill {
         filePath: input.journeyFile,
       });
     }
-    throw new Error(`Unknown source: ${input.source}`);
+    throw new Error(`Unknown source: ${String((input as { source?: string }).source)}`);
   }
 
   /**
@@ -371,7 +371,7 @@ export class WritingA11yTestsSkill {
         filePath: options.journeyFile!,
       });
     } else {
-      throw new Error(`Unknown source: ${options.source}`);
+      throw new Error(`Unknown source: ${String((options as { source?: string }).source)}`);
     }
 
     const written: string[] = [];

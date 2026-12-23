@@ -94,7 +94,7 @@ export async function writingA11yTestsPhasedTool(
     if (!options) throw new Error('plan phase requires options');
     const planOptions = {
       ...options,
-      steps: convertSteps(options.steps as InputStep[]),
+      steps: convertSteps(options.steps),
     };
     return this.plan(planOptions, projectRoot);
   }
@@ -103,9 +103,9 @@ export async function writingA11yTestsPhasedTool(
     if (!options) throw new Error('write phase requires options');
     const writeOptions = {
       ...options,
-      steps: convertSteps(options.steps as InputStep[]),
+      steps: convertSteps(options.steps),
     };
     return this.write(writeOptions, projectRoot, force);
   }
-  throw new Error(`Unknown phase: ${phase}`);
+  throw new Error(`Unknown phase: ${String(phase)}`);
 }

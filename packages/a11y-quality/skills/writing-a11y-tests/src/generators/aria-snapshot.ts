@@ -4,7 +4,7 @@
  */
 
 import type { WritingTestsSkillConfig } from '../types.js';
-import { computeCandidateRecord, ensureDir, resolveOutputPaths } from '@bit-a11y/a11y-quality-shared';
+import { computeCandidateRecord, ensureDirAsync, resolveOutputPaths } from '@bit-a11y/a11y-quality-shared';
 
 /**
  * Manages ARIA snapshot creation and approval
@@ -58,7 +58,7 @@ ${approvalComment}
    */
   async ensureSnapshotDir(): Promise<void> {
     const dir = this.getSnapshotDir();
-    await ensureDir(dir);
+    await ensureDirAsync(dir);
   }
 
   /**
@@ -91,7 +91,7 @@ ${approvalComment}
     const path = await import('path');
 
     const dir = this.getSnapshotDir();
-    await ensureDir(dir);
+    await ensureDirAsync(dir);
 
     const targetPath = path.join(dir, `${snapshotName}.aria.yml`);
     const candidate = computeCandidateRecord('aria-snapshot', targetPath, snapshotName);
@@ -114,8 +114,8 @@ ${approvalComment}
    * Local tools never grant approval. Approval requires a PR review on a
    * protected branch by an authorised person other than the author.
    */
-  async isApproved(_snapshotName: string): Promise<boolean> {
-    return false;
+  isApproved(_snapshotName: string): Promise<boolean> {
+    return Promise.resolve(false);
   }
 }
 

@@ -54,7 +54,7 @@ export type ValidatedJourneyFile = z.infer<typeof JourneyFileSchema>;
  */
 export async function loadJourneyFile(filePath: string): Promise<ValidatedJourneyFile> {
   const content = await readFile(await resolveSafePath(filePath), 'utf-8');
-  const parsed = JSON.parse(content);
+  const parsed = JSON.parse(content) as unknown;
   return JourneyFileSchema.parse(parsed);
 }
 
@@ -72,7 +72,7 @@ export function generatePlaywrightTestsFromJourney(
   const parsedJourney = {
     name,
     description: steps.map(step => step.step).join('. '),
-    steps: steps.map(step => createJourneyStep(step as JourneyStep)),
+    steps: steps.map(step => createJourneyStep(step)),
     wcagCriteria: wcagCriteria || [],
     screenreader: 'vsr' as const,
     url,
