@@ -1,119 +1,125 @@
 /**
  * @bit-a11y/a11y-quality – eval-act.ts
- * Evaluates toolkit against W3C ACT Rules test cases
- * Measures precision, recall, F1 per rule
+ * Evaluates the toolkit against the official W3C ACT Rules test cases
+ * Measures precision, recall, F1 per rule and fails below a minimum accuracy
  */
 
-import { readFileSync, existsSync, readdirSync } from 'fs';
-import { join, dirname, resolve } from 'path';
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium, type Page } from 'playwright';
+import axe from 'axe-core';
 import type { AxeResults } from 'axe-core';
 import type { EvalResult, EvalDetail, EARLOutcome } from '../../src/types.js';
 import { runAxeOnHtmlContent, writeEvalResults } from './eval-utils.js';
 
-const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
-const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = join(SCRIPT_DIR, '..', '..', '..', '..');
 const ACT_DIR = join(PROJECT_ROOT, 'evals', 'act-cases');
+const ACT_SNAPSHOT = join(ACT_DIR, 'w3c-act-testcases.json');
 const OUTPUT_DIR = join(PROJECT_ROOT, 'eval-results');
+const DEFAULT_MIN_ACCURACY = 0.7;
 
-interface ACTTestCase {
+export interface ACTTestCase {
   ruleId: string;
-  testCaseId: string;
+  ruleName: string;
+  testcaseId: string;
+  testcaseTitle: string;
   html: string;
   expected: 'passed' | 'failed' | 'inapplicable';
-  description: string;
-  wcagCriterion: string;
+  url: string;
+  axeRuleIds: string[];
 }
 
-interface ACTRuleSuite {
+export interface ACTSnapshot {
+  source: string;
+  commit: string;
+  license: string;
+  retrievedAt: string;
+  testcases: ACTTestCase[];
+}
+
+export interface ACTRuleSuite {
   ruleId: string;
-  wcagCriterion: string;
+  ruleName: string;
   testCases: ACTTestCase[];
 }
 
-function loadACTCases(): ACTRuleSuite[] {
-  if (!existsSync(ACT_DIR)) {
-    console.warn(`ACT directory not found: ${ACT_DIR}`);
-    return [];
+export function loadACTCases(snapshotPath: string = ACT_SNAPSHOT): ACTRuleSuite[] {
+  if (!existsSync(snapshotPath)) {
+    throw new Error(`ACT test case snapshot not found: ${snapshotPath}`);
+  }
+
+  const snapshot = JSON.parse(readFileSync(snapshotPath, 'utf-8')) as ACTSnapshot;
+  if (!Array.isArray(snapshot.testcases) || snapshot.testcases.length === 0) {
+    throw new Error(`ACT test case snapshot is empty: ${snapshotPath}`);
   }
 
   const suitesMap = new Map<string, ACTRuleSuite>();
-
-  function scanDir(dir: string): void {
-    const entries = readdirSync(dir, { withFileTypes: true });
-    for (const entry of entries) {
-      const fullPath = join(dir, entry.name);
-      if (entry.isDirectory()) {
-        scanDir(fullPath);
-      } else if (entry.name.endsWith('.json')) {
-        try {
-          const content = readFileSync(fullPath, 'utf-8');
-          const data = JSON.parse(content) as ACTTestCase;
-          if (data.ruleId && data.testCaseId && data.html) {
-            const key = data.ruleId;
-            if (!suitesMap.has(key)) {
-              suitesMap.set(key, {
-                ruleId: data.ruleId,
-                wcagCriterion: data.wcagCriterion,
-                testCases: []
-              });
-            }
-            suitesMap.get(key)!.testCases.push(data);
-          }
-        } catch (error) {
-          console.warn(`Failed to parse ${fullPath}:`, error);
-        }
-      }
+  for (const testCase of snapshot.testcases) {
+    let suite = suitesMap.get(testCase.ruleId);
+    if (!suite) {
+      suite = {
+        ruleId: testCase.ruleId,
+        ruleName: testCase.ruleName,
+        testCases: [],
+      };
+      suitesMap.set(testCase.ruleId, suite);
     }
+    suite.testCases.push(testCase);
   }
 
-  scanDir(ACT_DIR);
   return Array.from(suitesMap.values());
 }
 
-async function runAxeOnHTML(page: Page, html: string): Promise<AxeResults> {
-  return runAxeOnHtmlContent(page, html);
-}
+export function mapAxeResultToOutcome(axeResults: AxeResults, axeRuleIds: string[]): EARLOutcome {
+  const ruleIdSet = new Set(axeRuleIds);
+  const hasRule = (result: { id: string }): boolean => ruleIdSet.has(result.id);
 
-function mapAxeResultToOutcome(axeResults: AxeResults, expectedRule: string): EARLOutcome {
-  // Map axe violations to ACT outcomes
-  // This is a simplified mapping - real implementation would need rule-specific logic
-  if (axeResults.violations.length === 0) {
+  if (axeResults.violations.some(hasRule)) {
+    return 'failed';
+  }
+  if (axeResults.passes.some(hasRule)) {
     return 'passed';
   }
-
-  // Check if any violation matches the expected rule
-  const hasMatchingViolation = axeResults.violations.some(violation =>
-    violation.id === expectedRule ||
-    violation.tags.some(tag => tag === expectedRule.replace(/[^a-z]/g, '')) ||
-    violation.description.toLowerCase().includes(expectedRule.toLowerCase())
-  );
-
-  return hasMatchingViolation ? 'failed' : 'passed';
+  if (axeResults.incomplete.some(hasRule)) {
+    return 'cantTell';
+  }
+  if (axeResults.inapplicable.some(hasRule)) {
+    return 'inapplicable';
+  }
+  return 'cantTell';
 }
 
-function evaluateRule(ruleSuite: ACTRuleSuite, toolResults: Map<string, EARLOutcome>): EvalResult {
+function buildAxeActMapping(): Map<string, string[]> {
+  const mapping = new Map<string, string[]>();
+  for (const rule of axe.getRules()) {
+    for (const actId of rule.actIds ?? []) {
+      const existing = mapping.get(actId) ?? [];
+      existing.push(rule.ruleId);
+      mapping.set(actId, existing);
+    }
+  }
+  return mapping;
+}
+
+export function evaluateRule(ruleSuite: ACTRuleSuite, toolResults: Map<string, EARLOutcome>): EvalResult {
   const details: EvalDetail[] = [];
   let truePositives = 0;
   let falsePositives = 0;
   let falseNegatives = 0;
 
-  for (const tc of ruleSuite.testCases) {
-    const actual = toolResults.get(tc.testCaseId) || 'cantTell';
-    const expected = tc.expected;
+  for (const testCase of ruleSuite.testCases) {
+    const actual = toolResults.get(testCase.testcaseId) || 'cantTell';
+    const expected = testCase.expected;
+    const correct = actual === expected;
 
-    const correct = actual === expected ||
-      (expected === 'inapplicable' && actual === 'cantTell') ||
-      (expected === 'passed' && actual === 'passed') ||
-      (expected === 'failed' && actual === 'failed');
-
-    if (expected === 'passed' && actual === 'passed') truePositives++;
-    else if (expected === 'passed' && actual === 'failed') falseNegatives++;
-    else if (expected === 'failed' && actual === 'passed') falsePositives++;
-    else if (expected === 'inapplicable' && actual !== 'cantTell') falsePositives++;
+    if (expected === 'failed' && actual === 'failed') truePositives++;
+    else if (expected === 'failed' && actual !== 'failed') falseNegatives++;
+    else if (expected !== 'failed' && actual === 'failed') falsePositives++;
 
     details.push({
-      ruleId: tc.ruleId,
+      ruleId: testCase.ruleId,
       expected,
       actual,
       correct
@@ -129,46 +135,56 @@ function evaluateRule(ruleSuite: ACTRuleSuite, toolResults: Map<string, EARLOutc
     model: 'toolkit',
     skill: 'writing-a11y-tests',
     timestamp: new Date().toISOString(),
-    passed: falsePositives === 0 && falseNegatives === 0,
+    passed: details.every(detail => detail.correct),
     metrics: { precision, recall, f1, falsePositives, falseNegatives },
     details
   };
 }
 
-async function runACTEvaluation(): Promise<EvalResult[]> {
-  const suites = loadACTCases();
-  console.log(`Loaded ${suites.length} ACT rule suites`);
+async function runAxeOnHTML(page: Page, html: string, axeRuleIds: string[]): Promise<AxeResults> {
+  const rules = Object.fromEntries(axeRuleIds.map(ruleId => [ruleId, { enabled: true }]));
+  return runAxeOnHtmlContent(page, html, { type: 'rule', values: axeRuleIds, rules });
+}
+
+export async function runACTEvaluation(snapshotPath: string = ACT_SNAPSHOT): Promise<EvalResult[]> {
+  const suites = loadACTCases(snapshotPath);
+  const axeActMapping = buildAxeActMapping();
+  console.log(`Loaded ${suites.length} official W3C ACT rule suites (${suites.reduce((sum, suite) => sum + suite.testCases.length, 0)} test cases)`);
 
   const browser = await chromium.launch();
   const page = await browser.newPage();
 
   const results: EvalResult[] = [];
 
-  for (const suite of suites) {
-    console.log(`Evaluating ${suite.ruleId} (${suite.testCases.length} test cases)...`);
+  try {
+    for (const suite of suites) {
+      console.log(`Evaluating ${suite.ruleId} ${suite.ruleName} (${suite.testCases.length} test cases)...`);
 
-    const toolResults = new Map<string, EARLOutcome>();
+      const toolResults = new Map<string, EARLOutcome>();
 
-    for (const tc of suite.testCases) {
-      try {
-        const axeResults = await runAxeOnHTML(page, tc.html);
-        const outcome = mapAxeResultToOutcome(axeResults, suite.ruleId);
-        toolResults.set(tc.testCaseId, outcome);
-      } catch (error) {
-        console.warn(`  Error testing ${tc.testCaseId}:`, error);
-        toolResults.set(tc.testCaseId, 'cantTell');
+      for (const testCase of suite.testCases) {
+        const axeRuleIds = axeActMapping.get(suite.ruleId) ?? testCase.axeRuleIds;
+        try {
+          const axeResults = await runAxeOnHTML(page, testCase.html, axeRuleIds);
+          const outcome = mapAxeResultToOutcome(axeResults, axeRuleIds);
+          toolResults.set(testCase.testcaseId, outcome);
+        } catch (error) {
+          console.warn(`  Error testing ${testCase.testcaseId}:`, error);
+          toolResults.set(testCase.testcaseId, 'cantTell');
+        }
       }
+
+      const result = evaluateRule(suite, toolResults);
+      results.push(result);
+
+      console.log(`  Precision: ${(result.metrics.precision * 100).toFixed(1)}%`);
+      console.log(`  Recall:    ${(result.metrics.recall * 100).toFixed(1)}%`);
+      console.log(`  F1:        ${(result.metrics.f1 * 100).toFixed(1)}%`);
     }
-
-    const result = evaluateRule(suite, toolResults);
-    results.push(result);
-
-    console.log(`  Precision: ${(result.metrics.precision * 100).toFixed(1)}%`);
-    console.log(`  Recall:    ${(result.metrics.recall * 100).toFixed(1)}%`);
-    console.log(`  F1:        ${(result.metrics.f1 * 100).toFixed(1)}%`);
+  } finally {
+    await browser.close();
   }
 
-  await browser.close();
   return results;
 }
 
@@ -176,12 +192,20 @@ function writeResults(results: EvalResult[], outputDir: string = OUTPUT_DIR): st
   return writeEvalResults(outputDir, 'act-eval', results);
 }
 
+function computeAccuracy(results: EvalResult[]): number {
+  const details = results.flatMap(result => result.details);
+  if (details.length === 0) return 0;
+  return details.filter(detail => detail.correct).length / details.length;
+}
+
 // ============================================
 // CLI
 // ============================================
 
-async function main() {
+async function main(): Promise<void> {
   const args = process.argv.slice(2);
+  let snapshotPath = ACT_SNAPSHOT;
+  let minAccuracy = DEFAULT_MIN_ACCURACY;
 
   if (args.includes('--help') || args.includes('-h')) {
     console.log(`
@@ -189,20 +213,36 @@ Usage:
   tsx scripts/eval/eval-act.ts [options]
 
 Options:
-  --act-dir <dir>     ACT test cases directory (default: evals/act-cases/)
-  --help, -h          Show this help
+  --cases <file>       Official ACT test cases snapshot (default: evals/act-cases/w3c-act-testcases.json)
+  --min-accuracy <n>   Minimum overall accuracy between 0 and 1 (default: ${DEFAULT_MIN_ACCURACY})
+  --help, -h           Show this help
 `);
     return;
   }
 
+  for (let argIndex = 0; argIndex < args.length; argIndex++) {
+    if (args[argIndex] === '--cases') {
+      const value = args[++argIndex];
+      if (!value) throw new Error('--cases requires a file path');
+      snapshotPath = resolve(value);
+    } else if (args[argIndex] === '--min-accuracy') {
+      const value = args[++argIndex];
+      if (!value) throw new Error('--min-accuracy requires a number');
+      minAccuracy = Number(value);
+      if (Number.isNaN(minAccuracy) || minAccuracy < 0 || minAccuracy > 1) {
+        throw new Error('--min-accuracy must be a number between 0 and 1');
+      }
+    }
+  }
+
   console.log('Running ACT rules evaluation...\n');
 
-  const results = await runACTEvaluation();
+  const results = await runACTEvaluation(snapshotPath);
   const filepath = writeResults(results);
 
-  // Summary
   const totalRules = results.length;
   const passedRules = results.filter(evalResult => evalResult.passed).length;
+  const accuracy = computeAccuracy(results);
   const avgPrecision = results.reduce((sum, evalResult) => sum + evalResult.metrics.precision, 0) / (results.length || 1);
   const avgRecall = results.reduce((sum, evalResult) => sum + evalResult.metrics.recall, 0) / (results.length || 1);
   const avgF1 = results.reduce((sum, evalResult) => sum + evalResult.metrics.f1, 0) / (results.length || 1);
@@ -210,13 +250,21 @@ Options:
   console.log(`\nACT Evaluation Summary:`);
   console.log(`   Rules evaluated: ${totalRules}`);
   console.log(`   Perfect rules: ${passedRules}/${totalRules}`);
+  console.log(`   Accuracy: ${(accuracy * 100).toFixed(1)}%`);
   console.log(`   Avg Precision: ${(avgPrecision * 100).toFixed(1)}%`);
   console.log(`   Avg Recall:    ${(avgRecall * 100).toFixed(1)}%`);
   console.log(`   Avg F1:        ${(avgF1 * 100).toFixed(1)}%`);
   console.log(`\nOkay: Results written to: ${filepath}`);
+
+  if (accuracy < minAccuracy) {
+    throw new Error(`ACT evaluation accuracy ${(accuracy * 100).toFixed(1)}% is below minimum ${(minAccuracy * 100).toFixed(1)}%`);
+  }
 }
 
 // Only run main when executed directly (not imported)
 if (process.argv[1]?.endsWith('/eval-act.ts') === true) {
-  main().catch(console.error);
+  main().catch(error => {
+    console.error('Error:', error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
 }

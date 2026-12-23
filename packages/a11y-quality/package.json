@@ -19,7 +19,6 @@
     "postinstall": "tsx scripts/ci/cleanup-reports.ts",
     "eval:act": "tsx scripts/eval/eval-act.ts",
     "eval:seeded": "tsx scripts/eval/eval-seeded.ts",
-    "eval:skills": "tsx scripts/eval/eval-skills.ts",
     "eval:oblique": "tsx scripts/eval/eval-oblique-app.ts",
     "fact-check": "tsx scripts/cli/fact-check.ts",
     "acceptance": "tsx scripts/cli/acceptance.ts",
