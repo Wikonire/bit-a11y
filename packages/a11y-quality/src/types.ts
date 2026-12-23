@@ -94,7 +94,7 @@ export interface FactCheckResult {
 }
 
 export interface FactCheckIssue {
-  type: 'missing-rule-id' | 'missing-criterion' | 'missing-number' | 'unverified-claim';
+  type: 'missing-rule-id' | 'missing-criterion' | 'missing-number' | 'unverified-claim' | 'contradiction';
   message: string;
   location: string;                        // Position in text
   expectedInEARL: string;                  // What should be in EARL

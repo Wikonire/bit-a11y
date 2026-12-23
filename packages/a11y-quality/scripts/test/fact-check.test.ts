@@ -116,4 +116,34 @@ describe('fact-check CLI', () => {
 
     expect(result.issues.some(issue => issue.type === 'unverified-claim' && issue.message.includes('"rate"'))).toBe(true);
   });
+
+  it('collects all claimed numbers instead of keeping only the last one', async () => {
+    const result = await run(makeReport(), 'We found 0 violations on the start page. In total 5 failed.');
+
+    const failedIssues = result.issues.filter(issue => issue.type === 'missing-number' && issue.message.includes('"failed"'));
+    expect(failedIssues.some(issue => issue.message.includes('claimed 0, EARL shows 1'))).toBe(true);
+    expect(failedIssues.some(issue => issue.message.includes('claimed 5, EARL shows 1'))).toBe(true);
+  });
+
+  it('reports when no verifiable claims were found instead of claiming all verified', async () => {
+    const result = await run(makeReport(), 'The page is described here without any figures or identifiers.');
+
+    expect(result.issues.some(issue => issue.type === 'unverified-claim' && issue.message.includes('No verifiable claims found'))).toBe(true);
+  });
+
+  it('flags no-violations and conformant wording when EARL contains failures', async () => {
+    const result = await run(makeReport(), 'There are no violations. The page has no accessibility problems and is fully conformant.');
+
+    expect(result.passed).toBe(false);
+    const contradictions = result.issues.filter(issue => issue.type === 'contradiction');
+    expect(contradictions.length).toBeGreaterThanOrEqual(2);
+    expect(contradictions.every(issue => issue.severity === 'error')).toBe(true);
+  });
+
+  it('does not treat tests run by hand as assertion count', async () => {
+    const result = await run(makeReport(), '5 failed. We ran 3 tests by hand.');
+
+    expect(result.issues.some(issue => issue.message.includes('"failed"'))).toBe(true);
+    expect(result.issues.some(issue => issue.message.includes('total_assertions'))).toBe(false);
+  });
 });

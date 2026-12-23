@@ -90,13 +90,13 @@ function extractFactsFromEARL(report: EARLReport): ExtractedFacts {
 function extractClaimsFromText(text: string): {
   ruleIds: Set<string>;
   wcagCriteria: Set<string>;
-  numbers: Map<string, number>;
+  numbers: Map<string, number[]>;
   toolVersions: Record<string, string>;
   otherClaims: string[];
 } {
   const ruleIds = new Set<string>();
   const wcagCriteria = new Set<string>();
-  const numbers = new Map<string, number>();
+  const numbers = new Map<string, number[]>();
   const toolVersions: Record<string, string> = {};
   const otherClaims: string[] = [];
 
@@ -127,13 +127,17 @@ function extractClaimsFromText(text: string): {
     { pattern: /(\d+)\s*(?:passed?|passes?)\b/gi, key: 'passed' },
     { pattern: /(\d+)\s*(?:cannot tell|cantTell|cant tell)\b/gi, key: 'cantTell' },
     { pattern: /(\d+)\s*(?:inapplicable|not applicable)\b/gi, key: 'inapplicable' },
-    { pattern: /(\d+)\s*(?:assertions?|checks?|tests?|results?)\b/gi, key: 'total_assertions' },
+    { pattern: /(\d+)\s*(?:assertions?|checks?|tests?|results?)\b(?!\s+by\s+hand\b)/gi, key: 'total_assertions' },
     { pattern: /(\d+(?:\.\d+)?)\s*%\s*(?:pass rate|failure rate|detection rate)\b/gi, key: 'rate' }
   ];
 
   for (const { pattern, key } of numberPatterns) {
     while ((match = pattern.exec(text)) !== null) {
-      if (match[1]) numbers.set(key, parseFloat(match[1]));
+      if (!match[1]) continue;
+      const value = parseFloat(match[1]);
+      const values = numbers.get(key) ?? [];
+      if (!values.includes(value)) values.push(value);
+      numbers.set(key, values);
     }
   }
 
@@ -156,8 +160,23 @@ function extractClaimsFromText(text: string): {
 /**
  * Compare claims against EARL facts
  */
-function compareFacts(claims: ReturnType<typeof extractClaimsFromText>, facts: ExtractedFacts): FactCheckIssue[] {
+function compareFacts(claims: ReturnType<typeof extractClaimsFromText>, facts: ExtractedFacts, text: string): FactCheckIssue[] {
   const issues: FactCheckIssue[] = [];
+
+  const totalClaims = claims.ruleIds.size
+    + claims.wcagCriteria.size
+    + claims.numbers.size
+    + Object.keys(claims.toolVersions).length
+    + claims.otherClaims.length;
+  if (totalClaims === 0) {
+    issues.push({
+      type: 'unverified-claim',
+      message: 'No verifiable claims found in the explanation text; nothing could be checked against EARL data',
+      location: 'text',
+      expectedInEARL: 'At least one verifiable claim',
+      severity: 'warning'
+    });
+  }
 
   // Check rule IDs
   for (const ruleId of claims.ruleIds) {
@@ -186,24 +205,50 @@ function compareFacts(claims: ReturnType<typeof extractClaimsFromText>, facts: E
   }
 
   // Check numbers
-  for (const [key, claimedValue] of claims.numbers) {
+  for (const [key, claimedValues] of claims.numbers) {
     const factValue = facts.numbers.get(key);
-    if (factValue === undefined) {
-      issues.push({
-        type: 'unverified-claim',
-        message: `Numeric claim "${key}" (${claimedValue}) cannot be verified against EARL data`,
-        location: 'text',
-        expectedInEARL: 'No matching EARL fact',
-        severity: 'warning'
-      });
-    } else if (factValue !== claimedValue) {
-      issues.push({
-        type: 'missing-number',
-        message: `Number mismatch for "${key}": claimed ${claimedValue}, EARL shows ${factValue}`,
-        location: 'text',
-        expectedInEARL: String(factValue),
-        severity: 'error'
-      });
+    for (const claimedValue of claimedValues) {
+      if (factValue === undefined) {
+        issues.push({
+          type: 'unverified-claim',
+          message: `Numeric claim "${key}" (${claimedValue}) cannot be verified against EARL data`,
+          location: 'text',
+          expectedInEARL: 'No matching EARL fact',
+          severity: 'warning'
+        });
+      } else if (factValue !== claimedValue) {
+        issues.push({
+          type: 'missing-number',
+          message: `Number mismatch for "${key}": claimed ${claimedValue}, EARL shows ${factValue}`,
+          location: 'text',
+          expectedInEARL: String(factValue),
+          severity: 'error'
+        });
+      }
+    }
+  }
+
+  // Contradictions when EARL data contains failures
+  if (facts.failedCount > 0) {
+    const contradictionPatterns = [
+      /\bno\s+(?:accessibility\s+)?(?:violations?|issues?|problems?|errors?)\b/gi,
+      /\b(?:fully\s+)?(?:wcag\s+)?conformant\b/gi
+    ];
+    const seenPhrases = new Set<string>();
+    for (const pattern of contradictionPatterns) {
+      let contradictionMatch: RegExpExecArray | null;
+      while ((contradictionMatch = pattern.exec(text)) !== null) {
+        const phrase = contradictionMatch[0].toLowerCase();
+        if (seenPhrases.has(phrase)) continue;
+        seenPhrases.add(phrase);
+        issues.push({
+          type: 'contradiction',
+          message: `Contradiction: "${contradictionMatch[0]}" claimed but EARL shows ${facts.failedCount} failed assertions`,
+          location: 'text',
+          expectedInEARL: `${facts.failedCount} failed assertion(s)`,
+          severity: 'error'
+        });
+      }
     }
   }
 
@@ -260,7 +305,7 @@ export function factCheck(options: FactCheckOptions): Promise<FactCheckResult> {
   const claims = extractClaimsFromText(explanationText);
 
   // Compare
-  const issues = compareFacts(claims, facts);
+  const issues = compareFacts(claims, facts, explanationText);
 
   const result: FactCheckResult = {
     checkedAt: new Date().toISOString(),
@@ -285,7 +330,7 @@ export function factCheck(options: FactCheckOptions): Promise<FactCheckResult> {
   console.log(`\n   Claims found:`);
   console.log(`   - Rule IDs: ${claims.ruleIds.size}`);
   console.log(`   - WCAG criteria: ${claims.wcagCriteria.size}`);
-  console.log(`   - Numbers: ${claims.numbers.size}`);
+  console.log(`   - Numbers: ${Array.from(claims.numbers.values()).reduce((sum, values) => sum + values.length, 0)}`);
   console.log(`   - Tool versions: ${Object.keys(claims.toolVersions).length}`);
   console.log(`   - Other claims: ${claims.otherClaims.length}`);
 
