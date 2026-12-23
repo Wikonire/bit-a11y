@@ -51,6 +51,21 @@ import { DEADLINE_MAPPINGS, LAW_ARTICLE_MAPPINGS } from '../config.js';
 
 import { parseISO, differenceInDays, isPast } from 'date-fns';
 
+const SHARED_CRITERIA_BLOCK_1 = [
+            '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
+            '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5', '1.3.6',
+            '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
+            '2.1.1', '2.1.2', '2.1.4',
+            '2.2.1', '2.2.2',
+            '2.3.1', '2.3.2', '2.3.3',
+            '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
+            '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
+            '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
+            '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
+            '4.1.1', '4.1.2', '4.1.3'
+          ];
+
+
 // ============================================
 // Obligation Checker Class
 // ============================================
@@ -84,7 +99,7 @@ export class ObligationChecker {
 
     // 2. Get applicable cantonal laws (if applicable)
     const cantonalLaws = this.config.includeCantonalLaws
-      ? await this.getApplicableCantonalLaws(organization, project, language)
+      ? this.getApplicableCantonalLaws(organization, project, language)
       : [];
 
     // 3. Combine all applicable laws
@@ -359,7 +374,7 @@ export class ObligationChecker {
     };
   }
 
-  async listRegisteredLaws(input: ListLawsInput): Promise<ListLawsResult> {
+  listRegisteredLaws(input: ListLawsInput): Promise<ListLawsResult> {
     const { category } = input;
 
     // Use the FedlexClient to get registered laws
@@ -369,7 +384,7 @@ export class ObligationChecker {
       ? srNumbers.filter(sr => getLawCategory(sr) === category)
       : srNumbers;
 
-    return {
+    return Promise.resolve({
       laws: filtered.map(srNumber => ({
         srNumber,
         title: {
@@ -385,7 +400,7 @@ export class ObligationChecker {
         category: getLawCategory(srNumber),
         status: 'in_force',
       })),
-    };
+    });
   }
 
   /**
@@ -407,19 +422,7 @@ export class ObligationChecker {
           title: { de: 'Websites und mobile Anwendungen', fr: 'Sites web et applications mobiles', it: 'Siti web e applicazioni mobili' },
           text: { de: 'MÜSSEN die Kriterien auf Konformitätsstufe AA der WCAG 2.1 erfüllen', fr: '', it: '' },
           requirement: 'mandatory',
-          wcagMapping: [
-            '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
-            '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5', '1.3.6',
-            '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
-            '2.1.1', '2.1.2', '2.1.4',
-            '2.2.1', '2.2.2',
-            '2.3.1', '2.3.2', '2.3.3',
-            '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
-            '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
-            '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
-            '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
-            '4.1.1', '4.1.2', '4.1.3'
-          ],
+          wcagMapping: SHARED_CRITERIA_BLOCK_1,
           eliId: '',
         },
         {
@@ -427,19 +430,7 @@ export class ObligationChecker {
           title: { de: 'Öffentlich zugängliche Dokumente', fr: 'Documents accessibles au public', it: 'Documenti accessibili al pubblico' },
           text: { de: 'MÜSSEN gemäss WCAG 2.1 barrierefrei sein. Für PDF-Dokumente SOLL die ISO Norm PDF/UA (ISO 14289-1) angewendet werden.', fr: '', it: '' },
           requirement: 'mandatory',
-          wcagMapping: [
-            '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
-            '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5', '1.3.6',
-            '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
-            '2.1.1', '2.1.2', '2.1.4',
-            '2.2.1', '2.2.2',
-            '2.3.1', '2.3.2', '2.3.3',
-            '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
-            '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
-            '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
-            '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
-            '4.1.1', '4.1.2', '4.1.3'
-          ],
+          wcagMapping: SHARED_CRITERIA_BLOCK_1,
           eliId: '',
         },
         {
@@ -455,19 +446,7 @@ export class ObligationChecker {
           title: { de: 'Native APPs', fr: 'Applications natives', it: 'App native' },
           text: { de: 'MÜSSEN die Kriterien auf Konformitätssstufe AA der WCAG 2.1 erfüllen.', fr: '', it: '' },
           requirement: 'mandatory',
-          wcagMapping: [
-            '1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5',
-            '1.3.1', '1.3.2', '1.3.3', '1.3.4', '1.3.5', '1.3.6',
-            '1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.10', '1.4.11', '1.4.12', '1.4.13',
-            '2.1.1', '2.1.2', '2.1.4',
-            '2.2.1', '2.2.2',
-            '2.3.1', '2.3.2', '2.3.3',
-            '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.4.5', '2.4.6', '2.4.7',
-            '2.5.1', '2.5.2', '2.5.3', '2.5.4', '2.5.5', '2.5.6', '2.5.7', '2.5.8',
-            '3.1.1', '3.1.2', '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5', '3.2.6',
-            '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
-            '4.1.1', '4.1.2', '4.1.3'
-          ],
+          wcagMapping: SHARED_CRITERIA_BLOCK_1,
           eliId: '',
         },
         {
@@ -568,11 +547,11 @@ export class ObligationChecker {
     return laws;
   }
 
-  private async getApplicableCantonalLaws(
+  private getApplicableCantonalLaws(
     organization: OrganizationInfo,
     project: ProjectInfo | undefined,
     language: Language
-  ): Promise<ApplicableLaw[]> {
+  ): ApplicableLaw[] {
     if (!organization.canton || (organization.type !== 'kanton' && organization.type !== 'gemeinde')) {
       return [];
     }

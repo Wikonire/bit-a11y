@@ -11,11 +11,11 @@ import {
   diffReports,
   writeDiffOutput,
 } from '../../skills/recording-a11y-results/src/core/diff.js';
-import { printOkay, printWarning } from './accessible-output.js';
+import { printOkay, printWarning, printError } from './accessible-output.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
-async function main() {
+function main() {
   const args = process.argv.slice(2);
 
   if (args.includes('--help') || args.includes('-h') || args.length < 2) {
@@ -39,7 +39,12 @@ Options:
 
   for (let argIndex = 0; argIndex < args.length; argIndex++) {
     if (args[argIndex] === '--output') {
-      outputDir = args[++argIndex];
+      const value = args[++argIndex];
+      if (!value || value.startsWith('--')) {
+        printError('--output requires a value');
+        process.exit(1);
+      }
+      outputDir = value;
     }
   }
 
@@ -84,5 +89,9 @@ Options:
 
 // Only run main when executed directly (not imported)
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(console.error);
+  try {
+    main();
+  } catch (error) {
+    console.error(error);
+  }
 }

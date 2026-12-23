@@ -4,12 +4,13 @@
  * Measures precision, recall, F1 per rule
  */
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
+import { readFileSync, existsSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { chromium, type Page } from 'playwright';
 import type { AxeResults } from 'axe-core';
 import type { EvalResult, EvalDetail, EARLOutcome } from '../../src/types.js';
+import { runAxeOnHtmlContent, writeEvalResults } from './eval-utils.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -48,7 +49,7 @@ function loadACTCases(): ACTRuleSuite[] {
       } else if (entry.name.endsWith('.json')) {
         try {
           const content = readFileSync(fullPath, 'utf-8');
-          const data = JSON.parse(content);
+          const data = JSON.parse(content) as ACTTestCase;
           if (data.ruleId && data.testCaseId && data.html) {
             const key = data.ruleId;
             if (!suitesMap.has(key)) {
@@ -58,7 +59,7 @@ function loadACTCases(): ACTRuleSuite[] {
                 testCases: []
               });
             }
-            suitesMap.get(key)!.testCases.push(data as ACTTestCase);
+            suitesMap.get(key)!.testCases.push(data);
           }
         } catch (error) {
           console.warn(`Failed to parse ${fullPath}:`, error);
@@ -72,19 +73,7 @@ function loadACTCases(): ACTRuleSuite[] {
 }
 
 async function runAxeOnHTML(page: Page, html: string): Promise<AxeResults> {
-  const dataUrl = 'data:text/html,' + encodeURIComponent(html);
-  await page.goto(dataUrl, { waitUntil: 'networkidle' });
-
-  // Inject axe-core script
-  await page.addScriptTag({ url: 'https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.8.4/axe.min.js' });
-
-  // Run axe directly in the page context
-  const results = await page.evaluate(() => {
-    // @ts-expect-error - axe is injected globally
-    return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2aa', 'wcag21aa', 'wcag2aaa', 'best-practice'] } });
-  });
-
-  return results as AxeResults;
+  return runAxeOnHtmlContent(page, html);
 }
 
 function mapAxeResultToOutcome(axeResults: AxeResults, expectedRule: string): EARLOutcome {
@@ -185,11 +174,7 @@ async function runACTEvaluation(): Promise<EvalResult[]> {
 }
 
 function writeResults(results: EvalResult[], outputDir: string = OUTPUT_DIR): string {
-  mkdirSync(outputDir, { recursive: true });
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const filepath = join(outputDir, `act-eval-${timestamp}.json`);
-  writeFileSync(filepath, JSON.stringify(results, null, 2), 'utf-8');
-  return filepath;
+  return writeEvalResults(outputDir, 'act-eval', results);
 }
 
 // ============================================

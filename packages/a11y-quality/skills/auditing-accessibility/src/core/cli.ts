@@ -7,6 +7,53 @@ import { Command } from 'commander';
 import { createAuditingAccessibilitySkill } from '../index.js';
 import type { AuditConfig, OrganizationType, ProjectType, ProjectScope, OutputFormat, Priority, AuditStatus } from '../types.js';
 
+interface RunOptions {
+  orgType: string;
+  orgName: string;
+  canton?: string;
+  legalForm?: string;
+  projectType: string;
+  scope: string;
+  urls?: string[];
+  tiers?: string[];
+  outputFormats?: string[];
+  executiveSummary?: boolean;
+  technicalReport?: boolean;
+  accessibilityStatement?: boolean;
+  remediationRoadmap?: boolean;
+}
+
+interface StatusOptions {
+  auditId: string;
+}
+
+interface ResultsOptions {
+  auditId: string;
+  format: string;
+}
+
+interface GapsOptions {
+  auditId: string;
+  severity?: string[];
+}
+
+interface ReportOptions {
+  auditId: string;
+  type: string;
+  format: string;
+}
+
+interface ListOptions {
+  status?: string;
+  organization?: string;
+  limit: string;
+  offset: string;
+}
+
+interface CancelOptions {
+  auditId: string;
+}
+
 const program = new Command();
 
 program
@@ -32,7 +79,7 @@ program
   .option('--remediation-roadmap', 'Generate remediation roadmap', true)
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: RunOptions) => {
     const skill = createAuditingAccessibilitySkill();
 
     const config: AuditConfig = {
@@ -75,7 +122,7 @@ program
   .requiredOption('--audit-id <id>', 'Audit ID')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: StatusOptions) => {
     const skill = createAuditingAccessibilitySkill();
 
     const result = await skill.getAuditStatusTool({ auditId: options.auditId });
@@ -92,7 +139,7 @@ program
   .option('--format <format>', 'Output format', 'json')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: ResultsOptions) => {
     const skill = createAuditingAccessibilitySkill();
 
     const result = await skill.getAuditResultsTool({ auditId: options.auditId, format: options.format as 'json' | 'summary' });
@@ -109,10 +156,10 @@ program
   .option('--severity <severity>', 'Filter by severity (comma-separated)', (val: string) => val.split(',').map(part => part.trim()))
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: GapsOptions) => {
     const skill = createAuditingAccessibilitySkill();
 
-    const result = await skill.getGapsTool({ auditId: options.auditId, severity: options.severity as Priority[] });
+    const result = await skill.getGapsTool({ auditId: options.auditId, severity: options.severity as Priority[] | undefined });
     const content = result.content[0];
     if (content && 'text' in content) {
       console.log(content.text);
@@ -127,7 +174,7 @@ program
   .option('--format <format>', 'Output format', 'html')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: ReportOptions) => {
     const skill = createAuditingAccessibilitySkill();
 
     const result = await skill.generateReportTool({
@@ -150,7 +197,7 @@ program
   .option('--offset <offset>', 'Offset for pagination', '0')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: ListOptions) => {
     const skill = createAuditingAccessibilitySkill();
 
     const result = await skill.listAuditsTool({
@@ -171,7 +218,7 @@ program
   .requiredOption('--audit-id <id>', 'Audit ID')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: CancelOptions) => {
     const skill = createAuditingAccessibilitySkill();
 
     const result = await skill.cancelAuditTool({ auditId: options.auditId });

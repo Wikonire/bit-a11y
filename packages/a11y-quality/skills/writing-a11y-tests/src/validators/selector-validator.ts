@@ -5,7 +5,7 @@
 
 import type { SelectorHeuristic, SelectorValidationResult, WritingTestsSkillConfig } from '../types.js';
 import type { Page } from '@playwright/test';
-import { rankSelectors, validateSelectorOnPage, suggestBetterSelectors, getBestSelector } from '@bit-a11y/a11y-quality-shared';
+import { rankSelectors, validateSelectorOnPage, suggestBetterSelectors, getBestSelector, DEFAULT_SELECTOR_HEURISTICS } from '@bit-a11y/a11y-quality-shared';
 
 /**
  * Validates selectors using heuristics and optional runtime check
@@ -92,18 +92,7 @@ export class SelectorValidator {
     selector: string,
     customHeuristics: SelectorHeuristic[]
   ): SelectorHeuristic | null {
-    const allHeuristics = [
-      { pattern: '^\\[data-testid=', priority: 10, description: 'data-testid attribute (best for testing)' },
-      { pattern: '^\\[data-cy=', priority: 20, description: 'data-cy attribute (Cypress convention)' },
-      { pattern: '^\\[data-test=', priority: 30, description: 'data-test attribute' },
-      { pattern: '^role=', priority: 40, description: 'ARIA role selector' },
-      { pattern: '^\\[aria-label=', priority: 50, description: 'aria-label attribute' },
-      { pattern: '^\\[aria-labelledby=', priority: 60, description: 'aria-labelledby attribute' },
-      { pattern: '^#', priority: 70, description: 'ID selector' },
-      { pattern: '^\\.', priority: 80, description: 'Class selector' },
-      { pattern: '^[a-z]', priority: 90, description: 'Tag selector (least specific)' },
-      ...customHeuristics,
-    ].sort((heuristicA, heuristicB) => heuristicA.priority - heuristicB.priority);
+    const allHeuristics = [...DEFAULT_SELECTOR_HEURISTICS, ...customHeuristics].sort((heuristicA, heuristicB) => heuristicA.priority - heuristicB.priority);
 
     return allHeuristics.find((heuristic) => new RegExp(heuristic.pattern).test(selector)) || null;
   }

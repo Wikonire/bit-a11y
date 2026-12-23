@@ -8,7 +8,10 @@ import { z } from 'zod';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import { ObligationChecker } from './core/obligation-checker.js';
-import type { DEFAULT_ADVISING_CONFIG } from './config.js';
+import type { AdvisingConfig } from './config.js';
+import type { FedlexClient } from '@bit-a11y/fedlex-lookup';
+
+type AdvisingSkillConfig = Partial<AdvisingConfig> & { fedlexClient?: FedlexClient };
 import type {
   ObligationCheckInput,
   ObligationResult,
@@ -110,7 +113,7 @@ export class AdvisingA11yObligationsSkill {
 
   private checker: ObligationChecker;
 
-  constructor(config?: Partial<typeof DEFAULT_ADVISING_CONFIG>) {
+  constructor(config?: AdvisingSkillConfig) {
     this.checker = new ObligationChecker(config);
   }
 
@@ -372,7 +375,7 @@ export class AdvisingA11yObligationsSkill {
 // ============================================
 
 export function createAdvisingA11yObligationsSkill(
-  config?: Partial<typeof DEFAULT_ADVISING_CONFIG>
+  config?: AdvisingSkillConfig
 ): AdvisingA11yObligationsSkill {
   return new AdvisingA11yObligationsSkill(config);
 }

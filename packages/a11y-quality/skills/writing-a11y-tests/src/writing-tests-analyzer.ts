@@ -42,7 +42,7 @@ export class WritingTestsComponentAnalyzer {
    * Analyzes component code and produces test-needs.json
    * Uses shared deriveTestNeeds() function
    */
-  async analyzeComponent(input: DeriveTestNeedsInput): Promise<TestNeeds> {
+  analyzeComponent(input: DeriveTestNeedsInput): Promise<TestNeeds> {
     const result = deriveTestNeeds(input);
 
     // Validate output against schema
@@ -51,7 +51,7 @@ export class WritingTestsComponentAnalyzer {
       throw new Error(`Generated test-needs invalid: ${validation.errors.join(', ')}`);
     }
 
-    return result;
+    return Promise.resolve(result);
   }
 
   /**

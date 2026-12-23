@@ -12,6 +12,17 @@ import { runChecksCore, automatedChecksCore } from './automated-checks.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
+const MODES: NonNullable<RunChecksOptions['mode']>[] = ['automatic', 'manual', 'screenreader', 'semiAuto'];
+const SCREENREADERS: NonNullable<RunChecksOptions['screenreader']>[] = ['nvda', 'voiceover'];
+
+function requireOptionValue(args: string[], index: number, option: string): string {
+  const value = args[index];
+  if (!value || value.startsWith('--')) {
+    printError(`${option} requires a value`);
+    process.exit(1);
+  }
+  return value;
+}
 
 async function main() {
   const args = process.argv.slice(2);
@@ -32,32 +43,61 @@ async function main() {
     return;
   }
 
-  const options: RunChecksOptions = {};
+  const options: Partial<RunChecksOptions> = {};
   for (let argIndex = 0; argIndex < args.length; argIndex++) {
     switch (args[argIndex]) {
       case '--url':
-        options.url = args[++argIndex];
+        options.url = requireOptionValue(args, ++argIndex, '--url');
         break;
       case '--viewport': {
-        const [width, height] = args[++argIndex].split('x').map(Number);
-        options.viewport = { width: width, height: height };
+        const viewportArg = requireOptionValue(args, ++argIndex, '--viewport');
+        const match = /^(\d+)x(\d+)$/.exec(viewportArg);
+        if (!match || !match[1] || !match[2]) {
+          printError(`Invalid --viewport value: ${viewportArg}. Expected <width>x<height>`);
+          process.exit(1);
+        }
+        const width = Number(match[1]);
+        const height = Number(match[2]);
+        if (width <= 0 || height <= 0) {
+          printError(`Invalid --viewport value: ${viewportArg}. Width and height must be positive`);
+          process.exit(1);
+        }
+        options.viewport = { width, height };
         break;
       }
-      case '--mode':
-        options.mode = args[++argIndex] as RunChecksOptions['mode'];
+      case '--mode': {
+        const mode = requireOptionValue(args, ++argIndex, '--mode');
+        if (!MODES.includes(mode as NonNullable<RunChecksOptions['mode']>)) {
+          printError(`Invalid --mode value: ${mode}. Expected one of: ${MODES.join(', ')}`);
+          process.exit(1);
+        }
+        options.mode = mode as RunChecksOptions['mode'];
         break;
-      case '--screenreader':
-        options.screenreader = args[++argIndex] as RunChecksOptions['screenreader'];
+      }
+      case '--screenreader': {
+        const screenreader = requireOptionValue(args, ++argIndex, '--screenreader');
+        if (!SCREENREADERS.includes(screenreader as NonNullable<RunChecksOptions['screenreader']>)) {
+          printError(`Invalid --screenreader value: ${screenreader}. Expected one of: ${SCREENREADERS.join(', ')}`);
+          process.exit(1);
+        }
+        options.screenreader = screenreader as RunChecksOptions['screenreader'];
         break;
+      }
       case '--output-dir':
-        options.outputDir = args[++argIndex];
+        options.outputDir = requireOptionValue(args, ++argIndex, '--output-dir');
         break;
       case '--fail-on-violations':
         options.failOnViolations = true;
         break;
-      case '--tags':
-        options.tags = args[++argIndex].split(',');
+      case '--tags': {
+        const tags = requireOptionValue(args, ++argIndex, '--tags').split(',').filter(tag => tag.length > 0);
+        if (tags.length === 0) {
+          printError('Invalid --tags value: at least one tag is required');
+          process.exit(1);
+        }
+        options.tags = tags;
         break;
+      }
     }
   }
 
@@ -66,13 +106,17 @@ async function main() {
     process.exit(1);
   }
 
-  options.outputDir = options.outputDir || join(PROJECT_ROOT, 'earl-reports');
+  const runOptions: RunChecksOptions = {
+    ...options,
+    url: options.url,
+    outputDir: options.outputDir || join(PROJECT_ROOT, 'earl-reports'),
+  };
 
-  const run = await runChecksCore(options, automatedChecksCore);
+  const run = await runChecksCore(runOptions, automatedChecksCore);
 
-  const violations = run.assertions.filter(assertion => assertion.outcome === 'failed').length;
-  const passed = run.assertions.filter(assertion => assertion.outcome === 'passed').length;
-  const cantTell = run.assertions.filter(assertion => assertion.outcome === 'cantTell').length;
+  const violations = run.assertions.filter(assertion => assertion.result.outcome === 'failed').length;
+  const passed = run.assertions.filter(assertion => assertion.result.outcome === 'passed').length;
+  const cantTell = run.assertions.filter(assertion => assertion.result.outcome === 'cantTell').length;
 
   const summary: SummaryInfo = {
     total: violations + passed + cantTell,
@@ -91,5 +135,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   main().catch(console.error);
 }
 
-export { runChecksCore, automatedChecksCore, RunChecksOptions } from './automated-checks.js';
-export type { AxeResult } from './automated-checks.js';
+export { runChecksCore, automatedChecksCore } from './automated-checks.js';
+export type { RunChecksOptions, AxeResult } from './automated-checks.js';

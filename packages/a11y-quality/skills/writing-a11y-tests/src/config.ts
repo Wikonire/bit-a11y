@@ -167,7 +167,7 @@ export function validateWritingTestsConfig(config: unknown): WritingTestsSkillCo
     }
   }
 
-  return mergeWritingTestsConfig(config as Partial<WritingTestsSkillConfig>);
+  return mergeWritingTestsConfig(config);
 }
 
 /**

@@ -6,8 +6,9 @@
 import { z } from 'zod';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { WritingA11yTestsSkill } from '../index.js';
-import type { GenerationInput, JourneyStep } from '../types.js';
-import { formatJsonOutput } from './types.js';
+import type { GenerationInput } from '../types.js';
+import { formatJsonOutput, convertInputSteps } from './types.js';
+import { ViewportSchema } from '@bit-a11y/a11y-quality-shared/config';
 
 // Zod schemas (duplicated from index.ts to avoid circular deps)
 export const CodeInputSchema = z.object({
@@ -18,16 +19,18 @@ export const CodeInputSchema = z.object({
   // testNeeds is not included in schema - it's added internally
 });
 
-export const JourneyInputSchema = z.object({
-  type: z.literal('journey'),
-  name: z.string().min(1),
-  description: z.string().min(1),
-  steps: z.array(z.object({
+const JourneyStepInputSchema = z.object({
     action: z.enum(['navigate', 'click', 'fill', 'select', 'wait', 'assert']),
     target: z.string().optional(),
     value: z.string().optional(),
     expected: z.string().optional(),
-  })).min(1),
+  });
+
+export const JourneyInputSchema = z.object({
+  type: z.literal('journey'),
+  name: z.string().min(1),
+  description: z.string().min(1),
+  steps: z.array(JourneyStepInputSchema).min(1),
   wcagCriteria: z.array(z.string()).optional(),
   wcagProfile: z.enum(['wcag22-aa', 'ech0059-v3']).optional(),
   screenreader: z.enum(['vsr', 'nvda', 'voiceover', 'orca']).optional(),
@@ -36,6 +39,13 @@ export const JourneyInputSchema = z.object({
 
 export const GenerationInputSchema = z.union([CodeInputSchema, JourneyInputSchema]);
 
+const ExecutionOptionsFields = {
+  outputDir: z.string().optional(),
+  includeGuidepup: z.boolean().optional(),
+  includeVSR: z.boolean().optional(),
+  testTimeout: z.number().optional(),
+};
+
 export const GenerateTestsInputSchema = z.object({
   source: z.enum(['component', 'journey', 'journey-file']),
   component: z.string().optional(),
@@ -43,29 +53,18 @@ export const GenerateTestsInputSchema = z.object({
   journeyFile: z.string().optional(),
   name: z.string().optional(),
   description: z.string().optional(),
-  steps: z.array(z.object({
-    action: z.enum(['navigate', 'click', 'fill', 'select', 'wait', 'assert']),
-    target: z.string().optional(),
-    value: z.string().optional(),
-    expected: z.string().optional(),
-  })).optional(),
+  steps: z.array(JourneyStepInputSchema).optional(),
   wcagCriteria: z.array(z.string()).optional(),
   wcagProfile: z.enum(['wcag22-aa', 'ech0059-v3']).optional(),
   screenreader: z.enum(['vsr', 'nvda', 'voiceover', 'orca']).optional(),
   url: z.string().optional(),
-  outputDir: z.string().optional(),
-  includeGuidepup: z.boolean().optional(),
-  includeVSR: z.boolean().optional(),
-  testTimeout: z.number().optional(),
+  ...ExecutionOptionsFields,
 });
 
 export const JourneyFileInputSchema = z.object({
   type: z.literal('journey-file'),
   filePath: z.string().min(1),
-  outputDir: z.string().optional(),
-  includeGuidepup: z.boolean().optional(),
-  includeVSR: z.boolean().optional(),
-  testTimeout: z.number().optional(),
+  ...ExecutionOptionsFields,
 });
 
 export const AnalyzeComponentInputSchema = z.object({
@@ -107,11 +106,7 @@ export const SkillConfigSchema = z.object({
   project: z.object({
     componentLibrary: z.string().optional(),
   }).optional(),
-  viewports: z.array(z.object({
-    name: z.string(),
-    width: z.number().int().positive(),
-    height: z.number().int().positive(),
-  })).optional(),
+  viewports: z.array(ViewportSchema).optional(),
   wcag: z.object({
     version: z.enum(['2.1', '2.2']).default('2.2'),
     level: z.enum(['A', 'AA', 'AAA']).default('AA'),
@@ -134,7 +129,7 @@ export async function generateTestsTool(
   // Convert to proper GenerationInput type
   const genInput: GenerationInput = input.type === 'code'
     ? { type: 'code', component: input.component, selectors: input.selectors, wcagCriteria: input.wcagCriteria }
-    : { type: 'journey', name: input.name!, description: input.description!, wcagCriteria: input.wcagCriteria, screenreader: input.screenreader, url: input.url };
+    : { type: 'journey', name: input.name, description: input.description, wcagCriteria: input.wcagCriteria, screenreader: input.screenreader, url: input.url };
   const result = await this.generateTests(genInput);
   return formatJsonOutput(result);
 }
@@ -148,22 +143,9 @@ export async function generateTestsUnifiedTool(
   args: unknown
 ): Promise<CallToolResult> {
   const input = GenerateTestsInputSchema.parse(args);
-  // Convert steps from action-based to step-based format
-  type InputStep = { action: string; target?: string; value?: string; expected?: string };
-  const convertSteps = (steps?: InputStep[]): JourneyStep[] | undefined => {
-    if (!steps) return undefined;
-    return steps.map(step => ({
-      step: step.action,
-      action: step.action,
-      target: step.target,
-      value: step.value,
-      expected: step.expected,
-    }));
-  };
-
   const unifiedInput = {
     ...input,
-    steps: convertSteps(input.steps as InputStep[]),
+    steps: convertInputSteps(input.steps),
   };
   const result = await this.generateTestsUnified(unifiedInput);
   return formatJsonOutput(result);

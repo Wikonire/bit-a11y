@@ -4,6 +4,22 @@
  */
 
 // ============================================
+// Snapshot Types
+// ============================================
+
+export interface WCAGSnapshotCriterion {
+  number: string;
+  handle: string;
+  title: string;
+  level: 'A' | 'AA' | 'AAA';
+  text: string;
+  subPoints: Array<{ handle: string; text: string }>;
+  notes: string[];
+  sourceFile: string;
+  sourceVersion: '20' | '21' | '22';
+}
+
+// ============================================
 // Core WCAG Types
 // ============================================
 

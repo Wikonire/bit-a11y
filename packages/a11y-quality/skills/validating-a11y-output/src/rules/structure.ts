@@ -5,11 +5,8 @@
 
 import type { Rule, CheckContext, Violation } from '../types.js';
 import { PATTERNS } from '../types.js';
+import { getLineNumber } from './utils.js';
 
-/** Helper: Get line number from character index */
-function getLineNumber(content: string, index: number): number {
-  return content.slice(0, index).split('\n').length;
-}
 
 /**
  * Rule: heading-hierarchy

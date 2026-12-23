@@ -10,14 +10,11 @@ import { fileURLToPath } from 'url';
 import type {
   EARLReport,
   EARLAssertion,
-  EARLTestSubject,
-  EARLTestCriterion,
-  EARLResult,
-  EARLAgent,
   EARLOutcome,
   TestRun,
 } from '../../src/types.js';
 import { randomUUID } from 'crypto';
+import { createAgent, createAssertionsFromToolResults as createSharedAssertionsFromToolResults, validateEARLReport as validateSharedEARLReport, type ToolResult as SharedToolResult } from '@bit-a11y/a11y-quality-shared/earl';
 import { printError, printOkay } from './accessible-output.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -33,97 +30,37 @@ async function getToolVersions(): Promise<Record<string, string>> {
 
   try {
     const { execSync } = await import('child_process');
-    const pkg = JSON.parse(readFileSync(join(PROJECT_ROOT, 'package.json'), 'utf-8'));
+    const pkg = JSON.parse(readFileSync(join(PROJECT_ROOT, 'package.json'), 'utf-8')) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
 
     // Direct dependencies
     for (const [name, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {
       if (['axe-core', 'playwright', '@guidepup/playwright', '@guidepup/virtual-screen-reader', 'earl.js'].includes(name)) {
-        versions[name] = version as string;
+        versions[name] = version;
       }
     }
 
     // Git info
     try {
-      versions.gitCommit = execSync('git rev-parse HEAD', { cwd: PROJECT_ROOT, encoding: 'utf-8' }).trim();
-      versions.gitBranch = execSync('git rev-parse --abbrev-ref HEAD', { cwd: PROJECT_ROOT, encoding: 'utf-8' }).trim();
+      versions['gitCommit'] = execSync('git rev-parse HEAD', { cwd: PROJECT_ROOT, encoding: 'utf-8' }).trim();
+      versions['gitBranch'] = execSync('git rev-parse --abbrev-ref HEAD', { cwd: PROJECT_ROOT, encoding: 'utf-8' }).trim();
     } catch {
-      versions.gitCommit = 'unknown';
-      versions.gitBranch = 'unknown';
+      versions['gitCommit'] = 'unknown';
+      versions['gitBranch'] = 'unknown';
     }
 
     // Browser/OS (from env or defaults)
-    versions.browser = process.env.PLAYWRIGHT_BROWSER || 'chromium';
-    versions.os = process.platform;
-    versions.node = process.version;
+    versions['browser'] = process.env['PLAYWRIGHT_BROWSER'] || 'chromium';
+    versions['os'] = process.platform;
+    versions['node'] = process.version;
 
   } catch {
     // Fallback
   }
 
   return versions;
-}
-
-// ============================================
-// EARL Builders
-// ============================================
-
-function createAgent(name: string, type: 'Software' | 'Person' | 'Organization', version?: string, homepage?: string): EARLAgent {
-  return {
-    '@type': 'Agent',
-    name,
-    type,
-    ...(version && { version }),
-    ...(homepage && { homepage })
-  };
-}
-
-function createTestSubject(url: string, title: string, snippet?: string): EARLTestSubject {
-  return {
-    '@type': 'TestSubject',
-    title,
-    url,
-    ...(snippet && { snippet })
-  };
-}
-
-function createTestCriterion(wcagCriterion: string, actRule?: string, description?: string): EARLTestCriterion {
-  return {
-    '@type': 'TestCriterion',
-    title: wcagCriterion,
-    description,
-    wcagCriterion,
-    ...(actRule && { actRule })
-  };
-}
-
-function createResult(outcome: EARLOutcome, description?: string, pointer?: string, confidence?: number): EARLResult {
-  return {
-    '@type': 'Result',
-    outcome,
-    ...(description && { description }),
-    ...(pointer && { pointer }),
-    ...(confidence !== undefined && { confidence })
-  };
-}
-
-function createAssertion(
-    subject: EARLTestSubject,
-    test: EARLTestCriterion,
-    result: EARLResult,
-    mode: EARLAssertion['mode'],
-    testedBy: EARLAgent
-): EARLAssertion {
-  return {
-    '@context': 'http://www.w3.org/ns/earl#',
-    '@type': 'Assertion',
-    assertionId: `urn:uuid:${randomUUID()}`,
-    subject,
-    test,
-    result,
-    mode,
-    testedBy,
-    date: new Date().toISOString()
-  };
 }
 
 // ============================================
@@ -191,27 +128,20 @@ export function createAssertionsFromToolResults(
     results: ToolResult[],
     run: TestRun
 ): EARLAssertion[] {
-  const subject = createTestSubject(run.url, `Page: ${run.url}`, `Viewport: ${run.viewport?.width}x${run.viewport?.height}`);
+  const sharedResults: SharedToolResult[] = results.map(toolResult => ({
+    tool: toolResult.tool,
+    toolVersion: toolResult.toolVersion,
+    ruleId: toolResult.ruleId,
+    wcagCriterion: toolResult.wcagCriterion,
+    selector: toolResult.selector,
+    outcome: toolResult.outcome,
+    message: toolResult.message ?? '',
+    confidence: toolResult.confidence,
+    mode: toolResult.mode,
+    screenreader: toolResult.screenreader !== undefined
+  }));
 
-  const testedByAgent = createAgent(
-      results[0]?.tool || 'unknown',
-      'Software',
-      results[0]?.toolVersion
-  );
-
-  return results.map(toolResult => {
-    const test = createTestCriterion(toolResult.wcagCriterion, `${toolResult.tool}:${toolResult.ruleId}`);
-    const result = createResult(
-        toolResult.outcome,
-        toolResult.message,
-        toolResult.selector,
-        toolResult.confidence
-    );
-
-    const mode = toolResult.mode || (toolResult.screenreader ? 'screenreader' : 'automatic');
-
-    return createAssertion(subject, test, result, mode, testedByAgent);
-  });
+  return createSharedAssertionsFromToolResults(sharedResults, run);
 }
 
 // ============================================
@@ -219,33 +149,7 @@ export function createAssertionsFromToolResults(
 // ============================================
 
 export function validateEARLReport(report: EARLReport): { valid: boolean; errors: string[] } {
-  const errors: string[] = [];
-
-  if (!report['@context']?.includes('earl')) {
-    errors.push('Missing or invalid @context');
-  }
-
-  if (report['@type'] !== 'Report') {
-    errors.push('Invalid @type: must be "Report"');
-  }
-
-  if (!Array.isArray(report.assertions)) {
-    errors.push('Assertions must be an array');
-  } else {
-    report.assertions.forEach((assertion, index) => {
-      if (!assertion.assertionId) errors.push(`Assertion ${index}: missing assertionId`);
-      if (!assertion.subject) errors.push(`Assertion ${index}: missing subject`);
-      if (!assertion.test) errors.push(`Assertion ${index}: missing test`);
-      if (!assertion.result) errors.push(`Assertion ${index}: missing result`);
-      if (!assertion.testedBy) errors.push(`Assertion ${index}: missing testedBy`);
-      if (!['automatic', 'manual', 'semiAuto', 'heuristic', 'heuristicAuto', 'heuristicManual'].includes(assertion.mode)) {
-        errors.push(`Assertion ${index}: invalid mode "${assertion.mode}"`);
-      }
-      if (!['passed', 'failed', 'cantTell', 'inapplicable'].includes(assertion.result.outcome)) {
-        errors.push(`Assertion ${index}: invalid outcome "${assertion.result.outcome}"`);
-      }
-    });
-  }
+  const { errors } = validateSharedEARLReport(report);
 
   if (!report.generatedAt) errors.push('Missing generatedAt');
   if (!report.generatedBy) errors.push('Missing generatedBy');

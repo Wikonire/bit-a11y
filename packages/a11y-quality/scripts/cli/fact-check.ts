@@ -96,6 +96,7 @@ function extractClaimsFromText(text: string): {
 } {
   const ruleIds = new Set<string>();
   const wcagCriteria = new Set<string>();
+  const numbers = new Map<string, number>();
   const toolVersions: Record<string, string> = {};
   const otherClaims: string[] = [];
 
@@ -103,13 +104,13 @@ function extractClaimsFromText(text: string): {
   const ruleIdPattern = /\b([a-z-]+):([a-z0-9-]+)\b/gi;
   let match;
   while ((match = ruleIdPattern.exec(text)) !== null) {
-    ruleIds.add(`${match[1]}:${match[2]}`);
+    if (match[1] && match[2]) ruleIds.add(`${match[1]}:${match[2]}`);
   }
 
   // Pattern: WCAG 1.4.3 or 1.4.3
   const wcagPattern = /\b(?:WCAG\s*)?(\d\.\d\.\d)\b/gi;
   while ((match = wcagPattern.exec(text)) !== null) {
-    wcagCriteria.add(match[1]);
+    if (match[1]) wcagCriteria.add(match[1]);
   }
 
   // Pattern: X violations, Y passed, Z failed, N assertions
@@ -124,14 +125,14 @@ function extractClaimsFromText(text: string): {
 
   for (const { pattern, key } of numberPatterns) {
     while ((match = pattern.exec(text)) !== null) {
-      numbers.set(key, parseFloat(match[1]));
+      if (match[1]) numbers.set(key, parseFloat(match[1]));
     }
   }
 
   // Tool versions: "axe-core 4.8.0" or "Playwright 1.40.0"
   const versionPattern = /\b(axe-core|playwright|guidepup|@guidepup\/(?:playwright|virtual-screen-reader)|earl\.js)\s+(\d+(?:\.\d+)+)\b/gi;
   while ((match = versionPattern.exec(text)) !== null) {
-    toolVersions[match[1]] = match[2];
+    if (match[1] && match[2]) toolVersions[match[1]] = match[2];
   }
 
   // Other specific claims we might want to flag
@@ -216,7 +217,7 @@ function compareFacts(claims: ReturnType<typeof extractClaimsFromText>, facts: E
 /**
  * Main fact-check function
  */
-export async function factCheck(options: FactCheckOptions): Promise<FactCheckResult> {
+export function factCheck(options: FactCheckOptions): Promise<FactCheckResult> {
   const { explanationFile, earlFile, outputFile, strict = true } = options;
 
   // Load files
@@ -277,7 +278,7 @@ export async function factCheck(options: FactCheckOptions): Promise<FactCheckRes
     process.exit(1);
   }
 
-  return result;
+  return Promise.resolve(result);
 }
 
 // ============================================
@@ -300,7 +301,7 @@ async function main() {
     return;
   }
 
-  const options: FactCheckOptions = {};
+  const options: Partial<FactCheckOptions> = {};
   for (let argIndex = 0; argIndex < args.length; argIndex++) {
     switch (args[argIndex]) {
       case '--explanation':
@@ -326,7 +327,12 @@ async function main() {
     process.exit(1);
   }
 
-  await factCheck(options);
+  await factCheck({
+    explanationFile: options.explanationFile,
+    earlFile: options.earlFile,
+    outputFile: options.outputFile,
+    strict: options.strict,
+  });
 }
 
 // Only run main when executed directly (not imported)

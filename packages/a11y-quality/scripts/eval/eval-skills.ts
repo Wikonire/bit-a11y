@@ -4,10 +4,11 @@
  * Measures skill-level precision, recall, F1
  */
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
+import { readFileSync, existsSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import type { EvalResult } from '../../src/types.js';
+import { writeEvalResults } from './eval-utils.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -21,7 +22,7 @@ interface SkillFixture {
   expectedOutput: unknown;
 }
 
-async function loadSkillFixtures(): Promise<SkillFixture[]> {
+function loadSkillFixtures(): SkillFixture[] {
   const fixtures: SkillFixture[] = [];
 
   if (!existsSync(SKILLS_DIR)) {
@@ -41,7 +42,7 @@ async function loadSkillFixtures(): Promise<SkillFixture[]> {
     for (const file of files) {
       try {
         const content = readFileSync(join(fixturesDir, file), 'utf-8');
-        const data = JSON.parse(content);
+        const data = JSON.parse(content) as { input: unknown; expected: unknown };
         fixtures.push({
           skill: skillDir,
           scenario: file.replace('.json', ''),
@@ -57,8 +58,8 @@ async function loadSkillFixtures(): Promise<SkillFixture[]> {
   return fixtures;
 }
 
-async function runSkillEvaluation(): Promise<EvalResult[]> {
-  const fixtures = await loadSkillFixtures();
+function runSkillEvaluation(): EvalResult[] {
+  const fixtures = loadSkillFixtures();
   console.log(`Loaded ${fixtures.length} skill fixtures`);
 
   const results: EvalResult[] = [];
@@ -119,18 +120,14 @@ async function runSkillEvaluation(): Promise<EvalResult[]> {
 }
 
 function writeResults(results: EvalResult[], outputDir: string): string {
-  mkdirSync(outputDir, { recursive: true });
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const filepath = join(outputDir, `skills-eval-${timestamp}.json`);
-  writeFileSync(filepath, JSON.stringify(results, null, 2), 'utf-8');
-  return filepath;
+  return writeEvalResults(outputDir, 'skills-eval', results);
 }
 
 // ============================================
 // CLI
 // ============================================
 
-async function main() {
+function main() {
   const args = process.argv.slice(2);
 
   if (args.includes('--help') || args.includes('-h')) {
@@ -147,7 +144,7 @@ Options:
 
   console.log('Running Skills Evaluation...\n');
 
-  const results = await runSkillEvaluation();
+  const results = runSkillEvaluation();
   const filepath = writeResults(results, OUTPUT_DIR);
 
   // Summary
@@ -168,5 +165,9 @@ Options:
 
 // Only run main when executed directly (not imported)
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(console.error);
+  try {
+    main();
+  } catch (error) {
+    console.error(error);
+  }
 }

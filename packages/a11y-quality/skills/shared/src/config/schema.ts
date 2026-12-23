@@ -88,6 +88,12 @@ export type SkillOutputDirsConfig = z.infer<typeof SkillOutputDirsConfigSchema>;
 /**
  * Main Skill Configuration
  */
+export const ViewportSchema = z.object({
+  name: z.string(),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+});
+
 export const SkillConfigSchema = z.object({
   output: SkillOutputDirsConfigSchema.default({}),
   vsr: VSRConfigSchema.default({}),
@@ -96,13 +102,7 @@ export const SkillConfigSchema = z.object({
   project: ProjectConfigSchema.default({}),
   // Viewports to test
   viewports: z
-    .array(
-      z.object({
-        name: z.string(),
-        width: z.number().int().positive(),
-        height: z.number().int().positive(),
-      })
-    )
+    .array(ViewportSchema)
     .default([
       { name: 'desktop', width: 1280, height: 720 },
       { name: 'tablet', width: 768, height: 1024 },

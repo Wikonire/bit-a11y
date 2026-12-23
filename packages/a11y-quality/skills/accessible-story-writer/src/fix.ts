@@ -3,8 +3,9 @@
  * Corrects story + diff + justification per correction (WCAG + Three-Tier)
  */
 
-import type { StoryInput, FixResult, DiffItem, Justification, TierCoverage, MissingAC, WeakAC, AcceptanceCriterion } from './types.js';
-import { getCriterion, getTierCoverage } from '@bit-a11y/a11y-quality-shared';
+import { computeTierCoverageForCriteria as computeTierCoverage } from './tier-coverage-utils.js';
+import type { StoryInput, FixResult, DiffItem, Justification, MissingAC, WeakAC, AcceptanceCriterion } from './types.js';
+import { getCriterion } from '@bit-a11y/a11y-quality-shared';
 import { reviewStory } from './review.js';
 
 export async function fixStory(input: StoryInput): Promise<FixResult> {
@@ -158,15 +159,6 @@ function generateJustifications(missing: MissingAC[], weak: WeakAC[]): Justifica
   return justifications;
 }
 
-function computeTierCoverage(criteria: string[]): TierCoverage {
-  const coverage = criteria.map(getTierCoverage);
-  return {
-    automatedTestGeneration: coverage.some(tierCoverage => tierCoverage.automatedTestGeneration),
-    regressionATTests: coverage.some(tierCoverage => tierCoverage.regressionATTests),
-    manualDevTests: coverage.some(tierCoverage => tierCoverage.manualDevTests),
-    manualATTests: coverage.some(tierCoverage => tierCoverage.manualATTests)
-  };
-}
 
 function buildCorrectedStory(originalStory: string, correctedACs: AcceptanceCriterion[]): string {
   // Find AC section and replace

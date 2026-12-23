@@ -29,7 +29,7 @@ export class CodeToTestsGenerator {
       throw new Error('CodeToTestsGenerator expects CodeInput');
     }
 
-    const codeInput = input as CodeInput;
+    const codeInput = input;
     const files: GeneratedTestFile[] = [];
     const warnings: string[] = [];
 

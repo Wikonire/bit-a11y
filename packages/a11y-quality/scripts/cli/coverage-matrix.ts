@@ -9,7 +9,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import type { CoverageMatrix, CoverageEntry, WCAGCriterion, TestCoverageType, EARLReport, EARLAssertion, ScreenreaderConfig } from '../../src/types.js';
 import { WCAG_22_AA_BASELINE } from '../../src/wcag-criteria.js';
-import { printOkay } from './accessible-output.js';
+import { printOkay, printError } from './accessible-output.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -88,7 +88,7 @@ export function generateCoverageMatrix(
       automaticTools: coverage ? Array.from(coverage.tools).filter(tool => ['axe-core', 'playwright', 'guidepup'].some(toolName => tool.includes(toolName))) : undefined,
       screenreaderCombos: coverage && coverage.srCombos.size > 0 ? Array.from(coverage.srCombos).map(combo => {
         const [name, version] = combo.split('-');
-        return { name: name as ScreenreaderConfig['name'], version, os: 'unknown', browser: 'chromium' };
+        return { name: name as ScreenreaderConfig['name'], version: version ?? 'unknown', os: 'unknown', browser: 'chromium' };
       }) : undefined,
       notes: testTypes.includes('untested') ? 'Not covered in current test runs' : undefined
     });
@@ -112,7 +112,8 @@ export function generateCoverageMatrix(
   for (const entry of entries) {
     for (const type of entry.testTypes) {
       byCoverage[type]++;
-      byLevel[entry.level][type]++;
+      const levelCounts = byLevel[entry.level];
+      if (levelCounts) levelCounts[type]++;
     }
   }
 
@@ -172,7 +173,7 @@ export function writeCoverageOutputs(matrix: CoverageMatrix, outputDir: string =
 // CLI
 // ============================================
 
-async function main() {
+function main() {
   const args = process.argv.slice(2);
 
   if (args.includes('--help') || args.includes('-h')) {
@@ -192,8 +193,22 @@ Options:
   let outputDir = OUTPUT_DIR;
 
   for (let argIndex = 0; argIndex < args.length; argIndex++) {
-    if (args[argIndex] === '--earl-dir') earlDir = args[++argIndex];
-    if (args[argIndex] === '--output-dir') outputDir = args[++argIndex];
+    if (args[argIndex] === '--earl-dir') {
+      const value = args[++argIndex];
+      if (!value || value.startsWith('--')) {
+        printError('--earl-dir requires a value');
+        process.exit(1);
+      }
+      earlDir = value;
+    }
+    if (args[argIndex] === '--output-dir') {
+      const value = args[++argIndex];
+      if (!value || value.startsWith('--')) {
+        printError('--output-dir requires a value');
+        process.exit(1);
+      }
+      outputDir = value;
+    }
   }
 
   console.log('Generating coverage matrix...');
@@ -220,5 +235,9 @@ Options:
 
 // Only run main when executed directly (not imported)
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(console.error);
+  try {
+    main();
+  } catch (error) {
+    console.error(error);
+  }
 }

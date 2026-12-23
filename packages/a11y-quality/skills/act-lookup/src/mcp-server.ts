@@ -13,6 +13,7 @@ import {
 import { z } from 'zod';
 import { ACTLookupSkill, skillDefinition } from './index.js';
 import type { ACTSearchOptions } from './types.js';
+import { createMcpServer, createToolErrorResult, runMcpServer } from '@bit-a11y/a11y-quality-shared';
 
 const AliasSchema = z.object({ alias: z.string().min(1) });
 const ClauseSchema = z.object({ clause: z.string().min(1) });
@@ -29,23 +30,13 @@ const SearchSchema = z.object({
 const skill = new ACTLookupSkill({ source: 'github' });
 
 // Create MCP server
-const server = new Server(
-  {
-    name: 'act-lookup',
-    version: '0.1.0',
-  },
-  {
-    capabilities: {
-      tools: {},
-    },
-  }
-);
+const server = createMcpServer(Server, 'act-lookup');
 
 // Tool definitions from skillDefinition
 const TOOLS = skillDefinition.tools;
 
 // List tools handler
-server.setRequestHandler(ListToolsRequestSchema, async () => {
+server.setRequestHandler(ListToolsRequestSchema, () => {
   return { tools: TOOLS };
 });
 
@@ -162,22 +153,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         throw new Error(`Unknown tool: ${name}`);
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    return {
-      content: [{ type: 'text', text: `Error: ${message}` }],
-      isError: true,
-    };
+    return createToolErrorResult(error);
   }
 });
 
-// Start server
-async function main() {
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-  console.error('act-lookup MCP server running on stdio');
-}
-
-main().catch((error) => {
-  console.error('Server error:', error);
-  process.exit(1);
-});
+runMcpServer(server, () => new StdioServerTransport(), 'act-lookup MCP server running on stdio');

@@ -5,13 +5,7 @@
 
 import type { Rule, CheckContext, Violation } from '../types.js';
 import { PATTERNS, REPLACEMENTS } from '../types.js';
-
-/**
- * Helper: Get line number from character index
- */
-function getLineNumber(content: string, index: number): number {
-  return content.slice(0, index).split('\n').length;
-}
+import { collectPatternViolations, createViolation } from './utils.js';
 
 /**
  * Helper: Check if word is common abbreviation
@@ -63,32 +57,14 @@ export const noAllCapsWordsRule: Rule = {
   description: 'Screen readers often spell out ALL CAPS words letter-by-letter. Use title case instead.',
   category: 'text-content',
   defaultSeverity: 'error',
-  check: (context: CheckContext): Violation[] => {
-    const violations: Violation[] = [];
-    const { content, lines, filePath } = context;
-
-    let match;
-    while ((match = PATTERNS.allCapsWords.exec(content)) !== null) {
-      const word = match[0];
-      if (isCommonAbbreviation(word)) continue;
-
-      const lineNum = getLineNumber(content, match.index);
-      const column = match.index - content.lastIndexOf('\n', match.index);
-
-      violations.push({
-        ruleId: 'no-all-caps-words',
-        severity: 'error',
-        file: filePath,
-        line: lineNum,
-        column,
-        message: `ALL CAPS word "${word}" will be spelled out by screen readers`,
-        suggestion: word.charAt(0) + word.slice(1).toLowerCase(),
-        context: lines[lineNum - 1]?.trim() ?? '',
-      });
-    }
-
-    return violations;
-  },
+  check: (context: CheckContext): Violation[] => collectPatternViolations(context, PATTERNS.allCapsWords, 'no-all-caps-words', 'error', match => {
+    const word = match[0];
+    if (isCommonAbbreviation(word)) return null;
+    return {
+      message: `ALL CAPS word "${word}" will be spelled out by screen readers`,
+      suggestion: word.charAt(0) + word.slice(1).toLowerCase(),
+    };
+  }),
   fix: (context: CheckContext, violation: Violation): string => {
     return violation.suggestion ?? violation.context;
   },
@@ -104,29 +80,10 @@ export const noUnicodeSymbolsRule: Rule = {
   description: 'Unicode arrows (→←↑↓) and symbols are often skipped or misannounced by screen readers. Use text alternatives.',
   category: 'text-content',
   defaultSeverity: 'error',
-  check: (context: CheckContext): Violation[] => {
-    const violations: Violation[] = [];
-    const { content, lines, filePath } = context;
-
-    let match;
-    while ((match = PATTERNS.unicodeSymbols.exec(content)) !== null) {
-      const lineNum = getLineNumber(content, match.index);
-      const column = match.index - content.lastIndexOf('\n', match.index);
-
-      violations.push({
-        ruleId: 'no-unicode-symbols',
-        severity: 'error',
-        file: filePath,
-        line: lineNum,
-        column,
-        message: `Unicode symbol "${match[0]}" may not be announced by screen readers`,
-        suggestion: getSymbolReplacement(match[0]),
-        context: lines[lineNum - 1]?.trim() ?? '',
-      });
-    }
-
-    return violations;
-  },
+  check: (context: CheckContext): Violation[] => collectPatternViolations(context, PATTERNS.unicodeSymbols, 'no-unicode-symbols', 'error', match => ({
+    message: `Unicode symbol "${match[0]}" may not be announced by screen readers`,
+    suggestion: getSymbolReplacement(match[0]),
+  })),
   fix: (context: CheckContext, violation: Violation): string => {
     return violation.suggestion ?? '';
   },
@@ -144,7 +101,7 @@ export const noBracketsAnnouncedRule: Rule = {
   defaultSeverity: 'warning',
   check: (context: CheckContext): Violation[] => {
     const violations: Violation[] = [];
-    const { content, lines, filePath } = context;
+    const { content } = context;
 
     let match;
     while ((match = PATTERNS.squareBrackets.exec(content)) !== null) {
@@ -158,19 +115,7 @@ export const noBracketsAnnouncedRule: Rule = {
       if (linePrefix === '' && (match[0] === '[x]' || match[0] === '[X]' || match[0] === '[ ]')) continue;
       if (match[0].startsWith('[^')) continue;
 
-      const lineNum = getLineNumber(content, match.index);
-      const column = match.index - content.lastIndexOf('\n', match.index);
-
-      violations.push({
-        ruleId: 'no-brackets-announced',
-        severity: 'warning',
-        file: filePath,
-        line: lineNum,
-        column,
-        message: `Square brackets "${match[0]}" will be announced as "left bracket / right bracket"`,
-        suggestion: 'Use "Status: Done" format instead of "[Done]"',
-        context: lines[lineNum - 1]?.trim() ?? '',
-      });
+      violations.push(createViolation(context, 'no-brackets-announced', 'warning', match.index, `Square brackets "${match[0]}" will be announced as "left bracket / right bracket"`, 'Use "Status: Done" format instead of "[Done]"'));
     }
 
     return violations;
@@ -187,29 +132,10 @@ export const noEmojiRule: Rule = {
   description: 'Emoji are inconsistently announced by screen readers. Use text labels instead.',
   category: 'text-content',
   defaultSeverity: 'error',
-  check: (context: CheckContext): Violation[] => {
-    const violations: Violation[] = [];
-    const { content, lines, filePath } = context;
-
-    let match;
-    while ((match = PATTERNS.emoji.exec(content)) !== null) {
-      const lineNum = getLineNumber(content, match.index);
-      const column = match.index - content.lastIndexOf('\n', match.index);
-
-      violations.push({
-        ruleId: 'no-emoji',
-        severity: 'error',
-        file: filePath,
-        line: lineNum,
-        column,
-        message: `Emoji "${match[0]}" may not be announced correctly by screen readers`,
-        suggestion: getEmojiReplacement(match[0]),
-        context: lines[lineNum - 1]?.trim() ?? '',
-      });
-    }
-
-    return violations;
-  },
+  check: (context: CheckContext): Violation[] => collectPatternViolations(context, PATTERNS.emoji, 'no-emoji', 'error', match => ({
+    message: `Emoji "${match[0]}" may not be announced correctly by screen readers`,
+    suggestion: getEmojiReplacement(match[0]),
+  })),
   fix: (context: CheckContext, violation: Violation): string => {
     return violation.suggestion ?? '';
   },
@@ -227,7 +153,7 @@ export const noParenthesesAnnouncedRule: Rule = {
   defaultSeverity: 'warning',
   check: (context: CheckContext): Violation[] => {
     const violations: Violation[] = [];
-    const { content, lines, filePath } = context;
+    const { content } = context;
 
     let match;
     while ((match = PATTERNS.parentheses.exec(content)) !== null) {
@@ -235,19 +161,7 @@ export const noParenthesesAnnouncedRule: Rule = {
       const line = content.slice(lineStart, content.indexOf('\n', match.index));
       if (!line.trimStart().startsWith('#')) continue;
 
-      const lineNum = getLineNumber(content, match.index);
-      const column = match.index - lineStart;
-
-      violations.push({
-        ruleId: 'no-parentheses-announced',
-        severity: 'warning',
-        file: filePath,
-        line: lineNum,
-        column,
-        message: `Parentheses "${match[0]}" in heading will be announced by screen readers`,
-        suggestion: 'Use dash (—) or colon (:) instead',
-        context: lines[lineNum - 1]?.trim() ?? '',
-      });
+      violations.push(createViolation(context, 'no-parentheses-announced', 'warning', match.index, `Parentheses "${match[0]}" in heading will be announced by screen readers`, 'Use dash (—) or colon (:) instead', match.index - lineStart));
     }
 
     return violations;

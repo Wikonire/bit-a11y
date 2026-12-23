@@ -226,7 +226,7 @@ ${content}
 
   // 2.4.4 - link name
   linkWithName: () => `<a href="https://example.com">Descriptive link text</a>`,
-  linkWithoutName: () => `<a href="https://example.com">Click here</a>`,
+  linkWithoutNameExternal: () => `<a href="https://example.com">Click here</a>`,
 
   // 2.4.6 - heading order
   headingOrderPass: () => `<h1>Main</h1><h2>Section</h2><h3>Sub</h3>`,
@@ -446,39 +446,43 @@ function generateCasesForRule(rule: typeof CONTEXT_RULES[0]): ACTTestCase[] {
       const tableTemplates = AXE_RULE_TEMPLATES['1.3.1-table'];
       const landmarkTemplates = AXE_RULE_TEMPLATES['1.3.1-landmark'];
       
-      cases.push({
-        ruleId: `act-1-3-1`,
-        testCaseId: `${baseId}-pass-1-3-1-table`,
-        html: HTML_TEMPLATES.base(tableTemplates.pass),
-        expected: 'passed',
-        description: `Pass: ${rule.description} - 1.3.1 (table headers)`,
-        wcagCriterion: '1.3.1',
-      });
-      cases.push({
-        ruleId: `act-1-3-1`,
-        testCaseId: `${baseId}-fail-1-3-1-table`,
-        html: HTML_TEMPLATES.base(tableTemplates.fail),
-        expected: 'failed',
-        description: `Fail: ${rule.description} - 1.3.1 (table headers)`,
-        wcagCriterion: '1.3.1',
-      });
+      if (tableTemplates) {
+        cases.push({
+          ruleId: `act-1-3-1`,
+          testCaseId: `${baseId}-pass-1-3-1-table`,
+          html: HTML_TEMPLATES.base(tableTemplates.pass),
+          expected: 'passed',
+          description: `Pass: ${rule.description} - 1.3.1 (table headers)`,
+          wcagCriterion: '1.3.1',
+        });
+        cases.push({
+          ruleId: `act-1-3-1`,
+          testCaseId: `${baseId}-fail-1-3-1-table`,
+          html: HTML_TEMPLATES.base(tableTemplates.fail),
+          expected: 'failed',
+          description: `Fail: ${rule.description} - 1.3.1 (table headers)`,
+          wcagCriterion: '1.3.1',
+        });
+      }
       
-      cases.push({
-        ruleId: `act-1-3-1`,
-        testCaseId: `${baseId}-pass-1-3-1-landmark`,
-        html: HTML_TEMPLATES.base(landmarkTemplates.pass),
-        expected: 'passed',
-        description: `Pass: ${rule.description} - 1.3.1 (landmark)`,
-        wcagCriterion: '1.3.1',
-      });
-      cases.push({
-        ruleId: `act-1-3-1`,
-        testCaseId: `${baseId}-fail-1-3-1-landmark`,
-        html: HTML_TEMPLATES.base(landmarkTemplates.fail),
-        expected: 'failed',
-        description: `Fail: ${rule.description} - 1.3.1 (landmark)`,
-        wcagCriterion: '1.3.1',
-      });
+      if (landmarkTemplates) {
+        cases.push({
+          ruleId: `act-1-3-1`,
+          testCaseId: `${baseId}-pass-1-3-1-landmark`,
+          html: HTML_TEMPLATES.base(landmarkTemplates.pass),
+          expected: 'passed',
+          description: `Pass: ${rule.description} - 1.3.1 (landmark)`,
+          wcagCriterion: '1.3.1',
+        });
+        cases.push({
+          ruleId: `act-1-3-1`,
+          testCaseId: `${baseId}-fail-1-3-1-landmark`,
+          html: HTML_TEMPLATES.base(landmarkTemplates.fail),
+          expected: 'failed',
+          description: `Fail: ${rule.description} - 1.3.1 (landmark)`,
+          wcagCriterion: '1.3.1',
+        });
+      }
     }
 
     // For 2.1.1, generate sub-tests for different patterns
@@ -591,7 +595,7 @@ function generateCasesForRule(rule: typeof CONTEXT_RULES[0]): ACTTestCase[] {
 }
 
 // Main generation
-async function main() {
+function main() {
   console.log('Generating ACT test cases from Context Rules...\n');
 
   const allCases: ACTTestCase[] = [];
@@ -626,4 +630,8 @@ async function main() {
   console.log('\nOkay: ACT test cases generated');
 }
 
-main().catch(console.error);
+try {
+  main();
+} catch (error) {
+  console.error(error);
+}

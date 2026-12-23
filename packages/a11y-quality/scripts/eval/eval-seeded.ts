@@ -4,11 +4,12 @@
  * Known errors injected, measures detection rate
  */
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
+import { readFileSync, existsSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { chromium, type Page } from 'playwright';
 import type { AxeResults } from 'axe-core';
+import { matchInjectedToViolations, runAxeOnHtmlContent, writeEvalResults, type DetectedError, type InjectedError } from './eval-utils.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -23,16 +24,6 @@ interface SeededPage {
   injectedErrors: InjectedError[];
 }
 
-interface InjectedError {
-  id: string;
-  wcagCriterion: string;
-  axeRuleId?: string;
-  selector: string;
-  description: string;
-  severity: 'critical' | 'serious' | 'moderate' | 'minor';
-  category: string;
-}
-
 interface SeededEvalResult {
   pageId: string;
   pageName: string;
@@ -44,13 +35,7 @@ interface SeededEvalResult {
   timestamp: string;
 }
 
-interface DetectedError {
-  injectedError: InjectedError;
-  violation: AxeResults['violations'][0];
-  matched: boolean;
-}
-
-async function loadSeededPages(): Promise<SeededPage[]> {
+function loadSeededPages(): SeededPage[] {
   if (!existsSync(SEEDED_DIR)) {
     console.warn(`Seeded pages directory not found: ${SEEDED_DIR}`);
     return [];
@@ -62,8 +47,8 @@ async function loadSeededPages(): Promise<SeededPage[]> {
   for (const file of files) {
     try {
       const content = readFileSync(join(SEEDED_DIR, file), 'utf-8');
-      const data = JSON.parse(content);
-      pages.push(data as SeededPage);
+      const data = JSON.parse(content) as SeededPage;
+      pages.push(data);
     } catch (error) {
       console.warn(`Failed to parse ${file}:`, error);
     }
@@ -73,103 +58,11 @@ async function loadSeededPages(): Promise<SeededPage[]> {
 }
 
 async function runAxeOnHTMLFile(page: Page, htmlFilePath: string): Promise<AxeResults> {
-  const html = readFileSync(htmlFilePath, 'utf-8');
-  const dataUrl = 'data:text/html,' + encodeURIComponent(html);
-  await page.goto(dataUrl, { waitUntil: 'networkidle' });
-
-  // Inject axe-core script
-  await page.addScriptTag({ url: 'https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.8.4/axe.min.js' });
-
-  // Run axe directly in the page context
-  const results = await page.evaluate(() => {
-    // @ts-expect-error - axe is injected globally
-    return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2aa', 'wcag21aa', 'wcag2aaa', 'best-practice'] } });
-  });
-
-  return results as AxeResults;
-}
-
-function matchInjectedToViolations(
-  injected: InjectedError[],
-  violations: AxeResults['violations']
-): { detected: DetectedError[]; missed: InjectedError[]; falsePositives: AxeResults['violations'] } {
-  const detected: DetectedError[] = [];
-  const matchedViolations = new Set<string>();
-  const missed: InjectedError[] = [];
-
-  // Map axe rule IDs to our categories
-  const axeRuleToCategory: Record<string, string> = {
-    'image-alt': 'missing-alt',
-    'label': 'missing-label',
-    'color-contrast': 'contrast',
-    'table-caption': 'table-structure',
-    'td-has-header': 'table-structure',
-    'th-has-data-cells': 'table-structure',
-    'fieldset': 'form-structure',
-    'button-name': 'missing-accessible-name',
-    'video-caption': 'missing-captions',
-    'heading-order': 'non-descriptive-heading',
-    'link-name': 'ambiguous-link-text',
-    'skip-link': 'missing-skip-link',
-    'html-has-lang': 'lang-attr',
-    'document-title': 'page-title',
-    'landmark-one-main': 'missing-main',
-    'page-has-heading-one': 'missing-h1',
-    'region': 'landmark-region',
-    'presentation-role-conflict': 'presentation-conflict',
-    'html-xml-lang-mismatch': 'lang-mismatch'
-  };
-
-  for (const error of injected) {
-    let matched = false;
-
-    for (const violation of violations) {
-      const violationId = `${violation.id}-${violation.nodes[0]?.target.join(',')}`;
-
-      // Match by axe rule ID mapping to category
-      const mappedCategory = axeRuleToCategory[violation.id];
-      const ruleMatch = mappedCategory && mappedCategory === error.category;
-
-      // Match by selector pattern (more flexible)
-      const selectorMatch = violation.nodes.some(node =>
-        node.target.some(selector => {
-          const cleanSelector = error.selector.replace(/[[\]'"\s:]/g, '');
-          return selector.includes(cleanSelector) || cleanSelector.includes(selector.replace(/[[\]'"\s:]/g, ''));
-        })
-      );
-
-      // Match by WCAG criterion in violation tags
-      const wcagMatch = violation.tags.some(tag =>
-        tag.includes(error.wcagCriterion.replace('.', ''))
-      );
-
-      if (ruleMatch || selectorMatch || wcagMatch) {
-        detected.push({
-          injectedError: error,
-          violation,
-          matched: true
-        });
-        matchedViolations.add(violationId);
-        matched = true;
-        break;
-      }
-    }
-
-    if (!matched) {
-      missed.push(error);
-    }
-  }
-
-  const falsePositives = violations.filter(violation => {
-    const vid = `${violation.id}-${violation.nodes[0]?.target.join(',')}`;
-    return !matchedViolations.has(vid);
-  });
-
-  return { detected, missed, falsePositives };
+  return runAxeOnHtmlContent(page, readFileSync(htmlFilePath, 'utf-8'));
 }
 
 async function evaluateSeededPages(): Promise<SeededEvalResult[]> {
-  const pages = await loadSeededPages();
+  const pages = loadSeededPages();
   console.log(`Loaded ${pages.length} seeded pages`);
 
   const browser = await chromium.launch();
@@ -224,11 +117,7 @@ async function evaluateSeededPages(): Promise<SeededEvalResult[]> {
 }
 
 function writeResults(results: SeededEvalResult[], outputDir: string): string {
-  mkdirSync(outputDir, { recursive: true });
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const filepath = join(outputDir, `seeded-eval-${timestamp}.json`);
-  writeFileSync(filepath, JSON.stringify(results, null, 2), 'utf-8');
-  return filepath;
+  return writeEvalResults(outputDir, 'seeded-eval', results);
 }
 
 // ============================================

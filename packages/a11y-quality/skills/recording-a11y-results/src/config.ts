@@ -5,6 +5,18 @@
 import { z } from 'zod';
 import type { RecordingInput, SuppressionEntry, MergeOptions } from './types.js';
 
+export const SuppressionEntrySchema = z.object({
+  id: z.string(),
+  ruleId: z.string(),
+  tool: z.string(),
+  selector: z.string(),
+  justification: z.string(),
+  responsible: z.string(),
+  createdAt: z.string(),
+  expiresAt: z.string().optional(),
+  status: z.enum(['active', 'expired', 'revoked']),
+});
+
 export const RecordingInputSchema = z.object({
   source: z.enum(['axe', 'playwright', 'vsr', 'nvda', 'voiceover', 'orca', 'manual', 'merged']),
   rawResults: z.any().optional(),
@@ -21,30 +33,10 @@ export const RecordingInputSchema = z.object({
     }),
     wcagBaseline: z.array(z.string()),
   }),
-  suppressions: z.array(z.object({
-    id: z.string(),
-    ruleId: z.string(),
-    tool: z.string(),
-    selector: z.string(),
-    justification: z.string(),
-    responsible: z.string(),
-    createdAt: z.string(),
-    expiresAt: z.string().optional(),
-    status: z.enum(['active', 'expired', 'revoked']),
-  })).optional(),
+  suppressions: z.array(SuppressionEntrySchema).optional(),
 });
 
-export const SuppressionEntrySchema = z.object({
-  id: z.string(),
-  ruleId: z.string(),
-  tool: z.string(),
-  selector: z.string(),
-  justification: z.string(),
-  responsible: z.string(),
-  createdAt: z.string(),
-  expiresAt: z.string().optional(),
-  status: z.enum(['active', 'expired', 'revoked']),
-});
+
 
 export const MergeOptionsSchema = z.object({
   deduplicate: z.boolean().default(true),

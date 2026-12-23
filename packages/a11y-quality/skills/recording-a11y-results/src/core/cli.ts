@@ -4,6 +4,7 @@
 
 import { Command } from 'commander';
 import { createEARLReport, mergeEARLReports, listEARLReports, generateCoverageMatrix } from './recorder.js';
+import type { RecordingInput } from '../types.js';
 
 const program = new Command();
 
@@ -58,45 +59,67 @@ program
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false);
 
-program.parse();
+type CliOptions = {
+  source: RecordingInput['source'];
+  input: string;
+  url: string;
+  commit: string;
+  branch: string;
+  toolVersions: string;
+  envOs: string;
+  envBrowser: string;
+  envSr?: string;
+  envSrVersion?: string;
+  wcagBaseline: string[];
+  output?: string;
+  projectRoot: string;
+  reports: string[];
+  strategy: 'newest' | 'strict' | 'manual';
+  dir: string;
+  screenReader: boolean;
+  color: boolean;
+};
 
-const options = program.opts();
+function parseToolVersions(value: string): Record<string, string> {
+  const parsed = JSON.parse(value) as unknown;
+  return parsed as Record<string, string>;
+}
 
 async function main() {
+  program.parse();
+  const options = program.opts<CliOptions>();
   const command = program.args[0];
 
   try {
     switch (command) {
       case 'create': {
         const fs = await import('fs/promises');
-        const rawResults = JSON.parse(await fs.readFile(options['input'], 'utf-8'));
+        const rawResults = JSON.parse(await fs.readFile(options.input, 'utf-8')) as unknown;
 
-        const toolVersions = typeof options['toolVersions'] === 'string'
-          ? JSON.parse(options['toolVersions'])
-          : options['toolVersions'];
+        const toolVersions = parseToolVersions(options.toolVersions);
 
         const input = {
-          source: options['source'],
+          source: options.source,
           rawResults,
           context: {
-            url: options['url'],
-            commit: options['commit'],
-            branch: options['branch'],
+            url: options.url,
+            commit: options.commit,
+            branch: options.branch,
             toolVersions,
             environment: {
-              os: options['envOs'],
-              browser: options['envBrowser'],
-              screenreader: options['envSr'],
-              screenreaderVersion: options['envSrVersion'],
+              os: options.envOs,
+              browser: options.envBrowser,
+              screenreader: options.envSr,
+              screenreaderVersion: options.envSrVersion,
             },
-            wcagBaseline: options['wcagBaseline'],
+            wcagBaseline: options.wcagBaseline,
           },
         };
 
         const { filepath } = await createEARLReport({
           input,
-          outputPath: options['output'],
-          projectRoot: options['projectRoot'],
+          outputPath: options.output,
+          projectRoot: options.projectRoot,
         });
 
         console.log(`✅ EARL report created: ${filepath}`);
@@ -104,9 +127,9 @@ async function main() {
       }
 
       case 'merge': {
-        const { filepath } = await mergeEARLReports(options['reports'], {
-          strategy: options['strategy'] as 'newest' | 'strict' | 'manual',
-          outputPath: options['output'],
+        const { filepath } = await mergeEARLReports(options.reports, {
+          strategy: options.strategy,
+          outputPath: options.output,
         });
 
         console.log(`✅ Merged EARL report: ${filepath}`);
@@ -114,7 +137,7 @@ async function main() {
       }
 
       case 'list': {
-        const reports = await listEARLReports(options['dir']);
+        const reports = await listEARLReports(options.dir);
         if (reports.length === 0) {
           console.log('No EARL reports found');
         } else {
@@ -128,10 +151,10 @@ async function main() {
 
       case 'coverage': {
         const { filepath } = await generateCoverageMatrix({
-          earlReports: options['reports'],
-          wcagBaseline: options['wcagBaseline'],
-          outputPath: options['output'],
-          projectRoot: options['projectRoot'],
+          earlReports: options.reports,
+          wcagBaseline: options.wcagBaseline,
+          outputPath: options.output,
+          projectRoot: options.projectRoot,
         });
 
         console.log(`✅ Coverage matrix: ${filepath}`);
@@ -148,4 +171,6 @@ async function main() {
   }
 }
 
-main();
+if (import.meta.url === `file://${process.argv[1]}`) {
+  void main();
+}

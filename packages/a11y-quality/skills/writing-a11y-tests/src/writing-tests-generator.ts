@@ -15,7 +15,7 @@ import type {
 import type { Page } from '@playwright/test';
 import { validateWritingTestsConfig } from './config.js';
 import { createCodeToTestsGenerator } from './generators/code-to-tests.js';
-import { validateTestNeeds, type TestNeeds } from '@bit-a11y/a11y-quality-shared';
+import { validateTestNeeds } from '@bit-a11y/a11y-quality-shared';
 
 /**
  * Test generator class
@@ -45,7 +45,7 @@ export class WritingTestsCodeGenerator {
   ): Promise<{ files: GeneratedTestFile[]; warnings: string[] }> {
     // If test-needs is provided, use it to enrich wcagCriteria and add metadata
     if (input.testNeeds) {
-      const testNeeds = input.testNeeds as TestNeeds;
+      const testNeeds = input.testNeeds;
       const validation = validateTestNeeds(testNeeds);
       if (!validation.valid) {
         throw new Error(`Invalid test-needs.json: ${validation.errors.join(', ')}`);

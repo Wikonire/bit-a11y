@@ -211,7 +211,7 @@ export class JourneyToTestsGenerator {
       throw new Error('JourneyToTestsGenerator expects JourneyInput');
     }
 
-    const journeyInput = input as JourneyInput;
+    const journeyInput = input;
     const files: GeneratedTestFile[] = [];
     const warnings: string[] = [];
 

@@ -65,7 +65,7 @@ export class ACTLoader {
         // Already loaded in memory
         break;
       default:
-        throw new Error(`Unknown source: ${this.loadOptions.source}`);
+        throw new Error(`Unknown source: ${String(this.loadOptions.source)}`);
     }
 
     this.loaded = true;
@@ -96,7 +96,7 @@ export class ACTLoader {
       const content = await fs.promises.readFile(path.join(considerationsDir, file), 'utf-8');
       const parsed = this.parseConsideration(content, file);
       if (parsed.status === 'elaborated') {
-        this.considerations.set(parsed.alias, parsed as ACTConsideration);
+        this.considerations.set(parsed.alias, parsed);
       } else {
         this.stubs.set(parsed.alias, parsed as ACTConsiderationStub);
       }
@@ -124,7 +124,7 @@ export class ACTLoader {
       const content = await this.fetchWithCache(url);
       const parsed = this.parseConsideration(content, file);
       if (parsed.status === 'elaborated') {
-        this.considerations.set(parsed.alias, parsed as ACTConsideration);
+        this.considerations.set(parsed.alias, parsed);
       } else {
         this.stubs.set(parsed.alias, parsed as ACTConsiderationStub);
       }
@@ -329,13 +329,12 @@ export class ACTLoader {
   private parseConsideration(content: string, filename: string): ACTConsideration | ACTConsiderationStub {
     // Parse frontmatter
     const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/);
-    const frontmatter = frontmatterMatch && frontmatterMatch[1] ? this.parseFrontmatter(frontmatterMatch[1]) : {};
+    const frontmatter: Record<string, string | string[] | Record<string, unknown>> = frontmatterMatch && frontmatterMatch[1] ? this.parseFrontmatter(frontmatterMatch[1]) : {};
     
-    const frontmatterTyped = frontmatter as Record<string, string | string[] | Record<string, unknown>>;
-    const status = ((frontmatterTyped.status as string) || 'elaborated') as 'elaborated' | 'stub';
-    const alias = (frontmatterTyped.alias as string) || filename.replace('.md', '');
-    const clause = (frontmatterTyped.clause as string) || '';
-    const title = (frontmatterTyped.title as string) || '';
+    const status = ((frontmatter.status as string) || 'elaborated') as 'elaborated' | 'stub';
+    const alias = (frontmatter.alias as string) || filename.replace('.md', '');
+    const clause = (frontmatter.clause as string) || '';
+    const title = (frontmatter.title as string) || '';
 
     if (status === 'stub') {
       return {
@@ -343,7 +342,7 @@ export class ACTLoader {
         title,
         alias,
         status: 'stub' as const,
-        provenance: (frontmatterTyped.provenance as unknown as ACTProvenance) || this.getDefaultProvenance()
+        provenance: (frontmatter.provenance as unknown as ACTProvenance) || this.getDefaultProvenance()
       };
     }
 
@@ -357,7 +356,7 @@ export class ACTLoader {
     const learning = this.parseLearningItems(sections['learning considerations'] || '');
     const heuristic_overrides = this.parseHeuristicOverrides(sections['heuristic lens overrides'] || '');
 
-    const shared_excludes = (frontmatterTyped.shared_excludes as string[]) || [];
+    const shared_excludes = (frontmatter.shared_excludes as string[]) || [];
 
     // Filter out excluded shared strategies
     const filteredStrategies = strategies.filter(strategy => !shared_excludes.includes(strategy.id));
@@ -365,12 +364,12 @@ export class ACTLoader {
     return {
       clause,
       title,
-      fps_statement: (frontmatterTyped.fps_statement as string) || this.extractFPSStatement(content),
+      fps_statement: (frontmatter.fps_statement as string) || this.extractFPSStatement(content),
       alias,
       status,
-      device_context: frontmatterTyped.device_context as 'desktop' | 'mobile' | 'all' | undefined,
+      device_context: frontmatter.device_context as 'desktop' | 'mobile' | 'all' | undefined,
       shared_excludes,
-      provenance: (frontmatterTyped.provenance as unknown as ACTProvenance) || this.getDefaultProvenance(),
+      provenance: (frontmatter.provenance as unknown as ACTProvenance) || this.getDefaultProvenance(),
       evaluation,
       assistive_tech,
       strategies: filteredStrategies,

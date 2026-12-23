@@ -3,11 +3,20 @@
  * Gap analysis: missing ACs, missing WCAG criteria, weak testability
  */
 
-import type { StoryInput, ReviewResult, ReviewItem, MissingAC, WeakAC, TierGap, TierCoverage, AcceptanceCriterion } from './types.js';
+import { computeStoryTierCoverage as computeTierCoverage } from './tier-coverage-utils.js';
+import type { StoryInput, ReviewResult, ReviewItem, MissingAC, WeakAC, TierGap, AcceptanceCriterion } from './types.js';
 import { getDemandCoverageCriteria, ALL_DEMAND_COVERAGE } from './types.js';
 import { AC_DEFINITIONS } from './extend.js';
 
-export async function reviewStory(input: StoryInput): Promise<ReviewResult> {
+function toPromise<Value>(build: () => Value): Promise<Value> {
+  return new Promise((resolve) => resolve(build()));
+}
+
+export function reviewStory(input: StoryInput): Promise<ReviewResult> {
+  return toPromise(() => computeReview(input));
+}
+
+function computeReview(input: StoryInput): ReviewResult {
   const { existingACs = [], demandCoverage = ALL_DEMAND_COVERAGE } = input;
 
   // Parse existing ACs for coverage
@@ -97,35 +106,6 @@ export async function reviewStory(input: StoryInput): Promise<ReviewResult> {
   };
 }
 
-function computeTierCoverage(criteria: string[]): TierCoverage {
-  const coverage = criteria.map(_c => {
-    const map: Record<string, TierCoverage> = {
-      '1.1.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
-      '1.3.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
-      '1.4.1': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: true },
-      '1.4.3': { automatedTestGeneration: true, regressionATTests: false, manualDevTests: true, manualATTests: false },
-      '1.4.10': { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true },
-      '2.1.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
-      '2.4.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
-      '2.4.3': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
-      '2.4.4': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
-      '2.4.6': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
-      '2.4.7': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: false },
-      '3.3.1': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
-      '3.3.2': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
-      '4.1.2': { automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true },
-      '4.1.3': { automatedTestGeneration: false, regressionATTests: true, manualDevTests: false, manualATTests: true },
-    };
-    const criterion = criteria[0];
-    return criterion ? map[criterion] ?? { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true } : { automatedTestGeneration: false, regressionATTests: false, manualDevTests: true, manualATTests: true };
-  });
-  return {
-    automatedTestGeneration: coverage.some(tierCoverage => tierCoverage.automatedTestGeneration),
-    regressionATTests: coverage.some(tierCoverage => tierCoverage.regressionATTests),
-    manualDevTests: coverage.some(tierCoverage => tierCoverage.manualDevTests),
-    manualATTests: coverage.some(tierCoverage => tierCoverage.manualATTests)
-  };
-}
 
 function computeTierGaps(existingACs: AcceptanceCriterion[], requiredACs: typeof AC_DEFINITIONS): TierGap[] {
   const tiers = ['automatedTestGeneration', 'regressionATTests', 'manualDevTests', 'manualATTests'] as const;

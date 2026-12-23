@@ -20,22 +20,13 @@ import {
   ListAuditsInputSchema,
   CancelAuditInputSchema,
 } from './index.js';
+import { createMcpServer, createToolErrorResult, runMcpServer } from '@bit-a11y/a11y-quality-shared';
 
 // Create skill instance
 const skill = createAuditingAccessibilitySkill();
 
 // Create MCP server
-const server = new Server(
-  {
-    name: 'auditing-accessibility',
-    version: '0.1.0',
-  },
-  {
-    capabilities: {
-      tools: {},
-    },
-  }
-);
+const server = createMcpServer(Server, 'auditing-accessibility');
 
 // Tool definitions
 const TOOLS = [
@@ -191,7 +182,7 @@ const TOOLS = [
 ] as const;
 
 // List tools handler
-server.setRequestHandler(ListToolsRequestSchema, async () => {
+server.setRequestHandler(ListToolsRequestSchema, () => {
   return { tools: TOOLS };
 });
 
@@ -240,22 +231,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         throw new Error(`Unknown tool: ${name}`);
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    return {
-      content: [{ type: 'text', text: `Error: ${message}` }],
-      isError: true,
-    };
+    return createToolErrorResult(error);
   }
 });
 
-// Start server
-async function main() {
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-  console.error('auditing-accessibility MCP server running on stdio');
-}
-
-main().catch((error) => {
-  console.error('Server error:', error);
-  process.exit(1);
-});
+runMcpServer(server, () => new StdioServerTransport(), 'auditing-accessibility MCP server running on stdio');

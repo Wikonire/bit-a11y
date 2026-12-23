@@ -62,20 +62,20 @@ export async function generateExplanations(input: ExplainInput): Promise<Explana
 
   // Violations (failed)
   for (const assertion of failed) {
-    explanations.push(await createViolationExplanation(assertion, validatedInput));
+    explanations.push(createViolationExplanation(assertion, validatedInput));
   }
 
   // Passes (if requested)
   if (validatedInput.includePasses) {
     for (const assertion of passed) {
-      explanations.push(await createPassExplanation(assertion, validatedInput));
+      explanations.push(createPassExplanation(assertion, validatedInput));
     }
   }
 
   // Suppressions
   if (validatedInput.includeSuppressed) {
     for (const assertion of suppressed) {
-      explanations.push(await createSuppressionExplanation(assertion, validatedInput));
+      explanations.push(createSuppressionExplanation(assertion, validatedInput));
     }
   }
 
@@ -125,7 +125,7 @@ function filterAssertions(assertions: EARLAssertion[], scope?: ExplainInput['sco
 /**
  * Create violation explanation
  */
-async function createViolationExplanation(assertion: EARLAssertion, input: ExplainInput): Promise<ExplanationEntry> {
+function createViolationExplanation(assertion: EARLAssertion, input: ExplainInput): ExplanationEntry {
   const template = findTemplate('violation', input.audience, input.language);
   const criterion = assertion.test.wcagCriterion ?? 'unknown';
   const rule = assertion.test.actRule ?? assertion.test.title;
@@ -172,7 +172,7 @@ async function createViolationExplanation(assertion: EARLAssertion, input: Expla
 /**
  * Create pass explanation
  */
-async function createPassExplanation(assertion: EARLAssertion, input: ExplainInput): Promise<ExplanationEntry> {
+function createPassExplanation(assertion: EARLAssertion, input: ExplainInput): ExplanationEntry {
   const criterion = assertion.test.wcagCriterion ?? 'unknown';
   const rule = assertion.test.actRule ?? assertion.test.title;
   const selector = assertion.result.pointer ?? 'document';
@@ -198,7 +198,7 @@ async function createPassExplanation(assertion: EARLAssertion, input: ExplainInp
 /**
  * Create suppression explanation
  */
-async function createSuppressionExplanation(assertion: EARLAssertion, input: ExplainInput): Promise<ExplanationEntry> {
+function createSuppressionExplanation(assertion: EARLAssertion, input: ExplainInput): ExplanationEntry {
   const criterion = assertion.test.wcagCriterion ?? 'unknown';
   const rule = assertion.test.actRule ?? assertion.test.title;
   const selector = assertion.result.pointer ?? 'document';
@@ -432,7 +432,7 @@ export async function explainAssertion(
   }
 }
 
-async function createCantTellExplanation(assertion: EARLAssertion, input: ExplainInput): Promise<ExplanationEntry> {
+function createCantTellExplanation(assertion: EARLAssertion, input: ExplainInput): ExplanationEntry {
   const criterion = assertion.test.wcagCriterion ?? 'unknown';
   const rule = assertion.test.actRule ?? assertion.test.title;
   const selector = assertion.result.pointer ?? 'document';
@@ -454,7 +454,7 @@ async function createCantTellExplanation(assertion: EARLAssertion, input: Explai
   };
 }
 
-async function createInapplicableExplanation(assertion: EARLAssertion, input: ExplainInput): Promise<ExplanationEntry> {
+function createInapplicableExplanation(assertion: EARLAssertion, input: ExplainInput): ExplanationEntry {
   const criterion = assertion.test.wcagCriterion ?? 'unknown';
   const rule = assertion.test.actRule ?? assertion.test.title;
   const selector = assertion.result.pointer ?? 'document';

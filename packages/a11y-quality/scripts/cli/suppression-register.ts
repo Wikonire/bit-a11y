@@ -7,8 +7,8 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import type { SuppressionEntry} from '../../src/types.js';
-import { randomUUID } from '../../src/types.js';
+import { randomUUID } from 'crypto';
+import type { SuppressionEntry } from '../../src/types.js';
 import { printError, printOkay, printWarning } from './accessible-output.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -41,20 +41,24 @@ function saveRegister(entries: SuppressionEntry[]): void {
   writeFileSync(REGISTER_FILE, JSON.stringify(entries, null, 2), 'utf-8');
 }
 
-function addSuppression(options: SuppressionRegisterOptions['add']): SuppressionEntry {
+interface SuppressionEntryWithRemaining extends SuppressionEntry {
+  daysRemaining: number;
+}
+
+function addSuppression(options: NonNullable<SuppressionRegisterOptions['add']>): SuppressionEntry {
   const entries = loadRegister();
 
   const now = new Date();
   const expiresAt = new Date(now);
-  expiresAt.setDate(expiresAt.getDate() + (options?.expiresInDays || 90));
+  expiresAt.setDate(expiresAt.getDate() + (options.expiresInDays || 90));
 
   const entry: SuppressionEntry = {
     id: randomUUID(),
-    ruleId: options!.ruleId,
-    tool: options!.tool,
-    selector: options!.selector,
-    justification: options!.justification,
-    responsiblePerson: options!.responsiblePerson,
+    ruleId: options.ruleId,
+    tool: options.tool,
+    selector: options.selector,
+    justification: options.justification,
+    responsiblePerson: options.responsiblePerson,
     createdAt: now.toISOString(),
     expiresAt: expiresAt.toISOString(),
     status: 'active'
@@ -66,7 +70,7 @@ function addSuppression(options: SuppressionRegisterOptions['add']): Suppression
   return entry;
 }
 
-function listSuppressions(includeExpired = false): SuppressionEntry[] {
+function listSuppressions(includeExpired = false): SuppressionEntryWithRemaining[] {
   const entries = loadRegister();
   const now = new Date();
 
@@ -97,7 +101,9 @@ function revokeSuppression(id: string): boolean {
 
   if (index === -1) return false;
 
-  entries[index].status = 'revoked';
+  const entry = entries[index];
+  if (!entry) return false;
+  entry.status = 'revoked';
   saveRegister(entries);
   return true;
 }
@@ -107,9 +113,10 @@ function exportToCsv(outputPath: string): string {
   const header = 'ID,Rule ID,Tool,Selector,Justification,Responsible Person,Created At,Expires At,Status,Days Remaining\n';
   const rows = entries.map(suppression =>
     `"${suppression.id}","${suppression.ruleId}","${suppression.tool}","${suppression.selector}","${suppression.justification.replace(/"/g, '""')}","${suppression.responsiblePerson}","${suppression.createdAt}","${suppression.expiresAt}","${suppression.status}",${suppression.daysRemaining ?? ''}`
-  ).join('\n');
+  );
 
   const csv = header + rows.join('\n');
+
   writeFileSync(outputPath, csv, 'utf-8');
   return outputPath;
 }
@@ -118,7 +125,7 @@ function exportToCsv(outputPath: string): string {
 // CLI
 // ============================================
 
-async function main() {
+function main() {
   const args = process.argv.slice(2);
 
   if (args.includes('--help') || args.includes('-h')) {
@@ -151,7 +158,7 @@ Options:
   const options: Record<string, string | boolean | undefined> = {};
 
   for (let argIndex = 1; argIndex < args.length; argIndex++) {
-    const arg = args[argIndex];
+    const arg = args[argIndex] ?? '';
     if (arg.startsWith('--')) {
       const key = arg.slice(2).replace(/-/g, '');
       const next = args[argIndex + 1];
@@ -166,17 +173,27 @@ Options:
 
   switch (command) {
     case 'add': {
-      if (!options.ruleid || !options.tool || !options.selector || !options.justification || !options.owner) {
+      if (!options['ruleid'] || !options['tool'] || !options['selector'] || !options['justification'] || !options['owner']) {
         printError('Missing required options for add: --rule-id, --tool, --selector, --justification, --owner');
         process.exit(1);
       }
+      const expiresRaw = options['expires'];
+      let expiresInDays = 90;
+      if (expiresRaw !== undefined) {
+        const parsed = typeof expiresRaw === 'string' ? Number(expiresRaw) : NaN;
+        if (!Number.isInteger(parsed) || parsed <= 0) {
+          printError('--expires must be a positive number of days');
+          process.exit(1);
+        }
+        expiresInDays = parsed;
+      }
       const entry = addSuppression({
-        ruleId: String(options.ruleid),
-        tool: String(options.tool),
-        selector: String(options.selector),
-        justification: String(options.justification),
-        responsiblePerson: String(options.owner),
-        expiresInDays: options.expires ? parseInt(String(options.expires), 10) : 90
+        ruleId: String(options['ruleid']),
+        tool: String(options['tool']),
+        selector: String(options['selector']),
+        justification: String(options['justification']),
+        responsiblePerson: String(options['owner']),
+        expiresInDays
       });
       printOkay('Suppression added:');
       console.log(`   ID: ${entry.id}`);
@@ -187,7 +204,7 @@ Options:
     }
 
     case 'list': {
-      const entries = listSuppressions(Boolean(options.includeexpired));
+      const entries = listSuppressions(Boolean(options['includeexpired']));
       if (entries.length === 0) {
         printOkay('No active suppressions');
         return;
@@ -226,15 +243,15 @@ Options:
     }
 
     case 'revoke': {
-      if (!options.id) {
+      if (!options['id']) {
         printError('--id required for revoke');
         process.exit(1);
       }
-      const ok = revokeSuppression(String(options.id));
+      const ok = revokeSuppression(String(options['id']));
       if (ok) {
-        printOkay(`Suppression ${String(options.id)} revoked`);
+        printOkay(`Suppression ${String(options['id'])} revoked`);
       } else {
-        printError(`Suppression ${String(options.id)} not found`);
+        printError(`Suppression ${String(options['id'])} not found`);
         process.exit(1);
       }
       break;
@@ -255,5 +272,9 @@ Options:
 
 // Only run main when executed directly (not imported)
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(console.error);
+  try {
+    main();
+  } catch (error) {
+    console.error(error);
+  }
 }

@@ -40,14 +40,25 @@ if (!existsSync(REPORT)) {
   console.log('no results');
   results.push({ name: 'vitest-results', code: 1 });
 } else {
-  const data = JSON.parse(readFileSync(REPORT, 'utf-8'));
+  const data = JSON.parse(readFileSync(REPORT, 'utf-8')) as {
+    numTotalTests: number;
+    numPassedTests: number;
+    numFailedTests: number;
+    testResults?: Array<{
+      assertionResults?: Array<{
+        status: string;
+        fullName: string;
+        failureMessages?: string[];
+      }>;
+    }>;
+  };
   console.log(`Tests total: ${data.numTotalTests}`);
   console.log(`passed: ${data.numPassedTests}`);
   console.log(`failed: ${data.numFailedTests}`);
   for (const file of data.testResults ?? []) {
     for (const assertionResult of file.assertionResults ?? []) {
       console.log(`${assertionResult.status}: ${assertionResult.fullName}`);
-      for (const msg of assertionResult.failureMessages ?? []) console.log(`  ${msg.split('\n')[0]}`);
+      for (const msg of assertionResult.failureMessages ?? []) console.log(`  ${msg.split('\n')[0] ?? ''}`);
     }
   }
   if (!data.numTotalTests) results.push({ name: 'vitest-count-zero', code: 1 });

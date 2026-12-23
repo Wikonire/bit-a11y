@@ -1,5 +1,5 @@
 /**
- * @bit-a11y/a11y-quality-shared — Shared Validation Rules
+ * @bit-a11y/a11y-quality-shared — Shared Validation Rules.
  * Rules used by both accessible-cli-output and validating-a11y-output.
  */
 

@@ -107,7 +107,7 @@ export function isCriterionRemovedInVersion(criterion: string, version: WCAGVers
 export const CACHE_CONFIG = {
   // Base cache directory
   baseDir: (() => {
-    const home = process.env.HOME || process.env.USERPROFILE || '.';
+    const home = process.env['HOME'] || process.env['USERPROFILE'] || '.';
     return `${home}/.cache/bit-a11y/wcag-source`;
   })(),
 

@@ -22,30 +22,7 @@ import {
   ICON_FRIENDLY_FORMAT,
 } from './types.js';
 import { generateManualSRScript } from './core/generator.js';
-import { getStandardCombinations } from './config.js';
-
-const ManualSRScriptInputSchema = z.object({
-  source: z.enum(['journey', 'component', 'diff']),
-  sourceRef: z.string().min(1),
-  targetCombinations: z.array(z.object({
-    screenreader: z.enum(['nvda', 'voiceover', 'jaws', 'talkback', 'orca']),
-    browser: z.enum(['chrome', 'firefox', 'safari', 'edge']),
-    os: z.enum(['windows', 'macos', 'ios', 'android', 'linux']),
-    priority: z.enum(['P1', 'P2', 'P3']),
-    label: z.string(),
-    announcementNotes: z.string().optional(),
-  })).optional(),
-  wcagCriteria: z.array(z.string()).optional(),
-  outputFormat: z.object({
-    verbosity: z.enum(['compact', 'standard', 'verbose', 'screenreader-friendly']).optional(),
-    iconMode: z.enum(['emoji', 'text', 'none', 'sr-only']).optional(),
-    useHeadings: z.boolean().optional(),
-    includeTimestamps: z.boolean().optional(),
-    includeStepNumbers: z.boolean().optional(),
-    explicitLabels: z.boolean().optional(),
-    lineLength: z.number().int().positive().optional(),
-  }).optional(),
-});
+import { getStandardCombinations, ManualSRScriptInputSchema } from './config.js';
 
 export class WritingManualSRScriptsSkill {
   public readonly name = 'writing-manual-sr-scripts';
@@ -118,7 +95,7 @@ export class WritingManualSRScriptsSkill {
    * MCP Tool: list_combinations
    * Lists available SR/browser/OS combinations with priorities
    */
-  async listCombinationsTool(args: unknown): Promise<CallToolResult> {
+  listCombinationsTool(args: unknown): Promise<CallToolResult> {
     const schema = z.object({
       priority: z.enum(['P1', 'P2', 'P3']).optional(),
     });
@@ -128,20 +105,20 @@ export class WritingManualSRScriptsSkill {
       ? this.getStandardCombinations([priority])
       : this.getAllCombinations();
 
-    return {
+    return Promise.resolve({
       content: [{
         type: 'text',
         text: JSON.stringify(combos, null, 2),
       }],
-    };
+    });
   }
 
   /**
    * MCP Tool: get_output_formats
    * Returns available output format configurations
    */
-  async getOutputFormatsTool(): Promise<CallToolResult> {
-    return {
+  getOutputFormatsTool(): Promise<CallToolResult> {
+    return Promise.resolve({
       content: [{
         type: 'text',
         text: JSON.stringify({
@@ -158,7 +135,7 @@ export class WritingManualSRScriptsSkill {
           usage: 'Default is screenreader-friendly (no icons, timestamps, explicit labels). Use iconFriendly for text icons like [Action]. Pass outputFormat in generate_script to customize.',
         }, null, 2),
       }],
-    };
+    });
   }
 
   /**

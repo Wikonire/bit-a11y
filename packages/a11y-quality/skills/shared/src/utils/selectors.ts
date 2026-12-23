@@ -68,7 +68,8 @@ export async function validateSelectorOnPage(
 
     return { valid: true, count };
   } catch (error) {
-    return { valid: false, count: 0, warning: `Error validating selector "${selector}": ${error}` };
+    const message = error instanceof Error ? error.message : String(error);
+    return { valid: false, count: 0, warning: `Error validating selector "${selector}": ${message}` };
   }
 }
 

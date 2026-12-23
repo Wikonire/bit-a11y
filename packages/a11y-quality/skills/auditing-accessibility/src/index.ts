@@ -5,6 +5,7 @@
 
 import { z } from 'zod';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { SuppressionEntrySchema } from '@bit-a11y/recording-a11y-results';
 
 import { AuditOrchestrator } from './core/audit-orchestrator.js';
 import type {
@@ -119,17 +120,7 @@ const RunAuditInputSchema = z.object({
   config: AuditConfigSchema,
   allowedOrigins: z.array(z.string().url()).optional(),
   existingEarlReports: z.array(z.string()).optional(),
-  suppressions: z.array(z.object({
-    id: z.string(),
-    ruleId: z.string(),
-    tool: z.string(),
-    selector: z.string(),
-    justification: z.string(),
-    responsible: z.string(),
-    createdAt: z.string(),
-    expiresAt: z.string().optional(),
-    status: z.enum(['active', 'expired', 'revoked']),
-  })).optional(),
+  suppressions: z.array(SuppressionEntrySchema).optional(),
   execute: z.boolean().optional(),
   executionOptions: z.object({
     timeout: z.number().optional(),

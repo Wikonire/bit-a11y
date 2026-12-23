@@ -94,7 +94,7 @@ const DEFAULT_SELECTORS = [
 
 async function loadConfig(configPath: string): Promise<AuditorConfig> {
   const content = await readFile(configPath, 'utf-8');
-  return JSON.parse(content);
+  return JSON.parse(content) as AuditorConfig;
 }
 
 function printProgress(current: number, total: number, message: string): void {
@@ -162,15 +162,13 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
     ];
 
     for (const url of config.project.urls) {
-      const result = await writingTestsSkill.generateTestsTool({
+      const generated = await writingTestsSkill.generateTests({
         type: 'code',
         component: 'page',
         selectors: testSelectors,
         wcagCriteria,
         url,
       });
-      
-      const generated = parseJsonResult<{ files?: string[] }>(result);
       
       if (generated.files) {
         console.log(`   Generated ${generated.files.length} test files for ${url}`);
@@ -321,7 +319,7 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
   printProgress(7, 8, 'Phase 7: Validating all outputs');
   
   if (auditRunData.reports) {
-    const reportPaths = Object.values(auditRunData.reports).filter(Boolean) as string[];
+    const reportPaths = Object.values(auditRunData.reports).filter(Boolean);
     
     for (const reportPath of reportPaths) {
       const validateResult = await validatingSkill.validateOutputTool({
@@ -402,6 +400,23 @@ async function runAuditor(config: AuditorConfig, existingEarlReport?: string): P
   console.log(`Audit ID: ${auditId}`);
 }
 
+interface RunCommandOptions {
+  config?: string;
+  outputDir?: string;
+  generateOnly?: boolean;
+  earlReport?: string;
+}
+
+interface ReportCommandOptions {
+  type?: string;
+  format?: string;
+  output?: string;
+}
+
+interface InitCommandOptions {
+  output?: string;
+}
+
 // CLI
 const program = new Command();
 
@@ -417,7 +432,7 @@ program
   .option('-o, --output-dir <path>', 'Output directory for reports')
   .option('--generate-only', 'Only generate tests, do not execute')
   .option('--earl-report <path>', 'Path to existing EARL report for analysis')
-  .action(async (options) => {
+  .action(async (options: RunCommandOptions) => {
     let config: AuditorConfig;
     
     if (options.config) {
@@ -445,7 +460,7 @@ program
   .command('status')
   .description('Check audit status')
   .argument('<auditId>', 'Audit ID to check')
-  .action(async (auditId) => {
+  .action(async (auditId: string) => {
     const auditor = createAuditingAccessibilitySkill();
     const runResult = await auditor.getAuditStatusTool({ auditId });
     const run = parseJsonResult<{ id: string; status: string; startedAt: string; completedAt?: string; currentPhase?: string; phases?: { phase: string; status: string; startedAt: string; completedAt?: string }[] }>(runResult);
@@ -476,7 +491,7 @@ program
   .option('-t, --type <type>', 'Report type (executive, technical, accessibility-statement, remediation, all)')
   .option('-f, --format <format>', 'Output format (html, json)')
   .option('-o, --output <path>', 'Output file path')
-  .action(async (auditId, options) => {
+  .action(async (auditId: string, options: ReportCommandOptions) => {
     const auditor = createAuditingAccessibilitySkill();
     const type = options.type || 'all';
     const format = options.format || 'html';
@@ -506,7 +521,7 @@ program
   .command('init')
   .description('Create example auditor config')
   .option('-o, --output <path>', 'Output path for config file')
-  .action(async (options) => {
+  .action(async (options: InitCommandOptions) => {
     const exampleConfig: AuditorConfig = {
       project: {
         name: 'Example Project',

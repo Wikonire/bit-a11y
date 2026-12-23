@@ -67,7 +67,7 @@ export interface AxeNode {
 
 export interface AxeCheck {
   id: string;
-  data: unknown | null;
+  data: unknown;
   relatedNodes: AxeRelatedNode[];
   impact: 'critical' | 'serious' | 'moderate' | 'minor' | null;
   message: string | null;

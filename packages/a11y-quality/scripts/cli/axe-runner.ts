@@ -32,7 +32,7 @@ export async function runAxeCore({ html, url, tags = ['wcag2a', 'wcag2aa'] }: Ax
     await page.setContent(html);
     await injectAxe(page);
 
-    const results = await getAxeResults(page, null, {
+    const results = await getAxeResults(page, undefined, {
       runOnly: { type: 'tag', values: tags },
     });
 
@@ -41,7 +41,7 @@ export async function runAxeCore({ html, url, tags = ['wcag2a', 'wcag2aa'] }: Ax
         id: violation.id,
         impact: violation.impact || 'moderate',
         nodes: violation.nodes.map(node => ({
-          target: node.target,
+          target: node.target.map(selector => typeof selector === 'string' ? selector : JSON.stringify(selector)),
           html: node.html,
           failureSummary: node.failureSummary || '',
         })),

@@ -4,36 +4,13 @@
  */
 
 import type { AuditConfig, AuditTier } from './types.js';
+import { DEFAULT_AUDIT_CONFIG } from './types.js';
+export { DEFAULT_AUDIT_CONFIG };
 import { deepMerge } from '@bit-a11y/a11y-quality-shared';
 
 // ============================================
 // Default Configuration
 // ============================================
-
-export const DEFAULT_AUDIT_CONFIG: AuditConfig = {
-  organization: {
-    type: 'bund',
-    name: 'Unknown',
-  },
-  project: {
-    type: 'new',
-    scope: 'website',
-    wcagTarget: '2.2-aa',
-    urls: [],
-  },
-  tiers: {
-    automated: true,
-    screenReader: true,
-    manual: true,
-  },
-  output: {
-    formats: ['html', 'json', 'earl'],
-    executiveSummary: true,
-    technicalReport: true,
-    accessibilityStatement: true,
-    remediationRoadmap: true,
-  },
-};
 
 // ============================================
 // Audit Phase Definitions
@@ -240,7 +217,7 @@ export function mergeAuditConfig(userConfig: Partial<AuditConfig>): AuditConfig 
 
 export function getPhasesForTiers(tiers: { automated: boolean; screenReader: boolean; manual: boolean }): string[] {
   return AUDIT_PHASES
-    .filter(phase => phase.requiredTiers.every(tier => tiers[tier as keyof typeof tiers]))
+    .filter(phase => phase.requiredTiers.every(tier => tiers[tier]))
     .map(phase => phase.phase);
 }
 

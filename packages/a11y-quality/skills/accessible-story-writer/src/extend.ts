@@ -3,6 +3,7 @@
  * Adds accessibility ACs, WCAG mapping, Three-Tier plan to existing story
  */
 
+import { computeTierCoverageForCriteria as computeTierCoverage } from './tier-coverage-utils.js';
 import type {
   StoryInput,
   ExtendedStory,
@@ -10,11 +11,10 @@ import type {
   WCAGMapping,
   ThreeTierPlan,
   DoDChecklist,
-  TierCoverage,
   DemandCoverage,
   ACTConsiderationRef,
 } from './types.js';
-import { getTierCoverage, getCriterion } from '@bit-a11y/a11y-quality-shared';
+import { getCriterion } from '@bit-a11y/a11y-quality-shared';
 import { getDemandCoverageCriteria, ALL_DEMAND_COVERAGE, DEFAULT_WCAG_LEVEL } from './types.js';
 import { createACTLookupSkill } from '@bit-a11y/act-lookup';
 
@@ -321,15 +321,6 @@ function selectACs(demandCoverage: DemandCoverage[], wcagLevel: string): ACDefin
 }
 
 
-function computeTierCoverage(criteria: string[]): TierCoverage {
-  const coverage = criteria.map(getTierCoverage);
-  return {
-    automatedTestGeneration: coverage.some(tierCoverage => tierCoverage.automatedTestGeneration),
-    regressionATTests: coverage.some(tierCoverage => tierCoverage.regressionATTests),
-    manualDevTests: coverage.some(tierCoverage => tierCoverage.manualDevTests),
-    manualATTests: coverage.some(tierCoverage => tierCoverage.manualATTests)
-  };
-}
 
 function buildThreeTierPlan(acs: AccessibilityAC[]): ThreeTierPlan {
   const automatedTestGenerationAcs = acs.filter(ac => ac.tierCoverage.automatedTestGeneration).map(ac => ac.id);
