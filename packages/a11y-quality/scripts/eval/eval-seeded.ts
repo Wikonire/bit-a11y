@@ -12,8 +12,9 @@ import { matchInjectedToViolations, runAxeOnHtmlContent, writeEvalResults, type 
 
 const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
+const PACKAGE_ROOT = join(__dirname, '..', '..');
 const SEEDED_DIR = join(PROJECT_ROOT, 'evals', 'seeded-pages');
-const OUTPUT_DIR = join(PROJECT_ROOT, 'eval-results');
+const OUTPUT_DIR = join(PACKAGE_ROOT, 'eval-results');
 
 interface SeededPage {
   id: string;

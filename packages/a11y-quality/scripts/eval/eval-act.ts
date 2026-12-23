@@ -15,9 +15,10 @@ import { runAxeOnHtmlContent, writeEvalResults } from './eval-utils.js';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(SCRIPT_DIR, '..', '..', '..', '..');
+const PACKAGE_ROOT = join(SCRIPT_DIR, '..', '..');
 const ACT_DIR = join(PROJECT_ROOT, 'evals', 'act-cases');
 const ACT_SNAPSHOT = join(ACT_DIR, 'w3c-act-testcases.json');
-const OUTPUT_DIR = join(PROJECT_ROOT, 'eval-results');
+const OUTPUT_DIR = join(PACKAGE_ROOT, 'eval-results');
 const DEFAULT_MIN_ACCURACY = 0.7;
 
 export interface ACTTestCase {
@@ -112,7 +113,12 @@ export function evaluateRule(ruleSuite: ACTRuleSuite, toolResults: Map<string, E
   for (const testCase of ruleSuite.testCases) {
     const actual = toolResults.get(testCase.testcaseId) || 'cantTell';
     const expected = testCase.expected;
-    const correct = actual === expected;
+    // W3C ACT data treats passed and inapplicable as the same
+    // "further testing needed" bucket; both count as matching non-failed expectations.
+    const nonFailure = (outcome: string): boolean => outcome === 'passed' || outcome === 'inapplicable';
+    const correct = expected === 'failed'
+      ? actual === 'failed'
+      : actual === expected || (nonFailure(expected) && nonFailure(actual));
 
     if (expected === 'failed' && actual === 'failed') truePositives++;
     else if (expected === 'failed' && actual !== 'failed') falseNegatives++;

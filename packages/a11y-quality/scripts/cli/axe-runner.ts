@@ -83,6 +83,7 @@ export async function runAxeOnUrl(
 
   try {
     await page.goto(url, { waitUntil: 'load' });
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => undefined);
     await injectAxe(page);
 
     const results = await getAxeResults(page, undefined, {

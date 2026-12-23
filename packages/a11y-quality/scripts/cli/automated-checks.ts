@@ -222,7 +222,19 @@ export async function runChecksCore(
       const vsrResults = await core.runGuidepupVSR(url);
       allToolResults.push(...vsrResults);
     } catch (error) {
-      printWarning(error instanceof Error ? error.message : String(error));
+      const message = error instanceof Error ? error.message : String(error);
+      printWarning(message);
+      allToolResults.push({
+        tool: 'guidepup-vsr',
+        toolVersion: toolVersions['@guidepup/virtual-screen-reader'] || 'unknown',
+        ruleId: 'guidepup-vsr',
+        wcagCriterion: 'unknown',
+        selector: 'document',
+        outcome: 'cantTell',
+        message,
+        url,
+        mode: 'screenreader',
+      });
     }
   }
 

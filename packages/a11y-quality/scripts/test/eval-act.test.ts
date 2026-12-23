@@ -62,4 +62,28 @@ describe('ACT evaluation', () => {
     expect(matched.passed).toBe(true);
     expect(matched.details[0]?.correct).toBe(true);
   });
+
+  it('treats passed and inapplicable as the same non-failure expectation', () => {
+    const testCase = {
+      ruleId: '23a2a8',
+      ruleName: 'Image has accessible name',
+      testcaseId: 'case-1',
+      testcaseTitle: 'Inapplicable example',
+      html: '<div></div>',
+      expected: 'inapplicable' as const,
+      url: 'https://www.w3.org/WAI/standards-guidelines/act/rules/23a2a8/',
+      axeRuleIds: ['image-alt'],
+    };
+    const suite = { ruleId: '23a2a8', ruleName: 'Image has accessible name', testCases: [testCase] };
+
+    const passInsteadOfInapplicable = evaluateRule(suite, new Map([['case-1', 'passed']]));
+    expect(passInsteadOfInapplicable.passed).toBe(true);
+    expect(passInsteadOfInapplicable.details[0]?.correct).toBe(true);
+
+    const inapplicableInsteadOfPassed = evaluateRule(
+      { ...suite, testCases: [{ ...testCase, expected: 'passed' as const }] },
+      new Map([['case-1', 'inapplicable']])
+    );
+    expect(inapplicableInsteadOfPassed.passed).toBe(true);
+  });
 });

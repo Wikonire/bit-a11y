@@ -60,6 +60,7 @@ describe('run-checks defaults', () => {
     const failedAssertions = run.assertions.filter(assertion => assertion.result.outcome === 'failed');
     expect(failedAssertions.length).toBeGreaterThan(0);
     expect(failedAssertions.some(assertion => assertion.test.actRule === 'axe-core:image-alt')).toBe(true);
+    expect(run.assertions.some(assertion => assertion.test.actRule === 'guidepup-vsr:guidepup-vsr' && assertion.result.outcome === 'cantTell')).toBe(true);
   });
 
   it('fails honestly with not_run when Guidepup VSR is requested', async () => {

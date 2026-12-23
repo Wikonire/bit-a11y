@@ -291,7 +291,7 @@ jobs:
             cd test-apps/oblique-a11y-test && npm ci && npm run build && cd ../..
           fi
           npx tsx scripts/eval/eval-oblique-app.ts 2>&1 | tee eval-oblique-output.log || true
-          OBLIQUE_JSON=$(ls -t eval-results/oblique-eval-*.json 2>/dev/null | head -1)
+          OBLIQUE_JSON=$(ls -t eval-results/oblique-app-eval-*.json 2>/dev/null | head -1)
           if [ -n "$OBLIQUE_JSON" ]; then
             cp "$OBLIQUE_JSON" eval-oblique-results.json
             cat eval-oblique-results.json

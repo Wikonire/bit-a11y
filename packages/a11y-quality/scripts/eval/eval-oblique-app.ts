@@ -11,8 +11,8 @@ import { join, dirname, resolve } from 'path';
 import { executeAxe, matchInjectedToViolations, writeEvalResults, type InjectedError } from './eval-utils.js';
 
 const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
-const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
-const OUTPUT_DIR = join(PROJECT_ROOT, 'eval-results');
+const PACKAGE_ROOT = join(__dirname, '..', '..');
+const OUTPUT_DIR = join(PACKAGE_ROOT, 'eval-results');
 
 const INJECTED_ERRORS: InjectedError[] = [
   { id: 'missing-alt', wcagCriterion: '1.1.1', category: 'missing-alt', selector: 'img[src*="logo"]', axeRuleId: 'image-alt', description: 'Missing alt on informative image' },
