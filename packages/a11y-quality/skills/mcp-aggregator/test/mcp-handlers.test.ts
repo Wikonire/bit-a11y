@@ -194,15 +194,15 @@ describe('MCP Aggregator - Prompt Template Logic', () => {
 describe('MCP Aggregator - Resource Loader Tests', () => {
   it('should load WCAG criteria resource (AA criteria)', async () => {
     const { WCAG_CRITERIA } = await import('@bit-a11y/a11y-quality-shared');
-    const criteria = WCAG_CRITERIA.filter((c: any) => c.level === 'AA' && !c.removedIn);
+    const criteria = WCAG_CRITERIA.filter((criterion) => criterion.level === 'AA' && !criterion.removedIn);
 
     // Actual count may vary - just verify it loads and has expected structure
     expect(criteria.length).toBeGreaterThan(0);
-    expect(criteria.every((c: any) => c.level === 'AA')).toBe(true);
-    expect(criteria.every((c: any) => !c.removedIn)).toBe(true);
+    expect(criteria.every((criterion) => criterion.level === 'AA')).toBe(true);
+    expect(criteria.every((criterion) => !criterion.removedIn)).toBe(true);
 
     // Check some known AA criteria exist (1.1.1 and 2.1.1 are level A, not AA)
-    const criterionIds = criteria.map((c: any) => c.id);
+    const criterionIds = criteria.map((criterion) => criterion.id);
     expect(criterionIds).toContain('1.4.3');  // Contrast (Minimum) - AA
     expect(criterionIds).toContain('2.4.7');  // Focus Visible - AA
     expect(criterionIds).toContain('3.3.8');  // Accessible Authentication (Minimum) - AA
@@ -295,7 +295,7 @@ describe('MCP Aggregator - Registry Count Verification', () => {
       explain: 1,       // assertion_for_dev
     };
 
-    const total = Object.values(expectedPrompts).reduce((sum, n) => sum + n, 0);
+    const total = Object.values(expectedPrompts).reduce((sum, count) => sum + count, 0);
     expect(total).toBe(8);
     expect(Object.keys(expectedPrompts).length).toBe(6);
   });
@@ -308,7 +308,7 @@ describe('MCP Aggregator - Registry Count Verification', () => {
       earl: 1,    // report/{reportId}
     };
 
-    const total = Object.values(expectedResources).reduce((sum, n) => sum + n, 0);
+    const total = Object.values(expectedResources).reduce((sum, count) => sum + count, 0);
     expect(total).toBe(7);
     expect(Object.keys(expectedResources).length).toBe(4);
   });
@@ -397,8 +397,8 @@ describe('MCP Aggregator - Protocol Structure', () => {
     };
 
     // Verify all prompts have required arguments
-    Object.entries(promptArguments).forEach(([promptName, args]) => {
-      const requiredArgs = args.filter(a => a.required);
+    Object.entries(promptArguments).forEach(([_promptName, args]) => {
+      const requiredArgs = args.filter(arg => arg.required);
       expect(requiredArgs.length).toBeGreaterThan(0);
       args.forEach(arg => {
         expect(arg).toHaveProperty('name');
@@ -418,7 +418,7 @@ describe('MCP Aggregator - Protocol Structure', () => {
       'a11y:earl://report/{reportId}': 'application/ld+json',
     };
 
-    Object.entries(resourceMimeTypes).forEach(([uri, mimeType]) => {
+    Object.entries(resourceMimeTypes).forEach(([_uri, mimeType]) => {
       expect(mimeType).toBeDefined();
       expect(typeof mimeType).toBe('string');
     });

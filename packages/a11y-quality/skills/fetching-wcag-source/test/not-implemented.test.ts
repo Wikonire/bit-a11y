@@ -8,7 +8,8 @@ const TSX = resolve(__dirname, '../../../node_modules/.bin/tsx');
 
 function parseText(result: { content: Array<{ type: string; text?: string }> }): Record<string, unknown> {
   const content = result.content.find(entry => entry.type === 'text');
-  return JSON.parse(content?.text ?? '{}');
+  const parsed: unknown = JSON.parse(content?.text ?? '{}');
+  return parsed as Record<string, unknown>;
 }
 
 describe('unimplemented check_updates', () => {

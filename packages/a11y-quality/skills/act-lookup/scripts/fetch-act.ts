@@ -1,4 +1,4 @@
-import { resolve, dirname } from 'path';
+import { resolve } from 'path';
 /**
  * @bit-a11y/act-lookup — Fetch ACT Data
  * Downloads ACT considerations from GitHub for local development
@@ -22,13 +22,18 @@ async function fetchWithCache(url: string): Promise<string> {
   return await response.text();
 }
 
+interface GitHubContentFile {
+  type: string;
+  name: string;
+}
+
 async function getConsiderationFiles(): Promise<string[]> {
   const apiUrl = `${ACT_GITHUB_API_BASE}/considerations?ref=main`;
   const response = await fetchWithCache(apiUrl);
-  const files = JSON.parse(response);
+  const files = JSON.parse(response) as GitHubContentFile[];
   return files
-    .filter((f: any) => f.type === 'file' && f.name.endsWith('.md'))
-    .map((f: any) => f.name);
+    .filter(file => file.type === 'file' && file.name.endsWith('.md'))
+    .map(file => file.name);
 }
 
 async function downloadConsiderations(): Promise<void> {
