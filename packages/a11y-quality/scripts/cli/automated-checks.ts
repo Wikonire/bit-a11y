@@ -10,7 +10,7 @@ import { randomUUID } from 'crypto';
 import type { TestRun, TestMode } from '../../src/types.js';
 import type { ToolResult } from './record-earl.js';
 import { recordEARLReport, createAssertionsFromToolResults } from './record-earl.js';
-import { printOkay, printError } from './accessible-output.js';
+import { printOkay, printError, printWarning } from './accessible-output.js';
 
 export interface RunChecksOptions {
   url: string;
@@ -72,20 +72,21 @@ export async function getToolVersions(): Promise<Record<string, string>> {
 }
 
 /**
- * Core function to run axe checks - can be overridden for testing
+ * Core function to run axe checks against a URL using the real Playwright axe runner.
+ * Can be overridden via `AutomatedChecksCore` for tests.
  */
-export function runAxeChecks(url: string, tags: string[] = ['wcag2aa']): Promise<AxeResult> {
-  // This would be implemented with Playwright + axe-core
-  // For now, return mock structure
-  return Promise.resolve({
-    violations: [],
-    passes: [],
-    incomplete: [],
-    inapplicable: [],
-    timestamp: new Date().toISOString(),
-    url,
-    toolOptions: { tags }
-  });
+export async function runAxeChecks(
+  url: string,
+  tags: string[] = ['wcag2aa'],
+  viewport?: { width: number; height: number }
+): Promise<AxeResult> {
+  try {
+    const { runAxeOnUrl } = await import('./axe-runner.js');
+    return await runAxeOnUrl(url, tags, viewport);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`not_run: axe-core checks could not be executed for ${url}: ${reason}`);
+  }
 }
 
 export function mapAxeRuleToWCAG(axeRuleId: string): string {
@@ -193,12 +194,12 @@ export function axeResultToToolResults(axeResult: AxeResult, toolVersion: string
   return results;
 }
 
-export function runGuidepupVSR(_url: string): Promise<ToolResult[]> {
-  return Promise.resolve([]);
+export function runGuidepupVSR(url: string): Promise<ToolResult[]> {
+  return Promise.reject(new Error(`not_run: Guidepup VSR checks are not implemented in run-checks.ts (${url}). Use checking-screen-reader-support with Guidepup fixtures.`));
 }
 
-export function runGuidepupRealSR(_url: string, _sr: 'nvda' | 'voiceover'): Promise<ToolResult[]> {
-  return Promise.resolve([]);
+export function runGuidepupRealSR(url: string, screenreader: 'nvda' | 'voiceover'): Promise<ToolResult[]> {
+  return Promise.reject(new Error(`not_run: ${screenreader} screen reader checks require a Playwright test context with Guidepup fixtures (${url}).`));
 }
 
 export interface AutomatedChecksCore {
@@ -245,7 +246,7 @@ export async function runChecksCore(
 
   if (mode === 'automatic' || mode === 'semiAuto') {
     console.log('   Checking: axe-core...');
-    const axeResult = await core.runAxeChecks(url, tags);
+    const axeResult = await core.runAxeChecks(url, tags, viewport);
     const axeVersion = toolVersions['axe-core'] || 'unknown';
     allToolResults.push(...core.axeResultToToolResults(axeResult, axeVersion));
     console.log(`   axe-core: ${axeResult.violations.length} violations, ${axeResult.passes.length} passed`);
@@ -253,8 +254,12 @@ export async function runChecksCore(
 
   if (mode === 'automatic') {
     console.log('   Checking: Guidepup VSR...');
-    const vsrResults = await core.runGuidepupVSR(url);
-    allToolResults.push(...vsrResults);
+    try {
+      const vsrResults = await core.runGuidepupVSR(url);
+      allToolResults.push(...vsrResults);
+    } catch (error) {
+      printWarning(error instanceof Error ? error.message : String(error));
+    }
   }
 
   if (screenreader) {
