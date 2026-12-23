@@ -22,6 +22,7 @@
 - **Documentation**: `scripts/cli/check-lang-mismatch.md` — complete usage guide with examples, modes, fix suggestions, Swiss tolerance, CI integration
 
 ### Changed
+- **Breaking**: Auditing rejects non-HTTP(S) URLs, URL credentials and non-allowlisted local or private hosts. Validating tools are read-only except `fix_violations`, CLI `--fix` is removed, write operations emit structured `stderr` audit logs, and Story, Act Lookup and Explaining validate MCP inputs with Zod.
 - **Breaking**: Shared path boundary (`resolveSafePath`, `assertSafeGlobPattern`) restricts tool, CLI, resource, and config-loader file paths to the workspace root via `realpath()`. `loadConfig` is now async. Applied to validation file discovery, EARL report creation/merge/load/list, suppression reports, manual script output, writing-a11y-tests output, guidepup input/output paths, auditing storage, act-lookup local paths, accessible CLI output files, and the aggregator EARL report resource. Tests using temporary roots outside the workspace must pass an explicit root.
 - **Breaking**: `guidepup_*` MCP tools are unregistered until the guidepup-mcp child process has source code and a reproducible build in this repository. `serverArgs` is removed from `GuidepupConfig`, `guidepup_config`, and the aggregator; the client uses fixed server arguments.
 - MCP client configuration (`opencode.json`): pinned `@angular/cli` to 22.3.2 and `@playwright/mcp` to 0.0.88; configured Oblique MCP as remote endpoint instead of unpublished npm package.
