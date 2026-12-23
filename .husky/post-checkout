@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+# Run npm ci after branch switches to keep dependencies in sync.
+
+if [ "${3:-0}" != "1" ]; then
+  exit 0
+fi
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT/packages/a11y-quality" || exit 1
+
+echo "Post-checkout: Running npm ci in packages/a11y-quality"
+npm ci

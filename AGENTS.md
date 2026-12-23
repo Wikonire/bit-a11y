@@ -212,8 +212,9 @@ npx accessible-cli-output env-color-prefs
 ```bash
 # Node >= 22
 # npm ci installs exactly from package-lock.json
-# Note: this repo has no post-checkout hook; run npm ci manually
-# after clone/branch switch.
+# Note: .husky/post-checkout runs npm ci after branch switches.
+# If the hook is not active, run npm ci manually after clone or
+# branch switch.
 
 # If build fails (native bindings):
 npm ci
