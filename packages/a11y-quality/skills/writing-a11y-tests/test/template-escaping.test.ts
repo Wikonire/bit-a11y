@@ -40,6 +40,27 @@ describe('template escaping', () => {
     expect(content).not.toContain(`toMatchAriaSnapshot('${payload}`);
   });
 
+  it('passes runOnly and rules together in one options call', () => {
+    const content = createAxeTest(['wcag2a', 'wcag2aa']);
+    expect(content).toContain(".options({ runOnly: { type: 'tag', values: [\"wcag2a\",\"wcag2aa\"] }");
+    expect(content).not.toContain('.withTags(');
+  });
+
+  it('uses the default WCAG 2.2 AA tags for journey tests regardless of criteria', () => {
+    const journey: JourneyDefinition = {
+      name: 'Journey',
+      steps: [{ step: 'Open page', action: 'await page.goto(url)' }],
+      manualDevTests: true,
+      manualATTests: true,
+      wcagCriteria: ['1.4.3'],
+      url: '/test',
+    };
+    const content = generateJourneyTestFile(journey, DEFAULT_WRITING_TESTS_CONFIG);
+    expect(content).toContain('"wcag2a"');
+    expect(content).toContain('"wcag22aa"');
+    expect(content).not.toContain('.withTags(');
+  });
+
   it('escapes journey names, prefixes and template expressions in test names', () => {
     const config = mergeWritingTestsConfig({
       generator: {

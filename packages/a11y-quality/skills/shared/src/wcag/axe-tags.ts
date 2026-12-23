@@ -10,17 +10,26 @@ const CRITERION_BY_COMPACT_TAG = new Map<string, string>(
 );
 
 /**
- * Derives the WCAG criterion from axe-core rule tags such as wcag141.
- * Returns undefined for best-practice rules without a WCAG tag.
+ * Derives all WCAG criteria from axe-core rule tags such as wcag141.
+ * Returns an empty array for best-practice rules without a WCAG tag.
  */
-export function getWcagCriterionFromAxeTags(tags: string[]): string | undefined {
+export function getWcagCriteriaFromAxeTags(tags: string[]): string[] {
+  const criteria: string[] = [];
   for (const tag of tags) {
     const match = tag.match(/^wcag(\d+)$/);
     if (!match) continue;
     const criterion = CRITERION_BY_COMPACT_TAG.get(match[1] ?? '');
-    if (criterion) return criterion;
+    if (criterion && !criteria.includes(criterion)) criteria.push(criterion);
   }
-  return undefined;
+  return criteria;
+}
+
+/**
+ * Derives the first WCAG criterion from axe-core rule tags such as wcag141.
+ * Returns undefined for best-practice rules without a WCAG tag.
+ */
+export function getWcagCriterionFromAxeTags(tags: string[]): string | undefined {
+  return getWcagCriteriaFromAxeTags(tags)[0];
 }
 
 export const WCAG_TO_AXE_TAGS: Record<string, string[]> = {

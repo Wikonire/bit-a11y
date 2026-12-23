@@ -17,7 +17,14 @@ import type { TiersConfig, WCAGTarget } from '../types.js';
 export const MANDATORY_AUDIT_TIERS = ['automated', 'screenReader', 'manual'] as const;
 export type MandatoryAuditTier = (typeof MANDATORY_AUDIT_TIERS)[number];
 
-export type CriterionOutcomes = Record<string, EarlOutcome[]>;
+export type CriterionOutcomeMode = 'automatic' | 'manual' | 'screenreader' | 'semiauto' | 'unknown';
+
+export interface CriterionOutcomeEntry {
+  outcome: EarlOutcome;
+  mode: CriterionOutcomeMode;
+}
+
+export type CriterionOutcomes = Record<string, CriterionOutcomeEntry[]>;
 
 export interface AuditVerdictInput {
   tiers: TiersConfig;
@@ -54,6 +61,15 @@ function normalizeOutcome(value: unknown): EarlOutcome | null {
   return null;
 }
 
+function normalizeMode(value: unknown): CriterionOutcomeMode {
+  if (typeof value !== 'string') return 'unknown';
+  const mode = value.replace(/^earl:/, '').toLowerCase();
+  if (mode === 'automatic' || mode === 'manual' || mode === 'screenreader' || mode === 'semiauto') {
+    return mode;
+  }
+  return 'unknown';
+}
+
 /**
  * Collect per-criterion EARL outcomes from raw or normalised EARL reports.
  * Accepts `@graph`, `earl:assertions` and `assertions` shapes.
@@ -74,7 +90,8 @@ export function collectCriterionOutcomes(reports: unknown[]): CriterionOutcomes 
       const criterion = test['wcagCriterion'];
       const outcome = normalizeOutcome(result['outcome'] ?? result['earl:outcome']);
       if (typeof criterion !== 'string' || outcome === null) continue;
-      (outcomes[criterion] ??= []).push(outcome);
+      const mode = normalizeMode(assertion['mode'] ?? assertion['earl:mode']);
+      (outcomes[criterion] ??= []).push({ outcome, mode });
     }
   }
 
@@ -84,12 +101,12 @@ export function collectCriterionOutcomes(reports: unknown[]): CriterionOutcomes 
 /**
  * Aggregate all outcomes of one criterion. A failed outcome always wins.
  */
-export function resolveCriterionState(outcomes: EarlOutcome[]): { state: CheckState; reason?: string } {
+export function resolveCriterionState(outcomes: CriterionOutcomeEntry[]): { state: CheckState; reason?: string } {
   if (outcomes.length === 0) {
     return { state: 'not_run', reason: 'No test result recorded' };
   }
 
-  const states = outcomes.map(mapEarlOutcome);
+  const states = outcomes.map(entry => mapEarlOutcome(entry.outcome));
   if (states.includes('failed')) {
     return { state: 'failed', reason: 'Test result failed' };
   }
@@ -97,6 +114,10 @@ export function resolveCriterionState(outcomes: EarlOutcome[]): { state: CheckSt
     return { state: 'needs_human_review', reason: 'Test result needs human review' };
   }
   if (states.includes('passed')) {
+    const manualPassed = outcomes.some(entry => entry.outcome === 'passed' && entry.mode === 'manual');
+    if (!manualPassed) {
+      return { state: 'needs_human_review', reason: 'Automated pass only, manual result required' };
+    }
     return { state: 'passed' };
   }
   if (states.includes('not_applicable')) {

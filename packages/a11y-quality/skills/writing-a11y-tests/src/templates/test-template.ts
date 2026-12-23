@@ -5,7 +5,7 @@
 
 import type { GenerationInput } from '@bit-a11y/a11y-quality-shared';
 import type { JourneyDefinition } from '../types.js';
-import { DEFAULT_WCAG22_AA_TAGS, ENABLED_AXE_RULES, getAxeTagsForCriteria } from '@bit-a11y/a11y-quality-shared';
+import { DEFAULT_WCAG22_AA_TAGS, ENABLED_AXE_RULES } from '@bit-a11y/a11y-quality-shared';
 import {
   escapeForJSString,
   escapeForSelector,
@@ -92,7 +92,7 @@ export function createAxeTest(
 ): string {
   const tagsStr = JSON.stringify(tags);
   const safeDescription = escapeForJSString(description);
-  return "  test('" + safeDescription + "', async ({ page }) => {\n    await page.goto(url);\n    const results = await new AxeBuilder({ page })\n      .withTags(" + tagsStr + ")\n      .options({ rules: " + JSON.stringify(ENABLED_AXE_RULES) + " })\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
+  return "  test('" + safeDescription + "', async ({ page }) => {\n    await page.goto(url);\n    const results = await new AxeBuilder({ page })\n      .options({ runOnly: { type: 'tag', values: " + tagsStr + " }, rules: " + JSON.stringify(ENABLED_AXE_RULES) + " })\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
 }
 
 /**
@@ -166,10 +166,8 @@ export function generateComponentTestFile(input: GenerationInput, config: Writin
     throw new Error('Expected CodeInput for component test generation');
   }
 
-  const { component, selectors, wcagCriteria, customChecks, url = '/' } = input;
-  const tags = wcagCriteria && wcagCriteria.length > 0
-    ? getAxeTagsForCriteria(wcagCriteria)
-    : config.axe.tags;
+  const { component, selectors, customChecks, url = '/' } = input;
+  const tags = config.axe.tags ?? DEFAULT_WCAG22_AA_TAGS;
 
   const selectorTests = selectors
     .map((sel, index) => {
@@ -185,7 +183,7 @@ export function generateComponentTestFile(input: GenerationInput, config: Writin
         .map((sel, index) => {
           const safeSelector = escapeForSelector(sel);
           const testName = formatTestName(safeSelector + ' has no accessibility violations', index, config);
-          return "  test('" + testName + "', async ({ page }) => {\n    await page.goto('" + escapeForURL(url) + "');\n    const results = await new AxeBuilder({ page })\n      .include('" + safeSelector + "')\n      .withTags(" + JSON.stringify(tags) + ")\n      .options({ rules: " + JSON.stringify(ENABLED_AXE_RULES) + " })\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
+          return "  test('" + testName + "', async ({ page }) => {\n    await page.goto('" + escapeForURL(url) + "');\n    const results = await new AxeBuilder({ page })\n      .include('" + safeSelector + "')\n      .options({ runOnly: { type: 'tag', values: " + JSON.stringify(tags) + " }, rules: " + JSON.stringify(ENABLED_AXE_RULES) + " })\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
         })
         .join('\n\n')
     : '';
@@ -226,10 +224,8 @@ export function generateJourneyTestFile(
   config: WritingTestsSkillConfig,
   screenreader: 'vsr' | 'nvda' | 'voiceover' | 'orca' = 'vsr'
 ): string {
-  const { name, wcagCriteria, url = '/', steps } = journey;
-  const tags = wcagCriteria && wcagCriteria.length > 0
-    ? getAxeTagsForCriteria(wcagCriteria)
-    : config.axe.tags;
+  const { name, url = '/', steps } = journey;
+  const tags = config.axe.tags ?? DEFAULT_WCAG22_AA_TAGS;
 
   const safeName = escapeForTestName(name);
   const safeUrl = escapeForURL(url);

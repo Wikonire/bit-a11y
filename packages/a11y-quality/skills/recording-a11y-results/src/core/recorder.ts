@@ -3,7 +3,7 @@
  */
 
 import { randomUUID } from 'crypto';
-import { writeFileAsync, ensureDirAsync, resolveSafePath, logWriteAccess } from '@bit-a11y/a11y-quality-shared';
+import { writeFileAsync, ensureDirAsync, resolveSafePath, logWriteAccess, getWcagCriteriaFromAxeTags } from '@bit-a11y/a11y-quality-shared';
 import path from 'path';
 
 import type {
@@ -109,54 +109,21 @@ function convertAxeResults(
 
   if (!axeResults?.violations) return assertions;
 
-  // Helper to extract WCAG criterion from axe tags
-  function extractWCAGCriterion(tags: string[]): string {
-    const wcagTags = tags?.filter((tag: string) => tag.startsWith('wcag')) ?? [];
-    // Find specific criterion tags (e.g., wcag143, wcag211, wcag131)
-    const criterionTag = wcagTags.find(tag => /^wcag\d{3}$/.test(tag));
-    if (criterionTag) {
-      const num = criterionTag.replace('wcag', '');
-      // Convert 143 -> 1.4.3, 211 -> 2.1.1, 131 -> 1.3.1, etc.
-      if (num.length === 3) {
-        return `${num[0]}.${num[1]}.${num[2]}`;
-      }
-    }
-    return 'unknown';
+  // Helper to extract all WCAG criteria from axe tags
+  function extractWCAGCriteria(tags: string[]): string[] {
+    const criteria = getWcagCriteriaFromAxeTags(tags ?? []);
+    return criteria.length > 0 ? criteria : ['unknown'];
   }
 
   for (const violation of axeResults.violations) {
-    const wcagCriterion = extractWCAGCriterion(violation.tags);
-
-    for (const node of violation.nodes) {
-      const assertion = createAssertion({
-        subject: { title: violation.help, url: context.url, snippet: node.target?.join(', ') ?? 'unknown' },
-        test: { title: violation.id, description: violation.help, wcagCriterion, actRule: violation.id },
-        result: {
-          outcome: 'failed',
-          description: violation.help,
-          pointer: node.target?.join(', ') ?? 'unknown',
-          confidence: 0.9,
-        },
-        mode,
-        testedBy: { name: agentInfo.name, type: agentInfo.type, version: context.toolVersions['axe'] },
-        date: new Date().toISOString(),
-      });
-      assertions.push(assertion);
-    }
-  }
-
-  // Also add passes if available
-  if (axeResults?.passes) {
-    for (const pass of axeResults.passes) {
-      const wcagCriterion = extractWCAGCriterion(pass.tags);
-
-      for (const node of pass.nodes) {
+    for (const wcagCriterion of extractWCAGCriteria(violation.tags)) {
+      for (const node of violation.nodes) {
         const assertion = createAssertion({
-          subject: { title: pass.id, url: context.url, snippet: node.target?.join(', ') ?? 'unknown' },
-          test: { title: pass.id, description: pass.help, wcagCriterion, actRule: pass.id },
+          subject: { title: violation.help, url: context.url, snippet: node.target?.join(', ') ?? 'unknown' },
+          test: { title: violation.id, description: violation.help, wcagCriterion, actRule: violation.id },
           result: {
-            outcome: 'passed',
-            description: pass.help,
+            outcome: 'failed',
+            description: violation.help,
             pointer: node.target?.join(', ') ?? 'unknown',
             confidence: 0.9,
           },
@@ -165,6 +132,30 @@ function convertAxeResults(
           date: new Date().toISOString(),
         });
         assertions.push(assertion);
+      }
+    }
+  }
+
+  // Also add passes if available
+  if (axeResults?.passes) {
+    for (const pass of axeResults.passes) {
+      for (const wcagCriterion of extractWCAGCriteria(pass.tags)) {
+        for (const node of pass.nodes) {
+          const assertion = createAssertion({
+            subject: { title: pass.id, url: context.url, snippet: node.target?.join(', ') ?? 'unknown' },
+            test: { title: pass.id, description: pass.help, wcagCriterion, actRule: pass.id },
+            result: {
+              outcome: 'passed',
+              description: pass.help,
+              pointer: node.target?.join(', ') ?? 'unknown',
+              confidence: 0.9,
+            },
+            mode,
+            testedBy: { name: agentInfo.name, type: agentInfo.type, version: context.toolVersions['axe'] },
+            date: new Date().toISOString(),
+          });
+          assertions.push(assertion);
+        }
       }
     }
   }

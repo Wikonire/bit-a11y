@@ -1148,8 +1148,7 @@ ${stepsCode}
   test('${safeName} - axe WCAG ${options.wcagVersion} ${options.wcagLevel}', async ({ ${fixtureName} }) => {
     await ${fixtureName}.page.goto(url);
     const results = await new AxeBuilder({ page: ${fixtureName}.page })
-      .withTags(${tagsStr})
-      .options({ rules: ${JSON.stringify(ENABLED_AXE_RULES)} })
+      .options({ runOnly: { type: 'tag', values: ${tagsStr} }, rules: ${JSON.stringify(ENABLED_AXE_RULES)} })
       .analyze();
     expect(results.violations).toEqual([]);
   });
@@ -1266,8 +1265,7 @@ ${stepsCode}
   test('${safeName} - axe WCAG ${options.wcagVersion} ${options.wcagLevel}', async ({ ${fixtureName} }) => {
     await ${fixtureName}.page.goto(url);
     const results = await new AxeBuilder({ page: ${fixtureName}.page })
-      .withTags(${tagsStr})
-      .options({ rules: ${JSON.stringify(ENABLED_AXE_RULES)} })
+      .options({ runOnly: { type: 'tag', values: ${tagsStr} }, rules: ${JSON.stringify(ENABLED_AXE_RULES)} })
       .analyze();
     expect(results.violations).toEqual([]);
   });
@@ -1326,8 +1324,7 @@ ${stepsCode}
   test('${safeName} - axe WCAG ${options.wcagVersion} ${options.wcagLevel}', async ({ page }) => {
     await page.goto(url);
     const results = await new AxeBuilder({ page })
-      .withTags(${tagsStr})
-      .options({ rules: ${JSON.stringify(ENABLED_AXE_RULES)} })
+      .options({ runOnly: { type: 'tag', values: ${tagsStr} }, rules: ${JSON.stringify(ENABLED_AXE_RULES)} })
       .analyze();
     expect(results.violations).toEqual([]);
   });

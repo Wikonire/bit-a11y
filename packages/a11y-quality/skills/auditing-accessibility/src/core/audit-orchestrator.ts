@@ -6,7 +6,7 @@
 import { randomUUID } from 'crypto';
 import { mkdir, readFile, writeFile, readdir } from 'fs/promises';
 import { dirname, join } from 'path';
-import { DEFAULT_WCAG21_AA_TAGS, ENABLED_AXE_RULES, escapeHtml } from '@bit-a11y/a11y-quality-shared';
+import { DEFAULT_WCAG22_AA_TAGS, ENABLED_AXE_RULES, escapeHtml, getWcagCriteriaFromAxeTags } from '@bit-a11y/a11y-quality-shared';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import type {
@@ -610,8 +610,14 @@ export class AuditOrchestrator {
         const safePath = await resolveSafePath(reportPath);
         const content = await readFile(safePath, 'utf-8');
         reports.push(JSON.parse(content) as unknown);
-      } catch {
-        // Unreadable report paths are skipped; missing outcomes never pass criteria
+      } catch (error) {
+        const metadata = run.metadata ?? {};
+        const stored = metadata['earlReportReadErrors'];
+        const readErrors: string[] = Array.isArray(stored)
+          ? stored.filter((item): item is string => typeof item === 'string')
+          : [];
+        readErrors.push(`${reportPath}: ${error instanceof Error ? error.message : String(error)}`);
+        run.metadata = { ...metadata, earlReportReadErrors: readErrors };
       }
     }
     return collectCriterionOutcomes(reports);
@@ -619,11 +625,13 @@ export class AuditOrchestrator {
 
   private async buildAuditOutput(run: AuditRun): Promise<AuditOutput> {
     const coverageMatrix = run.coverageMatrix || this.createEmptyCoverageMatrix();
-    const metadata = run.metadata || {};
     const criterionOutcomes = await this.collectCriterionOutcomes(run);
+    const metadata = run.metadata || {};
     const automatedErrors = metadata['errors'];
+    const readErrors = metadata['earlReportReadErrors'];
     const automatedFailed = Boolean(metadata['automatedExecutionError']) ||
-      (Array.isArray(automatedErrors) && automatedErrors.length > 0);
+      (Array.isArray(automatedErrors) && automatedErrors.length > 0) ||
+      (Array.isArray(readErrors) && readErrors.length > 0);
     const verdict = buildAuditVerdict({
       tiers: run.config.tiers,
       automatedExecuted: metadata['automatedExecutionCompleted'] === true || run.earlReports.length > 0,
@@ -1107,8 +1115,10 @@ ${this.renderStateBlockHtml(output)}
           
           // Run axe-core analysis
           const results = await new AxeBuilder({ page })
-            .withTags([...DEFAULT_WCAG21_AA_TAGS, 'best-practice'])
-            .options({ rules: ENABLED_AXE_RULES })
+            .options({
+              runOnly: { type: 'tag', values: [...DEFAULT_WCAG22_AA_TAGS, 'best-practice'] },
+              rules: ENABLED_AXE_RULES,
+            })
             .analyze();
           
           // Convert to EARL format
@@ -1160,73 +1170,68 @@ ${this.renderStateBlockHtml(output)}
     const reportId = randomUUID();
     const subjectId = randomUUID();
     
-    // Extract WCAG criterion from axe-core tags (e.g., "wcag143" -> "1.4.3")
-    function extractWcagCriterion(tags: string[]): string | null {
-      for (const tag of tags) {
-        const match = tag.match(/^wcag(\d)(\d)(\d)$/i);
-        if (match) {
-          return `${match[1]}.${match[2]}.${match[3]}`;
-        }
-      }
-      return null;
-    }
-    
     // Build assertions for @graph format (compatible with gap analysis)
     const assertions: Record<string, unknown>[] = [];
     
     for (const violation of axeResults.violations ?? []) {
-      const wcagCriterion = extractWcagCriterion(violation.tags || []);
-      const testId = wcagCriterion 
-        ? `https://www.w3.org/WAI/WCAG21/Techniques/wcag${wcagCriterion.replace(/\./g, '')}`
-        : `https://www.w3.org/WAI/WCAG21/Techniques/${violation.id}`;
-      
-      assertions.push({
-        '@type': 'earl:Assertion',
-        '@id': `urn:uuid:${randomUUID()}`,
-        'earl:test': {
-          '@type': 'earl:TestCase',
-          '@id': testId,
-          'dc:title': violation.description,
-          'dc:description': violation.help,
-          'dct:description': violation.help,
-          // Include wcagCriterion for recording skill compatibility
-          'wcagCriterion': wcagCriterion,
-        },
-        'earl:subject': { '@id': `urn:uuid:${subjectId}` },
-        'earl:result': {
-          '@type': 'earl:TestResult',
-          'earl:outcome': 'earl:failed',
-          'earl:description': violation.help,
-          'earl:pointer': violation.nodes.map(node => Array.isArray(node.target) ? node.target.join(', ') : String(node.target)).join(', '),
-        },
-        'earl:mode': 'earl:automatic',
-      });
+      const criteria = getWcagCriteriaFromAxeTags(violation.tags || []);
+      const criteriaToRecord: Array<string | null> = criteria.length > 0 ? criteria : [null];
+      for (const wcagCriterion of criteriaToRecord) {
+        const testId = wcagCriterion
+          ? `https://www.w3.org/WAI/WCAG21/Techniques/wcag${wcagCriterion.replace(/\./g, '')}`
+          : `https://www.w3.org/WAI/WCAG21/Techniques/${violation.id}`;
+
+        assertions.push({
+          '@type': 'earl:Assertion',
+          '@id': `urn:uuid:${randomUUID()}`,
+          'earl:test': {
+            '@type': 'earl:TestCase',
+            '@id': testId,
+            'dc:title': violation.description,
+            'dc:description': violation.help,
+            'dct:description': violation.help,
+            // Include wcagCriterion for recording skill compatibility
+            'wcagCriterion': wcagCriterion,
+          },
+          'earl:subject': { '@id': `urn:uuid:${subjectId}` },
+          'earl:result': {
+            '@type': 'earl:TestResult',
+            'earl:outcome': 'earl:failed',
+            'earl:description': violation.help,
+            'earl:pointer': violation.nodes.map(node => Array.isArray(node.target) ? node.target.join(', ') : String(node.target)).join(', '),
+          },
+          'earl:mode': 'earl:automatic',
+        });
+      }
     }
-    
+
     for (const pass of axeResults.passes ?? []) {
-      const wcagCriterion = extractWcagCriterion(pass.tags || []);
-      const testId = wcagCriterion 
-        ? `https://www.w3.org/WAI/WCAG21/Techniques/wcag${wcagCriterion.replace(/\./g, '')}`
-        : `https://www.w3.org/WAI/WCAG21/Techniques/${pass.id}`;
-      
-      assertions.push({
-        '@type': 'earl:Assertion',
-        '@id': `urn:uuid:${randomUUID()}`,
-        'earl:test': {
-          '@type': 'earl:TestCase',
-          '@id': testId,
-          'dc:title': pass.description,
-          'dct:description': pass.help,
-          // Include wcagCriterion for recording skill compatibility
-          'wcagCriterion': wcagCriterion,
-        },
-        'earl:subject': { '@id': `urn:uuid:${subjectId}` },
-        'earl:result': {
-          '@type': 'earl:TestResult',
-          'earl:outcome': 'earl:passed',
-        },
-        'earl:mode': 'earl:automatic',
-      });
+      const criteria = getWcagCriteriaFromAxeTags(pass.tags || []);
+      const criteriaToRecord: Array<string | null> = criteria.length > 0 ? criteria : [null];
+      for (const wcagCriterion of criteriaToRecord) {
+        const testId = wcagCriterion
+          ? `https://www.w3.org/WAI/WCAG21/Techniques/wcag${wcagCriterion.replace(/\./g, '')}`
+          : `https://www.w3.org/WAI/WCAG21/Techniques/${pass.id}`;
+
+        assertions.push({
+          '@type': 'earl:Assertion',
+          '@id': `urn:uuid:${randomUUID()}`,
+          'earl:test': {
+            '@type': 'earl:TestCase',
+            '@id': testId,
+            'dc:title': pass.description,
+            'dct:description': pass.help,
+            // Include wcagCriterion for recording skill compatibility
+            'wcagCriterion': wcagCriterion,
+          },
+          'earl:subject': { '@id': `urn:uuid:${subjectId}` },
+          'earl:result': {
+            '@type': 'earl:TestResult',
+            'earl:outcome': 'earl:passed',
+          },
+          'earl:mode': 'earl:automatic',
+        });
+      }
     }
     
     return Promise.resolve({
