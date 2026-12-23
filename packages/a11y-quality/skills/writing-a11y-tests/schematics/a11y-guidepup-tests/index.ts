@@ -337,14 +337,6 @@ function convertPlaywrightToGuidepup(action: string, _selector?: string): string
 }
 
 /**
- * Escapes string for template generation - OWASP JS String Context
- * Replaced with proper XSS protection from shared utilities
- */
-function escapeString(str: string): string {
-  return escapeForJSString(str);
-}
-
-/**
  * Escapes a selector for use in page.locator()
  */
 function escapeSelector(str: string): string {

@@ -28,6 +28,7 @@
 - Legal references: W013/DigiV marked as "unverified"
 
 ### Fixed
+- Resolved pre-existing lint and build errors in shared XSS protection, fetching snapshot parser cleanup, recording EARL normalization, auditing orchestration types and test-case generator identifiers.
 - Test generator: increased maxTests default handling for APG tests
 - Test case tier filtering: use `_internal.tier` property correctly
 

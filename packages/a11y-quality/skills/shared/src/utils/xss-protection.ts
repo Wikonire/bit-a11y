@@ -77,7 +77,13 @@ export function escapeForTestName(input: string): string {
     return String(input);
   }
   // Remove control characters, keep printable
-  const cleaned = input.replace(/[\x00-\x1F\x7F]/g, '');
+  let cleaned = '';
+  for (const character of input) {
+    const code = character.codePointAt(0) ?? 0;
+    if (code >= 0x20 && code !== 0x7f) {
+      cleaned += character;
+    }
+  }
   // Escape for JS string
   return escapeForJSString(cleaned);
 }
