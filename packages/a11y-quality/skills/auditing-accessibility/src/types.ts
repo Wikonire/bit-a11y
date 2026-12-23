@@ -4,6 +4,9 @@
  */
 
 import type { SuppressionEntry } from '@bit-a11y/recording-a11y-results';
+import type { CheckResult, CheckState } from '@bit-a11y/a11y-quality-shared';
+
+export type { CheckResult, CheckState } from '@bit-a11y/a11y-quality-shared';
 import type { ExplanationOutput } from '@bit-a11y/explaining-a11y-results';
 import type { Gap, Recommendation, ObligationResult } from '@bit-a11y/advising-a11y-obligations/types';
 
@@ -23,7 +26,7 @@ export type AuditTier = 'automated' | 'screenReader' | 'manual';
 export type OutputFormat = 'html' | 'pdf' | 'json' | 'earl' | 'sarif';
 export type AuditPhase = 'scope' | 'automated' | 'screenReader' | 'manual' | 'analysis' | 'explanation' | 'validation' | 'reporting';
 export type AuditStatus = 'running' | 'completed' | 'failed' | 'partial' | 'cancelled';
-export type PhaseStatus = 'pending' | 'running' | 'completed' | 'failed' | 'skipped';
+export type PhaseStatus = 'pending' | 'running' | 'completed' | 'failed' | 'skipped' | 'not_run' | 'needs_human_review';
 
 export interface OrganizationInfo {
   type: OrganizationType;
@@ -107,6 +110,9 @@ export interface AuditOutput {
   reports: AuditReports;
   explanations: ExplanationOutput;
   obligations?: ObligationResult;
+  overallState: CheckState;
+  missingMandatoryChecks: CheckResult[];
+  incompleteChecks: CheckResult[];
 }
 
 export interface AuditPhaseResult {
@@ -117,6 +123,8 @@ export interface AuditPhaseResult {
   earlReportPath?: string;
   errors?: string[];
   warnings?: string[];
+  state?: CheckState;
+  reason?: string;
 }
 
 export interface AuditReports {
