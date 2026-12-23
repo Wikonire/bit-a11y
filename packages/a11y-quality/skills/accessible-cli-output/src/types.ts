@@ -47,7 +47,7 @@ export const ConfigSchema = z.object({
     warning: z.string().default('Warning:'),
     ok: z.string().default('Okay:'),
     info: z.string().default('Info:'),
-  }).default({}),
+  }).default({ error: 'Error:', warning: 'Warning:', ok: 'Okay:', info: 'Info:' }),
   progressTemplate: z.string().default('Check page {current} of {total}: {url}'),
   summaryTemplate: z.string().default('Result: {total} violations, {critical} critical. Report: {reportPath}'),
   useColor: z.boolean().default(true),
