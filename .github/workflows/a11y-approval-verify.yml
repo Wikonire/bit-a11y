@@ -1,0 +1,128 @@
+name: Verify accessibility approvals
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  a11y-approval-verify:
+    name: a11y-approval-verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify approval records against PR reviews and file hashes
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const crypto = require('crypto');
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+            const approvalFiles = files.filter(file =>
+              /^\.a11y\/approvals\/[^/]+\.json$/.test(file.filename) &&
+              file.status !== 'removed'
+            );
+            if (approvalFiles.length === 0) {
+              core.info('No approval record files in this pull request.');
+              return;
+            }
+
+            const baseAllowlistResponse = await github.rest.repos.getContent({
+              owner,
+              repo,
+              path: '.github/a11y-approvers.json',
+              ref: pr.base.sha,
+            });
+            const baseAllowlist = JSON.parse(
+              Buffer.from(baseAllowlistResponse.data.content, 'base64').toString('utf-8')
+            );
+            const approvers = Array.isArray(baseAllowlist.approvers) ? baseAllowlist.approvers : [];
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner,
+              repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+
+            const errors = [];
+            const allowedFields = ['schemaVersion', 'kind', 'targetPath', 'sha256', 'reviewerRoleId', 'approvedAt'];
+            const rolePattern = /^role:[a-z0-9-]+$/;
+            const hashPattern = /^[a-f0-9]{64}$/;
+            const kinds = ['baseline', 'manual-at', 'aria-snapshot'];
+
+            for (const file of approvalFiles) {
+              const response = await github.rest.repos.getContent({
+                owner,
+                repo,
+                path: file.filename,
+                ref: pr.head.sha,
+              });
+              const approval = JSON.parse(
+                Buffer.from(response.data.content, 'base64').toString('utf-8')
+              );
+              for (const key of Object.keys(approval)) {
+                if (!allowedFields.includes(key)) errors.push(`${file.filename}: field not allowed: ${key}`);
+              }
+              if (approval.schemaVersion !== 1) errors.push(`${file.filename}: schemaVersion must be 1`);
+              if (!kinds.includes(approval.kind)) errors.push(`${file.filename}: invalid kind`);
+              if (typeof approval.reviewerRoleId !== 'string' || !rolePattern.test(approval.reviewerRoleId)) {
+                errors.push(`${file.filename}: reviewerRoleId must be a neutral role ID`);
+              }
+              if (typeof approval.sha256 !== 'string' || !hashPattern.test(approval.sha256)) {
+                errors.push(`${file.filename}: sha256 must be 64 lowercase hex characters`);
+              }
+              if (typeof approval.approvedAt !== 'string' || Number.isNaN(Date.parse(approval.approvedAt))) {
+                errors.push(`${file.filename}: approvedAt must be an ISO timestamp`);
+              }
+              if (typeof approval.targetPath !== 'string' || approval.targetPath.length === 0) {
+                errors.push(`${file.filename}: targetPath is required`);
+              }
+
+              const matchingApprover = approvers.find(entry => entry.roleId === approval.reviewerRoleId);
+              if (!matchingApprover) {
+                errors.push(`${file.filename}: role is not in base-branch allowlist`);
+                continue;
+              }
+              if (matchingApprover.login === pr.user.login) {
+                errors.push(`${file.filename}: author cannot approve their own file`);
+              }
+
+              const reviewerReviews = reviews.filter(review => review.user.login === matchingApprover.login);
+              const lastReview = reviewerReviews[reviewerReviews.length - 1];
+              if (!lastReview || lastReview.state !== 'APPROVED' || lastReview.commit_id !== pr.head.sha) {
+                errors.push(`${file.filename}: no valid APPROVED review by ${matchingApprover.login} on the current head`);
+              } else if (reviewerReviews.some(review => review.state === 'CHANGES_REQUESTED')) {
+                errors.push(`${file.filename}: reviewer requested changes`);
+              }
+
+              try {
+                const target = await github.rest.repos.getContent({
+                  owner,
+                  repo,
+                  path: approval.targetPath,
+                  ref: pr.head.sha,
+                });
+                const targetContent = Buffer.from(target.data.content, 'base64');
+                const digest = crypto.createHash('sha256').update(targetContent).digest('hex');
+                if (digest !== approval.sha256) {
+                  errors.push(`${file.filename}: SHA-256 of ${approval.targetPath} does not match approval record`);
+                }
+              } catch (error) {
+                errors.push(`${file.filename}: approved target file not found: ${approval.targetPath}`);
+              }
+            }
+
+            if (errors.length > 0) {
+              core.setFailed(errors.join('\n'));
+            } else {
+              core.info(`Verified ${approvalFiles.length} approval record(s).`);
+            }

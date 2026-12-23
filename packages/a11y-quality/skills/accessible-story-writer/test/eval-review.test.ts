@@ -59,13 +59,13 @@ describe('analyzing-story — review mode', () => {
     expect(missingCriteria).toContain('4.1.3');   // Status Messages
   });
 
-  it('validate fails manualATTests when no Manual AT Tests ACs present', async () => {
+  it('validate reports manualATTests as not_run when no Manual AT Tests ACs present', async () => {
     const result: ValidationResult = await validateStory(input, [], {
       automatedTestGeneration: true, regressionATTests: true, manualDevTests: true, manualATTests: true
     });
 
-    // Current behavior: manualATTests = 'pass' when no evidence is required
-    expect(result.dodVerdict.manualATTests).toBe('pass');
+    expect(result.dodVerdict.manualATTests).toBe('not_run');
+    expect(result.overallPass).toBe(false);
   });
 
   // Negative test: empty story handled gracefully (no crash, missing > 0)

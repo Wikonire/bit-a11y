@@ -45,30 +45,13 @@ async function main() {
     console.log('\nMatrix combinations:');
     const combos = generateMatrixCombinations(config.matrix);
     console.log(JSON.stringify(combos, null, 2));
-    return;
   }
 
-  console.log('Starting screenreader checks...');
+  console.log('State: not_run');
+  console.log('Reason: Screenreader checks require a Playwright test context with Guidepup fixtures');
   console.log(`URLs: ${options['urls'].join(', ')}`);
   console.log(`Selectors: ${options['selectors'].join(', ')}`);
-  console.log(`Matrix: ${config.matrix.screenreaders.join(', ')} × ${config.matrix.os.join(', ')} × ${config.matrix.browsers.join(', ')}`);
-
-  // Note: Actual SR fixture execution requires Playwright test context
-  // This CLI is meant to be run within a Playwright test file
-  // For demonstration, we'll show what would be run
-  console.log('\n⚠️  This CLI must be run within a Playwright test context with Guidepup fixtures');
-  console.log('Example test file:');
-  console.log(`
-import { test } from '@playwright/test';
-import { voiceOverTest, nvdaTest } from '@guidepup/playwright';
-import { runSRCheck, generateDiffReport, writeOutputs } from '@bit-a11y/checking-screen-reader-support';
-
-test('SR regression - button', async ({ page }) => {
-  // Use voiceOverTest or nvdaTest fixture
-  const result = await runSRCheck('https://example.com', 'button.primary', voiceOverTest(page), 'voiceover', 'macos-15', 'safari', config);
-  // ... process results
-});
-  `);
+  process.exitCode = 1;
 }
 
 main();

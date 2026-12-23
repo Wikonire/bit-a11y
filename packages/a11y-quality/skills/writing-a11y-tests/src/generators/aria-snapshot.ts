@@ -4,7 +4,7 @@
  */
 
 import type { WritingTestsSkillConfig } from '../types.js';
-import { ensureDir, resolveOutputPaths } from '@bit-a11y/a11y-quality-shared';
+import { computeCandidateRecord, ensureDir, resolveOutputPaths } from '@bit-a11y/a11y-quality-shared';
 
 /**
  * Manages ARIA snapshot creation and approval
@@ -84,44 +84,38 @@ ${approvalComment}
    */
   async createApprovalRecord(
     snapshotName: string,
-    approvedBy: string,
+    _approvedBy: string,
     notes?: string
-  ): Promise<void> {
+  ): Promise<{ state: 'needs_human_review'; approved: false; candidatePath: string; sha256: string }> {
     const fs = await import('fs/promises');
     const path = await import('path');
 
     const dir = this.getSnapshotDir();
     await ensureDir(dir);
 
-    const record = {
+    const targetPath = path.join(dir, `${snapshotName}.aria.yml`);
+    const candidate = computeCandidateRecord('aria-snapshot', targetPath, snapshotName);
+    const recordPath = path.join(dir, `${snapshotName}.approval.pending.json`);
+    await fs.writeFile(recordPath, JSON.stringify({
+      ...candidate,
       snapshotName,
-      approvedAt: new Date().toISOString(),
-      approvedBy,
       notes,
-      version: '1.0',
-    };
+    }, null, 2), 'utf-8');
 
-    const recordPath = path.join(dir, `${snapshotName}.approval.json`);
-    await fs.writeFile(recordPath, JSON.stringify(record, null, 2), 'utf-8');
+    return {
+      state: 'needs_human_review',
+      approved: false,
+      candidatePath: recordPath,
+      sha256: candidate.sha256,
+    };
   }
 
   /**
-   * Checks if snapshot is approved
+   * Local tools never grant approval. Approval requires a PR review on a
+   * protected branch by an authorised person other than the author.
    */
-  async isApproved(snapshotName: string): Promise<boolean> {
-    const fs = await import('fs/promises');
-    const path = await import('path');
-
-    const dir = this.getSnapshotDir();
-    const recordPath = path.join(dir, `${snapshotName}.approval.json`);
-
-    try {
-      const content = await fs.readFile(recordPath, 'utf-8');
-      const record = JSON.parse(content);
-      return !!record.approvedAt;
-    } catch {
-      return false;
-    }
+  async isApproved(_snapshotName: string): Promise<boolean> {
+    return false;
   }
 }
 

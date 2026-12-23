@@ -406,13 +406,13 @@ export class WCAGSourceFetcher {
     };
   }
 
-  async checkUpdates(_version: WCAGVersion = FETCH_DEFAULTS.version): Promise<CheckUpdatesResult> {
-    // Snapshot is static - no updates possible
-    return { 
-      version: _version, 
-      checkedAt: new Date().toISOString(), 
-      hasUpdates: false, 
-      updatedCriteria: [] 
+  async checkUpdates(version: WCAGVersion = FETCH_DEFAULTS.version): Promise<CheckUpdatesResult> {
+    return {
+      version,
+      checkedAt: new Date().toISOString(),
+      state: 'not_run',
+      implemented: false,
+      reason: 'Upstream WCAG update checking is not implemented; the skill uses a local snapshot',
     };
   }
 

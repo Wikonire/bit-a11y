@@ -66,7 +66,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
       case 'validate_story': {
         const validatedArgs = ValidateStoryInputSchema.parse(args);
-        const storyInput: StoryInput = { story: validatedArgs.story };
+        const storyInput: StoryInput = { story: validatedArgs.story, existingACs: validatedArgs.existingACs };
         const result = await skill.validate(
           storyInput,
           validatedArgs.evidence,
