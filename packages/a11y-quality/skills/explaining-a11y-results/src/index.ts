@@ -159,6 +159,7 @@ export class ExplainingA11yResultsSkill {
    * MCP Tool: get_templates
    */
   async getTemplatesTool(args: unknown): Promise<CallToolResult> {
+    await Promise.resolve();
     const filters = z.object({
       audience: z.enum(['developer', 'product-owner', 'executive', 'screenreader-user']).optional(),
       language: z.enum(['de', 'fr', 'it', 'en']).optional(),

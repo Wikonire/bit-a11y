@@ -58,6 +58,7 @@ export class ValidatingA11yOutputSkill {
    * MCP Tool: get_rules
    */
   async getRulesTool(): Promise<CallToolResult> {
+    await Promise.resolve();
     const rules = this.getRules();
 
     return {
@@ -96,6 +97,7 @@ export class ValidatingA11yOutputSkill {
    * MCP Tool: validate_cli_help
    */
   async validateCliHelpTool(args: unknown): Promise<CallToolResult> {
+    await Promise.resolve();
     const { command } = args as { command: string; args?: string[] };
 
     return {

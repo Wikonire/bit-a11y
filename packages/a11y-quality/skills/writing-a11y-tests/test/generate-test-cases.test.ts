@@ -214,7 +214,7 @@ describe('test-case-generator', () => {
       }, DEFAULT_OPTIONS);
 
       const json = exportTestCases(result, 'json');
-      expect(() => JSON.parse(json)).not.toThrow();
+      expect(() => { JSON.parse(json); }).not.toThrow();
     });
 
     it('exports to Markdown', () => {

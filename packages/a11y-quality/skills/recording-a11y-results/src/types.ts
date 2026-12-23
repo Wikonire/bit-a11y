@@ -269,6 +269,6 @@ export function isManualResults(value: unknown): value is ManualTestResult[] {
 /** Type guard: Merged EARL assertions */
 export function isEARLAssertions(value: unknown): value is EARLAssertion[] {
   return Array.isArray(value) && value.every(item =>
-    typeof item === 'object' && item !== null && '@type' in item && item['@type'] === 'Assertion'
+    typeof item === 'object' && item !== null && (item as Record<string, unknown>)['@type'] === 'Assertion'
   );
 }

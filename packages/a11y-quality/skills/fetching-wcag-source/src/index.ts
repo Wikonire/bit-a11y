@@ -107,7 +107,7 @@ export class FetchingWCAGSourceSkill {
       totalCriteriaInSnapshot: 0,
       versionsScanned: [],
     };
-    return { ...result, source } as T & { source: NonNullable<FetchResult['source']> };
+    return { ...result, source };
   }
 
   // ============================================
@@ -349,6 +349,7 @@ export class FetchingWCAGSourceSkill {
   // ============================================
 
   async checkUpdatesTool(args: unknown): Promise<CallToolResult> {
+    await Promise.resolve();
     let input: CheckUpdatesInputMCP;
     try {
       input = CheckUpdatesInputSchema.parse(args);

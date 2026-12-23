@@ -2,9 +2,15 @@ import { describe, it, expect } from 'vitest';
 import { createValidatingA11yOutputSkill } from '../src/index.js';
 import { validateCliHelp } from '../src/core/validator.js';
 
-function parseText(result: { content: Array<{ type: string; text?: string }> }): Record<string, unknown> {
+function parseText(result: { content: Array<{ type: string; text?: string }> }): {
+  state?: unknown;
+  implemented?: unknown;
+} {
   const content = result.content.find(entry => entry.type === 'text');
-  return JSON.parse(content?.text ?? '{}');
+  return JSON.parse(content?.text ?? '{}') as {
+    state?: unknown;
+    implemented?: unknown;
+  };
 }
 
 describe('unimplemented validate_cli_help', () => {
@@ -20,7 +26,7 @@ describe('unimplemented validate_cli_help', () => {
 
   it('core validateCliHelp reports not_run instead of an empty success', async () => {
     const result = await validateCliHelp('node');
-    expect((result as unknown as Record<string, unknown>).state).toBe('not_run');
-    expect((result as unknown as Record<string, unknown>).implemented).toBe(false);
+    expect(result.state).toBe('not_run');
+    expect(result.implemented).toBe(false);
   });
 });

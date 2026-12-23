@@ -40,9 +40,9 @@ function suppression(overrides: Partial<SuppressionEntry> = {}): SuppressionEntr
   };
 }
 
-function parseText(result: { content: Array<{ type: string; text?: string }> }): Record<string, unknown> {
+function parseText(result: { content: Array<{ type: string; text?: string }> }): { state?: unknown } {
   const content = result.content.find(entry => entry.type === 'text');
-  return JSON.parse(content?.text ?? '{}');
+  return JSON.parse(content?.text ?? '{}') as { state?: unknown };
 }
 
 describe('suppression states', () => {

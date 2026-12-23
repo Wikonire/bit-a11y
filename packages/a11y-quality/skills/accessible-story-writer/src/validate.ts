@@ -18,6 +18,7 @@ export async function validateStory(
   evidence: ValidationEvidence[],
   dod: { automatedTestGeneration: boolean; regressionATTests: boolean; manualDevTests: boolean; manualATTests: boolean }
 ): Promise<ValidationResult> {
+  await Promise.resolve();
   const { existingACs = [] } = input;
 
   // Build AC list with tier coverage

@@ -123,8 +123,7 @@ describe('GuidepupSkill', () => {
 		});
 
 		it('updateConfig should validate config via schema', () => {
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			expect(() => skill.updateConfig({ mode: 'invalid' as any })).toThrow();
+			expect(() => skill.updateConfig({ mode: 'invalid' } as unknown as Partial<GuidepupConfig>)).toThrow();
 		});
 	});
 

@@ -62,7 +62,10 @@ describe('K-10: sr-protokoll.json baselines and orca fixture', () => {
 
     const expected = path.join(root, 'baselines', 'submit-nvda-2025.1.sr-protokoll.json');
     expect(existsSync(expected)).toBe(true);
-    const parsed = JSON.parse(readFileSync(expected, 'utf-8'));
+    const parsed = JSON.parse(readFileSync(expected, 'utf-8')) as {
+      screenreader?: string;
+      spokenPhraseLog?: unknown;
+    };
     expect(parsed.screenreader).toBe('nvda');
     expect(Array.isArray(parsed.spokenPhraseLog)).toBe(true);
   });

@@ -163,7 +163,9 @@ export class GuidepupSkill {
         // 1. Detect
         const detectResult = await this.client.detect();
         const detectContent = detectResult.content[0];
-        const detectData = detectContent && detectContent.type === 'text' ? JSON.parse(detectContent.text) : {};
+        const detectData = detectContent && detectContent.type === 'text'
+            ? JSON.parse(detectContent.text) as Record<string, unknown>
+            : {};
 
         // 2. Start session
         let html = input.html;
@@ -247,7 +249,9 @@ export class GuidepupSkill {
         const failed = results.filter(stepResult => !stepResult.passed).length;
 
         const startContent = startResult.content[0];
-        const startData = startContent && startContent.type === 'text' ? JSON.parse(startContent.text) : {};
+        const startData = startContent && startContent.type === 'text'
+            ? JSON.parse(startContent.text) as Record<string, unknown>
+            : {};
 
         return {
             content: [{
@@ -290,20 +294,20 @@ export class GuidepupSkill {
 
         // Collect all result files
         const files = readdirSync(resultsPath).filter(file => file.endsWith('.json'));
-        const allResults = [];
+        const allResults: TestResultFile[] = [];
 
         for (const file of files) {
             const content = readFileSync(join(resultsPath, file), 'utf-8');
             try {
-                const data = JSON.parse(content);
-                allResults.push({ file, ...data });
+                const data = JSON.parse(content) as Partial<TestResultFile>;
+                allResults.push({ ...data, file });
             } catch {
                 // skip invalid JSON
             }
         }
 
         // Generate EARL report
-        const earlReport = this.generateEARLReport(allResults as TestResultFile[], {
+        const earlReport = this.generateEARLReport(allResults, {
             wcagLevel: input.wcagLevel,
             wcagVersion: input.wcagVersion,
         });

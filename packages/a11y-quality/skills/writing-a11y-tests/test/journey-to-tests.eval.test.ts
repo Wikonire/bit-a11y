@@ -172,9 +172,14 @@ describe('journey.json → Playwright + Guidepup tests', () => {
     await page.addScriptTag({ content: readFileSync(axeCorePath, 'utf-8') });
 
     const axeResults = await page.evaluate(() => {
-      // @ts-expect-error - axe is injected via script tag
-      return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2aa', 'wcag21aa'] } });
-    }) as AxeResults;
+      const runtime = globalThis as unknown as {
+        document: unknown;
+        axe: {
+          run: (context: unknown, options: { runOnly: { type: string; values: string[] } }) => AxeResults;
+        };
+      };
+      return runtime.axe.run(runtime.document, { runOnly: { type: 'tag', values: ['wcag2aa', 'wcag21aa'] } });
+    });
 
     const violationsById = new Map<string, AxeViolation>(
       axeResults.violations.map((violation) => [violation.id, violation])
@@ -250,5 +255,6 @@ export interface GeneratedTestRunResult {
 export async function runGeneratedTests(_browser: Browser, _testDir: string): Promise<GeneratedTestRunResult> {
   // This would use Playwright's test runner programmatically
   // For now, return placeholder - full integration in CI
+  await Promise.resolve();
   return { passed: 0, failed: 0, violations: [] };
 }

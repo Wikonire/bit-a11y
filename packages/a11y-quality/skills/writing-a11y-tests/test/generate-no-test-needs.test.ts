@@ -5,7 +5,7 @@
  * Negative Fixture: Invalid input → expected error message
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { CodeToTestsGenerator } from '../src/generators/index.js';
 import type { WritingTestsSkillConfig, CodeInput } from '../src/types.js';
 

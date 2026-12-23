@@ -50,7 +50,7 @@ export async function validateOutput(input: ValidateInput): Promise<ValidateOutp
       if (sharedRuleIds.includes(violation.ruleId) && violation.severity !== 'off') {
         allViolations.push({
           ruleId: violation.ruleId,
-          severity: violation.severity as 'error' | 'warning' | 'info',
+          severity: violation.severity,
           file,
           line: violation.line ?? 1,
           column: violation.column ?? 1,
@@ -268,6 +268,7 @@ export async function validateCliHelp(command: string, _args: string[] = []): Pr
   implemented: false;
   reason: string;
 }> {
+  await Promise.resolve();
   return {
     command,
     state: 'not_run',

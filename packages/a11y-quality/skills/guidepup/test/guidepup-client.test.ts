@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { GuidepupMCPClient } from '../src/guidepup-client.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import type { GuidepupConfig } from './types.js';
+import type { GuidepupConfig } from '../src/types.js';
 
 const mockCallTool = vi.fn();
 const mockConnect = vi.fn();

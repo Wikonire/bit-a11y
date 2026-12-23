@@ -12,7 +12,6 @@ import {
 
 import { z } from 'zod';
 import { ACTLookupSkill, skillDefinition } from './index.js';
-import type { ACTSearchOptions } from './types.js';
 import { createMcpServer, createToolErrorResult, runMcpServer } from '@bit-a11y/a11y-quality-shared';
 
 const AliasSchema = z.object({ alias: z.string().min(1) });
@@ -52,7 +51,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
     switch (name) {
       case 'act_search': {
-        const result = await skill.search(SearchSchema.parse(args) as ACTSearchOptions);
+        const result = await skill.search(SearchSchema.parse(args));
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };

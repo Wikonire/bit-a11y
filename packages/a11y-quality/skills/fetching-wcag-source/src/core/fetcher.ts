@@ -325,6 +325,7 @@ export class WCAGSourceFetcher {
   }
 
   async fetchUnderstanding(input: { criterion: string; version?: WCAGVersion }): Promise<WCAGUnderstandingDoc | null> {
+    await Promise.resolve();
     const handle = criterionNumberToHandle(input.criterion);
     const snapshotEntry = this.getFromSnapshot(input.criterion);
     
@@ -344,6 +345,7 @@ export class WCAGSourceFetcher {
   }
 
   async fetchTechniques(_input: { criterion: string; version?: WCAGVersion; technologies?: string[] }): Promise<WCAGSuccessCriterion['techniques']> {
+    await Promise.resolve();
     return [];
   }
 
@@ -405,6 +407,7 @@ export class WCAGSourceFetcher {
   }
 
   async checkUpdates(version: WCAGVersion = FETCH_DEFAULTS.version): Promise<CheckUpdatesResult> {
+    await Promise.resolve();
     return {
       version,
       checkedAt: new Date().toISOString(),
@@ -428,6 +431,7 @@ export class WCAGSourceFetcher {
     _includeUnderstanding: boolean,
     _forceRefresh: boolean
   ): Promise<WCAGSuccessCriterion> {
+    await Promise.resolve();
     if (isCriterionRemovedInVersion(number, version)) {
       throw WcagSourceError.criterionNotFound(number, version);
     }

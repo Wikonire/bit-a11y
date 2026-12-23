@@ -77,14 +77,14 @@ describe('Guidepup Skill Integration Tests (MCP Protocol)', () => {
 			stdio: ['pipe', 'pipe', 'pipe'],
 		});
 
-		serverProcess.stdout?.on('data', (data) => {
-			messageBuffer += data.toString();
+		serverProcess.stdout?.on('data', (chunk: Buffer) => {
+			messageBuffer += chunk.toString();
 			const lines = messageBuffer.split('\n');
 			messageBuffer = lines.pop() || '';
 			for (const line of lines) {
 				if (line.trim()) {
 					try {
-						const response: MCPResponse = JSON.parse(line);
+						const response = JSON.parse(line) as MCPResponse;
 						const id = response.id;
 						if (id !== undefined && typeof id === 'number' && responses.has(id)) {
 							responses.set(id, response);
