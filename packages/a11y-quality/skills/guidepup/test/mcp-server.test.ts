@@ -21,7 +21,7 @@ const mockGetTools = vi.fn();
 const mockDetectHandler = vi.fn().mockResolvedValue({ content: [{ type: 'text', text: 'true' }] });
 const mockStartHandler = vi.fn().mockResolvedValue({ content: [{ type: 'text', text: 'started' }] });
 
-vi.mock('./index.js', () => ({
+vi.mock('../src/index.js', () => ({
 	createGuidepupSkill: vi.fn(() => ({
 		name: 'guidepup',
 		version: '0.1.0',
@@ -60,7 +60,7 @@ describe('MCP Server', () => {
 		]);
 
 		// Import the module to trigger server setup
-		await import('./mcp-server.js');
+		await import('../src/mcp-server.js');
 	});
 
 	afterEach(() => {
