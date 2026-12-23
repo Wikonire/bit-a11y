@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -24,6 +24,29 @@ describe('run-checks defaults', () => {
 
     expect(result.violations.length).toBeGreaterThan(0);
     expect(result.violations.some(violation => violation.id === 'image-alt')).toBe(true);
+  });
+
+  it('finds Level A violations such as image-alt with the default tags', async () => {
+    const result = await runAxeChecks(fixtureUrl);
+
+    expect(result.violations.some(violation => violation.id === 'image-alt')).toBe(true);
+  });
+
+  it('enables target-size by default', async () => {
+    const targetPage = join(dir, 'small-targets.html');
+    writeFileSync(targetPage, `<!DOCTYPE html>
+<html lang="de">
+<head><meta charset="UTF-8"><title>Small targets</title></head>
+<body>
+  <main>
+    <h1>Ziele</h1>
+    <p><button style="width:16px;height:16px;padding:0;font-size:8px">A</button><button style="width:16px;height:16px;padding:0;font-size:8px">B</button></p>
+  </main>
+</body>
+</html>`);
+    const result = await runAxeChecks(pathToFileURL(targetPage).href);
+
+    expect(result.violations.some(violation => violation.id === 'target-size')).toBe(true);
   });
 
   it('records real violations in the EARL run from runChecksCore', async () => {

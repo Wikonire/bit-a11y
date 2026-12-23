@@ -8,7 +8,7 @@ import { resolve } from 'path';
 import { execSync } from 'child_process';
 import { randomUUID } from 'crypto';
 import axe from 'axe-core';
-import { getWcagCriterionFromAxeTags } from '../../skills/shared/src/wcag/axe-tags.js';
+import { DEFAULT_WCAG22_AA_TAGS, getWcagCriterionFromAxeTags } from '../../skills/shared/src/wcag/axe-tags.js';
 import type { TestRun, TestMode } from '../../src/types.js';
 import type { ToolResult } from './record-earl.js';
 import { recordEARLReport, createAssertionsFromToolResults } from './record-earl.js';
@@ -80,7 +80,7 @@ export async function getToolVersions(): Promise<Record<string, string>> {
  */
 export async function runAxeChecks(
   url: string,
-  tags: string[] = ['wcag2aa'],
+  tags: string[] = DEFAULT_WCAG22_AA_TAGS,
   viewport?: { width: number; height: number }
 ): Promise<AxeResult> {
   try {
@@ -193,7 +193,7 @@ export async function runChecksCore(
     screenreader,
     outputDir = process.cwd(),
     failOnViolations = false,
-    tags = ['wcag2aa']
+    tags = DEFAULT_WCAG22_AA_TAGS
   } = options;
 
   const { commit, branch } = await getGitInfo();

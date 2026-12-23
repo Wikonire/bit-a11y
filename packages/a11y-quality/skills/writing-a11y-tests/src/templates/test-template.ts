@@ -5,7 +5,7 @@
 
 import type { GenerationInput } from '@bit-a11y/a11y-quality-shared';
 import type { ParsedJourney } from '../types.js';
-import { getAxeTagsForCriteria } from '@bit-a11y/a11y-quality-shared';
+import { DEFAULT_WCAG22_AA_TAGS, ENABLED_AXE_RULES, getAxeTagsForCriteria } from '@bit-a11y/a11y-quality-shared';
 import {
   escapeForJSString,
   escapeForSelector,
@@ -87,12 +87,12 @@ export function createVSRStep(
  * Creates axe accessibility test
  */
 export function createAxeTest(
-  tags: string[] = ['wcag2aa', 'wcag21aa', 'wcag22aa'],
+  tags: string[] = DEFAULT_WCAG22_AA_TAGS,
   description: string = 'axe WCAG 2.2 AA'
 ): string {
   const tagsStr = JSON.stringify(tags);
   const safeDescription = escapeForJSString(description);
-  return "  test('" + safeDescription + "', async ({ page }) => {\n    await page.goto(url);\n    const results = await new AxeBuilder({ page })\n      .withTags(" + tagsStr + ")\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
+  return "  test('" + safeDescription + "', async ({ page }) => {\n    await page.goto(url);\n    const results = await new AxeBuilder({ page })\n      .withTags(" + tagsStr + ")\n      .options({ rules: " + JSON.stringify(ENABLED_AXE_RULES) + " })\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
 }
 
 /**
@@ -185,7 +185,7 @@ export function generateComponentTestFile(input: GenerationInput, config: Writin
         .map((sel, index) => {
           const safeSelector = escapeForSelector(sel);
           const testName = formatTestName(safeSelector + ' has no accessibility violations', index, config);
-          return "  test('" + testName + "', async ({ page }) => {\n    await page.goto('" + escapeForURL(url) + "');\n    const results = await new AxeBuilder({ page })\n      .include('" + safeSelector + "')\n      .withTags(" + JSON.stringify(tags) + ")\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
+          return "  test('" + testName + "', async ({ page }) => {\n    await page.goto('" + escapeForURL(url) + "');\n    const results = await new AxeBuilder({ page })\n      .include('" + safeSelector + "')\n      .withTags(" + JSON.stringify(tags) + ")\n      .options({ rules: " + JSON.stringify(ENABLED_AXE_RULES) + " })\n      .analyze();\n    expect(results.violations).toEqual([]);\n  });";
         })
         .join('\n\n')
     : '';

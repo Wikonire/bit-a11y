@@ -4,6 +4,7 @@
  */
 
 import { z } from 'zod';
+import { DEFAULT_WCAG22_AA_TAGS } from '../wcag/axe-tags.js';
 
 /**
  * Selector heuristic configuration
@@ -43,7 +44,7 @@ export type SnapshotConfig = z.infer<typeof SnapshotConfigSchema>;
  * Axe-core configuration
  */
 export const AxeConfigSchema = z.object({
-  tags: z.array(z.string()).default(['wcag2aa', 'wcag21aa', 'wcag22aa']).describe('Axe tags to run'),
+  tags: z.array(z.string()).default(DEFAULT_WCAG22_AA_TAGS).describe('Axe tags to run'),
   rules: z.record(z.string(), z.enum(['enabled', 'disabled'])).optional().describe('Specific rule overrides'),
   runOnly: z
     .object({

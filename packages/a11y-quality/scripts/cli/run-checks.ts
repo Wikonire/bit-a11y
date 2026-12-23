@@ -8,6 +8,7 @@ import { join, dirname, resolve } from 'path';
 import { printError, printSummary, type SummaryInfo } from './accessible-output.js';
 import type { RunChecksOptions} from './automated-checks.js';
 import { runChecksCore, automatedChecksCore } from './automated-checks.js';
+import { DEFAULT_WCAG22_AA_TAGS } from '../../skills/shared/src/wcag/axe-tags.js';
 
 const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -37,7 +38,7 @@ async function main() {
     console.log('  --screenreader <sr>      nvda | voiceover (for regression tests)');
     console.log('  --output-dir <dir>       Output directory for EARL reports');
     console.log('  --fail-on-violations     Exit code 1 if violations found');
-    console.log('  --tags <tags>            axe-core tags (comma-separated, default: wcag2aa)');
+    console.log(`  --tags <tags>            axe-core tags (comma-separated, default: ${DEFAULT_WCAG22_AA_TAGS.join(', ')})`);
     console.log('  --help, -h               Show this help');
     return;
   }

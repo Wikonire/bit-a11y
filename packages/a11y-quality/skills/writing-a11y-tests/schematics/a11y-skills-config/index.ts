@@ -7,6 +7,7 @@ import type { Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
 import { apply, url, template, move } from '@angular-devkit/schematics';
 import { applyTemplateWithGuard } from '../template-utils.js';
 import { strings } from '@angular-devkit/core';
+import { DEFAULT_WCAG22_AA_TAGS } from '@bit-a11y/a11y-quality-shared';
 
 export interface A11ySkillsConfigSchematicOptions {
   outputDir?: string;
@@ -34,7 +35,7 @@ export function a11ySkillsConfigSchematic(options: A11ySkillsConfigSchematicOpti
       vsrInlineSteps: options.vsrInlineSteps ?? true,
       projectType: options.projectType || 'vanilla',
       componentLibrary: options.componentLibrary || 'custom',
-      axeTags: options.axeTags || ['wcag2aa', 'wcag21aa', 'wcag22aa'],
+      axeTags: options.axeTags || DEFAULT_WCAG22_AA_TAGS,
       wcagVersion: options.wcagVersion || '2.2',
       wcagLevel: options.wcagLevel || 'AA',
       failOnViolations: options.failOnViolations ?? false,

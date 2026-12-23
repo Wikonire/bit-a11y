@@ -1,5 +1,5 @@
 /**
- * WCAG Criterion to axe-core Tags Mapping
+ * WCAG Criterion to axe-core Tags Mapping.
  * Maps WCAG 2.1/2.2 criteria to axe-core rule tags for targeted testing
  */
 
@@ -209,11 +209,21 @@ export function getAxeTagsForCriteria(criteria: string[]): string[] {
 }
 
 /**
- * Default axe tags for WCAG 2.1 AA
+ * Default axe tags for WCAG 2.1 AA.
+ * Includes the Level A tags: in axe a tag selects only rules that carry it,
+ * so wcag2aa alone skips image-alt, label, button-name and link-name.
  */
-export const DEFAULT_WCAG21_AA_TAGS = ['wcag2aa', 'wcag21aa'];
+export const DEFAULT_WCAG21_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 /**
  * Default axe tags for WCAG 2.2 AA
  */
-export const DEFAULT_WCAG22_AA_TAGS = ['wcag2aa', 'wcag21aa', 'wcag22aa'];
+export const DEFAULT_WCAG22_AA_TAGS = [...DEFAULT_WCAG21_AA_TAGS, 'wcag22aa'];
+
+/**
+ * Rules that axe-core disables by default and that every run enables
+ * (target-size is WCAG 2.2 AA but ships with enabled: false).
+ */
+export const ENABLED_AXE_RULES: Record<string, { enabled: boolean }> = {
+  'target-size': { enabled: true },
+};

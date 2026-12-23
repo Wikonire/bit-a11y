@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 import { injectAxe, getAxeResults } from 'axe-playwright';
 import { readFileSync } from 'fs';
 import type { AxeResult } from './automated-checks.js';
+import { DEFAULT_WCAG22_AA_TAGS, ENABLED_AXE_RULES } from '../../skills/shared/src/wcag/axe-tags.js';
 
 interface AxeRunnerOptions {
   html: string;
@@ -52,7 +53,7 @@ function toAxeResult(
   };
 }
 
-export async function runAxeCore({ html, url, tags = ['wcag2a', 'wcag2aa'] }: AxeRunnerOptions): Promise<AxeResult> {
+export async function runAxeCore({ html, url, tags = DEFAULT_WCAG22_AA_TAGS }: AxeRunnerOptions): Promise<AxeResult> {
   const activeBrowser = await getBrowser();
   const page = await activeBrowser.newPage();
 
@@ -62,6 +63,7 @@ export async function runAxeCore({ html, url, tags = ['wcag2a', 'wcag2aa'] }: Ax
 
     const results = await getAxeResults(page, undefined, {
       runOnly: { type: 'tag', values: tags },
+      rules: ENABLED_AXE_RULES,
     });
 
     return toAxeResult(results, url, tags);
@@ -72,7 +74,7 @@ export async function runAxeCore({ html, url, tags = ['wcag2a', 'wcag2aa'] }: Ax
 
 export async function runAxeOnUrl(
   url: string,
-  tags: string[] = ['wcag2aa'],
+  tags: string[] = DEFAULT_WCAG22_AA_TAGS,
   viewport: { width: number; height: number } = { width: 1280, height: 720 }
 ): Promise<AxeResult> {
   const activeBrowser = await chromium.launch();
@@ -85,6 +87,7 @@ export async function runAxeOnUrl(
 
     const results = await getAxeResults(page, undefined, {
       runOnly: { type: 'tag', values: tags },
+      rules: ENABLED_AXE_RULES,
     });
 
     return toAxeResult(results, url, tags);
@@ -113,7 +116,7 @@ async function main() {
     console.error('Usage: tsx scripts/cli/axe-runner.ts <fixture-path> <url> [tags...]');
     process.exit(1);
   }
-  const tags = tagArgs.length > 0 ? tagArgs : ['wcag2a', 'wcag2aa'];
+  const tags = tagArgs.length > 0 ? tagArgs : DEFAULT_WCAG22_AA_TAGS;
   try {
     const result = await runAxeOnFixture(fixturePath, url, tags);
     console.log(JSON.stringify(result, null, 2));
