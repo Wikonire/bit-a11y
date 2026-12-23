@@ -1,12 +1,5 @@
 #!/usr/bin/env sh
-# Run npm ci after branch switches to keep dependencies in sync.
-
-if [ "${3:-0}" != "1" ]; then
-  exit 0
-fi
-
+# Wrapper for husky: the logic lives in packages/a11y-quality/scripts/ci/post-checkout.ts.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cd "$REPO_ROOT/packages/a11y-quality" || exit 1
-
-echo "Post-checkout: Running npm ci in packages/a11y-quality"
-npm ci
+cd "$REPO_ROOT/packages/a11y-quality"
+exec npx --no-install tsx scripts/ci/post-checkout.ts "$@"
