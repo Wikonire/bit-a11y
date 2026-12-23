@@ -44,20 +44,17 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
 
       - name: Install dependencies
-        working-directory: packages/a11y-quality
-        run: npm ci
+        working-directory: .
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install tsx packages/a11y-quality/scripts/ci/install-all.ts
 
       - name: Build all packages
         working-directory: packages/a11y-quality
-        run: |
-          npm run build
-          for skill in skills/*/; do
-            if [ -f "$skill/package.json" ]; then
-              (cd "$skill" && npm run build) || exit 1
-            fi
-          done
+        run: npx --no-install tsx scripts/ci/build-all.ts
 
       - name: Cache skill fixtures
         id: cache
@@ -104,20 +101,17 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
 
       - name: Install dependencies
-        working-directory: packages/a11y-quality
-        run: npm ci
+        working-directory: .
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install tsx packages/a11y-quality/scripts/ci/install-all.ts
 
       - name: Build all packages
         working-directory: packages/a11y-quality
-        run: |
-          npm run build
-          for skill in skills/*/; do
-            if [ -f "$skill/package.json" ]; then
-              (cd "$skill" && npm run build) || exit 1
-            fi
-          done
+        run: npx --no-install tsx scripts/ci/build-all.ts
 
       - name: Run skill tests in isolation (${{ matrix.skill }})
         id: skill-test
@@ -253,20 +247,17 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
 
       - name: Install dependencies
-        working-directory: packages/a11y-quality
-        run: npm ci
+        working-directory: .
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install tsx packages/a11y-quality/scripts/ci/install-all.ts
 
       - name: Build all packages
         working-directory: packages/a11y-quality
-        run: |
-          npm run build
-          for skill in skills/*/; do
-            if [ -f "$skill/package.json" ]; then
-              (cd "$skill" && npm run build) || exit 1
-            fi
-          done
+        run: npx --no-install tsx scripts/ci/build-all.ts
 
       - name: Test CLI script help (${{ matrix.script }})
         id: cli-test
@@ -329,20 +320,17 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             packages/*/package-lock.json
+            packages/a11y-quality/skills/*/package-lock.json
 
       - name: Install dependencies
-        working-directory: packages/a11y-quality
-        run: npm ci
+        working-directory: .
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install tsx packages/a11y-quality/scripts/ci/install-all.ts
 
       - name: Build all packages
         working-directory: packages/a11y-quality
-        run: |
-          npm run build
-          for skill in skills/*/; do
-            if [ -f "$skill/package.json" ]; then
-              (cd "$skill" && npm run build) || exit 1
-            fi
-          done
+        run: npx --no-install tsx scripts/ci/build-all.ts
 
       - name: Run ACT evaluation (eval-act.ts)
         run: |
