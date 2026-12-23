@@ -12,3 +12,4 @@ export * from './step-actions.js';
 export * from './objects.js';
 export * from './xss-protection.js';
 export * from './paths.js';
+export * from './audit-log.js';

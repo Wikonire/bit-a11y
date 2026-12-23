@@ -100,6 +100,7 @@ const TOOLS = [
           required: ['organization', 'project'],
         },
         existingEarlReports: { type: 'array', items: { type: 'string' } },
+        allowedOrigins: { type: 'array', items: { type: 'string', format: 'uri' }, description: 'Explicit origins allowed for local/private URLs, e.g. http://localhost:4200' },
         suppressions: { type: 'array', items: { type: 'object' } },
         execute: { type: 'boolean', description: 'If true, actually run Playwright + axe-core tests inline (default: false)' },
         executionOptions: {

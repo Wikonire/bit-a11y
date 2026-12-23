@@ -22,7 +22,11 @@ export class ValidatingA11yOutputSkill {
    * Validate files against accessibility rules
    */
   async validate(input: ValidateInput): Promise<ValidateOutput> {
-    return validateOutput(input);
+    return validateOutput({ ...input, fix: false });
+  }
+
+  private async validateWithFix(input: ValidateInput): Promise<ValidateOutput> {
+    return validateOutput({ ...input, fix: true });
   }
 
   /**
@@ -36,7 +40,7 @@ export class ValidatingA11yOutputSkill {
    * MCP Tool: validate_output
    */
   async validateOutputTool(args: unknown): Promise<CallToolResult> {
-    const input = validateValidateInput(args);
+    const input = validateValidateInput({ ...(args as Record<string, unknown>), fix: false });
     const result = await this.validate(input);
 
     const formatted = formatConsoleOutput(result);
@@ -75,7 +79,7 @@ export class ValidatingA11yOutputSkill {
    */
   async fixViolationsTool(args: unknown): Promise<CallToolResult> {
     const input = validateValidateInput({ ...(args as Record<string, unknown>), fix: true });
-    const result = await this.validate(input);
+    const result = await this.validateWithFix(input);
 
     const formatted = formatConsoleOutput(result);
 

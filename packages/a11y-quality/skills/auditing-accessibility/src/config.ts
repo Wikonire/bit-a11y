@@ -249,28 +249,82 @@ export function getSkillsForPhase(phase: string): string[] {
   return phaseDef?.skills || [];
 }
 
-export function validateAuditConfig(config: AuditConfig): string[] {
-  const errors: string[] = [];
+export const DEFAULT_ALLOWED_ORIGINS = ['http://localhost:4200'];
 
+function normalizeAllowedOrigin(value: string): string | null {
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
+export function resolveAllowedOrigins(inputAllowedOrigins: string[] = []): string[] {
+  const envOrigins = (process.env['A11Y_ALLOWED_ORIGINS'] ?? '')
+    .split(',')
+    .map(value => value.trim())
+    .filter(value => value.length > 0);
+  const origins = new Set<string>();
+  for (const value of [...DEFAULT_ALLOWED_ORIGINS, ...envOrigins, ...inputAllowedOrigins]) {
+    const origin = normalizeAllowedOrigin(value);
+    if (origin) origins.add(origin);
+  }
+  return [...origins];
+}
+
+function isPrivateHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  if (
+    host === 'localhost' || host.endsWith('.localhost') || host === '::1' ||
+    host === '[::1]' || host === '0.0.0.0' || host === '[::]'
+  ) return true;
+  const ipv4 = host.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (ipv4) {
+    const first = Number(ipv4[1]);
+    const second = Number(ipv4[2]);
+    return first === 10 || first === 127 || (first === 169 && second === 254) ||
+      (first === 172 && second >= 16 && second <= 31) ||
+      (first === 192 && second === 168) || first === 0;
+  }
+  return host.startsWith('[fc') || host.startsWith('[fd') || host.startsWith('[fe80');
+}
+
+export function validateAuditUrl(rawUrl: string, allowedOrigins: string[] = DEFAULT_ALLOWED_ORIGINS): string | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return `Invalid URL: ${rawUrl}`;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return `Unsupported URL scheme for audit: ${rawUrl}. Only http and https are allowed.`;
+  }
+  if (parsed.username || parsed.password) {
+    return `URL credentials are not allowed: ${rawUrl}`;
+  }
+  if (isPrivateHost(parsed.hostname) && !allowedOrigins.includes(parsed.origin)) {
+    return `Private or local URL not allowed: ${rawUrl}. Add its origin to allowedOrigins, e.g. ${parsed.origin}`;
+  }
+  return null;
+}
+
+export function validateAuditConfig(config: AuditConfig, allowedOrigins?: string[]): string[] {
+  const errors: string[] = [];
+  const origins = resolveAllowedOrigins(allowedOrigins);
   if (!config.organization.name || config.organization.name.trim() === '') {
     errors.push('Organization name is required');
   }
-
   if (config.project.urls.length === 0) {
     errors.push('At least one URL is required for the audit');
   }
-
   for (const url of config.project.urls) {
-    try {
-      new URL(url);
-    } catch {
-      errors.push(`Invalid URL: ${url}`);
-    }
+    const urlError = validateAuditUrl(url, origins);
+    if (urlError) errors.push(urlError);
   }
-
   if (!config.tiers.automated && !config.tiers.screenReader && !config.tiers.manual) {
     errors.push('At least one tier must be enabled');
   }
-
   return errors;
 }

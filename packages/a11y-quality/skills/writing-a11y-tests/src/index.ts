@@ -82,7 +82,7 @@ import { createJourneyFileToTestsGenerator } from './generators/journey-file-to-
 import { createAriaSnapshotGenerator } from './generators/aria-snapshot.js';
 import { createSelectorValidator } from './validators/selector-validator.js';
 import { JourneyParser } from './generators/journey-to-tests.js';
-import { writeFileAsync, ensureDirAsync, resolveOutputPaths, loadConfig, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
+import { writeFileAsync, ensureDirAsync, resolveOutputPaths, loadConfig, resolveSafePath, logWriteAccess } from '@bit-a11y/a11y-quality-shared';
 import type { TestNeeds } from '@bit-a11y/a11y-quality-shared';
 
 import { createWritingTestsAnalyzer, type WritingTestsComponentAnalyzer } from './writing-tests-analyzer.js';
@@ -385,6 +385,7 @@ export class WritingA11yTestsSkill {
       }
       await ensureDirAsync(fullPath.substring(0, fullPath.lastIndexOf('/')));
       await writeFileAsync(fullPath, file.content);
+      logWriteAccess('writing-a11y-tests:write', fullPath);
       written.push(fullPath);
     }
 

@@ -17,7 +17,6 @@ program
   .description('Validate files against accessibility rules')
   .requiredOption('-p, --paths <paths...>', 'Files or glob patterns to validate')
   .option('-r, --rules <json>', 'Rule overrides as JSON: [{"id":"rule-id","severity":"error"}]')
-  .option('-f, --fix', 'Auto-fix safe violations', false)
   .option('--format <console|json|sarif>', 'Output format', 'console')
   .option('--ignore <patterns...>', 'Glob patterns to ignore')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
@@ -29,7 +28,7 @@ program
       const input = {
         paths: options.paths,
         rules,
-        fix: options.fix,
+        fix: false,
         format: options.format as 'console' | 'json' | 'sarif',
         ignorePatterns: options.ignore,
       };

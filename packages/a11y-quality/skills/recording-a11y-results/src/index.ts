@@ -4,7 +4,7 @@
  */
 
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { resolveSafePath } from '@bit-a11y/a11y-quality-shared';
+import { resolveSafePath, logWriteAccess } from '@bit-a11y/a11y-quality-shared';
 import { z } from 'zod';
 
 import type {
@@ -270,6 +270,7 @@ export class RecordingA11yResultsSkill {
     // Save updated report
     const { writeFile } = await import('fs/promises');
     await writeFile(safeReportPath, JSON.stringify(report, null, 2));
+    logWriteAccess('recording-a11y-results:add_suppression', safeReportPath);
 
     const state = evaluation?.state ?? 'invalid';
     const payload = {
