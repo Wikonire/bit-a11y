@@ -6,6 +6,18 @@ import { Command } from 'commander';
 import { generateManualSRScript } from './generator.js';
 import { resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 
+type CliOptions = {
+  source: 'journey' | 'component' | 'diff';
+  sourceRef: string;
+  criteria?: string[];
+  iconFriendly: boolean;
+  outputDir: string;
+  projectRoot: string;
+  dryRun: boolean;
+  screenReader: boolean;
+  color: boolean;
+};
+
 const program = new Command();
 
 const priorities: string[] = [];
@@ -28,16 +40,14 @@ program
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false);
 
-program.parse();
-
-const options = program.opts();
-
 async function main() {
+  program.parse();
+  const options = program.opts<CliOptions>();
   const input = {
-    source: options['source'] as 'journey' | 'component' | 'diff',
-    sourceRef: options['sourceRef'],
-    wcagCriteria: options['criteria'],
-    outputFormat: options['iconFriendly'] ? { verbosity: 'standard' as const, iconMode: 'text' as const, includeTimestamps: false } : undefined,
+    source: options.source,
+    sourceRef: options.sourceRef,
+    wcagCriteria: options.criteria,
+    outputFormat: options.iconFriendly ? { verbosity: 'standard' as const, iconMode: 'text' as const, includeTimestamps: false } : undefined,
   };
 
   console.log('Generating manual SR test script...');
@@ -45,17 +55,16 @@ async function main() {
   if (priorities.length > 0) {
     console.log(`Priority filter: ${priorities.join(', ')}`);
   }
-  if (options['iconFriendly']) {
+  if (options.iconFriendly) {
     console.log('Output format: Icon-friendly (text icons)');
   } else {
     console.log('Output format: Screenreader-friendly (default, no icons, timestamps)');
   }
 
   try {
-    const projectRoot = await resolveSafePath(options['projectRoot'], { mustExist: false });
-    const result = await generateManualSRScript(input, projectRoot);
+    const result = await generateManualSRScript(input, await resolveSafePath(options.projectRoot, { mustExist: false }));
 
-    if (options['dryRun']) {
+    if (options.dryRun) {
       const fs = await import('fs/promises');
       const content = await fs.readFile(result.markdownPath, 'utf-8');
       console.log('\n--- GENERATED SCRIPT ---\n');
@@ -72,4 +81,6 @@ async function main() {
   }
 }
 
-main();
+if (import.meta.url === `file://${process.argv[1]}`) {
+  void main();
+}
