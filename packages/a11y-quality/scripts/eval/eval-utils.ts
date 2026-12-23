@@ -8,6 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
 import type { AxeResults } from 'axe-core';
+import { DEFAULT_WCAG22_AA_TAGS, ENABLED_AXE_RULES } from '../../skills/shared/src/wcag/axe-tags.js';
 
 const AXE_SCRIPT_PATH = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -26,7 +27,8 @@ export interface AxeRunOptions {
 
 const DEFAULT_AXE_RUN_OPTIONS: AxeRunOptions = {
   type: 'tag',
-  values: ['wcag2aa', 'wcag21aa', 'wcag2aaa', 'best-practice'],
+  values: [...DEFAULT_WCAG22_AA_TAGS, 'best-practice'],
+  rules: ENABLED_AXE_RULES,
 };
 
 declare const axe: {

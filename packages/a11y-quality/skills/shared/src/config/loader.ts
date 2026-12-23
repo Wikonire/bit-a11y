@@ -13,6 +13,7 @@ import { DEFAULT_SKILL_CONFIG } from './schema.js';
 import type { SkillConfig, CodeInput, JourneyInput, GenerationInput } from './schema.js';
 import { deepMerge } from '../utils/objects.js';
 import { resolveSafePath } from '../utils/paths.js';
+import { DEFAULT_WCAG22_AA_TAGS } from '../wcag/axe-tags.js';
 
 function parseJson<T>(content: string): T {
   const parsed = JSON.parse(content) as unknown;
@@ -167,7 +168,7 @@ export function generateExampleConfig(): string {
       directory: 'snapshots/aria',
     },
     axe: {
-      tags: ['wcag2aa', 'wcag21aa', 'wcag22aa'],
+      tags: DEFAULT_WCAG22_AA_TAGS,
     },
     project: {
       componentLibrary: 'custom',

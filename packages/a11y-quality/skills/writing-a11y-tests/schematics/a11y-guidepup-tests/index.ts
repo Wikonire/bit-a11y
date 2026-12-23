@@ -22,6 +22,7 @@ import {
   escapeForURL,
   escapeForTestName,
   escapeForStepName,
+  ENABLED_AXE_RULES,
 } from '@bit-a11y/a11y-quality-shared';
 
 const __dirname = path.dirname(resolve(process.argv[1] ?? process.cwd()));
@@ -1148,6 +1149,7 @@ ${stepsCode}
     await ${fixtureName}.page.goto(url);
     const results = await new AxeBuilder({ page: ${fixtureName}.page })
       .withTags(${tagsStr})
+      .options({ rules: ${JSON.stringify(ENABLED_AXE_RULES)} })
       .analyze();
     expect(results.violations).toEqual([]);
   });
@@ -1265,6 +1267,7 @@ ${stepsCode}
     await ${fixtureName}.page.goto(url);
     const results = await new AxeBuilder({ page: ${fixtureName}.page })
       .withTags(${tagsStr})
+      .options({ rules: ${JSON.stringify(ENABLED_AXE_RULES)} })
       .analyze();
     expect(results.violations).toEqual([]);
   });
@@ -1324,6 +1327,7 @@ ${stepsCode}
     await page.goto(url);
     const results = await new AxeBuilder({ page })
       .withTags(${tagsStr})
+      .options({ rules: ${JSON.stringify(ENABLED_AXE_RULES)} })
       .analyze();
     expect(results.violations).toEqual([]);
   });

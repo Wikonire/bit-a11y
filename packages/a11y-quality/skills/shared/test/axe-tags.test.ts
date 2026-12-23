@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getWcagCriterionFromAxeTags } from '../src/wcag/axe-tags.js';
+import { DEFAULT_WCAG21_AA_TAGS, DEFAULT_WCAG22_AA_TAGS, ENABLED_AXE_RULES, getWcagCriterionFromAxeTags } from '../src/wcag/axe-tags.js';
 
 describe('getWcagCriterionFromAxeTags', () => {
   it('derives the WCAG criterion from a wcagNNN tag', () => {
@@ -17,5 +17,16 @@ describe('getWcagCriterionFromAxeTags', () => {
   it('returns undefined for best-practice rules without a criterion tag', () => {
     expect(getWcagCriterionFromAxeTags(['cat.semantics', 'best-practice'])).toBeUndefined();
     expect(getWcagCriterionFromAxeTags(['wcag2a', 'wcag2aa'])).toBeUndefined();
+  });
+});
+
+describe('default axe tag sets', () => {
+  it('includes the Level A tags for WCAG 2.1 AA and WCAG 2.2 AA', () => {
+    expect(DEFAULT_WCAG21_AA_TAGS).toEqual(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+    expect(DEFAULT_WCAG22_AA_TAGS).toEqual(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
+  });
+
+  it('enables target-size, which axe-core disables by default', () => {
+    expect(ENABLED_AXE_RULES).toMatchObject({ 'target-size': { enabled: true } });
   });
 });

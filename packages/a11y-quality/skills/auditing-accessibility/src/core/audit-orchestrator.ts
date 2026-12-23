@@ -6,7 +6,7 @@
 import { randomUUID } from 'crypto';
 import { mkdir, readFile, writeFile, readdir } from 'fs/promises';
 import { dirname, join } from 'path';
-import { escapeHtml } from '@bit-a11y/a11y-quality-shared';
+import { DEFAULT_WCAG21_AA_TAGS, ENABLED_AXE_RULES, escapeHtml } from '@bit-a11y/a11y-quality-shared';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import type {
@@ -1107,7 +1107,8 @@ ${this.renderStateBlockHtml(output)}
           
           // Run axe-core analysis
           const results = await new AxeBuilder({ page })
-            .withTags(['wcag2aa', 'wcag21aa', 'best-practice'])
+            .withTags([...DEFAULT_WCAG21_AA_TAGS, 'best-practice'])
+            .options({ rules: ENABLED_AXE_RULES })
             .analyze();
           
           // Convert to EARL format

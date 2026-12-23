@@ -9,6 +9,7 @@ import type { WritingA11yTestsSkill } from '../index.js';
 import type { GenerationInput } from '../types.js';
 import { formatJsonOutput, convertInputSteps } from './types.js';
 import { ViewportSchema } from '@bit-a11y/a11y-quality-shared/config';
+import { DEFAULT_WCAG22_AA_TAGS } from '@bit-a11y/a11y-quality-shared';
 
 // Zod schemas (duplicated from index.ts to avoid circular deps)
 export const CodeInputSchema = z.object({
@@ -101,7 +102,7 @@ export const SkillConfigSchema = z.object({
     directory: z.string().default('snapshots/aria'),
   }).optional(),
   axe: z.object({
-    tags: z.array(z.string()).default(['wcag2aa', 'wcag21aa', 'wcag22aa']),
+    tags: z.array(z.string()).default(DEFAULT_WCAG22_AA_TAGS),
   }).optional(),
   project: z.object({
     componentLibrary: z.string().optional(),
