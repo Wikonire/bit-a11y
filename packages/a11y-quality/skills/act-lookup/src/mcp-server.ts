@@ -10,8 +10,20 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
+import { z } from 'zod';
 import { ACTLookupSkill, skillDefinition } from './index.js';
 import type { ACTSearchOptions } from './types.js';
+
+const AliasSchema = z.object({ alias: z.string().min(1) });
+const ClauseSchema = z.object({ clause: z.string().min(1) });
+const HeuristicSchema = z.object({ number: z.number().int().min(1).max(10) });
+const HeuristicOverrideSchema = z.object({ alias: z.string().min(1), heuristic_number: z.number().int().min(1).max(10) });
+const SearchSchema = z.object({
+  query: z.string().optional(),
+  clause: z.string().optional(),
+  principle: z.string().optional(),
+  audience: z.string().optional(),
+});
 
 // Create skill instance (load from GitHub by default)
 const skill = new ACTLookupSkill({ source: 'github' });
@@ -49,13 +61,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
     switch (name) {
       case 'act_search': {
-        const result = await skill.search(args as ACTSearchOptions);
+        const result = await skill.search(SearchSchema.parse(args) as ACTSearchOptions);
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
       }
       case 'act_get_consideration': {
-        const { alias } = args as { alias: string };
+        const { alias } = AliasSchema.parse(args);
         const result = await skill.getByAlias(alias);
         if (!result) {
           return {
@@ -68,35 +80,35 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
       case 'act_get_by_clause': {
-        const { clause } = args as { clause: string };
+        const { clause } = ClauseSchema.parse(args);
         const results = await skill.getByClause(clause);
         return {
           content: [{ type: 'text', text: JSON.stringify(results, null, 2) }],
         };
       }
       case 'act_get_strategies': {
-        const { alias } = args as { alias: string };
+        const { alias } = AliasSchema.parse(args);
         const strategies = await skill.getStrategies(alias);
         return {
           content: [{ type: 'text', text: JSON.stringify(strategies, null, 2) }],
         };
       }
       case 'act_get_interaction_contexts': {
-        const { alias } = args as { alias: string };
+        const { alias } = AliasSchema.parse(args);
         const contexts = await skill.getInteractionContexts(alias);
         return {
           content: [{ type: 'text', text: JSON.stringify(contexts, null, 2) }],
         };
       }
       case 'act_get_assistive_tech': {
-        const { alias } = args as { alias: string };
+        const { alias } = AliasSchema.parse(args);
         const at = await skill.getAssistiveTech(alias);
         return {
           content: [{ type: 'text', text: JSON.stringify(at, null, 2) }],
         };
       }
       case 'act_get_heuristic': {
-        const { number } = args as { number: number };
+        const { number } = HeuristicSchema.parse(args);
         const heuristic = await skill.getHeuristic(number);
         if (!heuristic) {
           return {
@@ -109,14 +121,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
       case 'act_get_heuristic_override': {
-        const { alias, heuristic_number } = args as { alias: string; heuristic_number: number };
+        const { alias, heuristic_number } = HeuristicOverrideSchema.parse(args);
         const override = await skill.getHeuristicOverride(alias, heuristic_number);
         return {
           content: [{ type: 'text', text: override ? JSON.stringify({ alias, heuristic_number, override }, null, 2) : 'No override found' }],
         };
       }
       case 'act_get_checklist': {
-        const { alias } = args as { alias: string };
+        const { alias } = AliasSchema.parse(args);
         const checklist = await skill.getChecklist(alias);
         return {
           content: [{ type: 'text', text: JSON.stringify(checklist, null, 2) }],

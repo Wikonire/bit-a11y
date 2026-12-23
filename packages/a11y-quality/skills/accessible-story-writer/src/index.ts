@@ -81,24 +81,27 @@ export class AccessibleStoryWriter {
    * Extend a story with accessibility ACs, WCAG mapping, Three-Tier plan
    */
   async extend(input: StoryInput): Promise<ExtendedStory> {
+    const validatedInput = StoryInputSchema.parse(input);
     const { extendStory } = await import('./extend.js');
-    return extendStory(input);
+    return extendStory(validatedInput);
   }
 
   /**
    * Review a story for accessibility gaps
    */
   async review(input: StoryInput): Promise<ReviewResult> {
+    const validatedInput = StoryInputSchema.parse(input);
     const { reviewStory } = await import('./review.js');
-    return reviewStory(input);
+    return reviewStory(validatedInput);
   }
 
   /**
    * Fix a story with justifications
    */
   async fix(input: StoryInput): Promise<FixResult> {
+    const validatedInput = StoryInputSchema.parse(input);
     const { fixStory } = await import('./fix.js');
-    return fixStory(input);
+    return fixStory(validatedInput);
   }
 
   /**
@@ -109,8 +112,9 @@ export class AccessibleStoryWriter {
     evidence: ValidationEvidence[],
     dod: { automatedTestGeneration: boolean; regressionATTests: boolean; manualDevTests: boolean; manualATTests: boolean }
   ): Promise<ValidationResult> {
+    const validated = ValidateStoryInputSchema.parse({ ...input, evidence, dod });
     const { validateStory } = await import('./validate.js');
-    return validateStory(input, evidence, dod);
+    return validateStory(validated, validated.evidence, validated.dod);
   }
 }
 

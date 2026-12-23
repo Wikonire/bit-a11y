@@ -4,6 +4,7 @@
  */
 
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { z } from 'zod';
 import type { EARLAssertion } from '@bit-a11y/recording-a11y-results';
 import { resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 
@@ -158,7 +159,11 @@ export class ExplainingA11yResultsSkill {
    * MCP Tool: get_templates
    */
   async getTemplatesTool(args: unknown): Promise<CallToolResult> {
-    const filters = args as { audience?: Audience; language?: Language; type?: string } | undefined;
+    const filters = z.object({
+      audience: z.enum(['developer', 'product-owner', 'executive', 'screenreader-user']).optional(),
+      language: z.enum(['de', 'fr', 'it', 'en']).optional(),
+      type: z.string().optional(),
+    }).optional().parse(args);
     const templates = this.getTemplates(filters);
 
     return {
@@ -180,7 +185,10 @@ export class ExplainingA11yResultsSkill {
    * MCP Tool: fact_check
    */
   async factCheckTool(args: unknown): Promise<CallToolResult> {
-    const { explanation, earlReportPaths } = args as { explanation: string; earlReportPaths: string[] };
+    const { explanation, earlReportPaths } = z.object({
+      explanation: z.string().min(1),
+      earlReportPaths: z.array(z.string().min(1)).min(1),
+    }).parse(args);
 
     const result = await this.factCheck(explanation, earlReportPaths);
 
