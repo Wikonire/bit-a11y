@@ -24,6 +24,28 @@ export const noTablesAsciiRule: Rule = {
       /^\+[-+]+\+$/,    // Separator lines like +---+---+
       /\|.*\|.*\|/,     // Multiple pipes in a line (table-like)
     ];
+    const boxDrawingPattern = /[┌┐└┘├┤┬┴┼│─━┃┄┅┆┇┈┉┊┋┎┏┐┑┒┓└┕┖┗┘┙┚┛├┝┞┟┠┡┢┣┤┥┦┧┨┩┪┫┬┭┮┯┰┱┲┳┴┵┶┷┸┹┺┻┼┽┾┿]/;
+    const markdownSeparatorPattern = /^\|[\s:-]+\|$/;
+    const horizontalRulePattern = /^[\s]*[-*_]{3,}[\s]*$/;
+
+    // Detect box drawing characters line by line (one violation per line)
+    for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+      const trimmed = lines[lineIndex]!.trim();
+      if (!boxDrawingPattern.test(trimmed)) continue;
+      if (markdownSeparatorPattern.test(trimmed)) continue;
+      if (horizontalRulePattern.test(trimmed)) continue;
+
+      violations.push({
+        ruleId: 'no-tables-ascii',
+        severity: 'error',
+        message: 'Box drawing characters detected. Screen readers cannot navigate tables. Use flat "Label: Value" format instead.',
+        file: filePath,
+        line: lineIndex + 1,
+        column: trimmed.search(boxDrawingPattern) + 1,
+        snippet: trimmed.substring(0, 100),
+        fixable: false,
+      });
+    }
     
     let inTable = false;
     let tableStartLine = -1;
@@ -131,9 +153,30 @@ export const noColorOnlyMeaningRule: Rule = {
       /\bcolor\s+(indicates?|shows?|means?|represents?)\b/gi,
       /\b(highlighted?|colored?)\s+(in|with)\s+(red|green|yellow|blue)\b/gi,
     ];
+    // eslint-disable-next-line no-control-regex -- intentional: matches ANSI escape sequences
+    const ansiStripPattern = /\u001b\[[0-9;]*m/g;
+    const textLabelPattern = /^(ERROR|WARNING|OKAY|INFO|CRITICAL|HIGH|MEDIUM|LOW):/i;
     
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
       const line = lines[lineIndex]!;
+      const trimmedLine = line.trim();
+      const lineWithoutAnsi = trimmedLine.replace(ansiStripPattern, '').trim();
+
+      // ANSI color codes without an explicit text label prefix
+      if (lineWithoutAnsi !== trimmedLine && lineWithoutAnsi && !textLabelPattern.test(lineWithoutAnsi)) {
+        violations.push({
+          ruleId: 'no-color-only-meaning',
+          severity: 'error',
+          message: 'ANSI color codes found without text label prefix. Add explicit text label: "Error:", "Warning:", "Okay:".',
+          file: filePath,
+          line: lineIndex + 1,
+          column: line.indexOf('\u001b') + 1,
+          snippet: lineWithoutAnsi.substring(0, 100),
+          fixable: false,
+        });
+        continue; // One violation per line
+      }
+
       for (const pattern of colorOnlyPatterns) {
         if (pattern.test(line)) {
           violations.push({
