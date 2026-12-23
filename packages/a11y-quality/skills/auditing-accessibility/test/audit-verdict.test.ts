@@ -1,6 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
 import { buildAuditVerdict, applicableAuditCriteria } from '../src/core/audit-verdict.js';
 import type { AuditOutput, AuditRun } from '../src/types.js';
 import { AuditOrchestrator } from '../src/core/audit-orchestrator.js';
@@ -75,7 +73,7 @@ describe('audit verdict', () => {
     expect(verdict.overallState).toBe('needs_human_review');
     const ids = verdict.missingMandatoryChecks.map(check => check.id);
     expect(ids).toEqual(expect.arrayContaining(['tier:automated', 'tier:screenReader', 'tier:manual']));
-    expect(verdict.missingMandatoryChecks.find(c => c.id === 'tier:manual')?.state).toBe('needs_human_review');
+    expect(verdict.missingMandatoryChecks.find(check => check.id === 'tier:manual')?.state).toBe('needs_human_review');
     expect(verdict.incompleteChecks.length).toBeGreaterThan(verdict.missingMandatoryChecks.length);
   });
 

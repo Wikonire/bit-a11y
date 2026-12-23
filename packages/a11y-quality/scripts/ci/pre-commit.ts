@@ -66,6 +66,27 @@ console.log('pre-commit: typecheck OK');
 console.log('');
 console.log('=== pre-commit: lint ===');
 runBlocking('lint (a11y-quality)', 'npm', ['run', 'lint'], A11Y_QUALITY_DIR);
+
+// Lint test files across all skills.
+runBlocking(
+  'lint (skill tests)',
+  'npx',
+  [
+    '--no-install',
+    'eslint',
+    'skills',
+    '--ext',
+    '.ts',
+    '--ignore-pattern',
+    'skills/**/src/**',
+    '--ignore-pattern',
+    'skills/**/vitest.config.ts',
+    '--ignore-pattern',
+    'skills/**/dist/**',
+  ],
+  A11Y_QUALITY_DIR
+);
+
 runBlocking('lint (skills)', 'npm', ['run', 'lint:skills'], A11Y_QUALITY_DIR);
 runBlocking('lint (fedlex-lookup)', 'npm', ['run', 'lint'], FEDLEX_DIR);
 console.log('pre-commit: lint OK');

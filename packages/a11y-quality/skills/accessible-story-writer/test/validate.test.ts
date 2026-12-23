@@ -48,7 +48,7 @@ describe('validateStory', () => {
   it('should mark AC as passed when evidence shows passed', async () => {
     const result = await validateStory(baseInput, passingEvidence, dod);
     
-    const labelResult = result.results.find(r => r.acId === 'AC-A11y-1');
+    const labelResult = result.results.find(item => item.acId === 'AC-A11y-1');
     expect(labelResult).toBeDefined();
     expect(labelResult!.status).toBe('passed');
   });
@@ -56,7 +56,7 @@ describe('validateStory', () => {
   it('should mark AC as failed when evidence exists but failed', async () => {
     const result = await validateStory(baseInput, failingEvidence, dod);
     
-    const labelResult = result.results.find(r => r.acId === 'AC-A11y-1');
+    const labelResult = result.results.find(item => item.acId === 'AC-A11y-1');
     expect(labelResult).toBeDefined();
     expect(labelResult!.status).toBe('failed');
   });
@@ -64,7 +64,7 @@ describe('validateStory', () => {
   it('should mark AC as not_run when no evidence provided', async () => {
     const result = await validateStory(baseInput, [], dod);
     
-    const labelResult = result.results.find(r => r.acId === 'AC-A11y-1');
+    const labelResult = result.results.find(item => item.acId === 'AC-A11y-1');
     expect(labelResult).toBeDefined();
     expect(labelResult!.status).toBe('not_run');
     expect(labelResult!.evidence).toBe('No evidence provided');
@@ -73,7 +73,7 @@ describe('validateStory', () => {
   it('should mark AC as failed when evidence exists but not passed', async () => {
     const result = await validateStory(baseInput, partialEvidence, dod);
     
-    const errorResult = result.results.find(r => r.acId === 'AC-A11y-3');
+    const errorResult = result.results.find(item => item.acId === 'AC-A11y-3');
     expect(errorResult).toBeDefined();
     expect(errorResult!.status).toBe('failed');
   });
@@ -81,12 +81,12 @@ describe('validateStory', () => {
   it('should compute tier coverage for each AC', async () => {
     const result = await validateStory(baseInput, passingEvidence, dod);
     
-    for (const r of result.results) {
-      expect(r.tierCoverage).toBeDefined();
-      expect(typeof r.tierCoverage.automatedTestGeneration).toBe('boolean');
-      expect(typeof r.tierCoverage.regressionATTests).toBe('boolean');
-      expect(typeof r.tierCoverage.manualDevTests).toBe('boolean');
-      expect(typeof r.tierCoverage.manualATTests).toBe('boolean');
+    for (const item of result.results) {
+      expect(item.tierCoverage).toBeDefined();
+      expect(typeof item.tierCoverage.automatedTestGeneration).toBe('boolean');
+      expect(typeof item.tierCoverage.regressionATTests).toBe('boolean');
+      expect(typeof item.tierCoverage.manualDevTests).toBe('boolean');
+      expect(typeof item.tierCoverage.manualATTests).toBe('boolean');
     }
   });
 
@@ -121,7 +121,7 @@ describe('validateStory', () => {
   it('should include evidence details in results', async () => {
     const result = await validateStory(baseInput, passingEvidence, dod);
     
-    const labelResult = result.results.find(r => r.acId === 'AC-A11y-1');
+    const labelResult = result.results.find(item => item.acId === 'AC-A11y-1');
     expect(labelResult!.evidence).toContain('axe');
     expect(labelResult!.evidence).toContain('passed');
   });
@@ -129,9 +129,9 @@ describe('validateStory', () => {
   it('should handle missing evidence as not_run', async () => {
     const result = await validateStory(baseInput, [], dod);
     
-    for (const r of result.results) {
-      expect(r.status).toBe('not_run');
-      expect(r.evidence).toBe('No evidence provided');
+    for (const item of result.results) {
+      expect(item.status).toBe('not_run');
+      expect(item.evidence).toBe('No evidence provided');
     }
   });
 

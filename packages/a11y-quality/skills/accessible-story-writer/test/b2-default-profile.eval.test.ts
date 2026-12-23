@@ -11,6 +11,7 @@ import { extendStory } from '../src/extend.js';
 import { getDemandCoverageCriteria } from '../src/types.js';
 import { skillDefinition } from '../src/index.js';
 import { ALL_DEMAND_COVERAGE, DEFAULT_WCAG_LEVEL } from '../src/types.js';
+import type { DemandCoverage } from '../src/types.js';
 
 const story = '# Story: Contact Form\n**As a** user\n**I want** to submit a form\n**So that** it is processed\n\n## Acceptance Criteria\n- Submit button sends data';
 
@@ -46,7 +47,7 @@ describe('K-08: default profile wcag22-aa and 10 demand groups', () => {
       expect(getDemandCoverageCriteria([group]).length).toBeGreaterThan(0);
     }
     // Test invalid group returns empty array - cast to bypass type check for test
-    expect(getDemandCoverageCriteria(['not-a-group' as any])).toEqual([]);
+    expect(getDemandCoverageCriteria(['not-a-group' as unknown as DemandCoverage])).toEqual([]);
   });
 
   it('skill definition exposes the 10 groups and wcag22-aa default', () => {
