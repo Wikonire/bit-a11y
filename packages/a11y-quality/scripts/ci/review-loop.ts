@@ -72,6 +72,7 @@ interface Artifacts {
   agentsMd: string | null;
   taskContent: string | null;
   checkCriteria: string;
+  importCheckOutput: string | null;
 }
 
 async function collectArtifacts(options: ReviewOptions): Promise<Artifacts> {
@@ -85,7 +86,8 @@ async function collectArtifacts(options: ReviewOptions): Promise<Artifacts> {
     verifyLegalExitCode: 0,
     agentsMd: null,
     taskContent: null,
-    checkCriteria: ''
+    checkCriteria: '',
+    importCheckOutput: null
   };
 
   // 1. Git diff: --diff-file takes priority, then working tree (git diff HEAD), otherwise main...HEAD
