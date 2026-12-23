@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# Wrapper for husky: the logic lives in packages/a11y-quality/scripts/ci/pre-commit.ts.
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT/packages/a11y-quality"
+exec npx --no-install tsx scripts/ci/pre-commit.ts
