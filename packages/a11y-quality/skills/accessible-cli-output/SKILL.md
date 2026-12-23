@@ -1,3 +1,7 @@
+---
+name: accessible-cli-output
+description: Formats and validates screenreader-accessible CLI output with linear flat text, Title Case labels, and optional icon mode, avoiding emoji, tables, spinners, and color-only meaning.
+---
 # Skill: accessible-cli-output
 
 **Version:** 0.1.0
