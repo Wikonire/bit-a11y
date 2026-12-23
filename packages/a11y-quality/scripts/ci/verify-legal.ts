@@ -11,9 +11,9 @@
  * PROXY-LIMITED counts as unverified. JS-rendered pages = unverified.
  */
 
-import { readFileSync, readdirSync, existsSync } from 'fs';
-import { createHash } from 'crypto';
-import { join, dirname, resolve } from 'path';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join, dirname, resolve } from 'node:path';
 import { ProxyAgent, setGlobalDispatcher } from 'undici';
 
 const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
@@ -477,7 +477,7 @@ async function checkFixtures(register: LegalRegisterEntry[]): Promise<{ missing:
 
 function collectMatches(text: string, pattern: RegExp): string[] {
   const values: string[] = [];
-  let match;
+  let match: RegExpExecArray | null;
   while ((match = pattern.exec(text)) !== null) {
     if (match[1] !== undefined) values.push(match[1]);
   }
