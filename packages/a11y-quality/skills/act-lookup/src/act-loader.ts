@@ -7,7 +7,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
-import { extractCommaSeparated } from '@bit-a11y/a11y-quality-shared';
+import { extractCommaSeparated, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import type {
   ACTConsideration,
   ACTConsiderationStub,
@@ -75,7 +75,8 @@ export class ACTLoader {
    * Load from local filesystem (cloned repo)
    */
   private async loadFromLocal(): Promise<void> {
-    const basePath = this.loadOptions.local_path || path.join(__dirname, '../../../..', 'Microsoft-Accessibility', 'Accessibility-Considerations-Toolkit');
+    const requestedBasePath = this.loadOptions.local_path || path.join(__dirname, '../../../..', 'Microsoft-Accessibility', 'Accessibility-Considerations-Toolkit');
+    const basePath = await resolveSafePath(requestedBasePath, { mustExist: false });
     
     if (!fs.existsSync(basePath)) {
       throw new Error(`ACT local path not found: ${basePath}. Clone the repo or use 'github' source.`);

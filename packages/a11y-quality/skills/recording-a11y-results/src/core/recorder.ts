@@ -3,7 +3,7 @@
  */
 
 import { randomUUID } from 'crypto';
-import { writeFile, ensureDir } from '@bit-a11y/a11y-quality-shared';
+import { writeFile, ensureDir, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import path from 'path';
 
 import type {
@@ -49,8 +49,9 @@ export async function createEARLReport(options: {
   // Apply suppressions and restore expired ones
   processSuppressions(report, input.suppressions ?? []);
 
-  // Generate output path
-  const filepath = outputPath ?? generateEARLPath(projectRoot);
+  // Generate output path and enforce workspace path boundary
+  const requestedPath = outputPath ?? generateEARLPath(projectRoot);
+  const filepath = await resolveSafePath(requestedPath, { root: projectRoot, mustExist: false });
 
   // Ensure directory exists
   await ensureDir(path.dirname(filepath));
@@ -544,8 +545,9 @@ export async function mergeEARLReports(
 
   // Load all reports
   for (const reportPath of reportPaths) {
+    const safeReportPath = await resolveSafePath(reportPath);
     const fs = await import('fs/promises');
-    const content = await fs.readFile(reportPath, 'utf-8');
+    const content = await fs.readFile(safeReportPath, 'utf-8');
     reports.push(JSON.parse(content) as EARLReport);
   }
 
@@ -587,7 +589,7 @@ export async function mergeEARLReports(
 
   // Determine output path
   const projectRoot = process.cwd();
-  const filepath = outputPath ?? generateEARLPath(projectRoot);
+  const filepath = await resolveSafePath(outputPath ?? generateEARLPath(projectRoot), { mustExist: false });
 
   // Ensure directory exists
   await ensureDir(path.dirname(filepath));
@@ -660,8 +662,9 @@ function getAssertionKey(assertion: EARLAssertion): string {
  * Load and validate EARL report
  */
 export async function loadEARLReport(filepath: string): Promise<EARLReport> {
+  const safePath = await resolveSafePath(filepath);
   const fs = await import('fs/promises');
-  const content = await fs.readFile(filepath, 'utf-8');
+  const content = await fs.readFile(safePath, 'utf-8');
   const rawReport = JSON.parse(content);
 
   // Basic validation - accept both 'Report' and 'earl:Report'
@@ -711,12 +714,13 @@ export async function loadEARLReport(filepath: string): Promise<EARLReport> {
 export async function listEARLReports(dir: string = 'earl-reports'): Promise<string[]> {
   const fs = await import('fs/promises');
   const path = await import('path');
+  const safeDir = await resolveSafePath(dir, { mustExist: false });
 
   try {
-    const files = await fs.readdir(dir);
+    const files = await fs.readdir(safeDir);
     return files
       .filter(f => f.endsWith('.json') && f.startsWith('earl-'))
-      .map(f => path.join(dir, f))
+      .map(f => path.join(safeDir, f))
       .sort()
       .reverse(); // Newest first
   } catch {
@@ -771,7 +775,7 @@ export async function generateCoverageMatrix(options: {
     matrix,
   };
 
-  const filepath = outputPath ?? path.join(projectRoot, 'coverage-reports', `coverage-matrix-${Date.now()}.json`);
+  const filepath = await resolveSafePath(outputPath ?? path.join(projectRoot, 'coverage-reports', `coverage-matrix-${Date.now()}.json`), { root: projectRoot, mustExist: false });
   await ensureDir(path.dirname(filepath));
   await writeFile(filepath, JSON.stringify(result, null, 2));
 

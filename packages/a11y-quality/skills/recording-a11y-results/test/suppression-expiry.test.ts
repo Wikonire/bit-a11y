@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
-import { tmpdir } from 'os';
-import { join } from 'path';
+import { resolve } from 'path';
 import {
   createRecordingA11yResultsSkill,
   type EARLReport,
@@ -51,7 +50,7 @@ describe('suppression states', () => {
   let skill: ReturnType<typeof createRecordingA11yResultsSkill>;
 
   beforeEach(() => {
-    workDir = mkdtempSync(join(tmpdir(), 'a11y-suppression-'));
+    workDir = mkdtempSync(resolve(__dirname, '.tmp-suppression-'));
     skill = createRecordingA11yResultsSkill();
   });
 
@@ -156,7 +155,7 @@ async function createReporting(
   workDir: string,
   suppressionEntry?: SuppressionEntry
 ): Promise<{ report: EARLReport; filepath: string }> {
-  const outputPath = join(workDir, `earl-${Math.random().toString(36).slice(2)}.json`);
+  const outputPath = `earl-${Math.random().toString(36).slice(2)}.json`;
   return createEARLReport({
     input: {
       source: 'manual',
@@ -165,5 +164,6 @@ async function createReporting(
       suppressions: suppressionEntry ? [suppressionEntry] : undefined,
     },
     outputPath,
+    projectRoot: workDir,
   });
 }

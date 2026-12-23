@@ -4,6 +4,7 @@
 
 import { Command } from 'commander';
 import { generateManualSRScript } from './generator.js';
+import { resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 
 const program = new Command();
 
@@ -51,7 +52,8 @@ async function main() {
   }
 
   try {
-    const result = await generateManualSRScript(input, options['projectRoot']);
+    const projectRoot = await resolveSafePath(options['projectRoot'], { mustExist: false });
+    const result = await generateManualSRScript(input, projectRoot);
 
     if (options['dryRun']) {
       const fs = await import('fs/promises');

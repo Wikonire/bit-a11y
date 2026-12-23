@@ -31,6 +31,7 @@ import type {
   CheckState,
 } from '../types.js';
 import { buildAuditVerdict } from './audit-verdict.js';
+import { resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 
 import {
   mergeAuditConfig,
@@ -45,16 +46,18 @@ import {
 const DEFAULT_STORAGE_DIR = join(process.cwd(), '.a11y-audits');
 
 async function ensureStorageDir(storageDir: string): Promise<void> {
-  await mkdir(storageDir, { recursive: true });
+  await mkdir(await resolveSafePath(storageDir, { mustExist: false }), { recursive: true });
 }
 
 async function saveAuditRun(run: AuditRun, storageDir: string): Promise<void> {
-  const filePath = join(storageDir, `${run.id}.json`);
+  if (!/^[a-zA-Z0-9_-]+$/.test(run.id)) throw new Error('Invalid audit ID');
+  const filePath = await resolveSafePath(join(storageDir, `${run.id}.json`), { mustExist: false });
   await writeFile(filePath, JSON.stringify(run, null, 2));
 }
 
 async function loadAuditRun(auditId: string, storageDir: string): Promise<AuditRun | null> {
-  const filePath = join(storageDir, `${auditId}.json`);
+  if (!/^[a-zA-Z0-9_-]+$/.test(auditId)) return null;
+  const filePath = await resolveSafePath(join(storageDir, `${auditId}.json`), { mustExist: false });
   try {
     const content = await readFile(filePath, 'utf-8');
     return JSON.parse(content) as AuditRun;
@@ -65,7 +68,7 @@ async function loadAuditRun(auditId: string, storageDir: string): Promise<AuditR
 
 async function listAuditRuns(storageDir: string): Promise<AuditRun[]> {
   try {
-    const files = await readdir(storageDir);
+    const files = await readdir(await resolveSafePath(storageDir, { mustExist: false }));
     const runs: AuditRun[] = [];
     for (const file of files) {
       if (file.endsWith('.json')) {
@@ -207,6 +210,7 @@ export class AuditOrchestrator {
     }
 
     const mergedConfig = mergeAuditConfig(input.config);
+    const safeExistingReports = await Promise.all((input.existingEarlReports || []).map(pathValue => resolveSafePath(pathValue)));
     const auditId = `audit-${Date.now()}-${randomUUID().slice(0, 8)}`;
 
     // Determine which phases to run
@@ -225,7 +229,7 @@ export class AuditOrchestrator {
         startedAt: '',
       })),
       currentPhase: 'scope',
-      earlReports: [...(input.existingEarlReports || [])],
+      earlReports: safeExistingReports,
       suppressions: input.suppressions || [],
     };
     
@@ -903,7 +907,7 @@ ${this.renderStateBlockHtml(output)}
   }
 
   private async saveReports(_run: AuditRun): Promise<void> {
-    await mkdir(this.reportsDir, { recursive: true });
+    await mkdir(await resolveSafePath(this.reportsDir, { mustExist: false }), { recursive: true });
     // Reports are stored in memory; could write to disk here
   }
 
@@ -1074,7 +1078,7 @@ ${this.renderStateBlockHtml(output)}
           
           // Convert to EARL format
           const earlReport = await this.convertAxeToEarl(results, url);
-          const reportPath = `./reports/earl-${run.id}-${url.replace(/[^a-zA-Z0-9]/g, '-')}.json`;
+          const reportPath = await resolveSafePath(`./reports/earl-${run.id}-${url.replace(/[^a-zA-Z0-9]/g, '-')}.json`, { mustExist: false });
           
           const { writeFile } = await import('fs/promises');
           const { mkdir } = await import('fs/promises');

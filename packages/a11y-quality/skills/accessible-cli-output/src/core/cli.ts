@@ -7,7 +7,7 @@ import { Command } from 'commander';
 import { createAccessibleCLIOutputSkill } from '../index.js';
 import { isTTY } from '../types.js';
 import type { Finding, ProgressInfo, SummaryInfo } from '../types.js';
-import { readFileAsync, writeFileAsync } from '@bit-a11y/a11y-quality-shared';
+import { readFileAsync, writeFileAsync, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 
 function buildConfig(options: { iconFriendly?: boolean; screenReader?: boolean; srMode?: boolean; noColor?: boolean }) {
   const config: { iconMode?: 'text'; screenReaderMode?: boolean; useColor?: boolean } = {};
@@ -41,7 +41,7 @@ program
 
     let text = '';
     if (options.file) {
-      text = await readFileAsync(options.file, 'utf-8');
+      text = await readFileAsync(await resolveSafePath(options.file), 'utf-8');
     } else {
       // Read from stdin
       const chunks: Buffer[] = [];
@@ -175,7 +175,7 @@ program
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
-    const input = JSON.parse(await readFileAsync(options.input, 'utf-8'));
+    const input = JSON.parse(await readFileAsync(await resolveSafePath(options.input), 'utf-8'));
     const findings = input.findings || input;
     const summary = input.summary || {
       total: findings.length,
@@ -191,7 +191,7 @@ program
     if (content && 'text' in content) {
       const json = content.text;
       if (options.output) {
-        await writeFileAsync(options.output, json);
+        await writeFileAsync(await resolveSafePath(options.output, { mustExist: false }), json);
         console.log(`JSON report written to ${options.output}`);
       } else {
         console.log(json);
@@ -211,7 +211,7 @@ program
   .action(async (options) => {
     const skill = createAccessibleCLIOutputSkill();
 
-    const input = JSON.parse(await readFileAsync(options.input, 'utf-8'));
+    const input = JSON.parse(await readFileAsync(await resolveSafePath(options.input), 'utf-8'));
     const findings = input.findings || input;
     const summary = input.summary || {
       total: findings.length,
@@ -231,7 +231,7 @@ program
     if (content && 'text' in content) {
       const html = content.text;
       if (options.output) {
-        await writeFileAsync(options.output, html);
+        await writeFileAsync(await resolveSafePath(options.output, { mustExist: false }), html);
         console.log(`HTML report written to ${options.output}`);
       } else {
         console.log(html);

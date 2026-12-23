@@ -1281,9 +1281,13 @@ const resourceFactories: Array<{
         mimeType: 'application/ld+json',
         loader: async (uri) => {
           const reportId = uri.split('/').pop()?.replace('.earl.json', '') || '';
+          if (!/^[a-zA-Z0-9_-]+$/.test(reportId)) {
+            return { error: `Invalid report ID: ${reportId}` };
+          }
           const fs = await import('fs/promises');
-          const path = `./reports/${reportId}.earl.json`;
+          const { resolveSafePath } = await import('@bit-a11y/a11y-quality-shared');
           try {
+            const path = await resolveSafePath(`./reports/${reportId}.earl.json`);
             const content = await fs.readFile(path, 'utf-8');
             return JSON.parse(content);
           } catch {

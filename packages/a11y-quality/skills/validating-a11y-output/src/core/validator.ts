@@ -3,6 +3,7 @@
  */
 
 import { glob } from 'glob';
+import { assertSafeGlobPattern, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import { readFile, writeFile } from 'fs/promises';
 import type {
   ValidateInput,
@@ -142,13 +143,19 @@ function applyFix(content: string, violation: Violation, replacement: string): s
 async function findFiles(paths: string[], ignorePatterns?: string[]): Promise<string[]> {
   const files: string[] = [];
 
+  for (const ignorePattern of ignorePatterns ?? []) {
+    await assertSafeGlobPattern(ignorePattern);
+  }
   for (const pattern of paths) {
+    await assertSafeGlobPattern(pattern);
     const matches = await glob(pattern, {
       ignore: ignorePatterns ?? [],
       nodir: true,
       absolute: true,
     });
-    files.push(...matches);
+    for (const match of matches) {
+      files.push(await resolveSafePath(match));
+    }
   }
 
   // Deduplicate

@@ -7,7 +7,7 @@ import { z } from 'zod';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { WritingA11yTestsSkill } from '../index.js';
 import { formatTextOutput } from './types.js';
-import { writeFileAsync } from '@bit-a11y/a11y-quality-shared';
+import { writeFileAsync, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import { getMessage } from '@bit-a11y/a11y-quality-shared';
 
 // Zod schemas
@@ -105,7 +105,7 @@ export async function generateCiConfigTool(
   // Write all generated files
   for (const [fileName, content] of Object.entries(files)) {
     const filePath = `${fullOutputDir}/${fileName}`;
-    await writeFileAsync(filePath, content);
+    await writeFileAsync(await resolveSafePath(filePath, { root: projectRoot, mustExist: false }), content);
   }
 
   return formatTextOutput(
@@ -125,7 +125,7 @@ export async function generateAccessibilityStatementTool(
 
   const content = this.generateAccessibilityStatement(options);
   const filePath = `${projectRoot}/ACCESSIBILITY.md`;
-  await writeFileAsync(filePath, content);
+  await writeFileAsync(await resolveSafePath(filePath, { root: projectRoot, mustExist: false }), content);
 
   return formatTextOutput(getMessage('testsGenerated', 'en', { path: filePath }));
 }

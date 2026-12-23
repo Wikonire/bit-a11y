@@ -16,7 +16,7 @@ import type {
 import type { Page } from '@playwright/test';
 import { generateJourneyTestFile, generateVSRTestFile } from '../templates/test-template.js';
 import { createJourneyStep } from '../templates/vsr-steps.js';
-import { generateStepAction } from '@bit-a11y/a11y-quality-shared';
+import { generateStepAction, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import { SelectorValidator } from '../validators/selector-validator.js';
 
 /**
@@ -53,7 +53,7 @@ export type ValidatedJourneyFile = z.infer<typeof JourneyFileSchema>;
  * Loads and validates a journey.json file
  */
 export async function loadJourneyFile(filePath: string): Promise<ValidatedJourneyFile> {
-  const content = await readFile(filePath, 'utf-8');
+  const content = await readFile(await resolveSafePath(filePath), 'utf-8');
   const parsed = JSON.parse(content);
   return JourneyFileSchema.parse(parsed);
 }

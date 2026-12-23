@@ -82,7 +82,7 @@ import { createJourneyFileToTestsGenerator } from './generators/journey-file-to-
 import { createAriaSnapshotGenerator } from './generators/aria-snapshot.js';
 import { createSelectorValidator } from './validators/selector-validator.js';
 import { JourneyParser } from './generators/journey-to-tests.js';
-import { writeFileAsync, ensureDirAsync, resolveOutputPaths, loadConfig } from '@bit-a11y/a11y-quality-shared';
+import { writeFileAsync, ensureDirAsync, resolveOutputPaths, loadConfig, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import type { TestNeeds } from '@bit-a11y/a11y-quality-shared';
 
 import { createWritingTestsAnalyzer, type WritingTestsComponentAnalyzer } from './writing-tests-analyzer.js';
@@ -272,7 +272,7 @@ export class WritingA11yTestsSkill {
    * Multi-phase generation (discover → plan → write)
    */
   async discover(projectRoot: string = process.cwd()): Promise<CallToolResult> {
-    const skillConfig = loadConfig({}, projectRoot);
+    const skillConfig = await loadConfig({}, projectRoot);
     const paths = resolveOutputPaths(skillConfig, projectRoot);
 
     return {
@@ -307,7 +307,7 @@ export class WritingA11yTestsSkill {
     },
     projectRoot: string = process.cwd()
   ): Promise<CallToolResult> {
-    const skillConfig = loadConfig({}, projectRoot);
+    const skillConfig = await loadConfig({}, projectRoot);
     const paths = resolveOutputPaths(skillConfig, projectRoot);
 
     const plan = {
@@ -347,7 +347,7 @@ export class WritingA11yTestsSkill {
     force: boolean = false
   ): Promise<CallToolResult> {
     let result: { files: GeneratedTestFile[]; guidepup?: GuidepupTestFile[]; warnings: string[] };
-    const outputDir = options.outputDir || resolveOutputPaths(loadConfig({}, projectRoot), projectRoot).tests;
+    const outputDir = options.outputDir || resolveOutputPaths(await loadConfig({}, projectRoot), projectRoot).tests;
 
     if (options.source === 'component') {
       result = await this.generateTests({
@@ -376,9 +376,10 @@ export class WritingA11yTestsSkill {
 
     const written: string[] = [];
     const skipped: string[] = [];
+    const safeOutputDir = await resolveSafePath(outputDir, { mustExist: false });
 
     for (const file of result.files) {
-      const fullPath = `${outputDir}/${file.path}`;
+      const fullPath = await resolveSafePath(`${safeOutputDir}/${file.path}`, { mustExist: false });
       if (!force) {
         // Check if file exists - would need fs access
       }

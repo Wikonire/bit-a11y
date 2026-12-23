@@ -4,6 +4,7 @@
  */
 
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import { z } from 'zod';
 
 import type {
@@ -259,15 +260,16 @@ export class RecordingA11yResultsSkill {
       suppression: SuppressionEntrySchema,
     });
     const { reportPath, suppression } = schema.parse(args);
+    const safeReportPath = await resolveSafePath(reportPath);
 
-    const report = await this.loadReport(reportPath);
+    const report = await this.loadReport(safeReportPath);
 
     processSuppressions(report, [suppression]);
     const evaluation = report.suppressionReport?.find(entry => entry.id === suppression.id);
 
     // Save updated report
     const { writeFile } = await import('fs/promises');
-    await writeFile(reportPath, JSON.stringify(report, null, 2));
+    await writeFile(safeReportPath, JSON.stringify(report, null, 2));
 
     const state = evaluation?.state ?? 'invalid';
     const payload = {
