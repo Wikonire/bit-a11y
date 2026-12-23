@@ -3,7 +3,17 @@
  */
 
 import { Command } from 'commander';
+import type { RuleConfig } from '../types.js';
 import { validateOutput, formatConsoleOutput, formatJsonOutput, formatSarifOutput, getRules } from './validator.js';
+
+interface ValidateCliOptions {
+  paths: string[];
+  rules?: string;
+  format: string;
+  ignore?: string[];
+  screenReader: boolean;
+  color: boolean;
+}
 
 const program = new Command();
 
@@ -21,9 +31,9 @@ program
   .option('--ignore <patterns...>', 'Glob patterns to ignore')
   .option('--screen-reader', 'Force screenreader-friendly output (text-only, no color)', false)
   .option('--no-color', 'Disable color output', false)
-  .action(async (options) => {
+  .action(async (options: ValidateCliOptions) => {
     try {
-      const rules = options.rules ? JSON.parse(options.rules) : undefined;
+      const rules = options.rules ? JSON.parse(options.rules) as RuleConfig[] : undefined;
 
       const input = {
         paths: options.paths,
