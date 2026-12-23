@@ -9,6 +9,7 @@ import {
     type GuidepupConfig,
 } from './types.js';
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'fs';
+import { resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import { join, resolve } from 'path';
 
 interface StepResult {
@@ -167,7 +168,7 @@ export class GuidepupSkill {
         // 2. Start session
         let html = input.html;
         if (input.htmlFile) {
-            html = readFileSync(resolve(input.htmlFile), 'utf-8');
+            html = readFileSync(await resolveSafePath(input.htmlFile), 'utf-8');
         }
 
         const startResult = await this.client.start({

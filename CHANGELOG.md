@@ -22,6 +22,7 @@
 - **Documentation**: `scripts/cli/check-lang-mismatch.md` — complete usage guide with examples, modes, fix suggestions, Swiss tolerance, CI integration
 
 ### Changed
+- **Breaking**: Shared path boundary (`resolveSafePath`, `assertSafeGlobPattern`) restricts tool, CLI, and resource file paths to the workspace root via `realpath()`. Applied to validation file discovery, EARL report creation/merge/load/list, suppression reports, manual script output, writing-a11y-tests output, guidepup HTML input, and the aggregator EARL report resource. Tests using temporary roots outside the workspace must pass an explicit root.
 - **Breaking**: `guidepup_*` MCP tools are unregistered until the guidepup-mcp child process has source code and a reproducible build in this repository. `serverArgs` is removed from `GuidepupConfig`, `guidepup_config`, and the aggregator; the client uses fixed server arguments.
 - MCP client configuration (`opencode.json`): pinned `@angular/cli` to 22.3.2 and `@playwright/mcp` to 0.0.88; configured Oblique MCP as remote endpoint instead of unpublished npm package.
 - Skill documentation (`SKILL.md`) now removes unimplemented claims instead of presenting them as available: snapshot-only WCAG reads, unregistered tools, placeholder reports, template-based manual scripts, missing golden files, and unimplemented PDF/EARL/ratchet features are marked accordingly. Broken `../references` links were fixed to `../../references`; W013 remains unverified, and placeholder Fedlex URLs were removed without inventing URLs.

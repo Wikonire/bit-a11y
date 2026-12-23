@@ -82,7 +82,7 @@ import { createJourneyFileToTestsGenerator } from './generators/journey-file-to-
 import { createAriaSnapshotGenerator } from './generators/aria-snapshot.js';
 import { createSelectorValidator } from './validators/selector-validator.js';
 import { JourneyParser } from './generators/journey-to-tests.js';
-import { writeFileAsync, ensureDirAsync, resolveOutputPaths, loadConfig } from '@bit-a11y/a11y-quality-shared';
+import { writeFileAsync, ensureDirAsync, resolveOutputPaths, loadConfig, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import type { TestNeeds } from '@bit-a11y/a11y-quality-shared';
 
 import { createWritingTestsAnalyzer, type WritingTestsComponentAnalyzer } from './writing-tests-analyzer.js';
@@ -376,9 +376,10 @@ export class WritingA11yTestsSkill {
 
     const written: string[] = [];
     const skipped: string[] = [];
+    const safeOutputDir = await resolveSafePath(outputDir, { mustExist: false });
 
     for (const file of result.files) {
-      const fullPath = `${outputDir}/${file.path}`;
+      const fullPath = await resolveSafePath(`${safeOutputDir}/${file.path}`, { mustExist: false });
       if (!force) {
         // Check if file exists - would need fs access
       }

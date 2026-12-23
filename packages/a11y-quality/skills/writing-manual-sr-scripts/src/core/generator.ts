@@ -16,7 +16,7 @@ import {
   type SRAnnouncementProfile,
 } from '../types.js';
 import { generateScriptId, getAnnouncementProfile, mergeOutputFormat, formatStep, formatHeading, formatKeyValue, formatBullet, formatIcon } from '../config.js';
-import { writeFile, ensureDir } from '@bit-a11y/a11y-quality-shared';
+import { writeFile, ensureDir, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import * as yaml from 'yaml';
 import path from 'path';
 
@@ -206,22 +206,22 @@ async function writeScriptOutputs(
   format: OutputFormatConfig,
   projectRoot: string
 ): Promise<{ markdownPath: string; jsonPath: string; yamlPath: string }> {
-  const outputDir = path.join(projectRoot, 'sr-scripts');
+  const outputDir = await resolveSafePath(path.join(projectRoot, 'sr-scripts'), { root: projectRoot, mustExist: false });
   await ensureDir(outputDir);
 
   const baseName = script.metadata.scriptId;
 
   // Markdown (human-readable)
   const markdown = generateMarkdown(script, format);
-  const markdownPath = path.join(outputDir, `${baseName}.md`);
+  const markdownPath = await resolveSafePath(path.join(outputDir, `${baseName}.md`), { root: projectRoot, mustExist: false });
   await writeFile(markdownPath, markdown);
 
   // JSON (machine-readable)
-  const jsonPath = path.join(outputDir, `${baseName}.json`);
+  const jsonPath = await resolveSafePath(path.join(outputDir, `${baseName}.json`), { root: projectRoot, mustExist: false });
   await writeFile(jsonPath, JSON.stringify(script, null, 2));
 
   // YAML (metadata + structure)
-  const yamlPath = path.join(outputDir, `${baseName}.yml`);
+  const yamlPath = await resolveSafePath(path.join(outputDir, `${baseName}.yml`), { root: projectRoot, mustExist: false });
   await writeFile(yamlPath, yaml.stringify(script));
 
   return { markdownPath, jsonPath, yamlPath };
