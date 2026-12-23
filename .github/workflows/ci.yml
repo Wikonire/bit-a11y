@@ -37,12 +37,8 @@ jobs:
         run: npm run lint:skills
       - name: Typecheck all packages
         run: npm run typecheck
-      - name: Verify B1/B5 independence (writing-a11y-tests)
-        run: |
-          cd skills/writing-a11y-tests && ../../node_modules/.bin/eslint src --rule 'no-restricted-imports: error'
-      - name: Verify shared does not import main package
-        run: |
-          cd skills/shared && ../../node_modules/.bin/eslint src --rule 'no-restricted-imports: error'
+      - name: Check import restrictions in all skills
+        run: npx --no-install tsx scripts/ci/check-imports.ts
 
   build:
     name: Build all packages
