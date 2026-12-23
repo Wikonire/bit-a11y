@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { ALL_RULES } from '../src/rules/index.js';
 import { validateOutput } from '../src/core/validator.js';
-import type { CheckContext, Rule } from '../src/types.js';
+import type { CheckContext, Rule, RuleConfig } from '../src/types.js';
 
 function getRule(id: string): Rule {
   const rule = ALL_RULES.find(candidate => candidate.id === id);
@@ -78,7 +78,7 @@ describe('validating-a11y-output rules', () => {
 
     it('flags icon-only status messages', () => {
       expect(checkRule('cli-explicit-status', '✅')).toHaveLength(1);
-      expect(checkRule('cli-explicit-status', 'OKAY: Done')).toHaveLength(0);
+      expect(checkRule('cli-explicit-status', '✅ Done')).toHaveLength(0);
     });
 
     it('flags raw HTML in markdown but not in code blocks', () => {
@@ -121,24 +121,52 @@ describe('validating-a11y-output rules', () => {
   });
 
   describe('validateOutput integration', () => {
-    it('reports violations from files and respects rule severities', async () => {
+    async function validateContent(name: string, content: string, rules?: RuleConfig[]) {
       const dir = mkdtempSync(join(__dirname, '.tmp-rules-'));
-      const file = join(dir, 'output.txt');
-      writeFileSync(file, 'THIS IS BAD\nStatus [Done]\n', 'utf-8');
+      const file = join(dir, name);
+      writeFileSync(file, content, 'utf-8');
       try {
-        const result = await validateOutput({
-          paths: [file],
-          rules: [
-            { id: 'no-all-caps-words', severity: 'error' },
-            { id: 'no-brackets-announced', severity: 'warning' },
-          ],
-        });
-        expect(result.summary.filesChecked).toBe(1);
-        expect(result.violations.some(violation => violation.ruleId === 'no-all-caps-words')).toBe(true);
-        expect(result.violations.some(violation => violation.ruleId === 'no-brackets-announced')).toBe(true);
+        return await validateOutput({ paths: [file], rules });
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }
+    }
+
+    it('reports violations with their default severities', async () => {
+      const result = await validateContent('output.txt', 'THIS IS BAD\nStatus [Done]\n');
+      expect(result.summary.filesChecked).toBe(1);
+
+      const caps = result.violations.filter(violation => violation.ruleId === 'no-all-caps-words');
+      const brackets = result.violations.filter(violation => violation.ruleId === 'no-brackets-announced');
+      expect(caps.length).toBeGreaterThan(0);
+      expect(caps.every(violation => violation.severity === 'error')).toBe(true);
+      expect(brackets.length).toBeGreaterThan(0);
+      expect(brackets.every(violation => violation.severity === 'warning')).toBe(true);
+    });
+
+    it('relabels violations to overridden severities instead of dropping them', async () => {
+      const result = await validateContent('output.txt', 'THIS IS BAD\nStatus [Done]\n', [
+        { id: 'no-all-caps-words', severity: 'warning' },
+        { id: 'no-brackets-announced', severity: 'off' },
+      ]);
+
+      const caps = result.violations.filter(violation => violation.ruleId === 'no-all-caps-words');
+      expect(caps.length).toBeGreaterThan(0);
+      expect(caps.every(violation => violation.severity === 'warning')).toBe(true);
+      expect(result.violations.some(violation => violation.ruleId === 'no-brackets-announced')).toBe(false);
+      expect(result.summary.errors).toBe(0);
+      expect(result.summary.warnings).toBeGreaterThan(0);
+    });
+
+    it('runs the shared rules through the validation engine', async () => {
+      const boxResult = await validateContent('box.txt', '│ A │ B │\n');
+      expect(boxResult.violations.some(violation => violation.ruleId === 'no-tables-ascii')).toBe(true);
+
+      const ansiResult = await validateContent('ansi.txt', '\u001b[31mFailed\u001b[0m\n');
+      expect(ansiResult.violations.some(violation => violation.ruleId === 'no-color-only-meaning')).toBe(true);
+
+      const labelledResult = await validateContent('labelled.txt', 'Error: failed\n');
+      expect(labelledResult.violations.filter(violation => violation.ruleId === 'no-color-only-meaning')).toHaveLength(0);
     });
   });
 });

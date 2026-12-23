@@ -72,7 +72,17 @@ export class ValidationEngineImpl implements ValidationEngine {
         console.error(`Rule ${rule.id} failed:`, error);
       }
     }
-    return allViolations;
+    if (!ruleConfigs) return allViolations;
+
+    // Apply configured severities instead of dropping violations with a different severity
+    const relabeled: Violation[] = [];
+    for (const violation of allViolations) {
+      const configured = ruleConfigs.find(ruleConfig => ruleConfig.id === violation.ruleId);
+      const severity = configured ? configured.severity : violation.severity;
+      if (severity === 'off') continue;
+      relabeled.push({ ...violation, severity });
+    }
+    return relabeled;
   }
 
   async validateFile(filePath: string, ruleConfigs?: RuleConfig[]): Promise<Violation[]> {

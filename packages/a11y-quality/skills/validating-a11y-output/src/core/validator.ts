@@ -77,8 +77,15 @@ export async function validateOutput(input: ValidateInput): Promise<ValidateOutp
 
       const violations = rule.check(context);
 
-      // Filter by severity
-      const filtered = violations.filter(violation => violation.severity === severity);
+      // Apply configured severities instead of dropping violations with a different severity
+      const filtered: Violation[] = [];
+      for (const violation of violations) {
+        const configured = rules.some(ruleConfig => ruleConfig.id === violation.ruleId)
+          ? getEffectiveSeverity(rules, violation.ruleId)
+          : severity;
+        if (configured === 'off') continue;
+        filtered.push({ ...violation, severity: configured });
+      }
       allViolations.push(...filtered);
 
       // Auto-fix if enabled and rule has fix
