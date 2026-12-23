@@ -1,3 +1,4 @@
+import { resolve } from 'path';
 /**
  * @bit-a11y/act-lookup — ACT Loader
  * Loads and parses Microsoft Accessibility Considerations Toolkit (ACT) documents
@@ -6,7 +7,6 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { fileURLToPath } from 'url';
 import { extractCommaSeparated, resolveSafePath } from '@bit-a11y/a11y-quality-shared';
 import type {
   ACTConsideration,
@@ -23,7 +23,7 @@ import type {
   ACTProvenance
 } from './types.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = path.dirname(resolve(process.argv[1] ?? process.cwd()));
 
 // Default GitHub raw base URL for ACT repository
 const ACT_GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/microsoft/Microsoft-Accessibility/main/Accessibility-Considerations-Toolkit';

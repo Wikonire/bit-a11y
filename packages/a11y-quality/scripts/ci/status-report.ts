@@ -7,10 +7,9 @@
 
 import { execSync } from 'child_process';
 import { writeFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 
-const __filename = fileURLToPath(import.meta.url);
+const __filename = resolve(process.argv[1] ?? process.cwd());
 const __dirname = dirname(__filename);
 
 interface VitestResult {

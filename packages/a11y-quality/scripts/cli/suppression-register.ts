@@ -5,13 +5,12 @@
  */
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 import { randomUUID } from 'crypto';
 import type { SuppressionEntry } from '../../src/types.js';
 import { printError, printOkay, printWarning } from './accessible-output.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const REGISTER_DIR = join(PROJECT_ROOT, 'suppression-register');
 const REGISTER_FILE = join(REGISTER_DIR, 'suppressions.json');
@@ -271,7 +270,7 @@ Options:
 }
 
 // Only run main when executed directly (not imported)
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('/suppression-register.ts') === true) {
   try {
     main();
   } catch (error) {

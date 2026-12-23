@@ -5,11 +5,10 @@
  */
 
 import { writeFileSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 import { CONTEXT_RULES } from '../../skills/writing-a11y-tests/src/generators/test-case-generator/data/context-rules.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const ACT_DIR = join(PROJECT_ROOT, 'evals', 'act-cases');
 

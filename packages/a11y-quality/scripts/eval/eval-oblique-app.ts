@@ -7,11 +7,10 @@
 import { chromium, type Page } from 'playwright';
 import type { AxeResults } from 'axe-core';
 import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 import { executeAxe, matchInjectedToViolations, writeEvalResults, type InjectedError } from './eval-utils.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const OUTPUT_DIR = join(PROJECT_ROOT, 'eval-results');
 

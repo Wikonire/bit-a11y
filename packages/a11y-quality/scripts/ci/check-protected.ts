@@ -9,9 +9,8 @@
 import { execSync } from 'child_process';
 import { readFileSync, existsSync } from 'fs';
 import { join, dirname, resolve } from 'path';
-import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
+const __filename = resolve(process.argv[1] ?? process.cwd());
 const __dirname = dirname(__filename);
 
 // Find repo root by looking for protected-paths.txt or .git

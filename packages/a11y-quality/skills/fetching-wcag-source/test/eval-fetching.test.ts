@@ -8,14 +8,22 @@ import type { FetchingWCAGSourceSkill } from '../src/index.js';
 import { createFetchingWCAGSourceSkill } from '../src/index.js';
 import { WCAGSourceFetcher } from '../src/core/fetcher.js';
 import type { FetchAllCriteriaResult, CacheStatus, CheckUpdatesResult, WCAGUnderstandingDoc } from '../src/types.js';
-import { rmSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { rmSync, existsSync } from 'fs';
+import { join, resolve } from 'path';
 import { tmpdir } from 'os';
 import { parseJsonResult } from '../../shared/src/utils';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = join(__filename, '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'test'))
+  ? join(__cwd, 'test')
+  : join(__packageRoot, 'skills', 'fetching-wcag-source', 'test');
 const TEST_SNAPSHOT = join(__dirname, 'fixtures/test-snapshot.json');
 
 // Use a unique temp directory for each test run to avoid cache pollution

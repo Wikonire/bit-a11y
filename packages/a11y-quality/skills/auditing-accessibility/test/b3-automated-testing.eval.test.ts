@@ -8,9 +8,8 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { writeFileSync, unlinkSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { writeFileSync, unlinkSync, existsSync } from 'fs';
+import { join, resolve } from 'path';
 
 const ACT_COMMIT_SHA = '1255390731136befaf5935642af5e53d778739df';
 const ACT_REPO = 'w3c/act-rules';
@@ -18,8 +17,17 @@ const ACT_REPO = 'w3c/act-rules';
 import { runAxeOnFixture, closeBrowser } from '../../../scripts/cli/axe-runner.js';
 import { mapAxeRuleToWCAG, type AxeResult } from '../../../scripts/cli/automated-checks.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = join(__filename, '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'test'))
+  ? join(__cwd, 'test')
+  : join(__packageRoot, 'skills', 'auditing-accessibility', 'test');
 const FIXTURES_DIR = join(__dirname, 'fixtures', 'seeded-pages');
 
 interface AxeViolation {

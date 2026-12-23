@@ -4,13 +4,12 @@
  * Runs in CI (every commit) and locally
  */
 
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 import { printError, printSummary, type SummaryInfo } from './accessible-output.js';
 import type { RunChecksOptions} from './automated-checks.js';
 import { runChecksCore, automatedChecksCore } from './automated-checks.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const MODES: NonNullable<RunChecksOptions['mode']>[] = ['automatic', 'manual', 'screenreader', 'semiAuto'];
 const SCREENREADERS: NonNullable<RunChecksOptions['screenreader']>[] = ['nvda', 'voiceover'];
@@ -131,7 +130,7 @@ async function main() {
 }
 
 // Only run main when executed directly (not imported)
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('/run-checks.ts') === true) {
   main().catch(console.error);
 }
 

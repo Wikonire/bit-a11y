@@ -8,12 +8,11 @@
  */
 
 import { readFile, writeFile, readdir } from 'fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 import { JSDOM } from 'jsdom';
 import { handleToCriterionNumber, type WCAGSnapshotCriterion } from '../skills/fetching-wcag-source/src/types.js';
 
-const __filename = fileURLToPath(import.meta.url);
+const __filename = resolve(process.argv[1] ?? process.cwd());
 const __dirname = dirname(__filename);
 // Configurable via env vars (required)
 const LOCAL_WCAG_PATH = process.env['WCAG_REPO_PATH'] || (() => { throw new Error('Set WCAG_REPO_PATH env var to local w3c/wcag repo path'); })();

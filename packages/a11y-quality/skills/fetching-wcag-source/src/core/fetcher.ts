@@ -7,8 +7,7 @@
  */
 
 import { readFile, writeFile, mkdir, stat, readdir } from 'fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 
 import type {
   WCAGVersion,
@@ -39,7 +38,7 @@ import {
 // Snapshot Types
 // ============================================
 
-const __filename = fileURLToPath(import.meta.url);
+const __filename = resolve(process.argv[1] ?? process.cwd());
 const __dirname = dirname(__filename);
 /** Path to pre-extracted JSON snapshot (relative to package root) */
 const SNAPSHOT_PATH = join(__dirname, '..', '..', '..', 'references', 'wcag-snapshot-2026-12-11.json');

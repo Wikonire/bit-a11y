@@ -13,11 +13,10 @@
 import { execSync, spawnSync } from 'child_process';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { join, dirname, resolve } from 'path';
-import { fileURLToPath } from 'url';
 import { randomUUID } from 'crypto';
 import { createHash } from 'crypto';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const REPORTS_DIR = join(PROJECT_ROOT, 'reports');
 const PACKAGE_ROOT = join(__dirname, '..', '..');

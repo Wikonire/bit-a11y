@@ -4,8 +4,7 @@
  * Thin CLI wrapper around the diff logic in the recording-a11y-results skill.
  */
 
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { join, resolve, dirname } from 'path';
 import {
   loadReport,
   diffReports,
@@ -13,7 +12,7 @@ import {
 } from '../../skills/recording-a11y-results/src/core/diff.js';
 import { printOkay, printWarning, printError } from './accessible-output.js';
 
-const __dirname = fileURLToPath(new URL('.', import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 
 function main() {
   const args = process.argv.slice(2);
@@ -88,7 +87,7 @@ Options:
 }
 
 // Only run main when executed directly (not imported)
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('/diff-runs.ts') === true) {
   try {
     main();
   } catch (error) {

@@ -3,12 +3,23 @@
  * Unit tests for ACT lookup skill
  */
 
+import { existsSync } from 'fs';
+import { join, resolve } from 'path';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { ACTLookupSkill } from '../src/index.js';
 import * as path from 'path';
-import { fileURLToPath } from 'url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'test'))
+  ? join(__cwd, 'test')
+  : join(__packageRoot, 'skills', 'act-lookup', 'test');
 const FIXTURES_PATH = path.join(__dirname, 'fixtures');
 
 describe('ACTLookupSkill', () => {

@@ -10,10 +10,9 @@
 
 import { execSync } from 'child_process';
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, cpSync, rmSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const EVALS_DIR = __dirname;
 const REPORTS_DIR = join(__dirname, '..', '..', 'reports');
 const PACKAGE_ROOT = join(__dirname, '..', '..');

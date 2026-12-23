@@ -2,11 +2,10 @@
 // Usage (in the folder packages/a11y-quality): npm run acceptance -- <skill>
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
 
 // This file is in packages/a11y-quality/scripts, ROOT is packages/a11y-quality
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ROOT = join(dirname(resolve(process.argv[1] ?? process.cwd())), '..', '..');
 const REPORT = join(ROOT, 'vitest-skill.json');
 const results: { name: string; code: number }[] = [];
 

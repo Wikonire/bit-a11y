@@ -3,12 +3,20 @@
  * Shared helpers for standalone fetching-wcag-source test scripts.
  */
 
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
+import { existsSync } from 'fs';
+import { join, resolve } from 'path';
 import { tmpdir } from 'os';
 import { createFetchingWCAGSourceSkill } from '../skills/fetching-wcag-source/src/index.js';
 
-const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const PACKAGE_ROOT = __packageRoot;
 const TEST_SNAPSHOT = join(PACKAGE_ROOT, 'references', 'wcag-snapshot-2026-12-11.json');
 
 export interface ToolContentLike {

@@ -5,8 +5,7 @@
  */
 
 import { writeFileSync, readFileSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 import type {
   EARLReport,
   EARLAssertion,
@@ -17,7 +16,7 @@ import { randomUUID } from 'crypto';
 import { createAgent, createAssertionsFromToolResults as createSharedAssertionsFromToolResults, validateEARLReport as validateSharedEARLReport, type ToolResult as SharedToolResult } from '@bit-a11y/a11y-quality-shared/earl';
 import { printError, printOkay } from './accessible-output.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const EARL_DIR = join(PROJECT_ROOT, 'earl-reports');
 
@@ -228,6 +227,6 @@ Usage:
 }
 
 // Only run main when executed directly (not imported)
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('/record-earl.ts') === true) {
   main().catch(console.error);
 }

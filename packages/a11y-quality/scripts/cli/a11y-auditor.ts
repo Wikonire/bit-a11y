@@ -5,8 +5,7 @@
  */
 
 import { writeFile, readFile, mkdir } from 'fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 import { Command } from 'commander';
 
 import {
@@ -49,7 +48,7 @@ import {
 } from '@bit-a11y/accessible-cli-output';
 import {parseJsonResult, getTextContentOrEmpty} from '@bit-a11y/a11y-quality-shared';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const DEFAULT_OUTPUT_DIR = join(PROJECT_ROOT, 'audit-reports');
 

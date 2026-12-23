@@ -1,3 +1,4 @@
+import { resolve } from 'path';
 /**
  * @bit-a11y/a11y-quality – automated-checks.ts
  * Core library for automated accessibility checks
@@ -55,7 +56,7 @@ export function getGitInfo(): Promise<{ commit: string; branch: string }> {
 export async function getToolVersions(): Promise<Record<string, string>> {
   const versions: Record<string, string> = {};
   try {
-    const pkg = JSON.parse(await import('fs/promises').then(fs => fs.readFile(new URL('../../package.json', import.meta.url), 'utf-8'))) as {
+    const pkg = JSON.parse(await import('fs/promises').then(fs => fs.readFile(resolve(process.cwd(), 'package.json'), 'utf-8'))) as {
       dependencies?: Record<string, string>;
       devDependencies?: Record<string, string>;
     };

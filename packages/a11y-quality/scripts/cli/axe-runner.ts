@@ -89,7 +89,7 @@ async function main() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('/axe-runner.ts') === true) {
   main().catch((err) => {
     console.error(err);
     process.exit(1);

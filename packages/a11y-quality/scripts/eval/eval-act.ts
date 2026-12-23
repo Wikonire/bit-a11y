@@ -5,14 +5,13 @@
  */
 
 import { readFileSync, existsSync, readdirSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 import { chromium, type Page } from 'playwright';
 import type { AxeResults } from 'axe-core';
 import type { EvalResult, EvalDetail, EARLOutcome } from '../../src/types.js';
 import { runAxeOnHtmlContent, writeEvalResults } from './eval-utils.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const ACT_DIR = join(PROJECT_ROOT, 'evals', 'act-cases');
 const OUTPUT_DIR = join(PROJECT_ROOT, 'eval-results');
@@ -218,6 +217,6 @@ Options:
 }
 
 // Only run main when executed directly (not imported)
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('/eval-act.ts') === true) {
   main().catch(console.error);
 }

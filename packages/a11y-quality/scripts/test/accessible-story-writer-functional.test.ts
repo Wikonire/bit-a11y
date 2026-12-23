@@ -3,14 +3,22 @@
  * Tests the extendStory function with real fixtures.
  */
 
+import { existsSync } from 'fs';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFile } from 'fs/promises';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { join, resolve } from 'path';
 import { extendStory } from '../../skills/accessible-story-writer/src/extend.js';
 import type { StoryInput } from '../../skills/accessible-story-writer/src/types.js';
 
-const __dirname = join(fileURLToPath(import.meta.url), '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'scripts', 'test')) ? join(__cwd, 'scripts', 'test') : join(__packageRoot, 'scripts', 'test');
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const FIXTURES_DIR = join(PROJECT_ROOT, 'packages/a11y-quality/skills/accessible-story-writer/fixtures');
 

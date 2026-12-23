@@ -1,3 +1,4 @@
+import { resolve, dirname } from 'path';
 /**
  * @bit-a11y/act-lookup — Fetch ACT Data
  * Downloads ACT considerations from GitHub for local development
@@ -5,9 +6,8 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { fileURLToPath } from 'url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = path.dirname(resolve(process.argv[1] ?? process.cwd()));
 
 const ACT_GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/microsoft/Microsoft-Accessibility/main/Accessibility-Considerations-Toolkit';
 const ACT_GITHUB_API_BASE = 'https://api.github.com/repos/microsoft/Microsoft-Accessibility/contents/Accessibility-Considerations-Toolkit';
@@ -157,6 +157,6 @@ async function downloadConsiderations(): Promise<void> {
 }
 
 // Run if executed directly
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('/fetch-act.ts') === true) {
   downloadConsiderations().catch(console.error);
 }

@@ -7,13 +7,21 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync, existsSync } from 'fs';
+import { join, resolve } from 'path';
 import { validateOutput } from '../src/core/formatter.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = join(__filename, '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'test'))
+  ? join(__cwd, 'test')
+  : join(__packageRoot, 'skills', 'accessible-cli-output', 'test');
 
 describe('Q-05: validateOutput — CLI output validation', () => {
   const badOutput = readFileSync(join(__dirname, 'fixtures/bad-output.txt'), 'utf-8');

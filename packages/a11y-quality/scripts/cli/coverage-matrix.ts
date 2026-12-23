@@ -5,13 +5,12 @@
  */
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 import type { CoverageMatrix, CoverageEntry, WCAGCriterion, TestCoverageType, EARLReport, EARLAssertion, ScreenreaderConfig } from '../../src/types.js';
 import { WCAG_22_AA_BASELINE } from '../../src/wcag-criteria.js';
 import { printOkay, printError } from './accessible-output.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const EARL_DIR = join(PROJECT_ROOT, 'earl-reports');
 const OUTPUT_DIR = join(PROJECT_ROOT, 'coverage-reports');
@@ -234,7 +233,7 @@ Options:
 }
 
 // Only run main when executed directly (not imported)
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('/coverage-matrix.ts') === true) {
   try {
     main();
   } catch (error) {

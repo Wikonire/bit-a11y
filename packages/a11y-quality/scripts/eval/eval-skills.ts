@@ -5,12 +5,11 @@
  */
 
 import { readFileSync, existsSync, readdirSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 import type { EvalResult } from '../../src/types.js';
 import { writeEvalResults } from './eval-utils.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const SKILLS_DIR = join(PROJECT_ROOT, 'packages', 'a11y-quality', 'skills');
 const OUTPUT_DIR = join(PROJECT_ROOT, 'eval-results');
@@ -164,7 +163,7 @@ Options:
 }
 
 // Only run main when executed directly (not imported)
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('/eval-skills.ts') === true) {
   try {
     main();
   } catch (error) {

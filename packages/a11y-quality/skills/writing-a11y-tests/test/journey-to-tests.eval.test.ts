@@ -6,8 +6,7 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { chromium, type Browser, type Page } from 'playwright';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { join, resolve } from 'path';
 import { mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'fs';
 import { createJourneyFileToTestsGenerator } from '../src/generators/journey-file-to-tests.js';
 import type { WritingTestsSkillConfig, JourneyFileInput, GeneratedTestFile, GuidepupTestFile } from '../src/types.js';
@@ -15,8 +14,17 @@ import type { WritingTestsSkillConfig, JourneyFileInput, GeneratedTestFile, Guid
 type TestFile = GeneratedTestFile | GuidepupTestFile;
 import { mergeWritingTestsConfig, DEFAULT_WRITING_TESTS_CONFIG } from '../src/config.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = join(__filename, '..');
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'test'))
+  ? join(__cwd, 'test')
+  : join(__packageRoot, 'skills', 'writing-a11y-tests', 'test');
 const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const TEST_APP_URL = 'http://localhost:4200/a11y-test';
 const OUTPUT_DIR = join(__dirname, 'test-output-b6');

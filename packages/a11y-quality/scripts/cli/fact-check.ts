@@ -336,6 +336,6 @@ async function main() {
 }
 
 // Only run main when executed directly (not imported)
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('/fact-check.ts') === true) {
   main().catch(console.error);
 }

@@ -13,11 +13,10 @@
 
 import { readFileSync, readdirSync, existsSync } from 'fs';
 import { createHash } from 'crypto';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, resolve } from 'path';
 import { ProxyAgent, setGlobalDispatcher } from 'undici';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PACKAGE_ROOT = join(__dirname, '..', '..');
 
 interface LegalRegisterEntry {

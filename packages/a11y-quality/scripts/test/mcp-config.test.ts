@@ -4,16 +4,23 @@
  * and that they correctly implement the MCP protocol.
  */
 
+import { existsSync } from 'fs';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { readFile } from 'fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, resolve } from 'path';
 import { spawn, type ChildProcess } from 'child_process';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'scripts', 'test')) ? join(__cwd, 'scripts', 'test') : join(__packageRoot, 'scripts', 'test');
 const PROJECT_ROOT = process.env['PROJECT_ROOT'] || join(__dirname, '..', '..', '..', '..');
 const MCP_CONFIG_PATH = join(PROJECT_ROOT, '.opencode', 'mcp.json');
 

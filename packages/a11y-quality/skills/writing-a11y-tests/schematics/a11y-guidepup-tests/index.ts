@@ -1,3 +1,4 @@
+import { resolve } from 'path';
 /**
  * A11y Guidepup Tests Schematic
  * Angular Schematic for generating Guidepup test files from journey.json
@@ -14,7 +15,6 @@ import {
 } from '@angular-devkit/schematics';
 import * as fs from 'fs';
 import * as path from 'path';
-import { fileURLToPath } from 'url';
 import { 
   extractCommaSeparated,
   escapeForJSString,
@@ -24,7 +24,7 @@ import {
   escapeForStepName,
 } from '@bit-a11y/a11y-quality-shared';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = path.dirname(resolve(process.argv[1] ?? process.cwd()));
 
 // ACT types (inline to avoid dependency issues in schematic)
 interface ACTStrategy {

@@ -6,10 +6,17 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { writeFileSync, unlinkSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'fs';
 import { spawnSync } from 'child_process';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, resolve } from 'path';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __cwd = process.cwd();
+const __packageRoot = existsSync(join(__cwd, 'skills'))
+  ? __cwd
+  : existsSync(join(__cwd, 'test'))
+    ? resolve(__cwd, '..', '..')
+    : existsSync(join(__cwd, 'scripts'))
+      ? __cwd
+      : join(__cwd, 'packages', 'a11y-quality');
+const __dirname = existsSync(join(__cwd, 'scripts', 'test')) ? join(__cwd, 'scripts', 'test') : join(__packageRoot, 'scripts', 'test');
 const PACKAGE_ROOT = join(__dirname, '..', '..');
 const REGISTER_FILE = join(PACKAGE_ROOT, 'scripts/cli/legal-register.json');
 const FIXTURES_DIR = join(PACKAGE_ROOT, 'skills/advising-a11y-obligations/test/fixtures/fedlex');

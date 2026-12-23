@@ -6,11 +6,10 @@
  */
 
 import { readFileSync, unlinkSync, statSync, existsSync } from 'fs';
-import { join, dirname, basename } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname, basename, resolve } from 'path';
 import { sync as globSync } from 'glob';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(resolve(process.argv[1] ?? process.cwd()));
 const PACKAGE_ROOT = join(__dirname, '..', '..');
 const REPORTS_DIR = join(PACKAGE_ROOT, 'reports');
 const CONFIG_PATH = join(PACKAGE_ROOT, 'reports-config.json');
